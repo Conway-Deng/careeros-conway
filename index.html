@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CareerOS Compass</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <div class="brand">
+          <div class="brand-mark">CO</div>
+          <div>
+            <strong>CareerOS Compass</strong>
+            <span>AI Career OS</span>
+          </div>
+        </div>
+
+        <nav class="nav-stack">
+          <button class="nav-item is-active" data-view="landing">
+            <span>01</span>
+            <strong>Landing</strong>
+          </button>
+          <button class="nav-item" data-view="student">
+            <span>02</span>
+            <strong>Student Portal</strong>
+          </button>
+          <button class="nav-item" data-view="employer">
+            <span>03</span>
+            <strong>Employer Portal</strong>
+          </button>
+          <button class="nav-item" data-view="university">
+            <span>04</span>
+            <strong>University Dashboard</strong>
+          </button>
+        </nav>
+
+        <button class="judge-link" data-view-jump="about">About Prototype / Judge Notes</button>
+      </aside>
+
+      <main class="main">
+        <section class="view is-active" id="view-landing">
+          <header class="landing-hero">
+            <div>
+              <p class="eyebrow">CareerOS Compass</p>
+              <h1>
+                <span>AI Career OS for Students,</span>
+                <span>Employers, and Universities</span>
+              </h1>
+              <p class="hero-copy">Navigate careers. Match talent. Improve graduate readiness.</p>
+            </div>
+            <button class="subtle-link" data-view-jump="about">About Prototype / Judge Notes</button>
+          </header>
+
+          <div class="entry-grid">
+            <article class="entry-card">
+              <div class="entry-icon">S</div>
+              <p class="eyebrow">Student Portal</p>
+              <h2>Build a profile and navigate career options.</h2>
+              <p>Five student modules cover paths, portfolio evidence, AI coaching, fair pay, and life-aware planning.</p>
+              <button class="primary-action" data-view-jump="student">Open Student Portal</button>
+            </article>
+
+            <article class="entry-card">
+              <div class="entry-icon">E</div>
+              <p class="eyebrow">Employer Portal</p>
+              <h2>Create briefs and discover future-fit talent.</h2>
+              <p>Five employer modules support matching, retention signals, re-engagement, onboarding, and workforce planning.</p>
+              <button class="primary-action" data-view-jump="employer">Open Employer Portal</button>
+            </article>
+
+            <article class="entry-card">
+              <div class="entry-icon">U</div>
+              <p class="eyebrow">University Dashboard</p>
+              <h2>Monitor outcomes and improve graduate readiness.</h2>
+              <p>Five university modules cover outcomes, curriculum signals, readiness, internships, and lifelong learning.</p>
+              <button class="primary-action" data-view-jump="university">Open University Dashboard</button>
+            </article>
+          </div>
+
+          <section class="panel platform-strip">
+            <div>
+              <span class="metric-value" id="landingStudents">0</span>
+              <span class="metric-label">student profiles</span>
+            </div>
+            <div>
+              <span class="metric-value" id="landingRoles">0</span>
+              <span class="metric-label">internship roles</span>
+            </div>
+            <div>
+              <span class="metric-value" id="landingCohort">0</span>
+              <span class="metric-label">cohort readiness</span>
+            </div>
+            <div>
+              <span class="metric-value">15</span>
+              <span class="metric-label">Career OS modules</span>
+            </div>
+          </section>
+        </section>
+
+        <section class="view" id="view-student">
+          <header class="page-header">
+            <div>
+              <p class="eyebrow">Current user: Student</p>
+              <h1>Student Portal</h1>
+              <p>Understand readiness, compare internship matches, and close evidence gaps.</p>
+            </div>
+            <button class="secondary-action" data-view-jump="landing">Back to Landing</button>
+          </header>
+
+          <section class="panel module-suite">
+            <div class="section-title">
+              <div>
+                <p class="eyebrow">Student Module Suite</p>
+                <h2>Five candidate-facing Career OS modules</h2>
+              </div>
+              <span>Click a module to preview the workflow.</span>
+            </div>
+            <div class="module-suite-layout">
+              <div class="module-picker" id="studentModuleGrid"></div>
+              <div class="module-detail-panel" id="studentModuleDetail"></div>
+            </div>
+          </section>
+
+          <div class="workspace-grid student-grid">
+            <section class="panel">
+              <div class="panel-heading">
+                <p class="eyebrow">Create Profile</p>
+                <h2>Student profile</h2>
+              </div>
+
+              <div class="form-grid">
+                <label>
+                  Student name
+                  <input id="studentName" type="text">
+                </label>
+                <label>
+                  Degree
+                  <input id="studentDegree" type="text">
+                </label>
+                <label>
+                  Year of study
+                  <select id="studentYear">
+                    <option>Year 1</option>
+                    <option>Year 2</option>
+                    <option>Year 3</option>
+                    <option>Final year</option>
+                  </select>
+                </label>
+                <label>
+                  Target sector
+                  <select id="studentSector">
+                    <option>Technology</option>
+                    <option>Finance</option>
+                    <option>Consulting</option>
+                    <option>Operations</option>
+                  </select>
+                </label>
+                <label>
+                  Work preference
+                  <select id="studentWorkMode">
+                    <option>Hybrid</option>
+                    <option>Remote</option>
+                    <option>On-site</option>
+                  </select>
+                </label>
+                <label>
+                  Location preference
+                  <input id="studentLocation" type="text">
+                </label>
+              </div>
+
+              <div class="field-block">
+                <div class="section-title">
+                  <h3>Skills</h3>
+                  <span id="studentSkillCount">0 selected</span>
+                </div>
+                <div class="chip-grid" id="studentSkills"></div>
+              </div>
+
+              <label class="field-block">
+                Projects / portfolio evidence
+                <textarea id="studentEvidence"></textarea>
+              </label>
+
+              <div class="form-actions">
+                <button class="primary-action" id="saveStudentProfile" type="button">Save Student Profile</button>
+                <button class="secondary-action" id="resetStudentProfile" type="button">Reset Demo Profile</button>
+              </div>
+              <p class="save-message" id="studentSaveMessage" role="status"></p>
+            </section>
+
+            <section class="panel readiness-panel">
+              <div class="panel-heading split">
+                <div>
+                  <p class="eyebrow">Career Readiness</p>
+                  <h2>Readiness snapshot</h2>
+                </div>
+                <div class="score-ring">
+                  <span id="readinessScore">0</span>
+                  <small>/100</small>
+                </div>
+              </div>
+
+              <div class="metric-row">
+                <div>
+                  <span>Market fit</span>
+                  <strong id="marketFit">-</strong>
+                </div>
+                <div>
+                  <span>Path confidence</span>
+                  <strong id="pathConfidence">-</strong>
+                </div>
+                <div>
+                  <span>Missing evidence</span>
+                  <strong id="missingEvidence">-</strong>
+                </div>
+              </div>
+
+              <div class="explanation-panel" id="readinessExplanation"></div>
+            </section>
+
+            <section class="panel full-span">
+              <div class="section-title">
+                <h2>Internship Matches</h2>
+                <span>Ranked from current profile signals.</span>
+              </div>
+              <div class="card-grid" id="internshipMatches"></div>
+            </section>
+
+            <section class="panel full-span">
+              <div class="section-title">
+                <h2>Skill Gap Plan</h2>
+                <span>Concrete next steps for the next 2-4 weeks.</span>
+              </div>
+              <div class="plan-list" id="skillGapPlan"></div>
+            </section>
+
+            <section class="panel full-span data-note">
+              <p>Prototype uses mock data and browser localStorage only. No real personal data is sent to a server.</p>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="view-employer">
+          <header class="page-header">
+            <div>
+              <p class="eyebrow">Current user: Employer</p>
+              <h1>Employer Portal</h1>
+              <p>Create a role brief, shortlist students, and inspect why matches exist.</p>
+            </div>
+            <button class="secondary-action" data-view-jump="landing">Back to Landing</button>
+          </header>
+
+          <section class="panel module-suite">
+            <div class="section-title">
+              <div>
+                <p class="eyebrow">Employer Module Suite</p>
+                <h2>Five hiring-side Career OS modules</h2>
+              </div>
+              <span>Click a module to preview the workflow.</span>
+            </div>
+            <div class="module-suite-layout">
+              <div class="module-picker" id="employerModuleGrid"></div>
+              <div class="module-detail-panel" id="employerModuleDetail"></div>
+            </div>
+          </section>
+
+          <div class="workspace-grid employer-grid">
+            <section class="panel">
+              <div class="panel-heading">
+                <p class="eyebrow">Create Internship Brief</p>
+                <h2>Role requirements</h2>
+              </div>
+
+              <div class="form-grid">
+                <label>
+                  Company name
+                  <input id="companyName" type="text">
+                </label>
+                <label>
+                  Role title
+                  <input id="roleTitle" type="text">
+                </label>
+                <label>
+                  Location
+                  <input id="roleLocation" type="text">
+                </label>
+                <label>
+                  Work mode
+                  <select id="roleWorkMode">
+                    <option>Hybrid</option>
+                    <option>Remote</option>
+                    <option>On-site</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="field-block">
+                <div class="section-title">
+                  <h3>Required skills</h3>
+                  <span id="requiredSkillCount">0 selected</span>
+                </div>
+                <div class="chip-grid" id="requiredSkills"></div>
+              </div>
+
+              <div class="field-block">
+                <div class="section-title">
+                  <h3>Nice-to-have skills</h3>
+                  <span id="niceSkillCount">0 selected</span>
+                </div>
+                <div class="chip-grid" id="niceSkills"></div>
+              </div>
+
+              <label class="field-block">
+                Job description / tasks
+                <textarea id="roleDescription"></textarea>
+              </label>
+
+              <div class="form-actions">
+                <button class="primary-action" id="saveEmployerBrief" type="button">Save Internship Brief</button>
+                <button class="secondary-action" id="resetEmployerBrief" type="button">Reset Demo Brief</button>
+              </div>
+              <p class="save-message" id="employerSaveMessage" role="status"></p>
+            </section>
+
+            <section class="panel">
+              <div class="section-title">
+                <h2>AI Candidate Shortlist</h2>
+                <span>Ranked student candidates.</span>
+              </div>
+              <div class="candidate-list" id="candidateShortlist"></div>
+            </section>
+
+            <section class="panel full-span">
+              <div class="section-title">
+                <h2>Match Explanation</h2>
+                <span>No black-box score. Show the evidence chain.</span>
+              </div>
+              <div class="explain-grid">
+                <div class="relationship-map">
+                  <div class="relationship-node">Candidate Profile</div>
+                  <div class="relationship-line"></div>
+                  <div class="relationship-node">Skills / Evidence</div>
+                  <div class="relationship-line"></div>
+                  <div class="relationship-node">Role Requirements</div>
+                  <div class="relationship-line"></div>
+                  <div class="relationship-node">Employer Need</div>
+                </div>
+                <div class="explanation-panel" id="candidateExplanation"></div>
+              </div>
+            </section>
+
+            <section class="panel full-span data-note">
+              <p>Prototype uses mock data and browser localStorage only. No real personal data is sent to a server.</p>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="view-university">
+          <header class="page-header">
+            <div>
+              <p class="eyebrow">Current user: University career team</p>
+              <h1>University Dashboard</h1>
+              <p>Monitor employability readiness and plan targeted interventions.</p>
+            </div>
+            <button class="secondary-action" data-view-jump="landing">Back to Landing</button>
+          </header>
+
+          <section class="panel module-suite">
+            <div class="section-title">
+              <div>
+                <p class="eyebrow">University Module Suite</p>
+                <h2>Five institution-facing Career OS modules</h2>
+              </div>
+              <span>Click a module to preview the workflow.</span>
+            </div>
+            <div class="module-suite-layout">
+              <div class="module-picker" id="universityModuleGrid"></div>
+              <div class="module-detail-panel" id="universityModuleDetail"></div>
+            </div>
+          </section>
+
+          <div class="workspace-grid university-grid">
+            <section class="panel readiness-panel">
+              <div class="panel-heading split">
+                <div>
+                  <p class="eyebrow">Cohort Readiness</p>
+                  <h2 id="cohortName">Cohort</h2>
+                </div>
+                <div class="score-ring">
+                  <span id="cohortScore">0</span>
+                  <small>/100</small>
+                </div>
+              </div>
+              <div class="metric-row">
+                <div>
+                  <span>Ready</span>
+                  <strong id="readyCount">0</strong>
+                </div>
+                <div>
+                  <span>Almost ready</span>
+                  <strong id="almostReadyCount">0</strong>
+                </div>
+                <div>
+                  <span>Needs intervention</span>
+                  <strong id="needsInterventionCount">0</strong>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="section-title">
+                <h2>Skill Gap Trends</h2>
+                <span>Common missing skills across students.</span>
+              </div>
+              <div class="trend-list" id="skillGapTrends"></div>
+            </section>
+
+            <section class="panel full-span">
+              <div class="section-title">
+                <h2>Intervention Suggestions</h2>
+                <span>Suggested actions for the career office and academic team.</span>
+              </div>
+              <div class="card-grid" id="interventionSuggestions"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="view-about">
+          <header class="page-header">
+            <div>
+              <p class="eyebrow">Reviewer notes</p>
+              <h1>About Prototype</h1>
+              <p>Secondary notes for reviewers. This page is separate from the main product flow.</p>
+            </div>
+            <button class="secondary-action" data-view-jump="landing">Back to Product</button>
+          </header>
+
+          <div class="workspace-grid about-grid">
+            <section class="panel">
+              <div class="panel-heading">
+                <p class="eyebrow">Selected Modules</p>
+                <h2>Challenge scope</h2>
+              </div>
+              <div class="note-list">
+                <div><strong>Career OS / Career Marketplace</strong><span>Compulsory connective layer across students, employers, and universities.</span></div>
+                <div><strong>15 challenge modules</strong><span>Five student modules, five employer modules, and five university modules are visible in the prototype.</span></div>
+                <div><strong>Clickable MVP flows</strong><span>Profile editing, role briefing, matching, readiness scoring, and module previews run with mock data.</span></div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-heading">
+                <p class="eyebrow">Data Model</p>
+                <h2>Mock objects</h2>
+              </div>
+              <div class="tag-cloud">
+                <span>StudentProfile</span>
+                <span>Employer</span>
+                <span>InternshipRole</span>
+                <span>MatchResult</span>
+                <span>UniversityCohort</span>
+              </div>
+              <p class="panel-note">This Stage 1 demo does not require a real database or external API. The 28-day build could upgrade browser localStorage to Supabase or another hosted database.</p>
+            </section>
+
+            <section class="panel full-span">
+              <div class="panel-heading">
+                <p class="eyebrow">Data Source Strategy</p>
+                <h2>From synthetic demo data to production data</h2>
+              </div>
+              <div class="data-strategy-grid">
+                <div>
+                  <h3>Prototype data</h3>
+                  <ul>
+                    <li>Synthetic student profiles</li>
+                    <li>Synthetic employer briefs</li>
+                    <li>Synthetic internship roles</li>
+                    <li>Rule-based match results</li>
+                  </ul>
+                </div>
+                <div>
+                  <h3>Production data</h3>
+                  <ul>
+                    <li>Student-submitted profiles</li>
+                    <li>Employer-created internship/job briefs</li>
+                    <li>University-verified coursework and project evidence</li>
+                    <li>Authorised Talentbank or career marketplace integrations</li>
+                  </ul>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel full-span">
+              <div class="section-title">
+                <h2>28-Day Build Plan</h2>
+                <span>Simple production path.</span>
+              </div>
+              <div class="card-grid" id="buildPlan"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
