@@ -626,7 +626,10 @@ const careerPaths = [
 
 const storageKeys = {
   studentProfile: "careeros.demo.studentProfile",
-  employerBrief: "careeros.demo.employerBrief"
+  employerBrief: "careeros.demo.employerBrief",
+  livingPortfolioProfile: "careeros.demo.livingPortfolioProfile",
+  livingPortfolioEvidence: "careeros.demo.livingPortfolioEvidence",
+  livingPortfolioGeneratedCv: "careeros.demo.livingPortfolioGeneratedCv"
 };
 
 const moduleSuites = {
@@ -644,10 +647,10 @@ const moduleSuites = {
       id: "living-portfolio",
       number: "Student 02",
       title: "Living Portfolio",
-      question: "A CV that updates itself and stays evidence-backed.",
-      purpose: "Turns projects, internships, coursework, and decisions into a verified proof layer that employers can understand.",
-      ai: "AI extracts skills from evidence, drafts case studies, and flags claims that need stronger proof.",
-      flow: ["Evidence", "Skill proof", "Shareable profile"]
+      question: "A CV that updates from student entries and shared links.",
+      purpose: "Turns student-provided projects, internships, coursework, research, certificates, and links into an organised CV memory bank.",
+      ai: "Stage 1 uses local, rule-based organisation only. It does not verify proof links; employers or reviewers inspect shared links themselves.",
+      flow: ["Entries", "Collected skills", "CV export"]
     },
     {
       id: "ai-career-coach",
@@ -777,9 +780,13 @@ const state = {
   currentView: "landing",
   studentProfile: loadSavedStudentProfile(),
   employerBrief: loadSavedEmployerBrief(),
+  livingPortfolioProfile: loadSavedLivingPortfolioProfile(),
+  livingPortfolioEvidence: loadSavedLivingPortfolioEvidence(),
+  generatedCvText: loadSavedLivingPortfolioGeneratedCv(),
   isStudentDemoSample: !readJsonFromStorage(storageKeys.studentProfile),
   editedDemoFields: new Set(),
   selectedCandidateId: "student-1",
+  selectedLivingEvidenceId: null,
   selectedModules: {
     student: "career-path-navigator",
     employer: "smart-talent-matching",
@@ -800,6 +807,7 @@ function init() {
   bindStudentForm();
   bindEmployerForm();
   bindPersistenceActions();
+  bindLivingPortfolio();
   hydrateForms();
   renderAll();
   const initialView = new URLSearchParams(window.location.search).get("view");
@@ -861,6 +869,187 @@ function loadSavedStudentProfile() {
 function loadSavedEmployerBrief() {
   const saved = readJsonFromStorage(storageKeys.employerBrief);
   return saved ? { ...getDefaultEmployerBrief(), ...saved } : getDefaultEmployerBrief();
+}
+
+function getDefaultLivingPortfolioProfile() {
+  const profile = loadSavedStudentProfile();
+  return {
+    fullName: profile.name || "Alya Tan",
+    email: "",
+    phone: "",
+    linkedinUrl: "",
+    githubUrl: "",
+    portfolioUrl: "",
+    university: profile.university || "University of Nottingham Malaysia",
+    degree: profile.degree || "Computer Science",
+    year: profile.year || "",
+    location: "",
+    summary: "",
+    targetRole: "Software Engineering Intern"
+  };
+}
+
+function loadSavedLivingPortfolioProfile() {
+  const saved = readJsonFromStorage(storageKeys.livingPortfolioProfile);
+  return normalizeLivingPortfolioProfile(saved ? { ...getDefaultLivingPortfolioProfile(), ...saved } : getDefaultLivingPortfolioProfile());
+}
+
+function loadSavedLivingPortfolioEvidence() {
+  const saved = readJsonFromStorage(storageKeys.livingPortfolioEvidence);
+  return Array.isArray(saved) ? saved.map(normalizeLivingEvidenceItem) : [];
+}
+
+function loadSavedLivingPortfolioGeneratedCv() {
+  const saved = localStorage.getItem(storageKeys.livingPortfolioGeneratedCv) || "";
+  return /PROOF NOTE|proof-backed|evidence entered/i.test(saved) ? "" : saved;
+}
+
+function getDemoLivingPortfolioEvidence() {
+  return [
+    {
+      id: createLivingEvidenceId(),
+      type: "Academic project",
+      title: "Student Finance Dashboard",
+      organisation: "Software Engineering coursework",
+      industry: "Software Engineering",
+      activityType: "Academic",
+      start: "Jan 2026",
+      end: "Feb 2026",
+      role: "Frontend/product builder",
+      description: "Built a dashboard prototype to help students understand spending categories and monthly budget patterns.",
+      responsibilities: "Designed the interface, organised the dashboard sections, and connected sample finance data to visual components.",
+      decisions: "Chose React for quick iteration, prioritised clear category breakdowns, and documented product decisions for future improvement.",
+      tools: "React, JavaScript, Data visualization, Git",
+      skills: "React, JavaScript, Data visualization, Product thinking, Git",
+      outcome: "Built a working dashboard prototype and documented product decisions for the portfolio.",
+      proof: "GitHub / demo link placeholder"
+    },
+    {
+      id: createLivingEvidenceId(),
+      type: "Coursework",
+      title: "C Socket Programming Coursework",
+      organisation: "Computer Networking course",
+      industry: "Software Engineering",
+      activityType: "Academic",
+      start: "Oct 2025",
+      end: "Nov 2025",
+      role: "Individual developer",
+      description: "Implemented a client-server coursework assignment using C socket programming.",
+      responsibilities: "Handled command parsing, client connection flow, error cases, and technical documentation.",
+      decisions: "Structured the server around multi-client command handling and documented the assumptions behind the protocol design.",
+      tools: "C, Networking, Client-server design, Documentation",
+      skills: "C, Networking, Client-server design, Technical documentation, Problem solving",
+      outcome: "Implemented multi-client command handling and wrote documentation for the coursework submission.",
+      proof: "Coursework submission note"
+    },
+    {
+      id: createLivingEvidenceId(),
+      type: "Research assistant / professor project",
+      title: "AI Career Path Research Assistant",
+      organisation: "Professor-led career pathways research",
+      industry: "Research / Academia",
+      activityType: "Academic",
+      start: "Mar 2026",
+      end: "Apr 2026",
+      role: "Student research assistant",
+      description: "Helped review career pathway data and summarise findings for a faculty research project.",
+      responsibilities: "Reviewed source material, grouped career pathway themes, and prepared summary notes for discussion.",
+      decisions: "Separated technical career paths from business and research paths so findings were easier to compare.",
+      tools: "Desk research, spreadsheet notes, summary writing",
+      skills: "Research, Data organisation, Communication, Critical thinking",
+      outcome: "Prepared structured summary notes for professor review.",
+      proof: "Professor reference note placeholder"
+    },
+    {
+      id: createLivingEvidenceId(),
+      type: "Industrial internship",
+      title: "Data Analyst Intern",
+      organisation: "Demo Analytics Lab",
+      industry: "Data / AI",
+      activityType: "Internship",
+      start: "May 2026",
+      end: "Jul 2026",
+      role: "Data Analyst Intern",
+      description: "Supported dashboard reporting and simple analysis tasks during an internship placement.",
+      responsibilities: "Cleaned spreadsheet data, wrote SQL queries, and updated dashboard views for weekly reporting.",
+      decisions: "Grouped dashboard metrics around usage, completion, and trend signals so the report was easier to scan.",
+      tools: "SQL, Excel, dashboard",
+      skills: "SQL, Excel, Data analysis, Dashboard reporting",
+      outcome: "Prepared dashboard updates used for weekly internal review.",
+      proof: "Internship certificate placeholder"
+    },
+    {
+      id: createLivingEvidenceId(),
+      type: "Certificate",
+      title: "Google Data Analytics Certificate",
+      organisation: "Google Career Certificates",
+      industry: "Data / AI",
+      activityType: "Self-initiated project",
+      start: "Aug 2025",
+      end: "Sep 2025",
+      role: "Learner",
+      description: "Completed a data analytics certificate covering spreadsheets, SQL, dashboards, and analysis workflow basics.",
+      responsibilities: "",
+      decisions: "",
+      tools: "SQL, spreadsheets, dashboards",
+      skills: "Data analysis, SQL, Spreadsheet analysis, Dashboard design",
+      outcome: "Completed certificate coursework and practice exercises.",
+      proof: "Certificate URL placeholder"
+    }
+  ];
+}
+
+function normalizeLivingPortfolioProfile(profile) {
+  return {
+    ...getDefaultLivingPortfolioProfile(),
+    ...profile,
+    fullName: profile?.fullName || profile?.name || "",
+    email: profile?.email || "",
+    phone: profile?.phone || "",
+    linkedinUrl: profile?.linkedinUrl || "",
+    githubUrl: profile?.githubUrl || "",
+    portfolioUrl: profile?.portfolioUrl || "",
+    university: profile?.university || "",
+    degree: profile?.degree || "",
+    year: profile?.year || "",
+    location: profile?.location || "",
+    summary: profile?.summary || "",
+    targetRole: profile?.targetRole || "Software Engineering Intern"
+  };
+}
+
+function normalizeLivingEvidenceItem(item) {
+  return {
+    id: item?.id || createLivingEvidenceId(),
+    type: normalizeLivingEntryType(item?.type),
+    title: item?.title || "",
+    organisation: item?.organisation || item?.organization || "",
+    industry: item?.industry || "",
+    activityType: item?.activityType || "Not applicable",
+    start: item?.start || "",
+    end: item?.end || "",
+    role: item?.role || "",
+    description: item?.description || "",
+    responsibilities: item?.responsibilities || "",
+    decisions: item?.decisions || "",
+    tools: item?.tools || "",
+    skills: item?.skills || "",
+    outcome: item?.outcome || "",
+    proof: item?.proof || ""
+  };
+}
+
+function normalizeLivingEntryType(type) {
+  const mapping = {
+    Project: "Personal project",
+    Internship: "Industrial internship",
+    Leadership: "Club / society leadership",
+    Competition: "Competition",
+    Certificate: "Certificate",
+    Volunteering: "Volunteering",
+    Coursework: "Coursework"
+  };
+  return mapping[type] || type || "Academic project";
 }
 
 function readJsonFromStorage(key) {
@@ -1156,9 +1345,724 @@ function bindPersistenceActions() {
   });
 }
 
+function bindLivingPortfolio() {
+  const profileFields = ["lpFullName", "lpEmail", "lpPhone", "lpLinkedinUrl", "lpGithubUrl", "lpPortfolioUrl", "lpUniversity", "lpDegree", "lpYear", "lpLocation", "lpSummary", "lpTargetRole"];
+  profileFields.forEach((id) => {
+    const element = $(`#${id}`);
+    element.addEventListener("input", () => {
+      state.livingPortfolioProfile = readLivingPortfolioProfile();
+      clearGeneratedLivingCv();
+      saveLivingPortfolio();
+      renderLivingPortfolio();
+    });
+    element.addEventListener("change", () => {
+      state.livingPortfolioProfile = readLivingPortfolioProfile();
+      clearGeneratedLivingCv();
+      saveLivingPortfolio();
+      renderLivingPortfolio();
+    });
+  });
+
+  $("#livingEvidenceForm").addEventListener("submit", (event) => event.preventDefault());
+  $("#lpAddEvidence").addEventListener("click", addLivingEvidence);
+  $("#lpCancelEdit").addEventListener("click", () => {
+    state.selectedLivingEvidenceId = null;
+    resetLivingEvidenceForm();
+    renderLivingPortfolio();
+  });
+  $("#lpAddAnotherEntry").addEventListener("click", () => {
+    state.selectedLivingEvidenceId = null;
+    resetLivingEvidenceForm();
+    $("#lpEvidenceType").focus();
+    showSaveMessage("lpSaveMessage", "Ready for another experience, project, or certificate.");
+  });
+  $("#lpLoadDemo").addEventListener("click", () => {
+    state.livingPortfolioProfile = {
+      ...state.livingPortfolioProfile,
+      fullName: state.livingPortfolioProfile.fullName || state.studentProfile.name || "Alya Tan",
+      email: state.livingPortfolioProfile.email || "alya.tan@example.com",
+      linkedinUrl: state.livingPortfolioProfile.linkedinUrl || "https://linkedin.com/in/alya-tan-placeholder",
+      githubUrl: state.livingPortfolioProfile.githubUrl || "https://github.com/alya-placeholder",
+      portfolioUrl: state.livingPortfolioProfile.portfolioUrl || "https://portfolio.example.com/alya",
+      university: state.livingPortfolioProfile.university || state.studentProfile.university || "University of Nottingham Malaysia",
+      degree: state.livingPortfolioProfile.degree || state.studentProfile.degree || "Computer Science",
+      year: state.livingPortfolioProfile.year || state.studentProfile.year || "Year 2",
+      location: state.livingPortfolioProfile.location || "Kuala Lumpur, Malaysia",
+      targetRole: state.livingPortfolioProfile.targetRole || "Software Engineering Intern"
+    };
+    state.livingPortfolioEvidence = getDemoLivingPortfolioEvidence();
+    state.selectedLivingEvidenceId = null;
+    clearGeneratedLivingCv();
+    hydrateLivingPortfolioForm();
+    saveLivingPortfolio();
+    renderLivingPortfolio();
+    showSaveMessage("lpSaveMessage", "Demo entries loaded.");
+  });
+  $("#lpClearPortfolio").addEventListener("click", clearLivingPortfolio);
+  $("#lpGenerateCv").addEventListener("click", generateCvPreview);
+  $("#lpCopyCv").addEventListener("click", copyCvText);
+  $("#lpPrintCv").addEventListener("click", printCv);
+  $("#lpDownloadDoc").addEventListener("click", downloadCvAsDoc);
+  $("#lpDownloadTxt").addEventListener("click", downloadCvAsTxt);
+}
+
+function hydrateLivingPortfolioForm() {
+  $("#lpFullName").value = state.livingPortfolioProfile.fullName;
+  $("#lpEmail").value = state.livingPortfolioProfile.email;
+  $("#lpPhone").value = state.livingPortfolioProfile.phone;
+  $("#lpLinkedinUrl").value = state.livingPortfolioProfile.linkedinUrl;
+  $("#lpGithubUrl").value = state.livingPortfolioProfile.githubUrl;
+  $("#lpPortfolioUrl").value = state.livingPortfolioProfile.portfolioUrl;
+  $("#lpUniversity").value = state.livingPortfolioProfile.university;
+  $("#lpDegree").value = state.livingPortfolioProfile.degree;
+  $("#lpYear").value = state.livingPortfolioProfile.year;
+  $("#lpLocation").value = state.livingPortfolioProfile.location;
+  $("#lpSummary").value = state.livingPortfolioProfile.summary;
+  $("#lpTargetRole").value = state.livingPortfolioProfile.targetRole;
+  resetLivingEvidenceForm();
+}
+
+function readLivingPortfolioProfile() {
+  return {
+    fullName: $("#lpFullName").value.trim(),
+    email: $("#lpEmail").value.trim(),
+    phone: $("#lpPhone").value.trim(),
+    linkedinUrl: $("#lpLinkedinUrl").value.trim(),
+    githubUrl: $("#lpGithubUrl").value.trim(),
+    portfolioUrl: $("#lpPortfolioUrl").value.trim(),
+    university: $("#lpUniversity").value.trim(),
+    degree: $("#lpDegree").value.trim(),
+    year: $("#lpYear").value,
+    location: $("#lpLocation").value.trim(),
+    summary: $("#lpSummary").value.trim(),
+    targetRole: $("#lpTargetRole").value
+  };
+}
+
+function readLivingEvidenceForm() {
+  return {
+    id: $("#lpEvidenceId").value || createLivingEvidenceId(),
+    type: $("#lpEvidenceType").value,
+    title: $("#lpTitle").value.trim(),
+    organisation: $("#lpOrganisation").value.trim(),
+    industry: $("#lpIndustry").value,
+    activityType: $("#lpActivityType").value,
+    start: $("#lpStart").value.trim(),
+    end: $("#lpEnd").value.trim(),
+    role: $("#lpRole").value.trim(),
+    description: $("#lpDescription").value.trim(),
+    responsibilities: $("#lpResponsibilities").value.trim(),
+    decisions: $("#lpDecisions").value.trim(),
+    tools: $("#lpTools").value.trim(),
+    skills: $("#lpSkills").value.trim(),
+    outcome: $("#lpOutcome").value.trim(),
+    proof: $("#lpProof").value.trim()
+  };
+}
+
+function setLivingEvidenceForm(evidence) {
+  $("#lpEvidenceId").value = evidence.id || "";
+  $("#lpEvidenceType").value = evidence.type || "Academic project";
+  $("#lpTitle").value = evidence.title || "";
+  $("#lpOrganisation").value = evidence.organisation || "";
+  $("#lpIndustry").value = evidence.industry || "";
+  $("#lpActivityType").value = evidence.activityType || "Not applicable";
+  $("#lpStart").value = evidence.start || "";
+  $("#lpEnd").value = evidence.end || "";
+  $("#lpRole").value = evidence.role || "";
+  $("#lpDescription").value = evidence.description || "";
+  $("#lpResponsibilities").value = evidence.responsibilities || "";
+  $("#lpDecisions").value = evidence.decisions || "";
+  $("#lpTools").value = evidence.tools || "";
+  $("#lpSkills").value = evidence.skills || "";
+  $("#lpOutcome").value = evidence.outcome || "";
+  $("#lpProof").value = evidence.proof || "";
+  $("#lpAddEvidence").textContent = evidence.id ? "Update Entry" : "Add Entry";
+}
+
+function resetLivingEvidenceForm() {
+  setLivingEvidenceForm({
+    id: "",
+    type: "Academic project",
+    title: "",
+    organisation: "",
+    industry: "",
+    activityType: "Not applicable",
+    start: "",
+    end: "",
+    role: "",
+    description: "",
+    responsibilities: "",
+    decisions: "",
+    tools: "",
+    skills: "",
+    outcome: "",
+    proof: ""
+  });
+}
+
+function saveLivingPortfolio() {
+  localStorage.setItem(storageKeys.livingPortfolioProfile, JSON.stringify(state.livingPortfolioProfile));
+  localStorage.setItem(storageKeys.livingPortfolioEvidence, JSON.stringify(state.livingPortfolioEvidence));
+  localStorage.setItem(storageKeys.livingPortfolioGeneratedCv, state.generatedCvText || "");
+}
+
+function createLivingEvidenceId() {
+  return `evidence-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+function addLivingEvidence() {
+  state.livingPortfolioProfile = readLivingPortfolioProfile();
+  const evidence = normalizeLivingEvidenceItem(readLivingEvidenceForm());
+
+  if (!evidence.type || !evidence.title || !evidence.description) {
+    showSaveMessage("lpSaveMessage", "Please add entry type, title, and what you did.");
+    return;
+  }
+
+  const editingId = state.selectedLivingEvidenceId || $("#lpEvidenceId").value;
+  if (editingId) {
+    evidence.id = editingId;
+    state.livingPortfolioEvidence = state.livingPortfolioEvidence.map((item) => (item.id === editingId ? evidence : item));
+    showSaveMessage("lpSaveMessage", "Entry updated.");
+  } else {
+    state.livingPortfolioEvidence = [evidence, ...state.livingPortfolioEvidence];
+    showSaveMessage("lpSaveMessage", "Entry added. Add another experience, project, or certificate below.");
+  }
+
+  state.selectedLivingEvidenceId = null;
+  clearGeneratedLivingCv();
+  resetLivingEvidenceForm();
+  saveLivingPortfolio();
+  renderLivingPortfolio();
+}
+
+function editLivingEvidence(id) {
+  const evidence = state.livingPortfolioEvidence.find((item) => item.id === id);
+  if (!evidence) return;
+  state.selectedLivingEvidenceId = id;
+  setLivingEvidenceForm(normalizeLivingEvidenceItem(evidence));
+  renderLivingPortfolio();
+  $("#livingEvidenceForm").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function deleteLivingEvidence(id) {
+  state.livingPortfolioEvidence = state.livingPortfolioEvidence.filter((item) => item.id !== id);
+  if (state.selectedLivingEvidenceId === id) {
+    state.selectedLivingEvidenceId = null;
+    resetLivingEvidenceForm();
+  }
+  clearGeneratedLivingCv();
+  saveLivingPortfolio();
+  renderLivingPortfolio();
+  showSaveMessage("lpSaveMessage", "Entry deleted.");
+}
+
+function clearLivingPortfolio() {
+  state.livingPortfolioEvidence = [];
+  state.selectedLivingEvidenceId = null;
+  clearGeneratedLivingCv();
+  resetLivingEvidenceForm();
+  saveLivingPortfolio();
+  renderLivingPortfolio();
+  showSaveMessage("lpSaveMessage", "All entries cleared. CV profile kept.");
+}
+
+function clearGeneratedLivingCv() {
+  state.generatedCvText = "";
+  localStorage.removeItem(storageKeys.livingPortfolioGeneratedCv);
+}
+
+function renderLivingPortfolio() {
+  const panel = $("#livingPortfolioPanel");
+  if (!panel) return;
+  const isSelected = state.selectedModules.student === "living-portfolio";
+  panel.classList.toggle("is-hidden", !isSelected);
+  $("#livingPortfolioStatus").textContent = `${state.livingPortfolioEvidence.length} entr${state.livingPortfolioEvidence.length === 1 ? "y" : "ies"}`;
+  $("#lpCancelEdit").classList.toggle("is-hidden", !state.selectedLivingEvidenceId);
+  $("#lpEvidenceCount").textContent = `${state.livingPortfolioEvidence.length} entr${state.livingPortfolioEvidence.length === 1 ? "y" : "ies"} added to your Living Portfolio`;
+  renderLivingEvidenceTimeline();
+  renderSkillProofMap();
+  renderClaimsNeedingProof();
+  renderCvPreview();
+}
+
+function renderLivingEvidenceTimeline() {
+  const container = $("#lpEvidenceTimeline");
+  if (!state.livingPortfolioEvidence.length) {
+    container.innerHTML = `
+      <div class="empty-state">
+        Add your first project, coursework, research activity, internship, certificate, or leadership record. You do not need formal work experience to use this module.
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = state.livingPortfolioEvidence
+    .map((item) => {
+      const entry = normalizeLivingEvidenceItem(item);
+      const completeness = calculateEntryCompleteness(entry);
+      return `
+        <article class="evidence-card">
+          <div class="card-head">
+            <div>
+              <div class="tag-row">
+                <span class="tag">${escapeHtml(entry.type || "Entry")}</span>
+                <span class="entry-completeness ${completeness.className}">${completeness.label}</span>
+              </div>
+              <h3>${escapeHtml(entry.title || "Untitled entry")}</h3>
+              <p class="muted">${escapeHtml(formatEvidenceMeta(entry))}</p>
+            </div>
+            <div class="evidence-card-actions">
+              <button class="secondary-action" data-living-edit="${escapeHtml(entry.id)}" type="button">Edit</button>
+              <button class="secondary-action danger-action" data-living-delete="${escapeHtml(entry.id)}" type="button">Delete</button>
+            </div>
+          </div>
+          <dl class="evidence-details">
+            ${renderOptionalEvidenceDetail("Organisation / company / course", entry.organisation)}
+            ${renderOptionalEvidenceDetail("Industry / field", entry.industry)}
+            ${renderOptionalEvidenceDetail("Date / period", [entry.start, entry.end].filter(Boolean).join(" - "))}
+            ${renderOptionalEvidenceDetail("Role / position", entry.role)}
+            ${renderOptionalEvidenceDetail("Employment / activity type", entry.activityType && entry.activityType !== "Not applicable" ? entry.activityType : "")}
+            ${renderEvidenceDetail("What I did", entry.description)}
+            ${renderOptionalEvidenceDetail("Responsibilities", entry.responsibilities)}
+            ${renderOptionalEvidenceDetail("Key decisions", entry.decisions)}
+            ${renderOptionalEvidenceDetail("Tools / technologies", entry.tools)}
+            ${renderOptionalEvidenceDetail("Skills", entry.skills)}
+            ${renderOptionalEvidenceDetail("Outcome / impact", entry.outcome)}
+            ${renderOptionalEvidenceDetail("Proof link / proof note", entry.proof)}
+          </dl>
+        </article>
+      `;
+    })
+    .join("");
+
+  container.querySelectorAll("[data-living-edit]").forEach((button) => {
+    button.addEventListener("click", () => editLivingEvidence(button.dataset.livingEdit));
+  });
+  container.querySelectorAll("[data-living-delete]").forEach((button) => {
+    button.addEventListener("click", () => deleteLivingEvidence(button.dataset.livingDelete));
+  });
+}
+
+function renderEvidenceDetail(label, value) {
+  return `
+    <div>
+      <dt>${escapeHtml(label)}</dt>
+      <dd>${value ? escapeHtml(value) : "<span class=\"muted\">Missing required detail</span>"}</dd>
+    </div>
+  `;
+}
+
+function renderOptionalEvidenceDetail(label, value) {
+  if (!value) return "";
+  return `
+    <div>
+      <dt>${escapeHtml(label)}</dt>
+      <dd>${escapeHtml(value)}</dd>
+    </div>
+  `;
+}
+
+function formatEvidenceMeta(item) {
+  const parts = [
+    item.organisation,
+    item.industry,
+    [item.start, item.end].filter(Boolean).join(" - "),
+    item.role
+  ].filter(Boolean);
+  return parts.length ? parts.join(" | ") : "Optional organisation, field, period, and role not added yet";
+}
+
+function calculateEntryCompleteness(entry) {
+  const hasTitle = Boolean(String(entry.title || "").trim());
+  const hasDescription = Boolean(String(entry.description || "").trim());
+  const hasUsefulCvDetail = [entry.skills, entry.tools, entry.outcome, entry.proof].some((value) => Boolean(String(value || "").trim()));
+
+  if (hasTitle && hasDescription && hasUsefulCvDetail) {
+    return { label: "Complete", className: "is-complete", score: 3 };
+  }
+  if (hasTitle && hasDescription) {
+    return { label: "Partially complete", className: "is-partial", score: 2 };
+  }
+  return { label: "Missing details", className: "is-missing", score: 1 };
+}
+
+function aggregateSkillProof(evidenceItems) {
+  const skillMap = new Map();
+
+  evidenceItems.forEach((item) => {
+    const entry = normalizeLivingEvidenceItem(item);
+    const completeness = calculateEntryCompleteness(entry);
+    const skills = [...parseDelimitedList(entry.skills), ...parseDelimitedList(entry.tools)];
+    [...new Set(skills)].forEach((skill) => {
+      const key = normalizeSkillName(skill);
+      if (!key) return;
+      const existing = skillMap.get(key) || {
+        skill: skill.trim(),
+        count: 0,
+        strongestEvidence: entry,
+        strongestScore: 0,
+        evidence: []
+      };
+      existing.count += 1;
+      existing.evidence.push(entry);
+      if (completeness.score > existing.strongestScore) {
+        existing.strongestEvidence = entry;
+        existing.strongestScore = completeness.score;
+      }
+      skillMap.set(key, existing);
+    });
+  });
+
+  return Array.from(skillMap.values())
+    .map((item) => ({
+      ...item,
+      support: getSkillSupportLevel(item)
+    }))
+    .sort((a, b) => {
+      const supportRank = { high: 3, medium: 2, low: 1 };
+      return supportRank[b.support.level] - supportRank[a.support.level] || b.count - a.count || a.skill.localeCompare(b.skill);
+    });
+}
+
+function getSkillSupportLevel(item) {
+  if (item.count >= 2 || item.strongestScore === 3) {
+    return { label: "Well supported by entries", className: "high", level: "high" };
+  }
+  if (item.strongestScore === 2) {
+    return { label: "Some support", className: "medium", level: "medium" };
+  }
+  return { label: "Limited support", className: "low", level: "low" };
+}
+
+function normalizeSkillName(skill) {
+  return String(skill || "").trim().toLowerCase();
+}
+
+function renderSkillProofMap() {
+  const skillProof = aggregateSkillProof(state.livingPortfolioEvidence);
+  const container = $("#lpSkillProofMap");
+
+  if (!skillProof.length) {
+    container.innerHTML = `<div class="empty-state">Skills and tools will appear here after entries are added.</div>`;
+    return;
+  }
+
+  container.innerHTML = skillProof
+    .map((item) => `
+      <article class="skill-proof-card">
+        <div class="card-head">
+          <h3>${escapeHtml(item.skill)}</h3>
+          <span class="skill-support ${item.support.className}">${item.support.label}</span>
+        </div>
+        <p><strong>${item.count}</strong> entr${item.count === 1 ? "y" : "ies"} mention this skill or tool.</p>
+        <p><span class="muted">Example entry:</span> ${escapeHtml(item.strongestEvidence?.title || "Untitled entry")}</p>
+      </article>
+    `)
+    .join("");
+}
+
+function renderClaimsNeedingProof() {
+  const claims = getClaimsNeedingProof();
+  $("#lpClaimsNeedingProof").innerHTML = claims.length
+    ? claims.map((claim) => `<div>${escapeHtml(claim)}</div>`).join("")
+    : `<div>Every entry is usable. Optional proof links can still make it easier for employers to review your work.</div>`;
+}
+
+function getClaimsNeedingProof() {
+  const claims = [];
+
+  state.livingPortfolioEvidence.forEach((item) => {
+    const entry = normalizeLivingEvidenceItem(item);
+    const title = entry.title || "this entry";
+
+    if (!entry.proof) {
+      claims.push(`Add a GitHub, demo, report, certificate, or LinkedIn link for ${title} if available.`);
+    }
+    if (!entry.outcome) {
+      claims.push(`Add outcome or impact for ${title} if you want this to produce a stronger CV bullet.`);
+    }
+    if (!entry.tools && !entry.skills) {
+      claims.push(`Add tools or skills for ${title} so the CV can place it under the right role.`);
+    }
+    if (entry.proof && entry.outcome && (entry.tools || entry.skills)) {
+      claims.push(`This entry is usable, but optional proof links would make it easier for employers to review.`);
+    }
+  });
+
+  return [...new Set(claims)].slice(0, 8);
+}
+
+function generateCvPreview() {
+  state.livingPortfolioProfile = readLivingPortfolioProfile();
+  if (!validateLivingPortfolioProfileForCv()) return;
+
+  state.generatedCvText = buildLivingPortfolioCvText();
+  saveLivingPortfolio();
+  renderLivingPortfolio();
+  const educationWarning = !state.livingPortfolioProfile.university || !state.livingPortfolioProfile.degree ? " CV generated, but add university and degree to strengthen the education section." : " CV generated from your entries.";
+  showSaveMessage("lpCvMessage", educationWarning);
+}
+
+function validateLivingPortfolioProfileForCv() {
+  if (!state.livingPortfolioProfile.fullName) {
+    showSaveMessage("lpCvMessage", "Please add your full name before generating a CV.");
+    return false;
+  }
+  if (!state.livingPortfolioProfile.email) {
+    showSaveMessage("lpCvMessage", "Please add your email before generating a CV.");
+    return false;
+  }
+  return true;
+}
+
+function buildLivingPortfolioCvText() {
+  const profile = state.livingPortfolioProfile;
+  const entries = getRoleSortedEvidence(state.livingPortfolioEvidence.map(normalizeLivingEvidenceItem), profile.targetRole);
+  const skillProof = aggregateSkillProof(entries);
+  const topSkills = getRoleSortedSkills(skillProof, profile.targetRole).slice(0, 12).map((item) => item.skill);
+  const sections = [];
+
+  sections.push((profile.fullName || "Student Name").toUpperCase());
+  sections.push(profile.targetRole || "Target role not added");
+  sections.push([profile.email, profile.phone, profile.location].filter(Boolean).join(" | "));
+  sections.push([profile.linkedinUrl, profile.githubUrl, profile.portfolioUrl].filter(Boolean).join(" | "));
+  if (profile.summary) {
+    sections.push("");
+    sections.push("PROFILE");
+    sections.push(profile.summary);
+  }
+  sections.push("");
+  sections.push("EDUCATION");
+  sections.push(`${profile.university || "University not added"}${profile.degree ? ` - ${profile.degree}` : " - Degree not added"}${profile.year ? `, ${profile.year}` : ""}`);
+  sections.push("");
+  sections.push("TARGET ROLE SUMMARY");
+  sections.push(buildCvSummary(profile, topSkills, entries));
+
+  if (topSkills.length) {
+    sections.push("");
+    sections.push("TECHNICAL SKILLS / SKILLS");
+    sections.push(topSkills.join(", "));
+  }
+
+  if (!entries.length) {
+    sections.push("");
+    sections.push("NEXT STEP");
+    sections.push("Add projects, coursework, research, internships, or certificates to make this CV stronger.");
+  }
+
+  getCvEntrySections(entries).forEach((group) => {
+    if (!group.items.length) return;
+    sections.push("");
+    sections.push(group.heading);
+    group.items.forEach((item) => {
+      sections.push(formatCvEvidenceHeading(item));
+      sections.push(`- ${buildCvBullet(item, profile.targetRole)}`);
+      if (item.proof) {
+        sections.push(`  Proof: ${item.proof}`);
+      }
+    });
+  });
+
+  sections.push("");
+  sections.push("PROOF LINKS NOTE");
+  sections.push("Proof links and notes are student-provided. This prototype does not verify them; employers or reviewers can inspect the links manually.");
+
+  return sections.filter((line, index, arr) => line !== "" || arr[index - 1] !== "").join("\n");
+}
+
+function buildCvSummary(profile, topSkills, entries) {
+  const role = profile.targetRole || "graduate role";
+  const degree = profile.degree || "student";
+  if (!entries.length) {
+    return `${degree} student targeting ${role}. Add projects, coursework, research, internships, or certificates to make this CV stronger.`;
+  }
+  const skills = topSkills.length ? topSkills.slice(0, 5).join(", ") : "documented project work";
+  const entryTitles = entries.slice(0, 2).map((item) => item.title).filter(Boolean).join(" and ");
+  return `${degree} student targeting ${role} with entries in ${skills}. Living Portfolio records include ${entryTitles || "documented work"} with student-provided responsibilities, tools, outcomes, and optional proof links.`;
+}
+
+function formatCvEvidenceHeading(item) {
+  const period = [item.start, item.end].filter(Boolean).join(" - ");
+  const org = item.organisation ? ` - ${item.organisation}` : "";
+  const date = period ? ` (${period})` : "";
+  const role = item.role ? ` | ${item.role}` : "";
+  return `${item.title || "Untitled entry"}${org}${role}${date}`;
+}
+
+function getCvEntrySections(entries) {
+  const sectionMap = [
+    {
+      heading: "PROJECTS",
+      types: ["Academic project", "Personal project", "Coursework", "Startup / founder project", "Hackathon", "Open-source contribution"]
+    },
+    {
+      heading: "RESEARCH EXPERIENCE",
+      types: ["Research assistant / professor project", "Research internship", "Publication / presentation"]
+    },
+    {
+      heading: "INTERNSHIP / WORK EXPERIENCE",
+      types: ["Industrial internship", "Full-time work", "Part-time work", "Freelance / client work"]
+    },
+    {
+      heading: "LEADERSHIP & ACTIVITIES",
+      types: ["Club / society leadership", "Volunteering", "Teaching assistant / tutoring"]
+    },
+    {
+      heading: "CERTIFICATES & AWARDS",
+      types: ["Certificate", "Award", "Competition"]
+    },
+    {
+      heading: "ADDITIONAL EXPERIENCE",
+      types: ["Other"]
+    }
+  ];
+
+  return sectionMap.map((section) => ({
+    heading: section.heading,
+    items: entries.filter((item) => section.types.includes(item.type))
+  }));
+}
+
+function getRoleSortedEvidence(evidenceItems, targetRole) {
+  return [...evidenceItems].sort((a, b) => scoreEvidenceForRole(b, targetRole) - scoreEvidenceForRole(a, targetRole));
+}
+
+function getRoleSortedSkills(skillProof, targetRole) {
+  const priority = getRoleSpecificPriority(targetRole).map(normalizeSkillName);
+  return [...skillProof].sort((a, b) => {
+    const aPriority = priority.findIndex((term) => normalizeSkillName(a.skill).includes(term));
+    const bPriority = priority.findIndex((term) => normalizeSkillName(b.skill).includes(term));
+    const aRank = aPriority === -1 ? 99 : aPriority;
+    const bRank = bPriority === -1 ? 99 : bPriority;
+    const supportRank = { high: 3, medium: 2, low: 1 };
+    return aRank - bRank || supportRank[b.support.level] - supportRank[a.support.level] || b.count - a.count;
+  });
+}
+
+function scoreEvidenceForRole(evidence, targetRole) {
+  const text = normalizeText([evidence.type, evidence.title, evidence.role, evidence.description, evidence.responsibilities, evidence.decisions, evidence.tools, evidence.skills, evidence.outcome].join(" "));
+  const priority = getRoleSpecificPriority(targetRole);
+  const keywordScore = priority.reduce((score, keyword) => score + (text.includes(normalizeText(keyword)) ? 1 : 0), 0);
+  return keywordScore * 3 + calculateEntryCompleteness(evidence).score;
+}
+
+function getRoleSpecificPriority(targetRole) {
+  const priorities = {
+    "Software Engineering Intern": ["programming", "javascript", "python", "c", "java", "api", "git", "testing", "system", "technical", "shipped", "project"],
+    "Data Analyst Intern": ["sql", "python", "dashboard", "data", "analysis", "cleaning", "insight", "business impact", "visualization"],
+    "AI Product Intern": ["ai prompting", "prompting", "product", "user problem", "prototype", "experiment", "workflow", "validation"],
+    "Business Analyst Intern": ["stakeholder", "communication", "process", "mapping", "research", "recommendation", "insight", "business impact"],
+    "General Graduate CV": ["communication", "project", "leadership", "certificate", "research", "problem solving", "teamwork"]
+  };
+  return priorities[targetRole] || priorities["General Graduate CV"];
+}
+
+function buildCvBullet(evidence, targetRole) {
+  const title = evidence.title || "entry";
+  const toolsOrSkills = [evidence.tools, evidence.skills].filter(Boolean).join(", ");
+  const responsibility = evidence.responsibilities || evidence.description || "";
+  const decision = evidence.decisions ? ` Decisions included ${evidence.decisions}.` : "";
+  const evidenceText = normalizeText([evidence.type, evidence.title, evidence.description, evidence.responsibilities, evidence.decisions, evidence.tools, evidence.skills, evidence.outcome].join(" "));
+  const hasRoleSignal = getRoleSpecificPriority(targetRole).some((keyword) => evidenceText.includes(normalizeText(keyword)));
+  const verb = getCvActionVerb(evidence, targetRole, hasRoleSignal);
+
+  if (evidence.outcome) {
+    return cleanCvSentence(`${verb} ${title}${toolsOrSkills ? ` using ${toolsOrSkills}` : ""}${responsibility ? `, with responsibilities including ${responsibility}` : ""}, resulting in ${evidence.outcome}.${decision}`);
+  }
+
+  return cleanCvSentence(`Completed ${title}${toolsOrSkills ? ` involving ${toolsOrSkills}` : ""}${responsibility ? `, with responsibilities including ${responsibility}` : ""}.${decision}`);
+}
+
+function getCvActionVerb(evidence, targetRole, hasRoleSignal) {
+  const type = evidence.type || "";
+  if (type.includes("Certificate") || type.includes("Award")) return "Completed";
+  if (type.includes("Leadership") || type.includes("Volunteering") || type.includes("Teaching")) return "Led";
+  if (targetRole === "Data Analyst Intern" && hasRoleSignal) return "Analysed";
+  if (targetRole === "Business Analyst Intern" && hasRoleSignal) return "Mapped";
+  if (targetRole === "AI Product Intern" && hasRoleSignal) return "Designed";
+  if (targetRole === "Software Engineering Intern" && hasRoleSignal) return "Built";
+  if (type.includes("Research")) return "Researched";
+  if (type.includes("Hackathon") || type.includes("project") || type.includes("Coursework")) return "Built";
+  return "Completed";
+}
+
+function cleanCvSentence(value) {
+  return value.replace(/\s+/g, " ").replace(/\s+\./g, ".").replace(/\.\s+\./g, ".").trim();
+}
+
+function renderCvPreview() {
+  const preview = $("#lpCvPreview");
+  if (!state.generatedCvText) {
+    preview.innerHTML = `<p class="empty-state">Add entries or load demo entries, then generate a CV preview.</p>`;
+    return;
+  }
+  preview.innerHTML = `<pre class="cv-text">${escapeHtml(state.generatedCvText)}</pre>`;
+}
+
+async function copyCvText() {
+  if (!ensureGeneratedCvText()) return;
+  try {
+    await navigator.clipboard.writeText(state.generatedCvText);
+    showSaveMessage("lpCvMessage", "CV text copied.");
+  } catch {
+    const textarea = document.createElement("textarea");
+    textarea.value = state.generatedCvText;
+    document.body.appendChild(textarea);
+    textarea.select();
+    document.execCommand("copy");
+    textarea.remove();
+    showSaveMessage("lpCvMessage", "CV text copied.");
+  }
+}
+
+function printCv() {
+  if (!ensureGeneratedCvText()) return;
+  renderLivingPortfolio();
+  window.print();
+}
+
+function downloadCvAsDoc() {
+  if (!ensureGeneratedCvText()) return;
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>Living Portfolio CV</title></head><body><pre style="font-family:Arial,sans-serif;white-space:pre-wrap;line-height:1.45;">${escapeHtml(state.generatedCvText)}</pre></body></html>`;
+  downloadBlob("living-portfolio-cv.doc", "application/msword", html);
+  showSaveMessage("lpCvMessage", "Word-compatible .doc downloaded.");
+}
+
+function downloadCvAsTxt() {
+  if (!ensureGeneratedCvText()) return;
+  downloadBlob("living-portfolio-cv.txt", "text/plain;charset=utf-8", state.generatedCvText);
+  showSaveMessage("lpCvMessage", ".txt CV downloaded.");
+}
+
+function ensureGeneratedCvText() {
+  if (!state.generatedCvText) {
+    state.livingPortfolioProfile = readLivingPortfolioProfile();
+    if (!validateLivingPortfolioProfileForCv()) return false;
+    state.generatedCvText = buildLivingPortfolioCvText();
+    saveLivingPortfolio();
+    renderLivingPortfolio();
+  }
+  return true;
+}
+
+function downloadBlob(filename, type, content) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
 function hydrateForms() {
   hydrateStudentForm();
   hydrateEmployerForm();
+  hydrateLivingPortfolioForm();
 }
 
 function hydrateStudentForm() {
@@ -1728,8 +2632,28 @@ function renderCareerPathNavigator(profile) {
 
 function renderStudentPortal() {
   updateSkillCounts();
-  const profile = state.studentProfile;
-  renderCareerPathNavigator(profile);
+  const selected = state.selectedModules.student;
+
+  if (selected === "career-path-navigator") {
+    renderCareerPathNavigator(state.studentProfile);
+  }
+
+  if (selected === "living-portfolio") {
+    renderLivingPortfolio();
+  }
+
+  updateStudentModulePanels();
+}
+
+function updateStudentModulePanels() {
+  const selected = state.selectedModules.student;
+  const profilePanel = $("#careerNavigatorProfilePanel");
+  const navigatorPanel = $("#careerPathNavigator");
+  const livingPanel = $("#livingPortfolioPanel");
+
+  if (profilePanel) profilePanel.classList.toggle("is-hidden", selected !== "career-path-navigator");
+  if (navigatorPanel) navigatorPanel.classList.toggle("is-hidden", selected !== "career-path-navigator");
+  if (livingPanel) livingPanel.classList.toggle("is-hidden", selected !== "living-portfolio");
 }
 
 function renderModuleSuites() {
@@ -1744,6 +2668,7 @@ function renderModuleSuite(audience, gridId, detailId) {
   const selected = modules.find((module) => module.id === selectedId) || modules[0];
   const grid = $(`#${gridId}`);
   const detail = $(`#${detailId}`);
+  const moduleRoleLabel = audience === "student" && selected.id === "living-portfolio" ? "Prototype logic" : "AI role";
 
   grid.innerHTML = modules
     .map((module) => `
@@ -1767,13 +2692,37 @@ function renderModuleSuite(audience, gridId, detailId) {
         </div>
       `).join("")}
     </div>
-    <p><strong>AI role:</strong> ${selected.ai}</p>
+    <p><strong>${moduleRoleLabel}:</strong> ${selected.ai}</p>
+    ${audience === "student" && selected.id === "living-portfolio" ? `<button class="primary-action" id="openLivingPortfolioModule" type="button">Open Living Portfolio Workspace</button>` : ""}
   `;
+
+  const livingPortfolioButton = detail.querySelector("#openLivingPortfolioModule");
+  if (livingPortfolioButton) {
+    livingPortfolioButton.addEventListener("click", () => {
+      state.selectedModules.student = "living-portfolio";
+      renderModuleSuite("student", "studentModuleGrid", "studentModuleDetail");
+      renderStudentPortal();
+      $("#livingPortfolioPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
 
   grid.querySelectorAll("[data-module-id]").forEach((button) => {
     button.addEventListener("click", () => {
       state.selectedModules[button.dataset.moduleAudience] = button.dataset.moduleId;
       renderModuleSuite(audience, gridId, detailId);
+      if (button.dataset.moduleAudience === "student") {
+        renderStudentPortal();
+        if (button.dataset.moduleId === "living-portfolio") {
+          window.setTimeout(() => {
+            $("#livingPortfolioPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 0);
+        }
+        if (button.dataset.moduleId === "career-path-navigator") {
+          window.setTimeout(() => {
+            $("#careerNavigatorProfilePanel").scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 0);
+        }
+      }
     });
   });
 }
@@ -2012,6 +2961,15 @@ function renderAbout() {
       </article>
     `)
     .join("");
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
 }
 
 function renderTags(items, label) {

@@ -923,6 +923,209 @@ textarea {
   line-height: 1.65;
 }
 
+.living-portfolio-panel {
+  margin-bottom: 16px;
+  border-color: rgba(14, 118, 110, 0.32);
+}
+
+.living-section {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.living-section:first-of-type {
+  margin-top: 0;
+}
+
+.living-profile-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.required-mark {
+  color: #9b2f2f;
+  font-weight: 950;
+}
+
+.prototype-disclaimer {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border: 1px solid rgba(37, 99, 168, 0.2);
+  border-radius: 10px;
+  background: #edf5ff;
+  color: #31506f;
+  line-height: 1.5;
+}
+
+.evidence-form textarea {
+  min-height: 96px;
+}
+
+.danger-action {
+  border-color: rgba(181, 55, 55, 0.3);
+  color: #9b2f2f;
+}
+
+.evidence-timeline {
+  display: grid;
+  gap: 14px;
+}
+
+.evidence-card {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-left: 5px solid rgba(14, 118, 110, 0.5);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.evidence-card h3,
+.skill-proof-card h3,
+.claims-proof-panel h3 {
+  margin: 8px 0 0;
+}
+
+.evidence-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.evidence-card-actions .secondary-action {
+  min-height: 34px;
+}
+
+.evidence-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.evidence-details div {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+
+.evidence-details dt {
+  margin-bottom: 5px;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 950;
+  text-transform: uppercase;
+}
+
+.evidence-details dd {
+  margin: 0;
+  color: var(--ink);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.entry-completeness,
+.skill-support {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 950;
+}
+
+.entry-completeness.is-complete,
+.skill-support.high {
+  background: #e1f4f1;
+  color: var(--accent-dark);
+}
+
+.entry-completeness.is-partial,
+.skill-support.medium {
+  background: #fff5e8;
+  color: var(--orange);
+}
+
+.entry-completeness.is-missing,
+.skill-support.low {
+  background: #fbe8e8;
+  color: #9b2f2f;
+}
+
+.skill-proof-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.skill-proof-card {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.skill-proof-card p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.claims-proof-panel {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+
+.claims-list {
+  display: grid;
+  gap: 8px;
+}
+
+.claims-list div,
+.empty-state {
+  padding: 12px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.cv-preview {
+  min-height: 260px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.cv-text {
+  margin: 0;
+  color: var(--ink);
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cv-actions {
+  align-items: center;
+}
+
 @media (max-width: 1180px) {
   .app-shell {
     grid-template-columns: 1fr;
@@ -949,7 +1152,9 @@ textarea {
   .explain-grid,
   .navigator-brief,
   .navigator-note-grid,
-  .module-suite-layout {
+  .module-suite-layout,
+  .living-profile-grid,
+  .skill-proof-grid {
     grid-template-columns: 1fr;
   }
 
@@ -1031,7 +1236,8 @@ textarea {
   .navigator-note-grid,
   .module-picker,
   .module-flow,
-  .data-strategy-grid {
+  .data-strategy-grid,
+  .evidence-details {
     grid-template-columns: 1fr;
   }
 
@@ -1043,5 +1249,69 @@ textarea {
 
   .entry-card {
     min-height: 0;
+  }
+
+  .evidence-card-actions {
+    justify-content: stretch;
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  .sidebar,
+  .landing-hero,
+  .page-header,
+  .module-suite,
+  .student-profile-panel,
+  .career-navigator,
+  .living-portfolio-panel > .section-title,
+  .living-portfolio-panel > .living-section:not(.cv-workspace),
+  .cv-workspace > .section-title,
+  .cv-actions,
+  #lpCvMessage,
+  #lpSaveMessage {
+    display: none !important;
+  }
+
+  .app-shell,
+  .main,
+  .view,
+  #view-student,
+  .living-portfolio-panel,
+  .cv-workspace {
+    display: block !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .view:not(#view-student) {
+    display: none !important;
+  }
+
+  .living-portfolio-panel,
+  .cv-workspace,
+  .cv-preview {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+
+  .cv-preview {
+    min-height: 0;
+    padding: 0;
+  }
+
+  .cv-text {
+    color: #000;
+    font-size: 11pt;
+    line-height: 1.45;
+    white-space: pre-wrap;
   }
 }

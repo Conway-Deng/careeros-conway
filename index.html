@@ -123,7 +123,270 @@
             </div>
           </section>
 
-          <section class="panel student-profile-panel">
+          <section class="panel living-portfolio-panel is-hidden" id="livingPortfolioPanel">
+            <div class="section-title">
+              <div>
+                <p class="eyebrow">Student 02 interactive module</p>
+                <h2>Living Portfolio</h2>
+                <p class="panel-note">Use this like a memory bank for your CV. Add any real work you have done. The system will organise it into a CV, but employers still review the proof links themselves.</p>
+              </div>
+              <span class="demo-badge" id="livingPortfolioStatus">Saved locally</span>
+            </div>
+            <p class="prototype-disclaimer">This prototype does not verify whether proof links are authentic. It organises student-provided evidence and lets employers or reviewers inspect the links themselves.</p>
+
+            <section class="living-section">
+              <div class="section-title">
+                <h3>Profile for CV</h3>
+                <span><span class="required-mark">*</span> Required fields. Everything else is optional.</span>
+              </div>
+              <div class="form-grid living-profile-grid">
+                <label>
+                  Full name <span class="required-mark">*</span>
+                  <input id="lpFullName" type="text" placeholder="Example: Alya Tan">
+                </label>
+                <label>
+                  Email <span class="required-mark">*</span>
+                  <input id="lpEmail" type="email" placeholder="alya@example.com">
+                </label>
+                <label>
+                  Phone
+                  <input id="lpPhone" type="tel" placeholder="+60 12 345 6789">
+                </label>
+                <label>
+                  LinkedIn URL
+                  <input id="lpLinkedinUrl" type="url" placeholder="https://linkedin.com/in/example">
+                </label>
+                <label>
+                  GitHub URL
+                  <input id="lpGithubUrl" type="url" placeholder="https://github.com/example">
+                </label>
+                <label>
+                  Portfolio / personal website
+                  <input id="lpPortfolioUrl" type="url" placeholder="https://example.dev">
+                </label>
+                <label>
+                  University / school <span class="required-mark">*</span>
+                  <input id="lpUniversity" type="text" placeholder="University of Nottingham Malaysia">
+                </label>
+                <label>
+                  Degree / major <span class="required-mark">*</span>
+                  <input id="lpDegree" type="text" placeholder="Computer Science">
+                </label>
+                <label>
+                  Year of study
+                  <select id="lpYear">
+                    <option value="">Not specified</option>
+                    <option>Year 1</option>
+                    <option>Year 2</option>
+                    <option>Year 3</option>
+                    <option>Final year</option>
+                  </select>
+                </label>
+                <label>
+                  Location
+                  <input id="lpLocation" type="text" placeholder="Kuala Lumpur, Malaysia">
+                </label>
+                <label>
+                  Target CV role <span class="required-mark">*</span>
+                  <select id="lpTargetRole">
+                    <option>Software Engineering Intern</option>
+                    <option>Data Analyst Intern</option>
+                    <option>AI Product Intern</option>
+                    <option>Business Analyst Intern</option>
+                    <option>General Graduate CV</option>
+                  </select>
+                </label>
+                <label class="wide-field">
+                  Short personal summary
+                  <textarea id="lpSummary" placeholder="Optional: one or two sentences about your interests, strengths, and target role."></textarea>
+                </label>
+              </div>
+            </section>
+
+            <section class="living-section">
+              <div class="section-title">
+                <h3>Add Experience / Project Entry</h3>
+                <span><span class="required-mark">*</span> Required fields. Proof links are optional.</span>
+              </div>
+              <form class="evidence-form" id="livingEvidenceForm">
+                <input id="lpEvidenceId" type="hidden">
+                <div class="form-grid">
+                  <label>
+                    Entry type <span class="required-mark">*</span>
+                    <select id="lpEvidenceType">
+                      <option>Academic project</option>
+                      <option>Personal project</option>
+                      <option>Coursework</option>
+                      <option>Research assistant / professor project</option>
+                      <option>Research internship</option>
+                      <option>Industrial internship</option>
+                      <option>Full-time work</option>
+                      <option>Part-time work</option>
+                      <option>Freelance / client work</option>
+                      <option>Startup / founder project</option>
+                      <option>Hackathon</option>
+                      <option>Competition</option>
+                      <option>Certificate</option>
+                      <option>Award</option>
+                      <option>Club / society leadership</option>
+                      <option>Volunteering</option>
+                      <option>Open-source contribution</option>
+                      <option>Teaching assistant / tutoring</option>
+                      <option>Publication / presentation</option>
+                      <option>Other</option>
+                    </select>
+                  </label>
+                  <label>
+                    Title <span class="required-mark">*</span>
+                    <input id="lpTitle" type="text" placeholder="Student Finance Dashboard">
+                  </label>
+                  <label>
+                    Organisation / course / company
+                    <input id="lpOrganisation" type="text" placeholder="Course, club, company, or project source">
+                  </label>
+                  <label>
+                    Industry / field
+                    <select id="lpIndustry">
+                      <option value="">Not specified</option>
+                      <option>Software Engineering</option>
+                      <option>Data / AI</option>
+                      <option>Cybersecurity</option>
+                      <option>Cloud / DevOps</option>
+                      <option>Product / SaaS</option>
+                      <option>FinTech / Banking</option>
+                      <option>Accounting / Audit</option>
+                      <option>Consulting</option>
+                      <option>Business / Operations</option>
+                      <option>Marketing / Growth</option>
+                      <option>Design / UX</option>
+                      <option>HR / People</option>
+                      <option>Education</option>
+                      <option>Healthcare / HealthTech</option>
+                      <option>Legal / Compliance</option>
+                      <option>Engineering / Manufacturing</option>
+                      <option>Research / Academia</option>
+                      <option>Public sector / NGO</option>
+                      <option>Media / Creative</option>
+                      <option>Other</option>
+                    </select>
+                  </label>
+                  <label>
+                    Start date / period
+                    <input id="lpStart" type="text" placeholder="Jan 2026">
+                  </label>
+                  <label>
+                    End date / period
+                    <input id="lpEnd" type="text" placeholder="Mar 2026 or Present">
+                  </label>
+                  <label>
+                    Role / position
+                    <input id="lpRole" type="text" placeholder="Frontend/product builder">
+                  </label>
+                  <label>
+                    Employment / activity type
+                    <select id="lpActivityType">
+                      <option>Not applicable</option>
+                      <option>Internship</option>
+                      <option>Research internship</option>
+                      <option>Full-time</option>
+                      <option>Part-time</option>
+                      <option>Freelance</option>
+                      <option>Contract</option>
+                      <option>Volunteer</option>
+                      <option>Academic</option>
+                      <option>Club / society</option>
+                      <option>Self-initiated project</option>
+                    </select>
+                  </label>
+                  <label class="wide-field">
+                    What did you do? <span class="required-mark">*</span>
+                    <textarea id="lpDescription" placeholder="Describe the real work you completed."></textarea>
+                  </label>
+                  <label class="wide-field">
+                    Actual responsibilities
+                    <textarea id="lpResponsibilities" placeholder="What were you responsible for?"></textarea>
+                  </label>
+                  <label class="wide-field">
+                    Key decisions you made
+                    <textarea id="lpDecisions" placeholder="Which design, technical, product, or team decisions did you make?"></textarea>
+                  </label>
+                  <label>
+                    Tools / technologies used
+                    <input id="lpTools" type="text" placeholder="React, JavaScript, Git">
+                  </label>
+                  <label>
+                    Skills demonstrated
+                    <input id="lpSkills" type="text" placeholder="Frontend development, product thinking">
+                  </label>
+                  <label class="wide-field">
+                    Outcome / impact
+                    <textarea id="lpOutcome" placeholder="What changed, shipped, improved, or was learned?"></textarea>
+                  </label>
+                  <label class="wide-field">
+                    Proof link or proof note
+                    <input id="lpProof" type="text" placeholder="GitHub link, submission note, certificate ID, demo URL, or reviewer note">
+                  </label>
+                </div>
+              </form>
+
+              <div class="form-actions living-actions">
+                <button class="primary-action" id="lpAddEvidence" type="button">Add Entry</button>
+                <button class="secondary-action" id="lpCancelEdit" type="button">Cancel Edit</button>
+                <button class="secondary-action" id="lpAddAnotherEntry" type="button">Add another entry</button>
+                <button class="secondary-action" id="lpLoadDemo" type="button">Load Demo Entries</button>
+                <button class="secondary-action danger-action" id="lpClearPortfolio" type="button">Clear All Entries</button>
+              </div>
+              <p class="save-message" id="lpSaveMessage" role="status"></p>
+            </section>
+
+            <section class="living-section">
+              <div class="section-title">
+                <div>
+                  <h3>Experience &amp; Project Records</h3>
+                  <p class="panel-note">Add every project, coursework, research activity, internship, job, certificate, or leadership experience you want the CV builder to remember.</p>
+                </div>
+                <span id="lpEvidenceCount">0 entries added to your Living Portfolio</span>
+              </div>
+              <div class="evidence-timeline" id="lpEvidenceTimeline"></div>
+            </section>
+
+            <section class="living-section">
+              <div class="section-title">
+                <div>
+                  <h3>Skills Collected from Your Entries</h3>
+                  <p class="panel-note">Skills are collected from the experience entries you add. This is not external verification; it simply helps organise your CV.</p>
+                </div>
+              </div>
+              <div class="skill-proof-grid" id="lpSkillProofMap"></div>
+              <div class="claims-proof-panel">
+                <h3>Optional Proof Links Checklist</h3>
+                <p class="panel-note">Add GitHub, LinkedIn, portfolio, certificate, report, or demo links when available. Employers can review these links themselves.</p>
+                <div class="claims-list" id="lpClaimsNeedingProof"></div>
+              </div>
+            </section>
+
+            <section class="living-section cv-workspace">
+              <div class="section-title">
+                <div>
+                  <h3>CV Preview</h3>
+                  <p class="panel-note">Generated from the profile and evidence above. Unsupported achievements are not invented.</p>
+                </div>
+                <button class="primary-action" id="lpGenerateCv" type="button">Generate CV from My Entries</button>
+              </div>
+              <article class="cv-preview" id="lpCvPreview">
+                <p class="empty-state">Add evidence or load demo evidence, then generate a CV preview.</p>
+              </article>
+              <div class="form-actions cv-actions">
+                <button class="secondary-action" id="lpCopyCv" type="button">Copy CV Text</button>
+                <button class="secondary-action" id="lpPrintCv" type="button">Print / Save as PDF</button>
+                <button class="secondary-action" id="lpDownloadDoc" type="button">Download Word-compatible .doc</button>
+                <button class="secondary-action" id="lpDownloadTxt" type="button">Download .txt</button>
+              </div>
+              <p class="save-message" id="lpCvMessage" role="status"></p>
+            </section>
+          </section>
+
+          <section class="panel student-profile-panel" id="careerNavigatorProfilePanel">
             <div class="panel-heading">
               <div class="heading-line">
                 <div>
@@ -490,6 +753,7 @@
                 <div><strong>Primary MVP focus</strong><span>Smart Talent Matching, Adaptive Readiness Profile, and Live Internship Marketplace. The remaining module cards are shown as the broader Career OS reference library, not as full Stage 1 deliverables.</span></div>
                 <div><strong>15 challenge modules</strong><span>Five student modules, five employer modules, and five university modules are visible in the prototype.</span></div>
                 <div><strong>Clickable MVP flows</strong><span>Profile editing, role briefing, matching, readiness scoring, and module previews run with mock data.</span></div>
+                <div><strong>Student 02 update</strong><span>Student 02 &middot; Living Portfolio has been upgraded into an interactive evidence-to-CV workflow. The other module cards remain as Career OS reference modules.</span></div>
               </div>
             </section>
 
