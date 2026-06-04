@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>CareerOS Compass</title>
+    <title>CareerOS Compass - Stage 1 clickable prototype for Talentbank Tech Hackathon 2026</title>
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
@@ -57,8 +57,8 @@
             <article class="entry-card">
               <div class="entry-icon">S</div>
               <p class="eyebrow">Student Portal</p>
-              <h2>Build a profile and navigate career options.</h2>
-              <p>Five student modules cover paths, portfolio evidence, AI coaching, fair pay, and life-aware planning.</p>
+              <h2>Build a profile and explore career directions.</h2>
+              <p>Career Path Navigator uses education, skills, credentials, interests, and experience signals to suggest realistic job families and next moves.</p>
               <button class="primary-action" data-view-jump="student">Open Student Portal</button>
             </article>
 
@@ -86,7 +86,7 @@
             </div>
             <div>
               <span class="metric-value" id="landingRoles">0</span>
-              <span class="metric-label">internship roles</span>
+              <span class="metric-label">demo role signals</span>
             </div>
             <div>
               <span class="metric-value" id="landingCohort">0</span>
@@ -104,7 +104,7 @@
             <div>
               <p class="eyebrow">Current user: Student</p>
               <h1>Student Portal</h1>
-              <p>Understand readiness, compare internship matches, and close evidence gaps.</p>
+              <p>Build a profile and explore realistic career directions without relying on guesswork.</p>
             </div>
             <button class="secondary-action" data-view-jump="landing">Back to Landing</button>
           </header>
@@ -123,124 +123,164 @@
             </div>
           </section>
 
-          <div class="workspace-grid student-grid">
-            <section class="panel">
-              <div class="panel-heading">
-                <p class="eyebrow">Create Profile</p>
-                <h2>Student profile</h2>
-              </div>
-
-              <div class="form-grid">
-                <label>
-                  Student name
-                  <input id="studentName" type="text">
-                </label>
-                <label>
-                  Degree
-                  <input id="studentDegree" type="text">
-                </label>
-                <label>
-                  Year of study
-                  <select id="studentYear">
-                    <option>Year 1</option>
-                    <option>Year 2</option>
-                    <option>Year 3</option>
-                    <option>Final year</option>
-                  </select>
-                </label>
-                <label>
-                  Target sector
-                  <select id="studentSector">
-                    <option>Technology</option>
-                    <option>Finance</option>
-                    <option>Consulting</option>
-                    <option>Operations</option>
-                  </select>
-                </label>
-                <label>
-                  Work preference
-                  <select id="studentWorkMode">
-                    <option>Hybrid</option>
-                    <option>Remote</option>
-                    <option>On-site</option>
-                  </select>
-                </label>
-                <label>
-                  Location preference
-                  <input id="studentLocation" type="text">
-                </label>
-              </div>
-
-              <div class="field-block">
-                <div class="section-title">
-                  <h3>Skills</h3>
-                  <span id="studentSkillCount">0 selected</span>
+          <section class="panel student-profile-panel">
+            <div class="panel-heading">
+              <div class="heading-line">
+                <div>
+                  <p class="eyebrow">Student profile</p>
+                  <h2>Step 1 &middot; Build your profile</h2>
                 </div>
-                <div class="chip-grid" id="studentSkills"></div>
+                <span class="demo-badge" id="studentDemoBadge">Demo sample</span>
               </div>
+            </div>
 
-              <label class="field-block">
-                Projects / portfolio evidence
-                <textarea id="studentEvidence"></textarea>
+            <div class="form-grid">
+              <label>
+                Student name
+                <input id="studentName" type="text" placeholder="Example: Alya Tan">
               </label>
+              <label>
+                University / school
+                <input id="studentUniversity" type="text" placeholder="Example: University of Nottingham Malaysia">
+              </label>
+              <label>
+                Education level
+                <select id="studentEducationLevel" required>
+                  <option value="">Select your education level</option>
+                </select>
+              </label>
+              <label>
+                Degree / major
+                <select id="studentDegree" disabled>
+                  <option value="">Select your degree / major</option>
+                </select>
+              </label>
+              <label class="is-hidden" id="customEducationField">
+                Describe your education / major
+                <input id="customEducationMajor" type="text" placeholder="Example: interdisciplinary foundation, self-directed coding track">
+              </label>
+              <label>
+                Year of study
+                <select id="studentYear">
+                  <option>Year 1</option>
+                  <option>Year 2</option>
+                  <option>Year 3</option>
+                  <option>Final year</option>
+                </select>
+              </label>
+              <label>
+                Target industry
+                <select id="studentSector" disabled>
+                  <option value="">Select degree / major first</option>
+                </select>
+              </label>
+              <label class="is-hidden" id="customIndustryField">
+                Describe target industry
+                <input id="customTargetIndustry" type="text" placeholder="Example: climate tech, education, sports analytics">
+                <span class="helper-text">This is possible, but the navigator will treat it as a career pivot and ask for stronger bridging evidence.</span>
+              </label>
+              <label>
+                Work preference
+                <select id="studentWorkMode">
+                  <option>Hybrid</option>
+                  <option>Remote</option>
+                  <option>On-site</option>
+                </select>
+              </label>
+              <label>
+                Work experience length
+                <select id="studentExperience">
+                  <option>0-6 months</option>
+                  <option>6-12 months</option>
+                  <option>1-2 years</option>
+                  <option>2+ years</option>
+                </select>
+              </label>
+            </div>
 
-              <div class="form-actions">
-                <button class="primary-action" id="saveStudentProfile" type="button">Save Student Profile</button>
-                <button class="secondary-action" id="resetStudentProfile" type="button">Reset Demo Profile</button>
-              </div>
-              <p class="save-message" id="studentSaveMessage" role="status"></p>
-            </section>
-
-            <section class="panel readiness-panel">
-              <div class="panel-heading split">
-                <div>
-                  <p class="eyebrow">Career Readiness</p>
-                  <h2>Readiness snapshot</h2>
-                </div>
-                <div class="score-ring">
-                  <span id="readinessScore">0</span>
-                  <small>/100</small>
-                </div>
-              </div>
-
-              <div class="metric-row">
-                <div>
-                  <span>Market fit</span>
-                  <strong id="marketFit">-</strong>
-                </div>
-                <div>
-                  <span>Path confidence</span>
-                  <strong id="pathConfidence">-</strong>
-                </div>
-                <div>
-                  <span>Missing evidence</span>
-                  <strong id="missingEvidence">-</strong>
-                </div>
-              </div>
-
-              <div class="explanation-panel" id="readinessExplanation"></div>
-            </section>
-
-            <section class="panel full-span">
+            <div class="field-block">
               <div class="section-title">
-                <h2>Internship Matches</h2>
-                <span>Ranked from current profile signals.</span>
+                <h3>Skills</h3>
+                <span id="studentSkillCount">0 selected</span>
               </div>
-              <div class="card-grid" id="internshipMatches"></div>
-            </section>
+              <div class="chip-grid grouped-chip-grid" id="studentSkills"></div>
+            </div>
 
-            <section class="panel full-span">
+            <div class="field-block">
               <div class="section-title">
-                <h2>Skill Gap Plan</h2>
-                <span>Concrete next steps for the next 2-4 weeks.</span>
+                <h3>Credentials / awards</h3>
+                <span id="studentCredentialCount">0 selected</span>
               </div>
-              <div class="plan-list" id="skillGapPlan"></div>
-            </section>
+              <p class="helper-text">Select recognised certificates or awards, or choose Other.</p>
+              <div class="chip-grid grouped-chip-grid" id="studentCredentials"></div>
+              <label class="other-input is-hidden" id="otherCredentialField">
+                Other credential / award
+                <input id="otherCredentialText" type="text" placeholder="Example: hackathon finalist, dean's list, research award">
+                <span class="helper-text">Other credentials can be analysed by AI in a future build; this Stage 1 prototype only scores recognised options and simple keyword matches.</span>
+              </label>
+            </div>
 
-            <section class="panel full-span data-note">
-              <p>Prototype uses mock data and browser localStorage only. No real personal data is sent to a server.</p>
-            </section>
-          </div>
+            <div class="field-block">
+              <div class="section-title">
+                <h3>Career interests</h3>
+                <span id="studentInterestCount">0 selected</span>
+              </div>
+              <div class="chip-grid grouped-chip-grid" id="studentCareerInterests"></div>
+              <label class="other-input">
+                Other interests
+                <input id="otherCareerInterestText" type="text" placeholder="Example: software, data, AI product, fintech">
+              </label>
+            </div>
+
+            <label class="field-block">
+              Projects / portfolio evidence
+              <textarea id="studentEvidence" placeholder="Example: Built a React dashboard, wrote SQL analysis, shipped a Python prototype, or documented a case study."></textarea>
+            </label>
+
+            <div class="form-actions">
+              <button class="primary-action" id="saveStudentProfile" type="button">Save Student Profile</button>
+              <button class="secondary-action" id="resetStudentProfile" type="button">Reset Demo Profile</button>
+            </div>
+            <p class="save-message" id="studentSaveMessage" role="status"></p>
+          </section>
+
+          <section class="panel career-navigator" id="careerPathNavigator">
+            <div class="section-title">
+              <div>
+                <p class="eyebrow">Student 01 interactive module</p>
+                <h2>Step 2 &middot; Career Path Navigator</h2>
+                <p class="panel-note">How can you see your realistic next move without guessing?</p>
+              </div>
+              <button class="secondary-action" id="useNavigatorExample" type="button">Use example profile</button>
+            </div>
+
+            <div class="navigator-brief">
+              <div class="explanation-panel">
+                <p><strong>Based on this profile, these are realistic next directions.</strong></p>
+                <p>These paths are suggested because of current education, skills, credentials, experience, interests, work mode, and portfolio signals. This is a navigation tool, not a prediction tool.</p>
+              </div>
+              <div class="navigator-signal-panel">
+                <span class="muted">Profile signals used</span>
+                <div class="tag-row" id="navigatorSignalTags"></div>
+              </div>
+            </div>
+
+            <div class="card-grid career-path-grid" id="careerPathRecommendations"></div>
+
+            <div class="navigator-note-grid">
+              <p class="panel-note">This prototype does not use live job postings or real employer vacancies. It recommends career directions using synthetic data and rule-based scoring only.</p>
+              <p class="panel-note">Synthetic demo signal: Computer Science students with similar profiles commonly explore software engineering, data analytics, AI product, and technology consulting routes. This is not real university, Talentbank, employer, or alumni data.</p>
+              <p class="panel-note">Stage 1 uses synthetic data and rule-based scoring. A 28-day build could upgrade this with authorised alumni outcome data, labour market data, and LLM-assisted explanations.</p>
+              <p class="panel-note">Future AI/API layer: Gemini or another LLM could analyse free-text certificates, custom industries, alumni outcomes, and labour market data after the scoring layer identifies relevant paths.</p>
+            </div>
+
+            <div class="form-actions">
+              <button class="primary-action" id="saveNavigatorProfile" type="button">Save Navigator Profile</button>
+              <button class="secondary-action" id="resetNavigatorDemo" type="button">Reset Navigator Demo</button>
+            </div>
+            <p class="save-message" id="navigatorSaveMessage" role="status"></p>
+          </section>
+
         </section>
 
         <section class="view" id="view-employer">
@@ -330,6 +370,7 @@
                 <h2>AI Candidate Shortlist</h2>
                 <span>Ranked student candidates.</span>
               </div>
+              <p class="panel-note">Stage 1 demo uses rule-based scoring to simulate AI-assisted matching. A 28-day build could upgrade this with LLM-assisted explanations and embedding-based matching.</p>
               <div class="candidate-list" id="candidateShortlist"></div>
             </section>
 
@@ -353,7 +394,7 @@
             </section>
 
             <section class="panel full-span data-note">
-              <p>Prototype uses mock data and browser localStorage only. No real personal data is sent to a server.</p>
+              <p>No login required. This prototype uses mock/synthetic data and browser localStorage only. No real personal data is sent to a server, and no Talentbank internal data is accessed.</p>
             </section>
           </div>
         </section>
@@ -433,7 +474,7 @@
             <div>
               <p class="eyebrow">Reviewer notes</p>
               <h1>About Prototype</h1>
-              <p>Secondary notes for reviewers. This page is separate from the main product flow.</p>
+              <p>Stage 1 clickable prototype for Talentbank Tech Hackathon 2026. Secondary notes for reviewers are separate from the main product flow.</p>
             </div>
             <button class="secondary-action" data-view-jump="landing">Back to Product</button>
           </header>
@@ -446,6 +487,7 @@
               </div>
               <div class="note-list">
                 <div><strong>Career OS / Career Marketplace</strong><span>Compulsory connective layer across students, employers, and universities.</span></div>
+                <div><strong>Primary MVP focus</strong><span>Smart Talent Matching, Adaptive Readiness Profile, and Live Internship Marketplace. The remaining module cards are shown as the broader Career OS reference library, not as full Stage 1 deliverables.</span></div>
                 <div><strong>15 challenge modules</strong><span>Five student modules, five employer modules, and five university modules are visible in the prototype.</span></div>
                 <div><strong>Clickable MVP flows</strong><span>Profile editing, role briefing, matching, readiness scoring, and module previews run with mock data.</span></div>
               </div>
@@ -463,7 +505,23 @@
                 <span>MatchResult</span>
                 <span>UniversityCohort</span>
               </div>
-              <p class="panel-note">This Stage 1 demo does not require a real database or external API. The 28-day build could upgrade browser localStorage to Supabase or another hosted database.</p>
+              <p class="panel-note">No login required. This prototype uses mock/synthetic data and browser localStorage only. No real personal data is sent to a server, and no Talentbank internal data is accessed.</p>
+            </section>
+
+            <section class="panel full-span">
+              <div class="panel-heading">
+                <p class="eyebrow">Reviewer Walkthrough</p>
+                <h2>Suggested demo flow</h2>
+              </div>
+              <p class="panel-note">Suggested demo flow: open Student Portal, edit/save the student profile, review readiness and internship matches, open Employer Portal, edit/save the internship brief, inspect the candidate shortlist and match explanation, then open University Dashboard to view cohort readiness and skill gap trends.</p>
+            </section>
+
+            <section class="panel full-span">
+              <div class="panel-heading">
+                <p class="eyebrow">AI Tooling Disclosure</p>
+                <h2>Build support</h2>
+              </div>
+              <p class="panel-note">AI tools were used to support ideation, copywriting, UI structure, and code generation. All demo data is synthetic and should be replaced by authorised data sources in production.</p>
             </section>
 
             <section class="panel full-span">
@@ -477,7 +535,7 @@
                   <ul>
                     <li>Synthetic student profiles</li>
                     <li>Synthetic employer briefs</li>
-                    <li>Synthetic internship roles</li>
+                    <li>Synthetic employer role signals</li>
                     <li>Rule-based match results</li>
                   </ul>
                 </div>
@@ -485,7 +543,7 @@
                   <h3>Production data</h3>
                   <ul>
                     <li>Student-submitted profiles</li>
-                    <li>Employer-created internship/job briefs</li>
+                    <li>Employer-created role briefs</li>
                     <li>University-verified coursework and project evidence</li>
                     <li>Authorised Talentbank or career marketplace integrations</li>
                   </ul>

@@ -300,6 +300,63 @@ button {
   margin-bottom: 16px;
 }
 
+.career-navigator {
+  margin-bottom: 16px;
+}
+
+.navigator-brief {
+  display: grid;
+  grid-template-columns: minmax(360px, 0.95fr) minmax(420px, 1.05fr);
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.navigator-signal-panel {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+
+.career-path-card {
+  align-content: start;
+}
+
+.path-section {
+  display: grid;
+  gap: 8px;
+}
+
+.path-section > span {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.compact-actions {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.navigator-note-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.navigator-note-grid .panel-note,
+.section-title .panel-note {
+  margin-top: 0;
+}
+
 .module-suite-layout {
   display: grid;
   grid-template-columns: minmax(360px, 1fr) minmax(360px, 0.9fr);
@@ -419,6 +476,13 @@ button {
   margin-bottom: 16px;
 }
 
+.heading-line {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .panel-heading h2,
 .section-title h2,
 .section-title h3 {
@@ -436,7 +500,7 @@ button {
 label {
   display: grid;
   gap: 8px;
-  color: var(--muted);
+  color: var(--ink);
   font-size: 0.88rem;
   font-weight: 800;
 }
@@ -447,6 +511,10 @@ label {
   gap: 14px;
 }
 
+.wide-field {
+  grid-column: 1 / -1;
+}
+
 input,
 select,
 textarea {
@@ -455,6 +523,24 @@ textarea {
   border-radius: 10px;
   background: #fff;
   color: var(--ink);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 0.65;
+}
+
+select:disabled {
+  background: var(--surface-soft);
+  color: rgba(99, 112, 131, 0.78);
+  cursor: not-allowed;
+}
+
+input.is-demo-value,
+select.is-demo-value,
+textarea.is-demo-value {
+  color: rgba(99, 112, 131, 0.82);
 }
 
 input,
@@ -471,6 +557,22 @@ textarea {
 
 .field-block {
   margin-top: 18px;
+}
+
+.helper-text {
+  display: block;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.other-input {
+  margin-top: 12px;
+}
+
+.is-hidden {
+  display: none !important;
 }
 
 .form-actions {
@@ -506,9 +608,27 @@ textarea {
   gap: 8px;
 }
 
+.grouped-chip-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.chip-group {
+  display: grid;
+  gap: 8px;
+}
+
+.selected-other-group {
+  padding: 12px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+
 .chip,
 .tag,
-.score-pill {
+.score-pill,
+.demo-badge {
   display: inline-flex;
   align-items: center;
   min-height: 32px;
@@ -545,6 +665,24 @@ textarea {
   background: #e1f4f1;
   color: var(--accent-dark);
   white-space: nowrap;
+}
+
+.demo-badge {
+  padding: 0 10px;
+  background: #fff5e8;
+  color: var(--orange);
+  white-space: nowrap;
+}
+
+.pivot-warning {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(199, 90, 27, 0.28);
+  border-radius: 10px;
+  background: #fff5e8;
+  color: var(--orange);
+  font-weight: 800;
+  line-height: 1.45;
 }
 
 .score-ring {
@@ -809,6 +947,8 @@ textarea {
   .university-grid,
   .about-grid,
   .explain-grid,
+  .navigator-brief,
+  .navigator-note-grid,
   .module-suite-layout {
     grid-template-columns: 1fr;
   }
@@ -837,6 +977,7 @@ textarea {
   .landing-hero,
   .page-header,
   .panel-heading.split,
+  .heading-line,
   .section-title {
     flex-direction: column;
     align-items: flex-start;
@@ -887,6 +1028,7 @@ textarea {
   .card-grid,
   .relationship-map,
   .explain-points,
+  .navigator-note-grid,
   .module-picker,
   .module-flow,
   .data-strategy-grid {

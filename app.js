@@ -1,26 +1,199 @@
+const educationLevels = [
+  { id: "secondary-or-below", label: "Secondary school or below" },
+  { id: "foundation-pre-u", label: "Foundation / Pre-university" },
+  { id: "diploma-associate", label: "Diploma / Associate degree" },
+  { id: "bachelors", label: "Bachelor's degree" },
+  { id: "masters", label: "Master's degree" },
+  { id: "doctorate-phd", label: "Doctorate / PhD" },
+  { id: "other-education", label: "Other" }
+];
+
+const degreeOptionsByEducation = {
+  "secondary-or-below": ["General secondary education", "Computer science / IT interest", "Business / commerce interest", "Science stream", "Arts / humanities stream", "Other"],
+  "foundation-pre-u": ["Computing / IT pathway", "Business / finance pathway", "Engineering pathway", "Law pathway", "Medicine / healthcare pathway", "Arts / design pathway", "Other"],
+  "diploma-associate": ["Information Technology", "Software Engineering", "Business Administration", "Accounting", "Finance", "Design / Media", "Engineering Technology", "Hospitality / Tourism", "Other"],
+  "bachelors": ["Computer Science", "Software Engineering", "Information Systems", "Data Science / Statistics", "Business Analytics", "Accounting / Finance", "Economics", "Business / Management", "Law", "Engineering", "Medicine / Healthcare", "Marketing / Communications", "Design / Media", "Psychology / Social Science", "Other"],
+  "masters": ["Computer Science", "Data Science / AI", "Information Systems", "Business Analytics", "MBA / Management", "Finance", "Accounting", "Law", "Engineering", "Public Policy", "Education", "Other"],
+  "doctorate-phd": ["Computer Science / AI", "Data Science / Statistics", "Engineering", "Business / Management", "Finance / Economics", "Law", "Medicine / Healthcare", "Social Science", "Education", "Other"],
+  "other-education": ["Other"]
+};
+
+const degreeIndustryMap = {
+  "General secondary education": ["Technology", "Business / Management", "Marketing", "Design / UX", "Operations", "Education"],
+  "Computer science / IT interest": ["Technology", "Software Engineering", "Data / AI", "Cybersecurity", "Cloud Infrastructure", "Product / SaaS"],
+  "Business / commerce interest": ["Finance / Banking", "Accounting / Audit", "Marketing", "Operations", "Consulting"],
+  "Science stream": ["Engineering", "Healthcare", "Data / AI", "Research", "Technology"],
+  "Arts / humanities stream": ["Marketing", "Media / Creative", "Design / UX", "Legal Practice", "Education", "Public Policy"],
+  "Computing / IT pathway": ["Technology", "Software Engineering", "Data / AI", "Cybersecurity", "Cloud Infrastructure", "Product / SaaS"],
+  "Business / finance pathway": ["Finance / Banking", "Accounting / Audit", "Consulting", "Operations", "Marketing"],
+  "Engineering pathway": ["Engineering", "Manufacturing", "Energy", "Operations", "Technology"],
+  "Law pathway": ["Legal Practice", "Compliance", "Corporate Legal", "Public Policy"],
+  "Medicine / healthcare pathway": ["Healthcare", "HealthTech", "Clinical Research", "Public Health"],
+  "Arts / design pathway": ["Design / UX", "Media / Creative", "Marketing", "Product / SaaS"],
+  "Information Technology": ["Technology", "Software Engineering", "Cybersecurity", "Cloud Infrastructure", "IT Consulting"],
+  "Software Engineering": ["Technology", "Software Engineering", "Cloud Infrastructure", "Cybersecurity", "Product / SaaS", "IT Consulting"],
+  "Business Administration": ["Operations", "Consulting", "Marketing", "HR", "Sales / Customer Success"],
+  "Accounting": ["Accounting / Audit", "Tax", "Finance / Banking", "Risk / Compliance"],
+  "Finance": ["Finance / Banking", "FinTech", "Risk / Compliance", "Consulting"],
+  "Design / Media": ["Design / UX", "Media / Creative", "Product / SaaS", "Marketing"],
+  "Engineering Technology": ["Engineering", "Manufacturing", "Energy", "Operations", "Technology"],
+  "Hospitality / Tourism": ["Operations", "Sales / Customer Success", "Marketing", "HR"],
+  "Computer Science": ["Technology", "Software Engineering", "Data / AI", "Cybersecurity", "Cloud Infrastructure", "FinTech", "Product / SaaS", "IT Consulting"],
+  "Information Systems": ["Technology", "Data / AI", "IT Consulting", "Product / SaaS", "Operations", "Finance / Banking"],
+  "Data Science / Statistics": ["Data / AI", "Finance / Banking", "Technology", "Consulting", "Research"],
+  "Data Science / AI": ["Data / AI", "Technology", "Research", "Product / SaaS", "Finance / Banking"],
+  "Business Analytics": ["Data / AI", "Consulting", "Finance / Banking", "Product / SaaS", "Operations"],
+  "Accounting / Finance": ["Accounting / Audit", "Finance / Banking", "Tax", "Risk / Compliance", "FinTech", "Consulting"],
+  "Economics": ["Finance / Banking", "Consulting", "Public Policy", "Research", "Data / AI"],
+  "Business / Management": ["Consulting", "Operations", "Marketing", "HR", "Product / SaaS"],
+  "MBA / Management": ["Consulting", "Operations", "Product / SaaS", "Finance / Banking", "HR"],
+  "Law": ["Legal Practice", "Compliance", "Risk / Governance", "Public Policy", "Corporate Legal"],
+  "Engineering": ["Engineering", "Manufacturing", "Energy", "Operations", "Technology"],
+  "Medicine / Healthcare": ["Healthcare", "HealthTech", "Clinical Research", "Public Health"],
+  "Marketing / Communications": ["Marketing", "Media / Creative", "Sales / Customer Success", "Product / SaaS"],
+  "Psychology / Social Science": ["HR", "Research", "Education", "Community / Social Impact", "Consulting"],
+  "Finance / Economics": ["Finance / Banking", "Risk / Compliance", "Consulting", "Public Policy", "Research"],
+  "Social Science": ["HR", "Research", "Education", "Community / Social Impact", "Consulting"],
+  "Public Policy": ["Public Policy", "Compliance", "Research", "Community / Social Impact"],
+  "Education": ["Education", "Research", "Community / Social Impact", "HR"],
+  "Other": ["Other / custom industry"]
+};
+
+function slugify(value) {
+  return String(value).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+}
+
+function getRelatedIndustriesForDegree(label) {
+  return degreeIndustryMap[label] || ["Other / custom industry"];
+}
+
+function createDegreeOption(educationLevelId, label) {
+  return {
+    id: `${educationLevelId}-${slugify(label)}`,
+    label,
+    family: educationLevels.find((level) => level.id === educationLevelId)?.label || "Other",
+    educationLevel: educationLevelId,
+    relatedIndustries: getRelatedIndustriesForDegree(label)
+  };
+}
+
+const degreeTaxonomy = Object.entries(degreeOptionsByEducation).flatMap(([educationLevelId, labels]) => labels.map((label) => createDegreeOption(educationLevelId, label)));
+
+const transferableSkills = ["Communication", "Research", "Problem solving", "Stakeholder management", "Portfolio evidence"];
+
+const skillsByIndustry = {
+  "Technology": ["C", "Java", "Python", "JavaScript", "React", "REST API", "SQL", "Git", "Testing / QA", "Cloud fundamentals", "Cybersecurity", "Portfolio evidence"],
+  "Software Engineering": ["C", "Java", "Python", "JavaScript", "React", "REST API", "SQL", "Git", "Testing / QA", "System design basics", "Portfolio evidence"],
+  "Data / AI": ["Python", "SQL", "Data visualization", "Statistics", "Machine learning basics", "AI prompting", "Dashboard design", "Research", "Portfolio evidence"],
+  "Cybersecurity": ["Cybersecurity", "Networking basics", "Linux basics", "Python", "Risk assessment", "Security operations", "Cloud fundamentals", "Communication"],
+  "Cloud Infrastructure": ["Cloud fundamentals", "Linux basics", "Networking basics", "Python", "REST API", "Monitoring basics", "Deployment basics", "Communication"],
+  "Finance / Banking": ["Financial analysis", "Excel", "SQL", "Data visualization", "Risk analysis", "Communication", "Stakeholder management"],
+  "Accounting / Audit": ["Financial reporting", "IFRS basics", "Audit basics", "Tax basics", "Excel", "Accounting software", "Communication"],
+  "Tax": ["Tax basics", "Financial reporting", "Compliance", "Excel", "Research", "Communication"],
+  "Legal Practice": ["Legal research", "Case analysis", "Contract drafting", "Legal writing", "Compliance", "Negotiation", "Research"],
+  "Compliance": ["Compliance", "Risk assessment", "Legal research", "Policy analysis", "Communication", "Stakeholder management"],
+  "Risk / Compliance": ["Compliance", "Risk assessment", "Legal research", "Policy analysis", "Communication", "Stakeholder management"],
+  "Risk / Governance": ["Compliance", "Risk assessment", "Policy analysis", "Communication", "Stakeholder management"],
+  "Corporate Legal": ["Legal research", "Contract drafting", "Compliance", "Legal writing", "Stakeholder management"],
+  "Public Policy": ["Policy analysis", "Research", "Legal writing", "Communication", "Stakeholder management"],
+  "IT Consulting": ["Research", "Communication", "Stakeholder management", "Data visualization", "Problem solving", "Presentation", "Business analysis"],
+  "Consulting": ["Research", "Communication", "Stakeholder management", "Data visualization", "Problem solving", "Presentation", "Business analysis"],
+  "Marketing": ["Content strategy", "SEO basics", "Campaign analysis", "Communication", "Data visualization", "Customer research"],
+  "Media / Creative": ["Content strategy", "Campaign analysis", "Communication", "Customer research", "Presentation"],
+  "Design / UX": ["UX research", "Wireframing", "Figma", "User testing", "Communication", "Product thinking"],
+  "Product / SaaS": ["Product thinking", "Research", "Communication", "Data visualization", "Stakeholder management", "AI prompting"],
+  "FinTech": ["SQL", "Data visualization", "Risk analysis", "Financial analysis", "Python", "Communication"],
+  "Operations": ["Process mapping", "Excel", "SQL", "Stakeholder management", "Communication", "Problem solving"],
+  "HR": ["Recruitment basics", "People analytics", "Communication", "Stakeholder management", "Research", "HR operations"],
+  "Engineering": ["Problem solving", "Research", "Data visualization", "Communication", "Project coordination"],
+  "Manufacturing": ["Process mapping", "Excel", "Problem solving", "Operations planning", "Communication"],
+  "Energy": ["Research", "Data visualization", "Risk assessment", "Project coordination", "Communication"],
+  "Healthcare": ["Research", "Communication", "Data analysis", "Ethics basics", "Stakeholder management"],
+  "HealthTech": ["Research", "Data visualization", "Product thinking", "Communication", "Python"],
+  "Clinical Research": ["Research", "Statistics", "Communication", "Data analysis", "Ethics basics"],
+  "Public Health": ["Research", "Data visualization", "Communication", "Policy analysis"],
+  "Sales / Customer Success": ["Communication", "Customer research", "Stakeholder management", "Presentation", "Problem solving"],
+  "Education": ["Communication", "Research", "Curriculum design", "Presentation", "Stakeholder management"],
+  "Community / Social Impact": ["Research", "Communication", "Stakeholder management", "Policy analysis", "Program coordination"],
+  "Other / custom industry": transferableSkills
+};
+
+const credentialsByIndustry = {
+  "Technology": ["AWS Cloud Practitioner", "Microsoft Azure Fundamentals (AZ-900)", "Google Data Analytics Certificate", "Google Cybersecurity Certificate", "CompTIA A+", "CompTIA Network+", "CompTIA Security+", "Cisco CCNA", "Oracle Java Certification", "Microsoft Power BI PL-300", "MCM/ICM Meritorious Winner or above", "Other"],
+  "Software Engineering": ["AWS Cloud Practitioner", "Microsoft Azure Fundamentals (AZ-900)", "Oracle Java Certification", "CompTIA A+", "MCM/ICM Meritorious Winner or above", "Other"],
+  "Data / AI": ["Google Data Analytics Certificate", "Microsoft Power BI PL-300", "IBM Data Science Professional Certificate", "AWS Cloud Practitioner", "MCM/ICM Meritorious Winner or above", "Kaggle competition award", "Other"],
+  "Cybersecurity": ["Google Cybersecurity Certificate", "CompTIA Security+", "CompTIA Network+", "Cisco CCNA", "AWS Cloud Practitioner", "Other"],
+  "Cloud Infrastructure": ["AWS Cloud Practitioner", "Microsoft Azure Fundamentals (AZ-900)", "CompTIA Network+", "Cisco CCNA", "Other"],
+  "Finance / Banking": ["CFA Level I or above", "FRM Part I or above", "ACCA", "CPA", "CIMA", "CMA", "Bloomberg Market Concepts", "Other"],
+  "Accounting / Audit": ["ACCA", "CPA", "ICAEW", "CIMA", "CMA", "Certified Internal Auditor (CIA)", "Other"],
+  "Tax": ["ACCA", "CPA", "Tax training certificate", "Legal / regulatory training", "Other"],
+  "Legal Practice": ["Bar qualification / bar course", "SQE / LPC or equivalent", "CLP Malaysia or equivalent", "Moot court award", "Legal writing competition award", "Other"],
+  "Compliance": ["Compliance certification", "Risk management certification", "Anti-money laundering certificate", "Legal / regulatory training", "Other"],
+  "Risk / Compliance": ["Compliance certification", "Risk management certification", "Anti-money laundering certificate", "Legal / regulatory training", "Other"],
+  "Marketing": ["Google Analytics Certification", "HubSpot Content Marketing", "Meta Digital Marketing Associate", "Google Ads Certification", "Other"],
+  "Design / UX": ["Google UX Design Certificate", "Figma certification / verified course", "UX portfolio case study", "Design award", "Other"],
+  "Consulting": ["Case competition finalist / winner", "MCM/ICM Meritorious Winner or above", "Google Data Analytics Certificate", "Other"],
+  "IT Consulting": ["Case competition finalist / winner", "MCM/ICM Meritorious Winner or above", "Google Data Analytics Certificate", "Other"],
+  "Product / SaaS": ["Google Data Analytics Certificate", "UX portfolio case study", "Case competition finalist / winner", "Other"]
+};
+
+const interestsByIndustry = {
+  "Technology": ["frontend", "backend", "full-stack", "data", "AI product", "cybersecurity", "cloud", "fintech", "SaaS"],
+  "Software Engineering": ["frontend", "backend", "full-stack", "mobile", "platform", "testing", "SaaS"],
+  "Data / AI": ["data analytics", "machine learning", "AI product", "business intelligence", "research", "fintech"],
+  "Finance / Banking": ["banking", "investment", "audit", "tax", "risk", "fintech", "business analytics"],
+  "Accounting / Audit": ["audit", "tax", "financial reporting", "risk", "compliance"],
+  "Legal Practice": ["corporate law", "compliance", "dispute resolution", "legal research", "public policy"],
+  "Compliance": ["compliance", "risk", "governance", "policy", "financial crime"],
+  "Marketing": ["content", "growth", "campaigns", "analytics", "brand", "customer research"],
+  "Design / UX": ["UX research", "product design", "wireframing", "user testing", "service design"],
+  "Consulting": ["strategy", "operations", "technology consulting", "case interviews", "business analysis"],
+  "Operations": ["process improvement", "supply chain", "automation", "analytics", "service operations"],
+  "HR": ["recruitment", "people analytics", "learning", "employee experience", "HR operations"],
+  "Other / custom industry": ["exploration", "career pivot", "research", "portfolio building"]
+};
+
 const skillCatalog = [
-  "React",
-  "REST API",
-  "Data visualization",
-  "SQL",
-  "Communication",
-  "Portfolio evidence",
-  "Product thinking",
-  "Python",
-  "Research",
-  "Stakeholder management",
-  "AI prompting",
-  "Dashboard design"
+  ...new Set([
+    ...Object.values(skillsByIndustry).flat(),
+    ...transferableSkills,
+    "React",
+    "REST API",
+    "Data visualization",
+    "SQL",
+    "Communication",
+    "Portfolio evidence",
+    "Product thinking",
+    "Python",
+    "Research",
+    "Stakeholder management",
+    "AI prompting",
+    "Dashboard design"
+  ])
 ];
 
 const students = [
   {
     id: "student-1",
     name: "Alya Tan",
+    university: "University of Nottingham Malaysia",
+    educationLevel: "bachelors",
+    degreeId: "bachelors-computer-science",
     degree: "Computer Science",
+    customEducationMajor: "",
     year: "Year 2",
     targetSector: "Technology",
+    targetIndustry: "Technology",
+    customTargetIndustry: "",
     skills: ["React", "Data visualization", "Communication", "Product thinking"],
+    selectedSkills: ["React", "Data visualization", "Communication", "Product thinking"],
+    certificates: ["Google Data Analytics Certificate"],
+    selectedCredentials: ["Google Data Analytics Certificate"],
+    otherCredentialText: "",
+    experienceLength: "0-6 months",
+    careerInterests: ["software", "data", "AI product"],
+    selectedCareerInterests: ["frontend", "data", "AI product"],
+    otherCareerInterestText: "",
     evidence: "Built a student finance dashboard and documented product decisions.",
     workMode: "Hybrid",
     location: "Kuala Lumpur"
@@ -73,7 +246,7 @@ const employers = [
   },
   {
     id: "employer-3",
-    name: "Talentbank Labs",
+    name: "CareerBridge Labs",
     sector: "Technology"
   }
 ];
@@ -106,7 +279,7 @@ const internships = [
   {
     id: "role-3",
     employerId: "employer-3",
-    company: "Talentbank Labs",
+    company: "CareerBridge Labs",
     role: "AI Career Product Intern",
     sector: "Technology",
     requiredSkills: ["AI prompting", "Research", "Product thinking"],
@@ -151,6 +324,303 @@ const matchResults = [
     studentId: "student-3",
     roleId: "role-2",
     note: "Strong analytics fit with dashboard evidence and finance-sector alignment."
+  }
+];
+
+const careerPaths = [
+  {
+    title: "Software Engineer",
+    sector: "Technology",
+    typicalFirstRoles: ["Software Engineering Intern", "Junior Software Developer", "Application Developer"],
+    relevantSkills: ["C", "Java", "Python", "REST API", "SQL", "Communication", "Portfolio evidence"],
+    helpfulCredentials: ["AWS Cloud Practitioner"],
+    alignedDegrees: ["Computer Science", "Software Engineering", "Information Systems"],
+    alignedIndustries: ["Technology", "Software Engineering", "Product / SaaS"],
+    explanation: "Software engineering is a realistic direction when programming, problem solving, API, database, and portfolio signals are present.",
+    tradeOffs: "Breadth helps early on, but employers still need proof that code can be shipped, reviewed, and explained.",
+    nextSteps: ["Ship one small full-stack feature", "Write a README with setup steps and screenshots", "Practice explaining one technical decision"],
+    interestKeywords: ["software", "engineering", "backend", "frontend", "full-stack", "technology"],
+    compatibleWorkModes: ["Hybrid", "Remote", "On-site"]
+  },
+  {
+    title: "Frontend Developer",
+    sector: "Technology",
+    typicalFirstRoles: ["Frontend Intern", "UI Developer Intern", "Product Engineering Intern"],
+    relevantSkills: ["React", "JavaScript", "Communication", "Product thinking", "Dashboard design", "Portfolio evidence"],
+    helpfulCredentials: [],
+    alignedDegrees: ["Computer Science", "Software Engineering", "Information Systems", "Design Technology"],
+    alignedIndustries: ["Technology", "Software Engineering", "Product / SaaS", "Design / UX"],
+    explanation: "Frontend development fits students who combine interface building, product judgment, and evidence of usable projects.",
+    tradeOffs: "The route is visible and portfolio-friendly, but weak API or testing evidence can limit role range.",
+    nextSteps: ["Polish one React project", "Add responsive states and accessibility checks", "Connect the frontend to a small API"],
+    interestKeywords: ["frontend", "software", "product", "ui", "web"],
+    compatibleWorkModes: ["Hybrid", "Remote", "On-site"]
+  },
+  {
+    title: "Backend Developer",
+    sector: "Technology",
+    typicalFirstRoles: ["Backend Intern", "API Developer Intern", "Platform Engineering Intern"],
+    relevantSkills: ["Java", "Python", "REST API", "SQL", "Communication", "Portfolio evidence"],
+    helpfulCredentials: ["AWS Cloud Practitioner"],
+    alignedDegrees: ["Computer Science", "Software Engineering", "Information Systems"],
+    alignedIndustries: ["Technology", "Software Engineering", "Cloud Infrastructure", "Product / SaaS"],
+    explanation: "Backend development becomes more realistic when the profile shows API, database, programming, and documentation signals.",
+    tradeOffs: "Backend paths reward depth and reliability, so missing tests, deployment, or documentation can make fit harder to prove.",
+    nextSteps: ["Build a documented REST API", "Add database queries and validation", "Deploy a small demo endpoint"],
+    interestKeywords: ["backend", "api", "software", "cloud", "systems"],
+    compatibleWorkModes: ["Hybrid", "Remote", "On-site"]
+  },
+  {
+    title: "Data Analyst",
+    sector: "Data / Finance",
+    typicalFirstRoles: ["Data Analyst Intern", "Business Intelligence Intern", "Reporting Analyst Intern"],
+    relevantSkills: ["SQL", "Python", "Data visualization", "Dashboard design", "Communication", "Research"],
+    helpfulCredentials: ["Google Data Analytics Certificate", "Microsoft Power BI PL-300"],
+    alignedDegrees: ["Computer Science", "Business Analytics", "Data Science", "Information Systems", "Statistics"],
+    alignedIndustries: ["Data / AI", "Finance / Banking", "Technology", "Consulting"],
+    explanation: "Data analytics is a realistic direction when SQL, dashboards, analysis, and communication signals appear together.",
+    tradeOffs: "A dashboard alone is not enough; reviewers need to see data cleaning, assumptions, and business interpretation.",
+    nextSteps: ["Turn one dataset into a dashboard", "Write three insights with caveats", "Add SQL snippets or a notebook to the portfolio"],
+    interestKeywords: ["data", "analytics", "fintech", "finance", "insights"],
+    compatibleWorkModes: ["Hybrid", "Remote", "On-site"]
+  },
+  {
+    title: "AI Product Intern",
+    sector: "Technology",
+    typicalFirstRoles: ["AI Product Intern", "Product Analyst Intern", "AI Workflow Intern"],
+    relevantSkills: ["AI prompting", "Product thinking", "Research", "Communication", "Python", "Portfolio evidence"],
+    helpfulCredentials: ["Google Data Analytics Certificate", "AWS Cloud Practitioner"],
+    alignedDegrees: ["Computer Science", "Software Engineering", "Information Systems", "Business Analytics"],
+    alignedIndustries: ["Technology", "Data / AI", "Product / SaaS", "FinTech"],
+    explanation: "AI product work fits profiles that combine technical curiosity, user research, product framing, and careful communication.",
+    tradeOffs: "This route can sound broad, so the profile needs concrete product decisions, experiments, and responsible AI caveats.",
+    nextSteps: ["Prototype one AI-assisted workflow", "Document user problem, prompt limits, and evaluation criteria", "Add a short product memo"],
+    interestKeywords: ["ai", "AI product", "product", "software", "innovation"],
+    compatibleWorkModes: ["Hybrid", "Remote"]
+  },
+  {
+    title: "Business Analyst",
+    sector: "Consulting / Operations",
+    typicalFirstRoles: ["Business Analyst Intern", "Technology Consulting Intern", "Operations Analyst Intern"],
+    relevantSkills: ["Stakeholder management", "Research", "SQL", "Communication", "Data visualization", "Product thinking"],
+    helpfulCredentials: ["Google Data Analytics Certificate", "Case competition finalist / winner"],
+    alignedDegrees: ["Business Analytics", "Information Systems", "Computer Science", "Management"],
+    alignedIndustries: ["Consulting", "IT Consulting", "Operations", "Finance / Banking"],
+    explanation: "Business analysis fits students who can connect data, process understanding, stakeholder needs, and clear recommendations.",
+    tradeOffs: "The path needs strong communication proof; technical skill alone will not show consulting or stakeholder readiness.",
+    nextSteps: ["Map one process and identify bottlenecks", "Create a one-page recommendation memo", "Practice presenting trade-offs to a non-technical reader"],
+    interestKeywords: ["business", "consulting", "fintech", "operations", "product"],
+    compatibleWorkModes: ["Hybrid", "On-site", "Remote"]
+  },
+  {
+    title: "Cybersecurity Analyst",
+    sector: "Cybersecurity",
+    typicalFirstRoles: ["Cybersecurity Intern", "Security Operations Intern", "Risk Analyst Intern"],
+    relevantSkills: ["Cybersecurity", "Python", "Research", "Communication", "SQL"],
+    helpfulCredentials: ["Google Cybersecurity Certificate", "CompTIA Security+", "AWS Cloud Practitioner"],
+    alignedDegrees: ["Computer Science", "Software Engineering", "Information Systems", "Cybersecurity"],
+    alignedIndustries: ["Cybersecurity", "Technology", "Cloud Infrastructure", "Risk / Compliance"],
+    explanation: "Cybersecurity is a realistic exploration path when the profile shows technical fundamentals, research habits, and risk awareness.",
+    tradeOffs: "Security roles often require sharper proof of labs, threat modeling, or basic networking knowledge than general software roles.",
+    nextSteps: ["Complete a beginner security lab", "Write a short threat model for a web app", "Document basic network and access-control concepts"],
+    interestKeywords: ["security", "cybersecurity", "risk", "cloud", "technology"],
+    compatibleWorkModes: ["Hybrid", "On-site", "Remote"]
+  },
+  {
+    title: "Product Manager",
+    sector: "Technology",
+    typicalFirstRoles: ["Associate Product Intern", "Product Operations Intern", "Product Analyst Intern"],
+    relevantSkills: ["Product thinking", "Research", "Communication", "Stakeholder management", "Data visualization"],
+    helpfulCredentials: ["Google Data Analytics Certificate", "Case competition finalist / winner"],
+    alignedDegrees: ["Computer Science", "Business Analytics", "Information Systems", "Management"],
+    alignedIndustries: ["Product / SaaS", "Technology", "Data / AI", "Marketing"],
+    explanation: "Product management is worth exploring when the student can show user understanding, prioritisation, communication, and data-informed decisions.",
+    tradeOffs: "Early product roles are competitive; the strongest profiles show shipped work or decisions, not only interest in product.",
+    nextSteps: ["Write a product teardown", "Prioritise three improvements with evidence", "Interview two users and summarize findings"],
+    interestKeywords: ["product", "AI product", "software", "fintech", "strategy"],
+    compatibleWorkModes: ["Hybrid", "On-site", "Remote"]
+  },
+  {
+    title: "Cloud / DevOps Associate",
+    sector: "Cloud Infrastructure",
+    typicalFirstRoles: ["Cloud Intern", "DevOps Intern", "Platform Operations Intern"],
+    relevantSkills: ["Cloud fundamentals", "Python", "REST API", "SQL", "Communication"],
+    helpfulCredentials: ["AWS Cloud Practitioner", "Microsoft Azure Fundamentals (AZ-900)"],
+    alignedDegrees: ["Computer Science", "Software Engineering", "Information Systems"],
+    alignedIndustries: ["Cloud Infrastructure", "Technology", "Software Engineering"],
+    explanation: "Cloud and DevOps paths become realistic when software fundamentals connect with deployment, reliability, and infrastructure curiosity.",
+    tradeOffs: "The path may require extra proof beyond coursework, especially deployment, monitoring, and command-line comfort.",
+    nextSteps: ["Deploy a small app to a cloud-like environment", "Document environment variables and deployment steps", "Study basic networking and monitoring terms"],
+    interestKeywords: ["cloud", "devops", "software", "backend", "infrastructure"],
+    compatibleWorkModes: ["Hybrid", "Remote", "On-site"]
+  },
+  {
+    title: "QA / Test Engineer",
+    sector: "Technology",
+    typicalFirstRoles: ["QA Intern", "Test Automation Intern", "Software Quality Intern"],
+    relevantSkills: ["Testing / QA", "Python", "REST API", "Communication", "Research"],
+    helpfulCredentials: [],
+    alignedDegrees: ["Computer Science", "Software Engineering", "Information Systems"],
+    alignedIndustries: ["Technology", "Software Engineering"],
+    explanation: "QA and test engineering fit students who like structured problem finding, quality checks, automation, and clear bug communication.",
+    tradeOffs: "Manual testing alone can narrow options, so automation evidence and technical debugging proof matter.",
+    nextSteps: ["Write test cases for an existing project", "Automate two checks with Python or JavaScript", "Document one bug clearly with reproduction steps"],
+    interestKeywords: ["qa", "testing", "software", "quality", "automation"],
+    compatibleWorkModes: ["Hybrid", "Remote", "On-site"]
+  },
+  {
+    title: "Financial Analyst",
+    sector: "Finance / Banking",
+    typicalFirstRoles: ["Finance Intern", "Financial Analyst Intern", "Investment Analyst Intern"],
+    relevantSkills: ["Financial analysis", "Excel", "SQL", "Data visualization", "Risk analysis", "Communication"],
+    helpfulCredentials: ["CFA Level I or above", "FRM Part I or above", "Bloomberg Market Concepts"],
+    alignedDegrees: ["Accounting / Finance", "Business Analytics", "Data Science / Statistics"],
+    alignedIndustries: ["Finance / Banking", "FinTech", "Consulting"],
+    explanation: "Financial analysis fits profiles with finance interest, analytical discipline, spreadsheet strength, and communication evidence.",
+    tradeOffs: "The path is competitive and can require stronger finance-specific credentials or modelling examples.",
+    nextSteps: ["Build a simple financial model", "Summarize one company or market in a one-page brief", "Add Excel or dashboard evidence"],
+    interestKeywords: ["banking", "investment", "finance", "fintech", "business analytics"],
+    compatibleWorkModes: ["Hybrid", "On-site", "Remote"]
+  },
+  {
+    title: "Accounting / Audit Associate",
+    sector: "Accounting / Audit",
+    typicalFirstRoles: ["Audit Intern", "Accounting Associate", "Assurance Intern"],
+    relevantSkills: ["Financial reporting", "IFRS basics", "Audit basics", "Excel", "Communication", "Research"],
+    helpfulCredentials: ["ACCA", "CPA", "ICAEW", "CIMA", "Certified Internal Auditor (CIA)"],
+    alignedDegrees: ["Accounting / Finance"],
+    alignedIndustries: ["Accounting / Audit", "Tax", "Finance / Banking"],
+    explanation: "Accounting and audit routes fit profiles with finance coursework, reporting basics, structured evidence, and detail orientation.",
+    tradeOffs: "This route values recognised professional credentials; unrelated profiles need stronger bridging coursework or project evidence.",
+    nextSteps: ["Document a simple audit or reporting case", "Revise IFRS and Excel fundamentals", "Map a credential path such as ACCA or CPA"],
+    interestKeywords: ["audit", "tax", "financial reporting", "accounting", "risk"],
+    compatibleWorkModes: ["Hybrid", "On-site"]
+  },
+  {
+    title: "Risk / Compliance Analyst",
+    sector: "Risk / Compliance",
+    typicalFirstRoles: ["Risk Intern", "Compliance Analyst Intern", "Governance Intern"],
+    relevantSkills: ["Compliance", "Risk assessment", "Policy analysis", "Communication", "Stakeholder management", "Research"],
+    helpfulCredentials: ["Compliance certification", "Risk management certification", "Anti-money laundering certificate", "Legal / regulatory training"],
+    alignedDegrees: ["Law", "Accounting / Finance", "Business Analytics", "Psychology / Social Science"],
+    alignedIndustries: ["Risk / Compliance", "Compliance", "Finance / Banking", "Corporate Legal"],
+    explanation: "Risk and compliance paths fit students who connect policy, evidence, stakeholder communication, and structured judgment.",
+    tradeOffs: "The work can be documentation-heavy, so profiles need proof of careful writing and regulatory reasoning.",
+    nextSteps: ["Write a short compliance case note", "Map one risk control process", "Add a policy or regulatory research sample"],
+    interestKeywords: ["risk", "compliance", "governance", "policy", "financial crime"],
+    compatibleWorkModes: ["Hybrid", "On-site", "Remote"]
+  },
+  {
+    title: "Management Consulting Analyst",
+    sector: "Consulting",
+    typicalFirstRoles: ["Consulting Intern", "Business Analyst Intern", "Strategy Analyst Intern"],
+    relevantSkills: ["Research", "Communication", "Stakeholder management", "Problem solving", "Presentation", "Business analysis"],
+    helpfulCredentials: ["Case competition finalist / winner", "MCM/ICM Meritorious Winner or above", "Google Data Analytics Certificate"],
+    alignedDegrees: ["Business Analytics", "Accounting / Finance", "Computer Science", "Engineering", "Psychology / Social Science"],
+    alignedIndustries: ["Consulting", "IT Consulting", "Operations", "Finance / Banking"],
+    explanation: "Consulting is a realistic exploration path when a profile shows structured problem solving, research, presentation, and stakeholder signals.",
+    tradeOffs: "The route rewards communication under ambiguity; missing case or presentation evidence can weaken fit.",
+    nextSteps: ["Create one case-style recommendation deck", "Practice a market sizing or operations problem", "Add a concise project memo"],
+    interestKeywords: ["strategy", "consulting", "operations", "business analysis", "case interviews"],
+    compatibleWorkModes: ["Hybrid", "On-site", "Remote"]
+  },
+  {
+    title: "Legal Assistant / Paralegal",
+    sector: "Legal Practice",
+    typicalFirstRoles: ["Legal Intern", "Paralegal Assistant", "Legal Research Assistant"],
+    relevantSkills: ["Legal research", "Case analysis", "Contract drafting", "Legal writing", "Research", "Communication"],
+    helpfulCredentials: ["Moot court award", "Legal writing competition award", "CLP Malaysia or equivalent"],
+    alignedDegrees: ["Law"],
+    alignedIndustries: ["Legal Practice", "Corporate Legal", "Public Policy"],
+    explanation: "Legal assistant and paralegal routes fit profiles with legal study, research, drafting, and careful writing evidence.",
+    tradeOffs: "Non-law profiles can still pivot, but they need strong legal research samples or relevant credentials.",
+    nextSteps: ["Write a short case brief", "Annotate one contract clause", "Add a legal research or writing sample"],
+    interestKeywords: ["corporate law", "legal research", "dispute resolution", "public policy"],
+    compatibleWorkModes: ["Hybrid", "On-site"]
+  },
+  {
+    title: "Compliance Analyst",
+    sector: "Compliance",
+    typicalFirstRoles: ["Compliance Intern", "Regulatory Analyst Intern", "Governance Assistant"],
+    relevantSkills: ["Compliance", "Risk assessment", "Legal research", "Policy analysis", "Communication", "Stakeholder management"],
+    helpfulCredentials: ["Compliance certification", "Anti-money laundering certificate", "Legal / regulatory training", "Risk management certification"],
+    alignedDegrees: ["Law", "Accounting / Finance", "Business Analytics"],
+    alignedIndustries: ["Compliance", "Risk / Compliance", "Corporate Legal", "Finance / Banking"],
+    explanation: "Compliance analysis fits profiles that can interpret rules, document decisions, and communicate risk clearly.",
+    tradeOffs: "The path can be detail-heavy and regulated; pivot profiles need stronger legal, finance, or policy evidence.",
+    nextSteps: ["Summarize one regulatory change", "Map a simple compliance checklist", "Add a policy analysis or risk memo"],
+    interestKeywords: ["compliance", "governance", "policy", "financial crime", "risk"],
+    compatibleWorkModes: ["Hybrid", "On-site", "Remote"]
+  },
+  {
+    title: "Corporate Legal Trainee",
+    sector: "Corporate Legal",
+    typicalFirstRoles: ["Corporate Legal Intern", "Legal Trainee", "Contracts Intern"],
+    relevantSkills: ["Contract drafting", "Legal writing", "Compliance", "Stakeholder management", "Research"],
+    helpfulCredentials: ["Bar qualification / bar course", "SQE / LPC or equivalent", "CLP Malaysia or equivalent", "Moot court award"],
+    alignedDegrees: ["Law"],
+    alignedIndustries: ["Corporate Legal", "Legal Practice", "Compliance"],
+    explanation: "Corporate legal work fits students who combine legal foundations with contracts, compliance, and business communication.",
+    tradeOffs: "The path needs strong writing and attention to detail; general interest alone is not enough.",
+    nextSteps: ["Draft a sample clause summary", "Map one compliance requirement", "Prepare a legal writing portfolio sample"],
+    interestKeywords: ["corporate law", "compliance", "contracts", "legal research"],
+    compatibleWorkModes: ["Hybrid", "On-site"]
+  },
+  {
+    title: "Digital Marketing Analyst",
+    sector: "Marketing",
+    typicalFirstRoles: ["Digital Marketing Intern", "Growth Analyst Intern", "Campaign Analyst Intern"],
+    relevantSkills: ["Content strategy", "SEO basics", "Campaign analysis", "Communication", "Data visualization", "Customer research"],
+    helpfulCredentials: ["Google Analytics Certification", "HubSpot Content Marketing", "Meta Digital Marketing Associate", "Google Ads Certification"],
+    alignedDegrees: ["Marketing / Communications", "Business Analytics", "Design / Media"],
+    alignedIndustries: ["Marketing", "Media / Creative", "Sales / Customer Success"],
+    explanation: "Digital marketing analysis fits profiles that combine audience understanding, campaign metrics, communication, and creative testing.",
+    tradeOffs: "The path needs evidence of campaign thinking or analytics; generic social media interest is weak evidence.",
+    nextSteps: ["Audit one campaign funnel", "Create a simple content experiment plan", "Build a small performance dashboard"],
+    interestKeywords: ["content", "growth", "campaigns", "analytics", "brand"],
+    compatibleWorkModes: ["Hybrid", "Remote", "On-site"]
+  },
+  {
+    title: "UX Researcher",
+    sector: "Design / UX",
+    typicalFirstRoles: ["UX Research Intern", "Product Research Intern", "User Research Assistant"],
+    relevantSkills: ["UX research", "User testing", "Wireframing", "Communication", "Product thinking", "Research"],
+    helpfulCredentials: ["Google UX Design Certificate", "UX portfolio case study", "Design award"],
+    alignedDegrees: ["Design / Media", "Psychology / Social Science", "Marketing / Communications", "Computer Science"],
+    alignedIndustries: ["Design / UX", "Product / SaaS", "Marketing"],
+    explanation: "UX research fits students who can investigate user needs, synthesize findings, and connect insights to product decisions.",
+    tradeOffs: "Research quality matters; weak profiles often lack interview notes, testing evidence, or portfolio case studies.",
+    nextSteps: ["Run two lightweight user interviews", "Write findings and design implications", "Create one UX case study page"],
+    interestKeywords: ["UX research", "product design", "user testing", "service design"],
+    compatibleWorkModes: ["Hybrid", "Remote", "On-site"]
+  },
+  {
+    title: "Operations Analyst",
+    sector: "Operations",
+    typicalFirstRoles: ["Operations Intern", "Process Analyst Intern", "Service Operations Intern"],
+    relevantSkills: ["Process mapping", "Excel", "SQL", "Stakeholder management", "Communication", "Problem solving"],
+    helpfulCredentials: ["Google Data Analytics Certificate", "Case competition finalist / winner"],
+    alignedDegrees: ["Business Analytics", "Engineering", "Information Systems", "Psychology / Social Science"],
+    alignedIndustries: ["Operations", "Manufacturing", "Energy", "Consulting"],
+    explanation: "Operations analysis fits profiles that show process thinking, stakeholder communication, and practical improvement ideas.",
+    tradeOffs: "The path often needs real-world workflow evidence, so classroom-only profiles should add process mapping proof.",
+    nextSteps: ["Map a service or campus process", "Identify three bottlenecks", "Create a before-and-after improvement proposal"],
+    interestKeywords: ["process improvement", "automation", "operations", "service operations"],
+    compatibleWorkModes: ["Hybrid", "On-site", "Remote"]
+  },
+  {
+    title: "HR / People Analytics Intern",
+    sector: "HR",
+    typicalFirstRoles: ["HR Intern", "People Analytics Intern", "Talent Operations Intern"],
+    relevantSkills: ["Recruitment basics", "People analytics", "Communication", "Stakeholder management", "Research", "HR operations"],
+    helpfulCredentials: ["Google Data Analytics Certificate", "HR training certificate", "Other"],
+    alignedDegrees: ["Psychology / Social Science", "Business Analytics", "Marketing / Communications"],
+    alignedIndustries: ["HR", "Consulting", "Community / Social Impact"],
+    explanation: "HR and people analytics fit students who combine communication, research, people understanding, and basic data interpretation.",
+    tradeOffs: "People interest should be backed by evidence such as research, analytics, recruitment operations, or facilitation.",
+    nextSteps: ["Analyze a simple recruiting funnel", "Write a short candidate experience improvement memo", "Document one people research insight"],
+    interestKeywords: ["recruitment", "people analytics", "employee experience", "HR operations"],
+    compatibleWorkModes: ["Hybrid", "On-site", "Remote"]
   }
 ];
 
@@ -307,6 +777,8 @@ const state = {
   currentView: "landing",
   studentProfile: loadSavedStudentProfile(),
   employerBrief: loadSavedEmployerBrief(),
+  isStudentDemoSample: !readJsonFromStorage(storageKeys.studentProfile),
+  editedDemoFields: new Set(),
   selectedCandidateId: "student-1",
   selectedModules: {
     student: "career-path-navigator",
@@ -348,9 +820,42 @@ function getDefaultEmployerBrief() {
   };
 }
 
+function getDefaultStudentProfile() {
+  return structuredClone(students[0]);
+}
+
+function getExampleNavigatorProfile() {
+  return {
+    ...getDefaultStudentProfile(),
+    name: "Alya Tan",
+    university: "University of Nottingham Malaysia",
+    educationLevel: "bachelors",
+    degreeId: "bachelors-computer-science",
+    degree: "Computer Science",
+    customEducationMajor: "",
+    year: "Year 2",
+    targetSector: "Technology",
+    targetIndustry: "Technology",
+    customTargetIndustry: "",
+    skills: ["C", "Java", "Python", "React", "SQL", "Communication"],
+    selectedSkills: ["C", "Java", "Python", "React", "SQL", "Communication"],
+    certificates: ["Google Data Analytics Certificate", "AWS Cloud Practitioner"],
+    selectedCredentials: ["Google Data Analytics Certificate", "AWS Cloud Practitioner"],
+    otherCredentialText: "",
+    experienceLength: "0-6 months",
+    location: "Kuala Lumpur / Remote",
+    workMode: "Hybrid",
+    careerInterests: ["software", "data", "AI product", "fintech"],
+    selectedCareerInterests: ["frontend", "data", "AI product", "fintech"],
+    otherCareerInterestText: "",
+    evidence: "Built a React study planner, wrote Python data scripts, and documented SQL analysis for a coursework project."
+  };
+}
+
 function loadSavedStudentProfile() {
   const saved = readJsonFromStorage(storageKeys.studentProfile);
-  return saved ? { ...structuredClone(students[0]), ...saved } : structuredClone(students[0]);
+  const profile = saved ? { ...getDefaultStudentProfile(), ...saved } : getDefaultStudentProfile();
+  return normalizeStudentProfile(profile);
 }
 
 function loadSavedEmployerBrief() {
@@ -365,6 +870,110 @@ function readJsonFromStorage(key) {
   } catch {
     return null;
   }
+}
+
+function getPersistableStudentProfile(profile) {
+  const { location, ...persistable } = profile;
+  return persistable;
+}
+
+function normalizeStudentProfile(profile) {
+  const educationLevel = profile.educationLevel || getEducationLevelForDegree(profile.degreeId, profile.degree);
+  const degreeId = profile.degreeId || getDegreeIdFromLabel(profile.degree, educationLevel);
+  const degree = getDegreeById(degreeId);
+  const targetIndustry = profile.targetIndustry || profile.targetSector || "";
+  const selectedSkills = Array.isArray(profile.selectedSkills) ? profile.selectedSkills : Array.isArray(profile.skills) ? profile.skills : parseDelimitedList(profile.skills);
+  const selectedCredentials = Array.isArray(profile.selectedCredentials) ? profile.selectedCredentials : Array.isArray(profile.certificates) ? profile.certificates : parseDelimitedList(profile.certificates);
+  const selectedCareerInterests = Array.isArray(profile.selectedCareerInterests) ? profile.selectedCareerInterests : Array.isArray(profile.careerInterests) ? profile.careerInterests : parseDelimitedList(profile.careerInterests);
+
+  return {
+    ...profile,
+    university: profile.university || "University not set",
+    educationLevel,
+    degreeId,
+    degree: degree?.label || profile.degree || "",
+    customEducationMajor: profile.customEducationMajor || "",
+    year: profile.year || "Year 1",
+    targetIndustry,
+    targetSector: targetIndustry,
+    customTargetIndustry: profile.customTargetIndustry || "",
+    selectedSkills,
+    skills: selectedSkills,
+    selectedCredentials,
+    certificates: selectedCredentials,
+    otherCredentialText: profile.otherCredentialText || "",
+    experienceLength: profile.experienceLength || "0-6 months",
+    selectedCareerInterests,
+    careerInterests: selectedCareerInterests,
+    otherCareerInterestText: profile.otherCareerInterestText || "",
+    workMode: profile.workMode || "Hybrid",
+    location: profile.location || "Malaysia",
+    evidence: profile.evidence || ""
+  };
+}
+
+function parseDelimitedList(value) {
+  if (!value) return [];
+  return String(value)
+    .split(/[,;/]/)
+    .map((item) => item.trim())
+    .filter(Boolean)
+    .filter((item) => item.toLowerCase() !== "none");
+}
+
+function normalizeText(value) {
+  return String(value || "").trim().toLowerCase();
+}
+
+function getDegreeById(degreeId) {
+  return degreeTaxonomy.find((degree) => degree.id === degreeId);
+}
+
+function getEducationLevelLabel(educationLevelId) {
+  return educationLevels.find((level) => level.id === educationLevelId)?.label || "";
+}
+
+function getDegreeIdFromLabel(label, educationLevelId = "") {
+  const normalized = normalizeText(label);
+  return degreeTaxonomy.find((degree) => normalizeText(degree.label) === normalized && (!educationLevelId || degree.educationLevel === educationLevelId))?.id || degreeTaxonomy.find((degree) => normalizeText(degree.label) === normalized)?.id || "";
+}
+
+function getEducationLevelForDegree(degreeId, degreeLabel) {
+  const degree = getDegreeById(degreeId);
+  if (degree) return degree.educationLevel;
+  const inferredDegree = degreeTaxonomy.find((item) => normalizeText(item.label) === normalizeText(degreeLabel));
+  return inferredDegree?.educationLevel || "";
+}
+
+function getIndustryOptions(profile) {
+  const degree = getDegreeById(profile.degreeId);
+  return degree ? [...degree.relatedIndustries, "Other / unrelated pivot"] : [];
+}
+
+function getResolvedIndustry(profile) {
+  if (profile.targetIndustry === "Other / unrelated pivot") {
+    return profile.customTargetIndustry || "Other / custom industry";
+  }
+  return profile.targetIndustry || "Other / custom industry";
+}
+
+function getIndustrySkills(profile) {
+  const industry = getResolvedIndustry(profile);
+  return [...new Set([...(skillsByIndustry[industry] || transferableSkills), ...transferableSkills])];
+}
+
+function getIndustryCredentials(profile) {
+  const industry = getResolvedIndustry(profile);
+  return credentialsByIndustry[industry] || credentialsByIndustry[profile.targetIndustry] || ["Other"];
+}
+
+function getIndustryInterests(profile) {
+  const industry = getResolvedIndustry(profile);
+  return interestsByIndustry[industry] || interestsByIndustry[profile.targetIndustry] || interestsByIndustry["Other / custom industry"];
+}
+
+function isPivotProfile(profile) {
+  return profile.targetIndustry === "Other / unrelated pivot";
 }
 
 function bindNavigation() {
@@ -388,13 +997,71 @@ function setView(view) {
 }
 
 function bindStudentForm() {
-  ["studentName", "studentDegree", "studentYear", "studentSector", "studentWorkMode", "studentLocation", "studentEvidence"].forEach((id) => {
+  $("#studentEducationLevel").addEventListener("change", () => {
+    markStudentProfileEdited("studentEducationLevel");
+    state.studentProfile = normalizeStudentProfile({
+      ...state.studentProfile,
+      educationLevel: $("#studentEducationLevel").value,
+      degreeId: "",
+      degree: "",
+      customEducationMajor: "",
+      targetIndustry: "",
+      targetSector: "",
+      customTargetIndustry: ""
+    });
+    populateDegreeOptions();
+    populateTargetIndustryOptions();
+    hydrateStudentForm();
+    renderStudentProfileControls();
+    renderStudentPortal();
+    renderUniversityDashboard();
+    renderLandingStats();
+  });
+
+  $("#studentDegree").addEventListener("change", () => {
+    markStudentProfileEdited("studentDegree");
+    const degree = getDegreeById($("#studentDegree").value);
+    state.studentProfile = normalizeStudentProfile({
+      ...state.studentProfile,
+      educationLevel: $("#studentEducationLevel").value,
+      degreeId: degree?.id || "",
+      degree: degree?.label || "",
+      customEducationMajor: "",
+      targetIndustry: "",
+      targetSector: "",
+      customTargetIndustry: ""
+    });
+    populateTargetIndustryOptions();
+    hydrateStudentForm();
+    renderStudentProfileControls();
+    renderStudentPortal();
+    renderUniversityDashboard();
+    renderLandingStats();
+  });
+
+  $("#studentSector").addEventListener("change", () => {
+    markStudentProfileEdited("studentSector");
+    state.studentProfile = readStudentProfile();
+    hydrateTargetIndustryControls();
+    renderStudentProfileControls();
+    renderStudentPortal();
+    renderUniversityDashboard();
+    renderLandingStats();
+  });
+
+  ["studentName", "studentUniversity", "studentYear", "studentWorkMode", "studentExperience", "customEducationMajor", "customTargetIndustry", "otherCredentialText", "otherCareerInterestText", "studentEvidence"].forEach((id) => {
     $(`#${id}`).addEventListener("input", () => {
+      markStudentProfileEdited(id);
       state.studentProfile = readStudentProfile();
+      if (id === "customTargetIndustry" || id === "customEducationMajor") renderStudentProfileControls();
       renderStudentPortal();
       renderUniversityDashboard();
       renderLandingStats();
     });
+  });
+
+  ["studentName", "studentUniversity", "studentEducationLevel", "studentDegree", "studentYear", "studentSector", "customEducationMajor", "customTargetIndustry", "studentWorkMode", "studentExperience", "otherCredentialText", "otherCareerInterestText", "studentEvidence"].forEach((id) => {
+    $(`#${id}`).addEventListener("focus", () => markStudentProfileEdited(id));
   });
 }
 
@@ -409,8 +1076,9 @@ function bindEmployerForm() {
 
 function bindPersistenceActions() {
   $("#saveStudentProfile").addEventListener("click", () => {
+    markStudentProfileEdited();
     state.studentProfile = readStudentProfile();
-    localStorage.setItem(storageKeys.studentProfile, JSON.stringify(state.studentProfile));
+    localStorage.setItem(storageKeys.studentProfile, JSON.stringify(getPersistableStudentProfile(state.studentProfile)));
     renderStudentPortal();
     renderEmployerPortal();
     renderUniversityDashboard();
@@ -420,14 +1088,54 @@ function bindPersistenceActions() {
 
   $("#resetStudentProfile").addEventListener("click", () => {
     localStorage.removeItem(storageKeys.studentProfile);
-    state.studentProfile = structuredClone(students[0]);
+    state.studentProfile = getDefaultStudentProfile();
+    state.isStudentDemoSample = true;
+    state.editedDemoFields = new Set();
     hydrateStudentForm();
-    renderSkillChips("studentSkills", state.studentProfile.skills, "student");
+    renderStudentProfileControls();
     renderStudentPortal();
     renderEmployerPortal();
     renderUniversityDashboard();
     renderLandingStats();
     showSaveMessage("studentSaveMessage", "Demo profile reset.");
+  });
+
+  $("#useNavigatorExample").addEventListener("click", () => {
+    state.studentProfile = getExampleNavigatorProfile();
+    state.isStudentDemoSample = true;
+    state.editedDemoFields = new Set();
+    hydrateStudentForm();
+    renderStudentProfileControls();
+    renderStudentPortal();
+    renderEmployerPortal();
+    renderUniversityDashboard();
+    renderLandingStats();
+    showSaveMessage("navigatorSaveMessage", "Example profile loaded. Save it to keep it in this browser.");
+  });
+
+  $("#saveNavigatorProfile").addEventListener("click", () => {
+    markStudentProfileEdited();
+    state.studentProfile = readStudentProfile();
+    localStorage.setItem(storageKeys.studentProfile, JSON.stringify(getPersistableStudentProfile(state.studentProfile)));
+    renderStudentPortal();
+    renderEmployerPortal();
+    renderUniversityDashboard();
+    renderLandingStats();
+    showSaveMessage("navigatorSaveMessage", "Navigator profile saved for this demo.");
+  });
+
+  $("#resetNavigatorDemo").addEventListener("click", () => {
+    localStorage.removeItem(storageKeys.studentProfile);
+    state.studentProfile = getDefaultStudentProfile();
+    state.isStudentDemoSample = true;
+    state.editedDemoFields = new Set();
+    hydrateStudentForm();
+    renderStudentProfileControls();
+    renderStudentPortal();
+    renderEmployerPortal();
+    renderUniversityDashboard();
+    renderLandingStats();
+    showSaveMessage("navigatorSaveMessage", "Navigator demo reset.");
   });
 
   $("#saveEmployerBrief").addEventListener("click", () => {
@@ -454,13 +1162,24 @@ function hydrateForms() {
 }
 
 function hydrateStudentForm() {
+  populateEducationLevelOptions();
+  populateDegreeOptions();
+  populateTargetIndustryOptions();
   $("#studentName").value = state.studentProfile.name;
-  $("#studentDegree").value = state.studentProfile.degree;
+  $("#studentUniversity").value = state.studentProfile.university;
+  $("#studentEducationLevel").value = state.studentProfile.educationLevel;
+  $("#studentDegree").value = state.studentProfile.degreeId;
+  $("#customEducationMajor").value = state.studentProfile.customEducationMajor;
   $("#studentYear").value = state.studentProfile.year;
-  $("#studentSector").value = state.studentProfile.targetSector;
+  $("#studentSector").value = state.studentProfile.targetIndustry;
+  $("#customTargetIndustry").value = state.studentProfile.customTargetIndustry;
   $("#studentWorkMode").value = state.studentProfile.workMode;
-  $("#studentLocation").value = state.studentProfile.location;
+  $("#studentExperience").value = state.studentProfile.experienceLength;
+  $("#otherCredentialText").value = state.studentProfile.otherCredentialText;
+  $("#otherCareerInterestText").value = state.studentProfile.otherCareerInterestText;
   $("#studentEvidence").value = state.studentProfile.evidence;
+  hydrateTargetIndustryControls();
+  updateDemoValueStyles();
 }
 
 function hydrateEmployerForm() {
@@ -472,16 +1191,38 @@ function hydrateEmployerForm() {
 }
 
 function readStudentProfile() {
-  return {
+  const degree = getDegreeById($("#studentDegree").value);
+  const educationLevel = $("#studentEducationLevel").value;
+  const targetIndustry = $("#studentSector").value;
+  const selectedSkills = state.studentProfile.selectedSkills || [];
+  const selectedCredentials = state.studentProfile.selectedCredentials || [];
+  const selectedCareerInterests = state.studentProfile.selectedCareerInterests || [];
+
+  return normalizeStudentProfile({
     ...state.studentProfile,
     name: $("#studentName").value.trim() || "Unnamed student",
-    degree: $("#studentDegree").value.trim() || "Degree not set",
+    university: $("#studentUniversity").value.trim() || "University not set",
+    educationLevel,
+    degreeId: degree?.id || "",
+    degree: degree?.label || "",
+    customEducationMajor: $("#customEducationMajor").value.trim(),
     year: $("#studentYear").value,
-    targetSector: $("#studentSector").value,
+    targetIndustry,
+    targetSector: targetIndustry,
+    customTargetIndustry: $("#customTargetIndustry").value.trim(),
     workMode: $("#studentWorkMode").value,
-    location: $("#studentLocation").value.trim() || "Malaysia",
+    location: state.studentProfile.location || "Malaysia",
+    selectedSkills,
+    skills: selectedSkills,
+    selectedCredentials,
+    certificates: selectedCredentials,
+    otherCredentialText: $("#otherCredentialText").value.trim(),
+    experienceLength: $("#studentExperience").value,
+    selectedCareerInterests,
+    careerInterests: selectedCareerInterests,
+    otherCareerInterestText: $("#otherCareerInterestText").value.trim(),
     evidence: $("#studentEvidence").value.trim()
-  };
+  });
 }
 
 function readEmployerBrief() {
@@ -497,7 +1238,7 @@ function readEmployerBrief() {
 
 function renderAll() {
   renderLandingStats();
-  renderSkillChips("studentSkills", state.studentProfile.skills, "student");
+  renderStudentProfileControls();
   renderSkillChips("requiredSkills", state.employerBrief.requiredSkills, "required");
   renderSkillChips("niceSkills", state.employerBrief.niceSkills, "nice");
   renderModuleSuites();
@@ -514,26 +1255,161 @@ function renderLandingStats() {
   $("#landingCohort").textContent = `${cohort.score}%`;
 }
 
+function renderStudentProfileControls() {
+  renderSkillChips("studentSkills", state.studentProfile.selectedSkills, "student");
+  renderCredentialChips();
+  renderCareerInterestChips();
+  updateDemoValueStyles();
+}
+
 function renderSkillChips(containerId, selectedSkills, context) {
   const container = $(`#${containerId}`);
-  container.innerHTML = skillCatalog
-    .map((skill) => {
-      const isActive = selectedSkills.includes(skill);
-      return `<button class="chip${isActive ? " is-active" : ""}" data-skill="${skill}" data-context="${context}">${skill}</button>`;
-    })
-    .join("");
+  if (context === "student") {
+    const suggestedSkills = getIndustrySkills(state.studentProfile);
+    const selectedFromAnotherCategory = selectedSkills.filter((skill) => !suggestedSkills.includes(skill));
+    container.innerHTML = `
+      <div class="chip-group">
+        <span class="muted">${state.studentProfile.targetIndustry ? `Suggested for ${getResolvedIndustry(state.studentProfile)}` : "Select a degree and target industry to see suggested skills"}</span>
+        <div class="tag-row">
+          ${suggestedSkills.map((skill) => renderChip(skill, selectedSkills.includes(skill), context)).join("")}
+        </div>
+      </div>
+      ${selectedFromAnotherCategory.length ? `
+        <div class="chip-group selected-other-group">
+          <span class="muted">Selected from another category</span>
+          <div class="tag-row">
+            ${selectedFromAnotherCategory.map((skill) => renderChip(skill, true, context)).join("")}
+          </div>
+        </div>
+      ` : ""}
+    `;
+  } else {
+    container.innerHTML = skillCatalog
+      .map((skill) => renderChip(skill, selectedSkills.includes(skill), context))
+      .join("");
+  }
 
   container.querySelectorAll("button").forEach((button) => {
     button.addEventListener("click", () => toggleSkill(button.dataset.skill, button.dataset.context));
   });
-
   updateSkillCounts();
+}
+
+function renderChip(value, isActive, context) {
+  return `<button class="chip${isActive ? " is-active" : ""}" data-skill="${value}" data-context="${context}" type="button">${value}</button>`;
+}
+
+function renderCredentialChips() {
+  const credentials = getIndustryCredentials(state.studentProfile);
+  const selected = state.studentProfile.selectedCredentials;
+  const selectedFromAnotherCategory = selected.filter((credential) => !credentials.includes(credential));
+  $("#studentCredentials").innerHTML = `
+    <div class="chip-group">
+      <span class="muted">${state.studentProfile.targetIndustry ? `Recognised for ${getResolvedIndustry(state.studentProfile)}` : "Select a target industry to see recognised credentials and awards"}</span>
+      <div class="tag-row">
+        ${credentials.map((credential) => `<button class="chip${selected.includes(credential) ? " is-active" : ""}" data-credential="${credential}" type="button">${credential}</button>`).join("")}
+      </div>
+    </div>
+    ${selectedFromAnotherCategory.length ? `
+      <div class="chip-group selected-other-group">
+        <span class="muted">Selected from another category</span>
+        <div class="tag-row">
+          ${selectedFromAnotherCategory.map((credential) => `<button class="chip is-active" data-credential="${credential}" type="button">${credential}</button>`).join("")}
+        </div>
+      </div>
+    ` : ""}
+  `;
+
+  $("#studentCredentials").querySelectorAll("[data-credential]").forEach((button) => {
+    button.addEventListener("click", () => toggleCredential(button.dataset.credential));
+  });
+  $("#otherCredentialField").classList.toggle("is-hidden", !selected.includes("Other"));
+  updateSkillCounts();
+}
+
+function renderCareerInterestChips() {
+  const interests = getIndustryInterests(state.studentProfile);
+  const selected = state.studentProfile.selectedCareerInterests;
+  const selectedFromAnotherCategory = selected.filter((interest) => !interests.includes(interest));
+  $("#studentCareerInterests").innerHTML = `
+    <div class="chip-group">
+      <span class="muted">${state.studentProfile.targetIndustry ? `Common interests for ${getResolvedIndustry(state.studentProfile)}` : "Select a target industry to see career interest options"}</span>
+      <div class="tag-row">
+        ${interests.map((interest) => `<button class="chip${selected.includes(interest) ? " is-active" : ""}" data-interest="${interest}" type="button">${interest}</button>`).join("")}
+      </div>
+    </div>
+    ${selectedFromAnotherCategory.length ? `
+      <div class="chip-group selected-other-group">
+        <span class="muted">Selected from another category</span>
+        <div class="tag-row">
+          ${selectedFromAnotherCategory.map((interest) => `<button class="chip is-active" data-interest="${interest}" type="button">${interest}</button>`).join("")}
+        </div>
+      </div>
+    ` : ""}
+  `;
+
+  $("#studentCareerInterests").querySelectorAll("[data-interest]").forEach((button) => {
+    button.addEventListener("click", () => toggleCareerInterest(button.dataset.interest));
+  });
+  updateSkillCounts();
+}
+
+function populateEducationLevelOptions() {
+  $("#studentEducationLevel").innerHTML = `
+    <option value="">Select your education level</option>
+    ${educationLevels.map((level) => `<option value="${level.id}">${level.label}</option>`).join("")}
+  `;
+}
+
+function populateDegreeOptions() {
+  const educationLevel = state.studentProfile.educationLevel;
+  const options = educationLevel ? degreeOptionsByEducation[educationLevel] || ["Other"] : [];
+  const select = $("#studentDegree");
+  if (!educationLevel) {
+    select.disabled = true;
+    select.innerHTML = `<option value="">Select education level first</option>`;
+    return;
+  }
+
+  select.disabled = false;
+  $("#studentDegree").innerHTML = `
+    <option value="">Select your degree / major</option>
+    ${options.map((label) => {
+      const degree = degreeTaxonomy.find((item) => item.educationLevel === educationLevel && item.label === label);
+      return `<option value="${degree?.id || ""}">${label}</option>`;
+    }).join("")}
+  `;
+}
+
+function populateTargetIndustryOptions() {
+  const options = getIndustryOptions(state.studentProfile);
+  const select = $("#studentSector");
+  if (!state.studentProfile.degreeId || !options.length) {
+    select.disabled = true;
+    select.innerHTML = `<option value="">Select degree / major first</option>`;
+    return;
+  }
+
+  select.disabled = false;
+  select.innerHTML = `
+    <option value="">Select target industry</option>
+    ${options.map((industry) => `<option value="${industry}">${industry}</option>`).join("")}
+  `;
+}
+
+function hydrateTargetIndustryControls() {
+  const degree = getDegreeById(state.studentProfile.degreeId);
+  const showCustomEducation = state.studentProfile.educationLevel === "other-education" || degree?.label === "Other";
+  $("#customEducationField").classList.toggle("is-hidden", !showCustomEducation);
+  $("#customIndustryField").classList.toggle("is-hidden", state.studentProfile.targetIndustry !== "Other / unrelated pivot");
 }
 
 function toggleSkill(skill, context) {
   if (context === "student") {
-    state.studentProfile.skills = toggleArrayValue(state.studentProfile.skills, skill);
-    renderSkillChips("studentSkills", state.studentProfile.skills, "student");
+    markStudentProfileEdited();
+    state.studentProfile.selectedSkills = toggleArrayValue(state.studentProfile.selectedSkills, skill);
+    state.studentProfile.skills = state.studentProfile.selectedSkills;
+    renderStudentProfileControls();
     renderStudentPortal();
     renderUniversityDashboard();
   }
@@ -555,12 +1431,48 @@ function toggleSkill(skill, context) {
   }
 }
 
+function toggleCredential(credential) {
+  markStudentProfileEdited();
+  state.studentProfile.selectedCredentials = toggleArrayValue(state.studentProfile.selectedCredentials, credential);
+  state.studentProfile.certificates = state.studentProfile.selectedCredentials;
+  renderStudentProfileControls();
+  renderStudentPortal();
+}
+
+function toggleCareerInterest(interest) {
+  markStudentProfileEdited();
+  state.studentProfile.selectedCareerInterests = toggleArrayValue(state.studentProfile.selectedCareerInterests, interest);
+  state.studentProfile.careerInterests = state.studentProfile.selectedCareerInterests;
+  renderStudentProfileControls();
+  renderStudentPortal();
+}
+
 function toggleArrayValue(items, value) {
   return items.includes(value) ? items.filter((item) => item !== value) : [...items, value];
 }
 
+function markStudentProfileEdited(fieldId) {
+  if (fieldId) {
+    state.editedDemoFields.add(fieldId);
+  } else {
+    state.isStudentDemoSample = false;
+  }
+  updateDemoValueStyles();
+}
+
+function updateDemoValueStyles() {
+  const fields = ["studentName", "studentUniversity", "studentEducationLevel", "studentDegree", "customEducationMajor", "studentYear", "studentSector", "customTargetIndustry", "studentWorkMode", "studentExperience", "otherCredentialText", "otherCareerInterestText", "studentEvidence"];
+  fields.forEach((id) => {
+    const element = $(`#${id}`);
+    if (element) element.classList.toggle("is-demo-value", state.isStudentDemoSample && !state.editedDemoFields.has(id));
+  });
+  $("#studentDemoBadge").classList.toggle("is-hidden", !state.isStudentDemoSample);
+}
+
 function updateSkillCounts() {
-  $("#studentSkillCount").textContent = `${state.studentProfile.skills.length} selected`;
+  $("#studentSkillCount").textContent = `${state.studentProfile.selectedSkills.length} selected`;
+  $("#studentCredentialCount").textContent = `${state.studentProfile.selectedCredentials.length} selected`;
+  $("#studentInterestCount").textContent = `${state.studentProfile.selectedCareerInterests.length} selected`;
   $("#requiredSkillCount").textContent = `${state.employerBrief.requiredSkills.length} selected`;
   $("#niceSkillCount").textContent = `${state.employerBrief.niceSkills.length} selected`;
 }
@@ -593,6 +1505,115 @@ function scoreStudentAgainstRole(student, role) {
     matchedSkills: [...requiredMatches, ...niceMatches],
     missingSkills: missingRequired
   };
+}
+
+function scoreCareerPath(profile, path) {
+  const selectedSkills = profile.selectedSkills || profile.skills || [];
+  const selectedCredentials = profile.selectedCredentials || profile.certificates || [];
+  const selectedInterests = [...(profile.selectedCareerInterests || profile.careerInterests || []), profile.otherCareerInterestText].filter(Boolean);
+  const helpfulCredentials = path.helpfulCredentials || [];
+  const matchedSkills = path.relevantSkills.filter((skill) => hasProfileSignal(selectedSkills, skill));
+  const missingSkills = path.relevantSkills.filter((skill) => !hasProfileSignal(selectedSkills, skill));
+  const credentialMatches = helpfulCredentials.filter((credential) => hasProfileSignal(selectedCredentials, credential));
+  const otherCredentialMatch = getOtherCredentialStrength(profile.otherCredentialText, path);
+  const degreeAligned = path.alignedDegrees.some((degree) => {
+    const profileDegree = normalizeText(profile.degree);
+    const pathDegree = normalizeText(degree);
+    return profileDegree.includes(pathDegree) || pathDegree.includes(profileDegree);
+  });
+  const resolvedIndustry = getResolvedIndustry(profile);
+  const industryAligned = (path.alignedIndustries || []).some((industry) => normalizeText(industry) === normalizeText(profile.targetIndustry) || normalizeText(industry) === normalizeText(resolvedIndustry));
+  const isPivot = isPivotProfile(profile) || (!industryAligned && Boolean(profile.targetIndustry));
+  const interestMatches = path.interestKeywords.filter((keyword) => {
+    const normalizedKeyword = normalizeText(keyword);
+    const interests = selectedInterests.map(normalizeText).join(" ");
+    return interests.includes(normalizedKeyword) || normalizedKeyword.includes(normalizeText(resolvedIndustry));
+  });
+  const evidenceStrength = getEvidenceStrength(profile.evidence);
+  const modeCompatible = path.compatibleWorkModes.includes(profile.workMode);
+  const educationLevelScore = getEducationLevelScore(profile.educationLevel, path);
+  const skillScore = Math.round((matchedSkills.length / path.relevantSkills.length) * 38);
+  const degreeScore = degreeAligned ? 14 : isPivot ? 1 : 4;
+  const industryScore = industryAligned ? 12 : isPivot ? 1 : 4;
+  const interestScore = Math.min(12, interestMatches.length * 4);
+  const credentialScore = Math.min(10, credentialMatches.length * 6 + otherCredentialMatch);
+  const experienceScore = getExperienceScore(profile.experienceLength, path);
+  const evidenceScore = evidenceStrength >= 3 ? 9 : evidenceStrength >= 1 ? 5 : 0;
+  const preferenceScore = modeCompatible ? 4 : 0;
+  const pivotPenalty = isPivot ? 8 : 0;
+  const bridgeRecovery = isPivot ? Math.min(10, credentialScore + evidenceScore + Math.round(skillScore / 5)) : 0;
+  const score = Math.min(98, 18 + educationLevelScore + skillScore + degreeScore + industryScore + interestScore + credentialScore + experienceScore + evidenceScore + preferenceScore + bridgeRecovery - pivotPenalty);
+  const missingEvidence = [];
+
+  if (evidenceStrength < 2) missingEvidence.push("stronger portfolio evidence");
+  if (helpfulCredentials.length && !credentialMatches.length && !otherCredentialMatch) missingEvidence.push(`recognised credential or award such as ${helpfulCredentials[0]}`);
+  if (profile.experienceLength === "0-6 months") missingEvidence.push("more workplace or project exposure");
+  if (isPivot) missingEvidence.push("bridging evidence for the pivot");
+
+  return {
+    score,
+    matchedSkills,
+    missingSkills: missingSkills.slice(0, 4),
+    credentialMatches,
+    interestMatches: interestMatches.slice(0, 3),
+    degreeAligned,
+    educationLevelScore,
+    industryAligned,
+    isPivot,
+    modeCompatible,
+    missingEvidence: missingEvidence.slice(0, 3),
+    why: buildCareerPathReason(profile, path, matchedSkills, credentialMatches, interestMatches, degreeAligned, industryAligned, isPivot)
+  };
+}
+
+function getEducationLevelScore(educationLevel, path) {
+  const level = educationLevels.find((item) => item.id === educationLevel)?.label || "";
+  if (!educationLevel) return 0;
+  if (educationLevel === "secondary-or-below" || educationLevel === "foundation-pre-u") {
+    return path.typicalFirstRoles.some((role) => normalizeText(role).includes("intern") || normalizeText(role).includes("assistant")) ? 4 : 2;
+  }
+  if (educationLevel === "diploma-associate") return 5;
+  if (educationLevel === "bachelors") return 7;
+  if (educationLevel === "masters" || educationLevel === "doctorate-phd") return path.sector === "Research" || normalizeText(path.title).includes("analyst") ? 8 : 6;
+  return level ? 3 : 0;
+}
+
+function getOtherCredentialStrength(otherCredentialText, path) {
+  const text = normalizeText(otherCredentialText);
+  if (!text) return 0;
+  const keywords = [...path.relevantSkills, ...path.interestKeywords, path.sector, ...(path.alignedIndustries || [])].map(normalizeText);
+  return keywords.some((keyword) => keyword && text.includes(keyword)) ? 5 : 2;
+}
+
+function hasProfileSignal(items, target) {
+  return items.some((item) => normalizeText(item) === normalizeText(target));
+}
+
+function getExperienceScore(experienceLength, path) {
+  const earlyRoles = path.typicalFirstRoles.some((role) => normalizeText(role).includes("intern") || normalizeText(role).includes("junior") || normalizeText(role).includes("associate"));
+  if (experienceLength === "0-6 months") return earlyRoles ? 5 : 2;
+  if (experienceLength === "6-12 months") return 7;
+  if (experienceLength === "1-2 years") return 8;
+  return 7;
+}
+
+function buildCareerPathReason(profile, path, matchedSkills, credentialMatches, interestMatches, degreeAligned, industryAligned, isPivot) {
+  const signals = [];
+  if (degreeAligned) signals.push(`${profile.degree} aligns with common entry routes`);
+  if (industryAligned) signals.push(`${getResolvedIndustry(profile)} is an aligned target industry`);
+  if (matchedSkills.length) signals.push(`${matchedSkills.slice(0, 3).join(", ")} already match`);
+  if (credentialMatches.length) signals.push(`${credentialMatches.join(", ")} adds credential or award support`);
+  if (interestMatches.length) signals.push(`interests mention ${interestMatches.slice(0, 2).join(" and ")}`);
+  if (isPivot) signals.push("this is treated as a pivot path and needs stronger bridging evidence");
+
+  return `${path.explanation} Suggested because ${signals.join("; ") || "the current profile has early exploratory signals"}.`;
+}
+
+function getCareerPathRecommendations(profile) {
+  return careerPaths
+    .map((path) => ({ ...path, fit: scoreCareerPath(profile, path) }))
+    .sort((a, b) => b.fit.score - a.fit.score)
+    .slice(0, 3);
 }
 
 function getEvidenceStrength(evidence) {
@@ -633,54 +1654,82 @@ function getMissingEvidence(profile) {
   return missing;
 }
 
+function renderCareerPathNavigator(profile) {
+  const recommendations = getCareerPathRecommendations(profile);
+  $("#navigatorSignalTags").innerHTML = [
+    ["University", profile.university],
+    ["Education level", getEducationLevelLabel(profile.educationLevel) || "Not set"],
+    ["Degree", profile.degree],
+    ["Target industry", getResolvedIndustry(profile) || "Not set"],
+    ["Year", profile.year],
+    ["Skills", `${profile.selectedSkills.length} selected`],
+    ["Credentials / awards", formatList(profile.selectedCredentials, "None")],
+    ["Experience", profile.experienceLength],
+    ["Work mode", profile.workMode],
+    ["Interests", formatList([...profile.selectedCareerInterests, profile.otherCareerInterestText].filter(Boolean), "Not set")]
+  ]
+    .map(([label, value]) => `<span class="tag">${label}: ${value}</span>`)
+    .join("");
+
+  $("#careerPathRecommendations").innerHTML = recommendations
+    .map((path) => {
+      const missingEvidence = path.fit.missingEvidence.length ? path.fit.missingEvidence : ["no major evidence gap for this stage"];
+      const credentialTags = [...path.fit.credentialMatches];
+      if (profile.selectedCredentials.includes("Other") && profile.otherCredentialText) {
+        credentialTags.push(`Other: ${profile.otherCredentialText}`);
+      }
+      return `
+        <article class="data-card career-path-card">
+          <div class="card-head">
+            <div>
+              <span class="muted">${path.sector}</span>
+              <h3>${path.title}</h3>
+            </div>
+            <span class="score-pill">Fit ${path.fit.score}%</span>
+          </div>
+          <p><strong>Why this path fits:</strong> ${path.fit.why}</p>
+          <div class="path-section">
+            <span>Matched degree / industry signals</span>
+            <div class="tag-row">
+              <span class="tag${path.fit.educationLevelScore ? "" : " is-muted"}">Education: ${path.fit.educationLevelScore ? "usable signal" : "not set"}</span>
+              <span class="tag${path.fit.degreeAligned ? "" : " is-muted"}">Degree: ${path.fit.degreeAligned ? "aligned" : "needs bridge"}</span>
+              <span class="tag${path.fit.industryAligned ? "" : " is-muted"}">Industry: ${path.fit.industryAligned ? "aligned" : "pivot or adjacent"}</span>
+            </div>
+          </div>
+          <div class="path-section">
+            <span>Typical first roles</span>
+            <div class="tag-row">${renderTags(path.typicalFirstRoles, "Role")}</div>
+          </div>
+          <div class="path-section">
+            <span>Skills already matched</span>
+            <div class="tag-row">${renderTags(path.fit.matchedSkills, "Matched")}</div>
+          </div>
+          <div class="path-section">
+            <span>Credentials / awards matched</span>
+            <div class="tag-row">${renderTags(credentialTags, "Credential")}</div>
+          </div>
+          <div class="path-section">
+            <span>Missing skills or evidence</span>
+            <div class="tag-row">${renderTags([...path.fit.missingSkills, ...missingEvidence].slice(0, 5), "Gap")}</div>
+          </div>
+          ${path.fit.isPivot ? `<p class="pivot-warning">This is a pivot path. The profile needs stronger bridging evidence such as relevant credentials, projects, or experience.</p>` : ""}
+          <p><strong>Trade-offs:</strong> ${path.tradeOffs}</p>
+          <div class="path-section">
+            <span>Suggested 2-4 week action plan</span>
+            <ol class="compact-actions">
+              ${path.nextSteps.map((step) => `<li>${step}</li>`).join("")}
+            </ol>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+}
+
 function renderStudentPortal() {
   updateSkillCounts();
   const profile = state.studentProfile;
-  const readiness = getReadiness(profile);
-
-  $("#readinessScore").textContent = readiness.score;
-  $("#marketFit").textContent = readiness.marketFit;
-  $("#pathConfidence").textContent = readiness.confidence;
-  $("#missingEvidence").textContent = readiness.missing.length ? `${readiness.missing.length} items` : "None";
-  $("#readinessExplanation").innerHTML = `
-    <p><strong>${profile.name}</strong> is currently strongest where profile skills and portfolio evidence point in the same direction.</p>
-    <p>The system sees ${profile.skills.length} declared skills, ${readiness.marketFit.toLowerCase()} market fit for ${profile.targetSector}, and ${readiness.confidence.toLowerCase()} path confidence. The next improvement is to add stronger proof for ${readiness.missing.slice(0, 2).join(" and ") || "role-ready work"}.</p>
-  `;
-
-  const rankedInternships = internships
-    .map((role) => ({ ...role, match: scoreStudentAgainstRole(profile, role) }))
-    .sort((a, b) => b.match.score - a.match.score);
-
-  $("#internshipMatches").innerHTML = rankedInternships
-    .map((role) => `
-      <article class="data-card">
-        <div class="card-head">
-          <div>
-            <span class="muted">${role.company}</span>
-            <h3>${role.role}</h3>
-          </div>
-          <span class="score-pill">${role.match.score}%</span>
-        </div>
-        <p>${role.description}</p>
-        <div class="tag-row">
-          ${renderTags(role.match.matchedSkills, "Matched")}
-          ${renderTags(role.match.missingSkills, "Missing")}
-        </div>
-      </article>
-    `)
-    .join("");
-
-  $("#skillGapPlan").innerHTML = getSkillGapPlan(profile)
-    .map((item, index) => `
-      <article class="plan-item">
-        <span>${String(index + 1).padStart(2, "0")}</span>
-        <div>
-          <h3>${item.title}</h3>
-          <p>${item.detail}</p>
-        </div>
-      </article>
-    `)
-    .join("");
+  renderCareerPathNavigator(profile);
 }
 
 function renderModuleSuites() {
@@ -970,6 +2019,10 @@ function renderTags(items, label) {
     return `<span class="tag is-muted">${label}: none</span>`;
   }
   return items.map((item) => `<span class="tag">${label}: ${item}</span>`).join("");
+}
+
+function formatList(items, fallback) {
+  return items.length ? items.join(", ") : fallback;
 }
 
 document.addEventListener("DOMContentLoaded", init);
