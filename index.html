@@ -132,7 +132,7 @@
               </div>
               <span class="demo-badge" id="livingPortfolioStatus">Saved locally</span>
             </div>
-            <p class="prototype-disclaimer">This prototype does not verify whether proof links are authentic. It organises student-provided evidence and lets employers or reviewers inspect the links themselves.</p>
+            <p class="prototype-disclaimer">This prototype does not verify whether proof links are authentic. It organises student-provided experience records and lets employers or reviewers inspect the links themselves.</p>
 
             <section class="living-section">
               <div class="section-title">
@@ -203,16 +203,20 @@
               </div>
             </section>
 
-            <section class="living-section">
+            <section class="living-section living-draft-section">
               <div class="section-title">
-                <h3>Add Experience / Project Entry</h3>
+                <div>
+                  <p class="eyebrow">Current experience record</p>
+                  <h3 id="lpActiveEntryTitle">Experience 1</h3>
+                  <p class="panel-note">Fill one experience record at a time. Click 'Add another experience record' to save the current one and start the next.</p>
+                </div>
                 <span><span class="required-mark">*</span> Required fields. Proof links are optional.</span>
               </div>
               <form class="evidence-form" id="livingEvidenceForm">
                 <input id="lpEvidenceId" type="hidden">
                 <div class="form-grid">
                   <label>
-                    Entry type <span class="required-mark">*</span>
+                    Experience type <span class="required-mark">*</span>
                     <select id="lpEvidenceType">
                       <option>Academic project</option>
                       <option>Personal project</option>
@@ -330,11 +334,11 @@
               </form>
 
               <div class="form-actions living-actions">
-                <button class="primary-action" id="lpAddEvidence" type="button">Add Entry</button>
-                <button class="secondary-action" id="lpCancelEdit" type="button">Cancel Edit</button>
-                <button class="secondary-action" id="lpAddAnotherEntry" type="button">Add another entry</button>
-                <button class="secondary-action" id="lpLoadDemo" type="button">Load Demo Entries</button>
-                <button class="secondary-action danger-action" id="lpClearPortfolio" type="button">Clear All Entries</button>
+                <button class="primary-action" id="lpAddEvidence" type="button">Save all changes</button>
+                <button class="secondary-action" id="lpAddAnotherExperience" type="button">Add another experience record</button>
+                <button class="secondary-action" id="lpLoadDemo" type="button">Load demo examples</button>
+                <button class="secondary-action danger-action" id="lpClearPortfolio" type="button">Clear all saved records</button>
+                <button class="secondary-action is-hidden" id="lpCancelEdit" type="button">Cancel edit</button>
               </div>
               <p class="save-message" id="lpSaveMessage" role="status"></p>
             </section>
@@ -342,19 +346,21 @@
             <section class="living-section">
               <div class="section-title">
                 <div>
+                  <p class="eyebrow">Saved records</p>
                   <h3>Experience &amp; Project Records</h3>
-                  <p class="panel-note">Add every project, coursework, research activity, internship, job, certificate, or leadership experience you want the CV builder to remember.</p>
+                  <p class="panel-note">Saved experience records appear here in the order you add them.</p>
                 </div>
-                <span id="lpEvidenceCount">0 entries added to your Living Portfolio</span>
+                <span id="lpEvidenceCount">0 saved records</span>
               </div>
               <div class="evidence-timeline" id="lpEvidenceTimeline"></div>
+              <p class="save-message entry-saved-prompt is-hidden" id="lpEntrySavedPrompt" role="status">Experience saved. You can now add the next experience record.</p>
             </section>
 
             <section class="living-section">
               <div class="section-title">
                 <div>
-                  <h3>Skills Collected from Your Entries</h3>
-                  <p class="panel-note">Skills are collected from the experience entries you add. This is not external verification; it simply helps organise your CV.</p>
+                  <h3>Skills Collected from Your Experience Records</h3>
+                  <p class="panel-note">Skills are collected from the experience records you add. This is not external verification; it simply helps organise your CV.</p>
                 </div>
               </div>
               <div class="skill-proof-grid" id="lpSkillProofMap"></div>
@@ -369,12 +375,12 @@
               <div class="section-title">
                 <div>
                   <h3>CV Preview</h3>
-                  <p class="panel-note">Generated from the profile and evidence above. Unsupported achievements are not invented.</p>
+                  <p class="panel-note">Generated from the profile and saved experience records above. Unsupported achievements are not invented.</p>
                 </div>
                 <button class="primary-action" id="lpGenerateCv" type="button">Generate CV from My Entries</button>
               </div>
               <article class="cv-preview" id="lpCvPreview">
-                <p class="empty-state">Add evidence or load demo evidence, then generate a CV preview.</p>
+                <p class="empty-state">Add experience records or load demo examples, then generate a CV preview.</p>
               </article>
               <div class="form-actions cv-actions">
                 <button class="secondary-action" id="lpCopyCv" type="button">Copy CV Text</button>
@@ -753,7 +759,7 @@
                 <div><strong>Primary MVP focus</strong><span>Smart Talent Matching, Adaptive Readiness Profile, and Live Internship Marketplace. The remaining module cards are shown as the broader Career OS reference library, not as full Stage 1 deliverables.</span></div>
                 <div><strong>15 challenge modules</strong><span>Five student modules, five employer modules, and five university modules are visible in the prototype.</span></div>
                 <div><strong>Clickable MVP flows</strong><span>Profile editing, role briefing, matching, readiness scoring, and module previews run with mock data.</span></div>
-                <div><strong>Student 02 update</strong><span>Student 02 &middot; Living Portfolio has been upgraded into an interactive evidence-to-CV workflow. The other module cards remain as Career OS reference modules.</span></div>
+                <div><strong>Student 02 update</strong><span>Student 02 &middot; Living Portfolio has been upgraded into an interactive experience-to-CV workflow. The other module cards remain as Career OS reference modules.</span></div>
               </div>
             </section>
 

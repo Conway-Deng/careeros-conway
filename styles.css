@@ -961,9 +961,42 @@ textarea {
   min-height: 96px;
 }
 
+.living-draft-section {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+
+.living-actions {
+  align-items: center;
+}
+
+.living-actions .primary-action {
+  min-height: 46px;
+  padding: 0 18px;
+}
+
+.living-actions .secondary-action {
+  min-height: 36px;
+  padding: 0 12px;
+}
+
+.living-actions .danger-action {
+  border-color: transparent;
+  background: transparent;
+}
+
 .danger-action {
   border-color: rgba(181, 55, 55, 0.3);
   color: #9b2f2f;
+}
+
+.entry-number-tag {
+  background: #e1f4f1;
+  color: var(--accent-dark);
+}
+
+.entry-saved-prompt {
+  margin-top: 12px;
 }
 
 .evidence-timeline {

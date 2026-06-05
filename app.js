@@ -647,7 +647,7 @@ const moduleSuites = {
       id: "living-portfolio",
       number: "Student 02",
       title: "Living Portfolio",
-      question: "A CV that updates from student entries and shared links.",
+      question: "A CV that updates from student experience records and shared links.",
       purpose: "Turns student-provided projects, internships, coursework, research, certificates, and links into an organised CV memory bank.",
       ai: "Stage 1 uses local, rule-based organisation only. It does not verify proof links; employers or reviewers inspect shared links themselves.",
       flow: ["Entries", "Collected skills", "CV export"]
@@ -1364,19 +1364,17 @@ function bindLivingPortfolio() {
   });
 
   $("#livingEvidenceForm").addEventListener("submit", (event) => event.preventDefault());
-  $("#lpAddEvidence").addEventListener("click", addLivingEvidence);
+  $("#lpAddEvidence").addEventListener("click", saveAllLivingPortfolioChanges);
+  $("#lpAddAnotherExperience").addEventListener("click", addAnotherExperienceRecord);
   $("#lpCancelEdit").addEventListener("click", () => {
     state.selectedLivingEvidenceId = null;
     resetLivingEvidenceForm();
     renderLivingPortfolio();
   });
-  $("#lpAddAnotherEntry").addEventListener("click", () => {
-    state.selectedLivingEvidenceId = null;
-    resetLivingEvidenceForm();
-    $("#lpEvidenceType").focus();
-    showSaveMessage("lpSaveMessage", "Ready for another experience, project, or certificate.");
-  });
   $("#lpLoadDemo").addEventListener("click", () => {
+    if (!window.confirm("Load demo examples? This will replace saved experience records with sample data.")) {
+      return;
+    }
     state.livingPortfolioProfile = {
       ...state.livingPortfolioProfile,
       fullName: state.livingPortfolioProfile.fullName || state.studentProfile.name || "Alya Tan",
@@ -1393,10 +1391,11 @@ function bindLivingPortfolio() {
     state.livingPortfolioEvidence = getDemoLivingPortfolioEvidence();
     state.selectedLivingEvidenceId = null;
     clearGeneratedLivingCv();
-    hydrateLivingPortfolioForm();
+    hydrateLivingPortfolioProfileForm();
+    resetLivingEvidenceForm();
     saveLivingPortfolio();
     renderLivingPortfolio();
-    showSaveMessage("lpSaveMessage", "Demo entries loaded.");
+    showSaveMessage("lpSaveMessage", "Demo examples loaded. You can edit, delete, or add your own records.");
   });
   $("#lpClearPortfolio").addEventListener("click", clearLivingPortfolio);
   $("#lpGenerateCv").addEventListener("click", generateCvPreview);
@@ -1407,6 +1406,11 @@ function bindLivingPortfolio() {
 }
 
 function hydrateLivingPortfolioForm() {
+  hydrateLivingPortfolioProfileForm();
+  resetLivingEvidenceForm();
+}
+
+function hydrateLivingPortfolioProfileForm() {
   $("#lpFullName").value = state.livingPortfolioProfile.fullName;
   $("#lpEmail").value = state.livingPortfolioProfile.email;
   $("#lpPhone").value = state.livingPortfolioProfile.phone;
@@ -1419,7 +1423,6 @@ function hydrateLivingPortfolioForm() {
   $("#lpLocation").value = state.livingPortfolioProfile.location;
   $("#lpSummary").value = state.livingPortfolioProfile.summary;
   $("#lpTargetRole").value = state.livingPortfolioProfile.targetRole;
-  resetLivingEvidenceForm();
 }
 
 function readLivingPortfolioProfile() {
@@ -1477,7 +1480,7 @@ function setLivingEvidenceForm(evidence) {
   $("#lpSkills").value = evidence.skills || "";
   $("#lpOutcome").value = evidence.outcome || "";
   $("#lpProof").value = evidence.proof || "";
-  $("#lpAddEvidence").textContent = evidence.id ? "Update Entry" : "Add Entry";
+  $("#lpAddEvidence").textContent = evidence.id ? "Update experience" : "Save all changes";
 }
 
 function resetLivingEvidenceForm() {
@@ -1511,30 +1514,125 @@ function createLivingEvidenceId() {
   return `evidence-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
-function addLivingEvidence() {
+function isLivingDraftEmpty() {
+  const draft = readLivingEvidenceForm();
+  const hasNonDefaultType = draft.type && draft.type !== "Academic project";
+  const hasNonDefaultActivityType = draft.activityType && draft.activityType !== "Not applicable";
+  return !hasNonDefaultType && !hasNonDefaultActivityType && [
+    draft.title,
+    draft.organisation,
+    draft.industry,
+    draft.start,
+    draft.end,
+    draft.role,
+    draft.description,
+    draft.responsibilities,
+    draft.decisions,
+    draft.tools,
+    draft.skills,
+    draft.outcome,
+    draft.proof
+  ].every((value) => !String(value || "").trim());
+}
+
+function validateLivingDraft(message = "Please complete the required fields (*) in the current experience record before adding another one.") {
+  const draft = readLivingEvidenceForm();
+  const missing = [
+    { value: draft.type, element: $("#lpEvidenceType") },
+    { value: draft.title, element: $("#lpTitle") },
+    { value: draft.description, element: $("#lpDescription") }
+  ].find((field) => !String(field.value || "").trim());
+
+  return {
+    valid: !missing,
+    firstMissingField: missing?.element || null,
+    message: missing ? message : ""
+  };
+}
+
+function focusLivingDraftField(field) {
+  if (!field) return;
+  field.focus();
+  if (typeof field.select === "function") {
+    field.select();
+  }
+}
+
+function saveCurrentDraftAsRecord() {
   state.livingPortfolioProfile = readLivingPortfolioProfile();
   const evidence = normalizeLivingEvidenceItem(readLivingEvidenceForm());
+  const editingId = state.selectedLivingEvidenceId || $("#lpEvidenceId").value;
 
-  if (!evidence.type || !evidence.title || !evidence.description) {
-    showSaveMessage("lpSaveMessage", "Please add entry type, title, and what you did.");
+  if (editingId) {
+    evidence.id = editingId;
+    let didUpdate = false;
+    state.livingPortfolioEvidence = state.livingPortfolioEvidence.map((item) => {
+      if (item.id !== editingId) return item;
+      didUpdate = true;
+      return evidence;
+    });
+    if (!didUpdate) {
+      state.livingPortfolioEvidence.push(evidence);
+    }
+    clearGeneratedLivingCv();
+    return { evidence, mode: "updated" };
+  }
+
+  state.livingPortfolioEvidence.push(evidence);
+  clearGeneratedLivingCv();
+  return { evidence, mode: "created" };
+}
+
+function prepareNextExperienceRecord() {
+  state.selectedLivingEvidenceId = null;
+  resetLivingEvidenceForm();
+}
+
+function addAnotherExperienceRecord() {
+  state.livingPortfolioProfile = readLivingPortfolioProfile();
+  if (isLivingDraftEmpty()) {
+    showSaveMessage("lpSaveMessage", "Please fill in the current experience record before adding another one.");
     return;
   }
 
-  const editingId = state.selectedLivingEvidenceId || $("#lpEvidenceId").value;
-  if (editingId) {
-    evidence.id = editingId;
-    state.livingPortfolioEvidence = state.livingPortfolioEvidence.map((item) => (item.id === editingId ? evidence : item));
-    showSaveMessage("lpSaveMessage", "Entry updated.");
-  } else {
-    state.livingPortfolioEvidence = [evidence, ...state.livingPortfolioEvidence];
-    showSaveMessage("lpSaveMessage", "Entry added. Add another experience, project, or certificate below.");
+  const validation = validateLivingDraft();
+  if (!validation.valid) {
+    showSaveMessage("lpSaveMessage", validation.message);
+    focusLivingDraftField(validation.firstMissingField);
+    return;
   }
 
-  state.selectedLivingEvidenceId = null;
-  clearGeneratedLivingCv();
-  resetLivingEvidenceForm();
+  saveCurrentDraftAsRecord();
+  prepareNextExperienceRecord();
   saveLivingPortfolio();
   renderLivingPortfolio();
+  showSaveMessage("lpSaveMessage", "Experience saved. You can now add the next experience record.");
+}
+
+function saveAllLivingPortfolioChanges() {
+  state.livingPortfolioProfile = readLivingPortfolioProfile();
+  const isEditing = Boolean(state.selectedLivingEvidenceId || $("#lpEvidenceId").value);
+
+  if (isLivingDraftEmpty() && !isEditing) {
+    saveLivingPortfolio();
+    renderLivingPortfolio();
+    showSaveMessage("lpSaveMessage", "All changes saved.");
+    return;
+  }
+
+  const validation = validateLivingDraft("Unable to save. Please complete all required fields (*) in the current experience record, or clear the unfinished draft.");
+  if (!validation.valid) {
+    saveLivingPortfolio();
+    showSaveMessage("lpSaveMessage", validation.message);
+    focusLivingDraftField(validation.firstMissingField);
+    return;
+  }
+
+  const result = saveCurrentDraftAsRecord();
+  prepareNextExperienceRecord();
+  saveLivingPortfolio();
+  renderLivingPortfolio();
+  showSaveMessage("lpSaveMessage", result.mode === "updated" ? "All changes saved." : "All changes saved. Current experience record has been added.");
 }
 
 function editLivingEvidence(id) {
@@ -1555,17 +1653,24 @@ function deleteLivingEvidence(id) {
   clearGeneratedLivingCv();
   saveLivingPortfolio();
   renderLivingPortfolio();
-  showSaveMessage("lpSaveMessage", "Entry deleted.");
+  showSaveMessage("lpSaveMessage", "Experience record deleted.");
 }
 
 function clearLivingPortfolio() {
+  if (!state.livingPortfolioEvidence.length) {
+    showSaveMessage("lpSaveMessage", "No saved records to clear.");
+    return;
+  }
+  if (!window.confirm("Clear all saved experience records? Your CV profile will be kept.")) {
+    return;
+  }
   state.livingPortfolioEvidence = [];
   state.selectedLivingEvidenceId = null;
   clearGeneratedLivingCv();
   resetLivingEvidenceForm();
   saveLivingPortfolio();
   renderLivingPortfolio();
-  showSaveMessage("lpSaveMessage", "All entries cleared. CV profile kept.");
+  showSaveMessage("lpSaveMessage", "Saved records cleared. CV profile kept.");
 }
 
 function clearGeneratedLivingCv() {
@@ -1578,9 +1683,13 @@ function renderLivingPortfolio() {
   if (!panel) return;
   const isSelected = state.selectedModules.student === "living-portfolio";
   panel.classList.toggle("is-hidden", !isSelected);
-  $("#livingPortfolioStatus").textContent = `${state.livingPortfolioEvidence.length} entr${state.livingPortfolioEvidence.length === 1 ? "y" : "ies"}`;
+  $("#livingPortfolioStatus").textContent = `${state.livingPortfolioEvidence.length} saved record${state.livingPortfolioEvidence.length === 1 ? "" : "s"}`;
   $("#lpCancelEdit").classList.toggle("is-hidden", !state.selectedLivingEvidenceId);
-  $("#lpEvidenceCount").textContent = `${state.livingPortfolioEvidence.length} entr${state.livingPortfolioEvidence.length === 1 ? "y" : "ies"} added to your Living Portfolio`;
+  const editingIndex = state.livingPortfolioEvidence.findIndex((item) => item.id === state.selectedLivingEvidenceId);
+  $("#lpActiveEntryTitle").textContent = editingIndex >= 0 ? `Editing Experience ${editingIndex + 1}` : `Experience ${state.livingPortfolioEvidence.length + 1}`;
+  $("#lpAddEvidence").textContent = state.selectedLivingEvidenceId ? "Update experience" : "Save all changes";
+  $("#lpEntrySavedPrompt").classList.toggle("is-hidden", !state.livingPortfolioEvidence.length);
+  $("#lpEvidenceCount").textContent = `${state.livingPortfolioEvidence.length} saved record${state.livingPortfolioEvidence.length === 1 ? "" : "s"}`;
   renderLivingEvidenceTimeline();
   renderSkillProofMap();
   renderClaimsNeedingProof();
@@ -1592,25 +1701,27 @@ function renderLivingEvidenceTimeline() {
   if (!state.livingPortfolioEvidence.length) {
     container.innerHTML = `
       <div class="empty-state">
-        Add your first project, coursework, research activity, internship, certificate, or leadership record. You do not need formal work experience to use this module.
+        Add your first experience record. Projects, coursework, research activity, internships, certificates, jobs, and leadership records all count.
       </div>
     `;
     return;
   }
 
   container.innerHTML = state.livingPortfolioEvidence
-    .map((item) => {
+    .map((item, index) => {
       const entry = normalizeLivingEvidenceItem(item);
       const completeness = calculateEntryCompleteness(entry);
+      const entryNumber = `Experience ${index + 1}`;
       return `
         <article class="evidence-card">
           <div class="card-head">
             <div>
               <div class="tag-row">
-                <span class="tag">${escapeHtml(entry.type || "Entry")}</span>
+                <span class="tag entry-number-tag">${escapeHtml(entryNumber)}</span>
+                <span class="tag">${escapeHtml(entry.type || "Experience / Project")}</span>
                 <span class="entry-completeness ${completeness.className}">${completeness.label}</span>
               </div>
-              <h3>${escapeHtml(entry.title || "Untitled entry")}</h3>
+              <h3>${escapeHtml(entry.title || "Untitled experience record")}</h3>
               <p class="muted">${escapeHtml(formatEvidenceMeta(entry))}</p>
             </div>
             <div class="evidence-card-actions">
@@ -1619,7 +1730,7 @@ function renderLivingEvidenceTimeline() {
             </div>
           </div>
           <dl class="evidence-details">
-            ${renderOptionalEvidenceDetail("Organisation / company / course", entry.organisation)}
+            ${renderOptionalEvidenceDetail("Organisation / course / company", entry.organisation)}
             ${renderOptionalEvidenceDetail("Industry / field", entry.industry)}
             ${renderOptionalEvidenceDetail("Date / period", [entry.start, entry.end].filter(Boolean).join(" - "))}
             ${renderOptionalEvidenceDetail("Role / position", entry.role)}
@@ -1628,7 +1739,7 @@ function renderLivingEvidenceTimeline() {
             ${renderOptionalEvidenceDetail("Responsibilities", entry.responsibilities)}
             ${renderOptionalEvidenceDetail("Key decisions", entry.decisions)}
             ${renderOptionalEvidenceDetail("Tools / technologies", entry.tools)}
-            ${renderOptionalEvidenceDetail("Skills", entry.skills)}
+            ${renderOptionalEvidenceDetail("Skills demonstrated", entry.skills)}
             ${renderOptionalEvidenceDetail("Outcome / impact", entry.outcome)}
             ${renderOptionalEvidenceDetail("Proof link / proof note", entry.proof)}
           </dl>
@@ -1728,7 +1839,7 @@ function aggregateSkillProof(evidenceItems) {
 
 function getSkillSupportLevel(item) {
   if (item.count >= 2 || item.strongestScore === 3) {
-    return { label: "Well supported by entries", className: "high", level: "high" };
+    return { label: "Well supported by records", className: "high", level: "high" };
   }
   if (item.strongestScore === 2) {
     return { label: "Some support", className: "medium", level: "medium" };
@@ -1745,7 +1856,7 @@ function renderSkillProofMap() {
   const container = $("#lpSkillProofMap");
 
   if (!skillProof.length) {
-    container.innerHTML = `<div class="empty-state">Skills and tools will appear here after entries are added.</div>`;
+    container.innerHTML = `<div class="empty-state">Skills and tools will appear here after experience records are added.</div>`;
     return;
   }
 
@@ -1756,8 +1867,8 @@ function renderSkillProofMap() {
           <h3>${escapeHtml(item.skill)}</h3>
           <span class="skill-support ${item.support.className}">${item.support.label}</span>
         </div>
-        <p><strong>${item.count}</strong> entr${item.count === 1 ? "y" : "ies"} mention this skill or tool.</p>
-        <p><span class="muted">Example entry:</span> ${escapeHtml(item.strongestEvidence?.title || "Untitled entry")}</p>
+        <p><strong>${item.count}</strong> record${item.count === 1 ? "" : "s"} mention this skill or tool.</p>
+        <p><span class="muted">Example record:</span> ${escapeHtml(item.strongestEvidence?.title || "Untitled experience record")}</p>
       </article>
     `)
     .join("");
@@ -1767,7 +1878,7 @@ function renderClaimsNeedingProof() {
   const claims = getClaimsNeedingProof();
   $("#lpClaimsNeedingProof").innerHTML = claims.length
     ? claims.map((claim) => `<div>${escapeHtml(claim)}</div>`).join("")
-    : `<div>Every entry is usable. Optional proof links can still make it easier for employers to review your work.</div>`;
+    : `<div>Every record is usable. Optional proof links can still make it easier for employers to review your work.</div>`;
 }
 
 function getClaimsNeedingProof() {
@@ -1775,7 +1886,7 @@ function getClaimsNeedingProof() {
 
   state.livingPortfolioEvidence.forEach((item) => {
     const entry = normalizeLivingEvidenceItem(item);
-    const title = entry.title || "this entry";
+    const title = entry.title || "this record";
 
     if (!entry.proof) {
       claims.push(`Add a GitHub, demo, report, certificate, or LinkedIn link for ${title} if available.`);
@@ -1787,7 +1898,7 @@ function getClaimsNeedingProof() {
       claims.push(`Add tools or skills for ${title} so the CV can place it under the right role.`);
     }
     if (entry.proof && entry.outcome && (entry.tools || entry.skills)) {
-      claims.push(`This entry is usable, but optional proof links would make it easier for employers to review.`);
+      claims.push(`This record is usable, but optional proof links would make it easier for employers to review.`);
     }
   });
 
@@ -1796,12 +1907,20 @@ function getClaimsNeedingProof() {
 
 function generateCvPreview() {
   state.livingPortfolioProfile = readLivingPortfolioProfile();
+  if (!isLivingDraftEmpty() && validateLivingDraft().valid) {
+    showSaveMessage("lpCvMessage", "You have an unsaved experience record. Please save it before generating the CV.");
+    return;
+  }
+  if (!state.livingPortfolioEvidence.length) {
+    showSaveMessage("lpCvMessage", "Please add at least one experience, project, research activity, certificate, or load demo examples before generating a CV.");
+    return;
+  }
   if (!validateLivingPortfolioProfileForCv()) return;
 
   state.generatedCvText = buildLivingPortfolioCvText();
   saveLivingPortfolio();
   renderLivingPortfolio();
-  const educationWarning = !state.livingPortfolioProfile.university || !state.livingPortfolioProfile.degree ? " CV generated, but add university and degree to strengthen the education section." : " CV generated from your entries.";
+  const educationWarning = !state.livingPortfolioProfile.university || !state.livingPortfolioProfile.degree ? " CV generated, but add university and degree to strengthen the education section." : " CV generated from your saved records.";
   showSaveMessage("lpCvMessage", educationWarning);
 }
 
@@ -1819,7 +1938,7 @@ function validateLivingPortfolioProfileForCv() {
 
 function buildLivingPortfolioCvText() {
   const profile = state.livingPortfolioProfile;
-  const entries = getRoleSortedEvidence(state.livingPortfolioEvidence.map(normalizeLivingEvidenceItem), profile.targetRole);
+  const entries = state.livingPortfolioEvidence.map(normalizeLivingEvidenceItem);
   const skillProof = aggregateSkillProof(entries);
   const topSkills = getRoleSortedSkills(skillProof, profile.targetRole).slice(0, 12).map((item) => item.skill);
   const sections = [];
@@ -1852,17 +1971,17 @@ function buildLivingPortfolioCvText() {
     sections.push("Add projects, coursework, research, internships, or certificates to make this CV stronger.");
   }
 
-  getCvEntrySections(entries).forEach((group) => {
-    if (!group.items.length) return;
+  if (entries.length) {
     sections.push("");
-    sections.push(group.heading);
-    group.items.forEach((item) => {
-      sections.push(formatCvEvidenceHeading(item));
-      sections.push(`- ${buildCvBullet(item, profile.targetRole)}`);
-      if (item.proof) {
-        sections.push(`  Proof: ${item.proof}`);
-      }
-    });
+    sections.push("EXPERIENCE & PROJECT RECORDS");
+  }
+
+  entries.forEach((item, index) => {
+    sections.push(`Experience ${index + 1}: ${formatCvEvidenceHeading(item)}`);
+    sections.push(`- ${buildCvBullet(item, profile.targetRole)}`);
+    if (item.proof) {
+      sections.push(`  Proof: ${item.proof}`);
+    }
   });
 
   sections.push("");
@@ -1880,7 +1999,7 @@ function buildCvSummary(profile, topSkills, entries) {
   }
   const skills = topSkills.length ? topSkills.slice(0, 5).join(", ") : "documented project work";
   const entryTitles = entries.slice(0, 2).map((item) => item.title).filter(Boolean).join(" and ");
-  return `${degree} student targeting ${role} with entries in ${skills}. Living Portfolio records include ${entryTitles || "documented work"} with student-provided responsibilities, tools, outcomes, and optional proof links.`;
+  return `${degree} student targeting ${role} with experience records in ${skills}. Living Portfolio records include ${entryTitles || "documented work"} with student-provided responsibilities, tools, outcomes, and optional proof links.`;
 }
 
 function formatCvEvidenceHeading(item) {
@@ -1888,7 +2007,7 @@ function formatCvEvidenceHeading(item) {
   const org = item.organisation ? ` - ${item.organisation}` : "";
   const date = period ? ` (${period})` : "";
   const role = item.role ? ` | ${item.role}` : "";
-  return `${item.title || "Untitled entry"}${org}${role}${date}`;
+  return `${item.title || "Untitled experience record"}${org}${role}${date}`;
 }
 
 function getCvEntrySections(entries) {
@@ -1960,7 +2079,7 @@ function getRoleSpecificPriority(targetRole) {
 }
 
 function buildCvBullet(evidence, targetRole) {
-  const title = evidence.title || "entry";
+  const title = evidence.title || "experience record";
   const toolsOrSkills = [evidence.tools, evidence.skills].filter(Boolean).join(", ");
   const responsibility = evidence.responsibilities || evidence.description || "";
   const decision = evidence.decisions ? ` Decisions included ${evidence.decisions}.` : "";
@@ -1995,7 +2114,7 @@ function cleanCvSentence(value) {
 function renderCvPreview() {
   const preview = $("#lpCvPreview");
   if (!state.generatedCvText) {
-    preview.innerHTML = `<p class="empty-state">Add entries or load demo entries, then generate a CV preview.</p>`;
+    preview.innerHTML = `<p class="empty-state">Add experience records or load demo examples, then generate a CV preview.</p>`;
     return;
   }
   preview.innerHTML = `<pre class="cv-text">${escapeHtml(state.generatedCvText)}</pre>`;
@@ -2039,6 +2158,14 @@ function downloadCvAsTxt() {
 function ensureGeneratedCvText() {
   if (!state.generatedCvText) {
     state.livingPortfolioProfile = readLivingPortfolioProfile();
+    if (!isLivingDraftEmpty() && validateLivingDraft().valid) {
+      showSaveMessage("lpCvMessage", "You have an unsaved experience record. Please save it before generating the CV.");
+      return false;
+    }
+    if (!state.livingPortfolioEvidence.length) {
+      showSaveMessage("lpCvMessage", "Please add at least one experience, project, research activity, certificate, or load demo examples before generating a CV.");
+      return false;
+    }
     if (!validateLivingPortfolioProfileForCv()) return false;
     state.generatedCvText = buildLivingPortfolioCvText();
     saveLivingPortfolio();
