@@ -184,6 +184,40 @@ button {
   font-size: 1.12rem;
 }
 
+.value-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.value-steps article {
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  align-items: center;
+  gap: 10px;
+  min-height: 74px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.value-steps span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: #e1f4f1;
+  color: var(--accent-dark);
+  font-weight: 950;
+}
+
+.value-steps strong {
+  line-height: 1.35;
+}
+
 .eyebrow {
   margin: 0;
   color: var(--accent);
@@ -296,12 +330,210 @@ button {
   margin-top: 16px;
 }
 
-.module-suite {
-  margin-bottom: 16px;
+#view-student.is-active {
+  display: grid;
+  gap: 16px;
+}
+
+#view-student .page-header {
+  order: 0;
+}
+
+#careerNavigatorProfilePanel {
+  order: 1;
+}
+
+#careerPathNavigator {
+  order: 2;
+}
+
+#careerTrajectoryCoach {
+  order: 3;
+}
+
+#livingPortfolioPanel {
+  order: 4;
 }
 
 .career-navigator {
   margin-bottom: 16px;
+}
+
+.trajectory-coach {
+  display: grid;
+  gap: 16px;
+}
+
+.trajectory-form {
+  align-items: end;
+}
+
+.trajectory-results {
+  display: grid;
+  grid-template-columns: minmax(360px, 1.1fr) minmax(320px, 0.9fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+.trajectory-card {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+
+.trajectory-card h3 {
+  margin: 0;
+}
+
+.salary-card {
+  grid-row: span 2;
+}
+
+.salary-chart,
+.role-timeline,
+.coach-note-list {
+  display: grid;
+  gap: 12px;
+}
+
+.salary-row {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.salary-row-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.salary-row-head span {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-align: right;
+}
+
+.salary-range-track {
+  position: relative;
+  height: 16px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #dfe8ee;
+}
+
+.salary-range-fill,
+.salary-typical-marker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.salary-range-fill {
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(14, 118, 110, 0.22), rgba(37, 99, 168, 0.42));
+}
+
+.salary-typical-marker {
+  width: 3px;
+  border-radius: 999px;
+  background: var(--orange);
+}
+
+.salary-labels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.role-stage {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.role-stage span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #e1f4f1;
+  color: var(--accent-dark);
+  font-weight: 950;
+}
+
+.pivot-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.trajectory-micro-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.life-impact-card,
+.coach-note {
+  display: grid;
+  gap: 5px;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.life-impact-card span {
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.life-impact-card strong,
+.coach-note {
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+.trajectory-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.trajectory-footer .panel-note {
+  max-width: 760px;
+}
+
+.privacy-note {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #eaf4fb;
 }
 
 .navigator-brief {
@@ -357,106 +589,121 @@ button {
   margin-top: 0;
 }
 
-.module-suite-layout {
-  display: grid;
-  grid-template-columns: minmax(360px, 1fr) minmax(360px, 0.9fr);
-  gap: 16px;
-  align-items: start;
+.about-grid {
+  grid-template-columns: minmax(360px, 0.95fr) minmax(420px, 1.05fr);
 }
 
-.module-picker {
+.marketplace-layout,
+.proof-view-layout {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: minmax(320px, 0.36fr) minmax(520px, 0.64fr);
+  gap: 16px;
+  align-items: start;
+  margin-top: 16px;
+}
+
+.career-signal-panel {
+  position: sticky;
+  top: 20px;
+}
+
+.signal-list,
+.opportunity-list,
+.proof-evidence-list,
+.review-checklist {
+  display: grid;
   gap: 10px;
 }
 
-.module-button {
-  display: grid;
-  gap: 8px;
-  min-height: 150px;
-  padding: 14px;
+.signal-list div {
+  padding: 12px;
   border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #fff;
-  color: var(--ink);
-  text-align: left;
-}
-
-.module-button:hover,
-.module-button.is-active {
-  border-color: rgba(14, 118, 110, 0.55);
-  background: #f2fbf9;
-}
-
-.module-button span {
-  color: var(--accent-dark);
-  font-size: 0.76rem;
-  font-weight: 950;
-  text-transform: uppercase;
-}
-
-.module-button strong {
-  font-size: 0.96rem;
-  line-height: 1.28;
-}
-
-.module-button small {
-  color: var(--muted);
-  line-height: 1.4;
-}
-
-.module-detail-panel {
-  display: grid;
-  gap: 12px;
-  min-height: 250px;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--surface-soft);
 }
 
-.module-detail-panel h3 {
-  margin: 0;
-  font-size: 1.25rem;
+.signal-list span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 900;
+  text-transform: uppercase;
 }
 
-.module-detail-panel p {
+.signal-list strong {
+  display: block;
+  margin-top: 4px;
+  line-height: 1.42;
+}
+
+.opportunity-card {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: none;
+}
+
+.opportunity-card h3 {
+  margin: 0;
+  font-size: 1.12rem;
+}
+
+.opportunity-card p {
   margin: 0;
   color: var(--muted);
   line-height: 1.55;
 }
 
-.module-flow {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+.opportunity-card .primary-action {
+  justify-self: start;
+}
+
+.opportunity-meta {
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
-.module-flow div {
-  padding: 10px;
+.opportunity-meta span {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface-soft);
+  color: var(--accent-dark);
+  font-size: 0.82rem;
+  font-weight: 900;
+}
+
+.review-checklist label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface-soft);
 }
 
-.module-flow span {
-  display: block;
-  color: var(--muted);
-  font-size: 0.76rem;
+.review-checklist input[type="checkbox"] {
+  width: 18px;
+  min-height: 18px;
+}
+
+.review-checklist .wide-field {
+  display: grid;
+  align-items: stretch;
+}
+
+.reference-modules summary {
+  cursor: pointer;
   font-weight: 900;
-  text-transform: uppercase;
+  color: var(--accent-dark);
 }
 
-.module-flow strong {
-  display: block;
-  margin-top: 4px;
-}
-
-.student-grid,
-.employer-grid,
-.university-grid,
-.about-grid {
-  grid-template-columns: minmax(360px, 0.95fr) minmax(420px, 1.05fr);
+.reference-modules .tag-cloud {
+  margin-top: 12px;
 }
 
 .full-span {
@@ -685,28 +932,6 @@ textarea {
   line-height: 1.45;
 }
 
-.score-ring {
-  display: grid;
-  place-items: center;
-  width: 92px;
-  height: 92px;
-  border: 9px solid #dcefeb;
-  border-top-color: var(--accent);
-  border-radius: 50%;
-  background: #fff;
-}
-
-.score-ring span {
-  font-size: 1.7rem;
-  font-weight: 950;
-  line-height: 1;
-}
-
-.score-ring small {
-  color: var(--muted);
-  font-weight: 900;
-}
-
 .metric-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -878,7 +1103,8 @@ textarea {
   background: linear-gradient(90deg, var(--accent), var(--blue));
 }
 
-.note-list div {
+.note-list div,
+.note-list > span {
   display: grid;
   gap: 4px;
   padding: 14px;
@@ -1170,7 +1396,7 @@ textarea {
   }
 
   .nav-stack {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 
   .judge-link {
@@ -1178,21 +1404,21 @@ textarea {
   }
 
   .entry-grid,
-  .student-grid,
-  .employer-grid,
-  .university-grid,
+  .value-steps,
   .about-grid,
+  .marketplace-layout,
+  .proof-view-layout,
+  .trajectory-results,
   .explain-grid,
   .navigator-brief,
   .navigator-note-grid,
-  .module-suite-layout,
   .living-profile-grid,
   .skill-proof-grid {
     grid-template-columns: 1fr;
   }
 
-  .module-picker {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .career-signal-panel {
+    position: static;
   }
 }
 
@@ -1216,9 +1442,15 @@ textarea {
   .page-header,
   .panel-heading.split,
   .heading-line,
-  .section-title {
+  .section-title,
+  .trajectory-footer,
+  .salary-row-head {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .salary-row-head span {
+    text-align: left;
   }
 
   .landing-hero,
@@ -1260,17 +1492,20 @@ textarea {
   }
 
   .nav-stack,
+  .value-steps,
   .platform-strip,
   .form-grid,
   .metric-row,
   .card-grid,
+  .marketplace-layout,
+  .proof-view-layout,
   .relationship-map,
   .explain-points,
   .navigator-note-grid,
-  .module-picker,
-  .module-flow,
   .data-strategy-grid,
-  .evidence-details {
+  .evidence-details,
+  .trajectory-results,
+  .salary-labels {
     grid-template-columns: 1fr;
   }
 
@@ -1298,9 +1533,9 @@ textarea {
   .sidebar,
   .landing-hero,
   .page-header,
-  .module-suite,
   .student-profile-panel,
   .career-navigator,
+  .trajectory-coach,
   .living-portfolio-panel > .section-title,
   .living-portfolio-panel > .living-section:not(.cv-workspace),
   .cv-workspace > .section-title,
