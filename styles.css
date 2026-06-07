@@ -208,34 +208,6 @@ button {
   line-height: 1.35;
 }
 
-.recommended-flow {
-  margin-bottom: 18px;
-}
-
-.recommended-flow .eyebrow {
-  margin-bottom: 10px;
-}
-
-.demo-flow-steps {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-
-.flow-step-button {
-  border: 0;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-weight: 900;
-  line-height: 1.35;
-  text-align: left;
-  cursor: pointer;
-}
-
-.flow-step-button:hover,
-.flow-step-button:focus-visible {
-  color: var(--accent-dark);
-}
-
 .eyebrow {
   margin: 0;
   color: var(--accent);
@@ -1725,9 +1697,6 @@ textarea {
     position: static;
   }
 
-  .demo-flow-steps {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 @media (max-width: 1200px) {
@@ -1737,10 +1706,6 @@ textarea {
 }
 
 @media (max-width: 760px) {
-  .demo-flow-steps {
-    grid-template-columns: 1fr;
-  }
-
   .main,
   .sidebar {
     padding: 16px 40px 16px 16px;

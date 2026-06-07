@@ -565,26 +565,71 @@ const universityInternshipPartners = [
   {
     partner: "Maybank Digital Lab",
     track: "Data Analyst Intern",
-    requiredSkills: ["SQL", "Dashboard design", "Communication"],
-    preparationCourses: ["Database Systems", "Business Analytics"],
+    seats: "6 sample places",
+    courseSignals: ["Database Systems", "Business Analytics", "Statistics"],
+    interestSignals: ["Data analytics", "Finance / Banking", "Dashboard reporting"],
+    suggestedStudents: [
+      {
+        name: "Alya Tan",
+        year: "Year 2",
+        courses: ["Database Systems", "Business Analytics"],
+        interests: ["Data analytics", "Fintech"]
+      },
+      {
+        name: "Daniel Lim",
+        year: "Year 3",
+        courses: ["Database Systems", "Statistics"],
+        interests: ["Banking", "Dashboard reporting"]
+      }
+    ],
     placementReadiness: "Developing",
-    suggestedAction: "Run a 4-week SQL dashboard sprint before internship matching."
+    suggestedAction: "Recommend students who completed database or analytics courses, then run a short SQL dashboard sprint before matching."
   },
   {
     partner: "NexaCloud",
     track: "Frontend Product Intern",
-    requiredSkills: ["React", "JavaScript", "Product thinking"],
-    preparationCourses: ["Web Development", "Software Engineering Project"],
+    seats: "4 sample places",
+    courseSignals: ["Web Development", "Software Engineering Project", "Human-Computer Interaction"],
+    interestSignals: ["Frontend", "Product thinking", "Cloud tools"],
+    suggestedStudents: [
+      {
+        name: "Mei Wong",
+        year: "Year 2",
+        courses: ["Web Development", "Software Engineering Project"],
+        interests: ["Frontend", "Product design"]
+      },
+      {
+        name: "Ryan Ong",
+        year: "Year 3",
+        courses: ["Web Development", "Human-Computer Interaction"],
+        interests: ["Cloud tools", "User experience"]
+      }
+    ],
     placementReadiness: "Strong",
-    suggestedAction: "Collect student project demos and proof links before shortlisting."
+    suggestedAction: "Shortlist students with web development coursework, frontend interest, and project demo links."
   },
   {
     partner: "CareerBridge Labs",
     track: "AI Product Intern",
-    requiredSkills: ["AI prompting", "Research", "Product thinking"],
-    preparationCourses: ["Artificial Intelligence", "Human-Computer Interaction"],
+    seats: "3 sample places",
+    courseSignals: ["Artificial Intelligence", "Human-Computer Interaction", "Software Engineering Project"],
+    interestSignals: ["AI product", "Research", "Product thinking"],
+    suggestedStudents: [
+      {
+        name: "Sara Nair",
+        year: "Year 3",
+        courses: ["Artificial Intelligence", "Human-Computer Interaction"],
+        interests: ["AI product", "Research"]
+      },
+      {
+        name: "Jason Teo",
+        year: "Year 2",
+        courses: ["Artificial Intelligence", "Software Engineering Project"],
+        interests: ["AI workflow", "Product thinking"]
+      }
+    ],
     placementReadiness: "Exploratory",
-    suggestedAction: "Add an AI workflow project and product memo template before placements."
+    suggestedAction: "Use this as an early pilot group and ask students to add an AI workflow project or product memo before placement."
   }
 ];
 
@@ -3628,18 +3673,30 @@ function renderInternshipPartnershipPlanner() {
         <article class="university-mini-card">
           <div class="card-head">
             <div>
-              <span class="muted">${escapeHtml(partner.partner)}</span>
+              <span class="muted">${escapeHtml(partner.partner)} - ${escapeHtml(partner.seats)}</span>
               <h3>${escapeHtml(partner.track)}</h3>
             </div>
-            <span class="readiness-badge is-${escapeHtml(readinessClass)}">Readiness signal: ${escapeHtml(partner.placementReadiness)}</span>
+            <span class="readiness-badge is-${escapeHtml(readinessClass)}">Recommendation fit: ${escapeHtml(partner.placementReadiness)}</span>
           </div>
           <div class="path-section">
-            <span>Required skills</span>
-            <div class="tag-row">${renderSafeTags(partner.requiredSkills, "Skill")}</div>
+            <span>Courses that support this match</span>
+            <div class="tag-row">${renderSafeTags(partner.courseSignals, "Course")}</div>
           </div>
           <div class="path-section">
-            <span>Courses that prepare students</span>
-            <div class="tag-row">${renderSafeTags(partner.preparationCourses, "Course")}</div>
+            <span>Student interests that fit</span>
+            <div class="tag-row">${renderSafeTags(partner.interestSignals, "Interest")}</div>
+          </div>
+          <div class="path-section">
+            <span>Sample students to consider</span>
+            <div class="tag-row">
+              ${partner.suggestedStudents.map((student) => `<span class="tag">${escapeHtml(student.name)}: ${escapeHtml(student.year)}</span>`).join("")}
+            </div>
+          </div>
+          <div class="path-section">
+            <span>Why these students may fit</span>
+            ${partner.suggestedStudents.map((student) => `
+              <p>${escapeHtml(student.name)} has taken ${escapeHtml(student.courses.join(", "))} and is interested in ${escapeHtml(student.interests.join(", "))}.</p>
+            `).join("")}
           </div>
           <div class="path-section">
             <span>Suggested university action</span>
