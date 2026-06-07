@@ -84,8 +84,7 @@ button {
   gap: 8px;
 }
 
-.nav-item,
-.judge-link {
+.nav-item {
   border: 1px solid transparent;
   border-radius: 10px;
   background: transparent;
@@ -113,18 +112,10 @@ button {
 }
 
 .nav-item.is-active,
-.nav-item:hover,
-.judge-link:hover {
+.nav-item:hover {
   border-color: rgba(255, 255, 255, 0.18);
   background: rgba(255, 255, 255, 0.1);
   color: #fff;
-}
-
-.judge-link {
-  margin-top: auto;
-  min-height: 42px;
-  padding: 0 12px;
-  font-weight: 800;
 }
 
 .main {
@@ -172,8 +163,7 @@ button {
 .data-card p,
 .plan-item p,
 .explanation-panel p,
-.trend-item p,
-.note-list span {
+.trend-item p {
   color: var(--muted);
   line-height: 1.55;
 }
@@ -216,6 +206,34 @@ button {
 
 .value-steps strong {
   line-height: 1.35;
+}
+
+.recommended-flow {
+  margin-bottom: 18px;
+}
+
+.recommended-flow .eyebrow {
+  margin-bottom: 10px;
+}
+
+.demo-flow-steps {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.flow-step-button {
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 900;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+
+.flow-step-button:hover,
+.flow-step-button:focus-visible {
+  color: var(--accent-dark);
 }
 
 .eyebrow {
@@ -268,7 +286,7 @@ button {
 }
 
 .entry-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .entry-card,
@@ -347,11 +365,11 @@ button {
   order: 2;
 }
 
-#careerTrajectoryCoach {
+#livingPortfolioPanel {
   order: 3;
 }
 
-#livingPortfolioPanel {
+#careerTrajectoryCoach {
   order: 4;
 }
 
@@ -589,14 +607,18 @@ button {
   margin-top: 0;
 }
 
-.about-grid {
-  grid-template-columns: minmax(360px, 0.95fr) minmax(420px, 1.05fr);
-}
-
 .marketplace-layout,
 .proof-view-layout {
   display: grid;
   grid-template-columns: minmax(320px, 0.36fr) minmax(520px, 0.64fr);
+  gap: 16px;
+  align-items: start;
+  margin-top: 16px;
+}
+
+.university-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   align-items: start;
   margin-top: 16px;
@@ -659,6 +681,271 @@ button {
 
 .opportunity-card .primary-action {
   justify-self: start;
+}
+
+.university-card {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.university-card .panel-heading {
+  margin-bottom: 0;
+}
+
+.university-card-list,
+.university-planner-output {
+  display: grid;
+  gap: 12px;
+}
+
+.university-mini-card {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.university-mini-card h3,
+.university-mini-card p {
+  margin: 0;
+}
+
+.university-mini-card p {
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.candidate-potential-panel {
+  display: grid;
+  gap: 16px;
+}
+
+.candidate-potential-panel .panel-heading {
+  margin-bottom: 0;
+}
+
+.potential-summary-grid,
+.growth-driver-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.potential-summary-card,
+.potential-trend-card,
+.growth-driver-card,
+.recruiter-interpretation-card {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.potential-summary-card span,
+.development-outlook-list span {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.potential-summary-card h3,
+.potential-summary-card p,
+.potential-trend-card h3,
+.growth-driver-card h3,
+.growth-driver-card p,
+.recruiter-interpretation-card h3,
+.recruiter-interpretation-card p {
+  margin: 0;
+}
+
+.potential-summary-card p,
+.growth-driver-card p,
+.recruiter-interpretation-card p,
+.development-outlook-list p {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.potential-line-chart {
+  min-height: 280px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-soft);
+  overflow-x: auto;
+}
+
+.potential-line-chart svg {
+  width: 100%;
+  min-width: 560px;
+  height: auto;
+  overflow: visible;
+}
+
+.potential-chart-axis {
+  stroke: rgba(37, 99, 168, 0.24);
+  stroke-width: 1.4;
+}
+
+.potential-trend-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.potential-trend-dot {
+  fill: #fff;
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.potential-trend-stage,
+.potential-trend-label,
+.potential-y-label {
+  fill: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 900;
+  text-anchor: middle;
+}
+
+.potential-trend-label {
+  fill: var(--accent-dark);
+  font-size: 0.62rem;
+}
+
+.potential-y-label {
+  text-anchor: start;
+}
+
+.development-outlook-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.development-outlook-list div {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+
+.potential-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.95fr) minmax(320px, 1.05fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.academic-signal-card,
+.potential-radar-card,
+.potential-insight-card {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.academic-signal-card h3,
+.potential-radar-card h3,
+.potential-insight-card h3,
+.potential-insight-card p {
+  margin: 0;
+}
+
+.signal-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.potential-radar {
+  display: grid;
+  place-items: center;
+  min-height: 280px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+
+.potential-radar svg {
+  width: min(100%, 340px);
+  height: auto;
+  overflow: visible;
+}
+
+.potential-grid-ring,
+.potential-axis {
+  fill: none;
+  stroke: rgba(37, 99, 168, 0.18);
+  stroke-width: 1.2;
+}
+
+.potential-shape {
+  fill: rgba(14, 118, 110, 0.24);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.potential-axis-label {
+  fill: var(--muted);
+  font-size: 0.58rem;
+  font-weight: 900;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.potential-factor-list {
+  display: grid;
+  gap: 10px;
+}
+
+.potential-factor-note {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+
+.potential-factor-note span {
+  color: var(--accent-dark);
+  font-size: 0.82rem;
+  font-weight: 900;
+}
+
+.potential-factor-note p,
+.potential-insight-card p,
+.potential-insight-card li {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.potential-insight-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.potential-insight-card ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
 }
 
 .opportunity-meta {
@@ -875,7 +1162,9 @@ textarea {
 .chip,
 .tag,
 .score-pill,
-.demo-badge {
+.demo-badge,
+.gap-badge,
+.readiness-badge {
   display: inline-flex;
   align-items: center;
   min-height: 32px;
@@ -919,6 +1208,37 @@ textarea {
   background: #fff5e8;
   color: var(--orange);
   white-space: nowrap;
+}
+
+.gap-badge,
+.readiness-badge {
+  padding: 0 10px;
+  white-space: nowrap;
+}
+
+.gap-badge.is-low,
+.readiness-badge.is-strong {
+  background: #e1f4f1;
+  color: var(--accent-dark);
+}
+
+.gap-badge.is-medium,
+.readiness-badge.is-developing {
+  background: #fff5e8;
+  color: var(--orange);
+}
+
+.gap-badge.is-high,
+.readiness-badge.is-exploratory {
+  background: #fce8e8;
+  color: #9b2f2f;
+}
+
+.demo-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.5;
 }
 
 .pivot-warning {
@@ -997,8 +1317,7 @@ textarea {
 
 .plan-list,
 .candidate-list,
-.trend-list,
-.note-list {
+.trend-list {
   display: grid;
   gap: 10px;
 }
@@ -1103,16 +1422,6 @@ textarea {
   background: linear-gradient(90deg, var(--accent), var(--blue));
 }
 
-.note-list div,
-.note-list > span {
-  display: grid;
-  gap: 4px;
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface-soft);
-}
-
 .tag-cloud span {
   padding: 10px 12px;
   border-radius: 10px;
@@ -1162,10 +1471,6 @@ textarea {
 
 .living-section:first-of-type {
   margin-top: 0;
-}
-
-.living-profile-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .required-mark {
@@ -1396,23 +1701,22 @@ textarea {
   }
 
   .nav-stack {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .judge-link {
-    margin-top: 0;
-  }
-
-  .entry-grid,
   .value-steps,
-  .about-grid,
   .marketplace-layout,
   .proof-view-layout,
+  .university-grid,
+  .potential-grid,
+  .potential-insight-grid,
+  .potential-summary-grid,
+  .growth-driver-grid,
+  .development-outlook-list,
   .trajectory-results,
   .explain-grid,
   .navigator-brief,
   .navigator-note-grid,
-  .living-profile-grid,
   .skill-proof-grid {
     grid-template-columns: 1fr;
   }
@@ -1420,9 +1724,23 @@ textarea {
   .career-signal-panel {
     position: static;
   }
+
+  .demo-flow-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1200px) {
+  .entry-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 760px) {
+  .demo-flow-steps {
+    grid-template-columns: 1fr;
+  }
+
   .main,
   .sidebar {
     padding: 16px 40px 16px 16px;
@@ -1499,6 +1817,12 @@ textarea {
   .card-grid,
   .marketplace-layout,
   .proof-view-layout,
+  .university-grid,
+  .potential-grid,
+  .potential-insight-grid,
+  .potential-summary-grid,
+  .growth-driver-grid,
+  .development-outlook-list,
   .relationship-map,
   .explain-points,
   .navigator-note-grid,
@@ -1521,6 +1845,12 @@ textarea {
 
   .evidence-card-actions {
     justify-content: stretch;
+  }
+}
+
+@media (max-width: 720px) {
+  .entry-grid {
+    grid-template-columns: 1fr;
   }
 }
 

@@ -418,6 +418,239 @@ const careerTrajectoryBenchmarks = [
   }
 ];
 
+const universityCourses = [
+  {
+    code: "COMP101",
+    name: "Web Development Fundamentals",
+    currentSkills: ["HTML", "CSS", "Basic JavaScript"],
+    industrySignals: ["React", "API integration", "Testing", "Deployment"],
+    gapLevel: "Medium",
+    suggestedUpdate: "Add a small React project with API integration and deployment notes."
+  },
+  {
+    code: "COMP202",
+    name: "Database Systems",
+    currentSkills: ["SQL", "ERD", "Normalization"],
+    industrySignals: ["SQL", "Data cleaning", "Dashboard reporting", "Cloud database basics"],
+    gapLevel: "Low",
+    suggestedUpdate: "Add one analytics mini-project using messy data and a dashboard output."
+  },
+  {
+    code: "COMP305",
+    name: "Artificial Intelligence",
+    currentSkills: ["Search", "Logic", "Machine learning basics"],
+    industrySignals: ["AI workflow design", "Evaluation", "Prompting", "Responsible AI"],
+    gapLevel: "High",
+    suggestedUpdate: "Add an applied AI workflow assignment with evaluation and limitation notes."
+  },
+  {
+    code: "BUS210",
+    name: "Business Analytics",
+    currentSkills: ["Excel", "Basic charts", "Business reports"],
+    industrySignals: ["SQL", "Power BI", "Stakeholder communication", "Insight storytelling"],
+    gapLevel: "Medium",
+    suggestedUpdate: "Add SQL-to-dashboard coursework with a short executive insight memo."
+  }
+];
+
+const coursePlannerTracks = {
+  "AI Product": {
+    recommendedCourses: [
+      "Artificial Intelligence",
+      "Human-Computer Interaction",
+      "Software Engineering Project",
+      "Business Analytics"
+    ],
+    suggestedActivities: [
+      "Build one AI workflow prototype",
+      "Write a short product memo",
+      "Test the workflow with 2-3 users",
+      "Document limitations and ethical risks"
+    ],
+    reason: "AI Product needs enough technical understanding to work with AI systems, plus user research, product thinking, and communication evidence."
+  },
+  "Data Analytics": {
+    recommendedCourses: [
+      "Database Systems",
+      "Statistics",
+      "Business Analytics",
+      "Data Visualization"
+    ],
+    suggestedActivities: [
+      "Create a dashboard from a messy dataset",
+      "Explain three insights and caveats",
+      "Add SQL snippets or notebook evidence",
+      "Practice stakeholder-style reporting"
+    ],
+    reason: "Data Analytics needs SQL, data cleaning, dashboard communication, and business interpretation."
+  },
+  "Software Engineering": {
+    recommendedCourses: [
+      "Programming",
+      "Software Engineering",
+      "Database Systems",
+      "Web Development"
+    ],
+    suggestedActivities: [
+      "Ship one small full-stack feature",
+      "Write a README and setup guide",
+      "Add tests or validation",
+      "Deploy a small demo"
+    ],
+    reason: "Software Engineering needs code evidence, API or database understanding, testing, and clear documentation."
+  },
+  Cybersecurity: {
+    recommendedCourses: [
+      "Network Security",
+      "Operating Systems",
+      "Database Systems",
+      "Cloud Fundamentals"
+    ],
+    suggestedActivities: [
+      "Write one security lab report",
+      "Map risks and controls for a simple system",
+      "Document a basic incident response checklist",
+      "Build a small cloud security evidence note"
+    ],
+    reason: "Cybersecurity needs technical foundations, risk awareness, documentation habits, and evidence that students can explain trade-offs clearly."
+  },
+  "Product Management": {
+    recommendedCourses: [
+      "Human-Computer Interaction",
+      "Business Analytics",
+      "Software Engineering Project",
+      "Entrepreneurship"
+    ],
+    suggestedActivities: [
+      "Write a product requirements memo",
+      "Interview 2-3 target users",
+      "Sketch a prototype and explain decisions",
+      "Track one product metric or experiment"
+    ],
+    reason: "Product Management needs user understanding, structured communication, technical awareness, and evidence of product decisions."
+  },
+  "Finance / Banking": {
+    recommendedCourses: [
+      "Business Analytics",
+      "Statistics",
+      "Database Systems",
+      "Financial Technology"
+    ],
+    suggestedActivities: [
+      "Build a simple financial model",
+      "Create a banking or fintech market brief",
+      "Use SQL or Excel to explain a trend",
+      "Prepare a short risk or compliance note"
+    ],
+    reason: "Finance and banking paths need analytical discipline, business communication, and proof that students can connect data to decisions."
+  },
+  Consulting: {
+    recommendedCourses: [
+      "Business Analytics",
+      "Strategy",
+      "Statistics",
+      "Communication"
+    ],
+    suggestedActivities: [
+      "Complete one case competition-style analysis",
+      "Create a structured recommendation deck",
+      "Summarise research with assumptions and caveats",
+      "Practice stakeholder-style presentation"
+    ],
+    reason: "Consulting needs structured problem solving, research judgement, quantitative comfort, and clear recommendation writing."
+  }
+};
+
+const universityInternshipPartners = [
+  {
+    partner: "Maybank Digital Lab",
+    track: "Data Analyst Intern",
+    requiredSkills: ["SQL", "Dashboard design", "Communication"],
+    preparationCourses: ["Database Systems", "Business Analytics"],
+    placementReadiness: "Developing",
+    suggestedAction: "Run a 4-week SQL dashboard sprint before internship matching."
+  },
+  {
+    partner: "NexaCloud",
+    track: "Frontend Product Intern",
+    requiredSkills: ["React", "JavaScript", "Product thinking"],
+    preparationCourses: ["Web Development", "Software Engineering Project"],
+    placementReadiness: "Strong",
+    suggestedAction: "Collect student project demos and proof links before shortlisting."
+  },
+  {
+    partner: "CareerBridge Labs",
+    track: "AI Product Intern",
+    requiredSkills: ["AI prompting", "Research", "Product thinking"],
+    preparationCourses: ["Artificial Intelligence", "Human-Computer Interaction"],
+    placementReadiness: "Exploratory",
+    suggestedAction: "Add an AI workflow project and product memo template before placements."
+  }
+];
+
+const candidatePotentialSignals = {
+  profile: {
+    name: "Alya Tan",
+    degree: "BSc Computer Science",
+    year: "Year 2",
+    academicStanding: "First-class track",
+    targetDirection: "AI Product / Product-facing Software",
+    personalityStyle: "Curious, reflective, product-minded, comfortable learning new tools",
+    interests: ["AI product", "frontend", "data storytelling", "student career tools"]
+  },
+
+  academicTrend: [
+    { label: "Year 1 Sem 1", value: 68 },
+    { label: "Year 1 Sem 2", value: 72 },
+    { label: "Year 2 Sem 1", value: 75 },
+    { label: "Current", value: 78 }
+  ],
+
+  potentialTrend: [
+    { stage: "Now", value: 58, label: "Early signal" },
+    { stage: "6 months", value: 66, label: "Stronger project base" },
+    { stage: "12 months", value: 74, label: "Internship-ready" },
+    { stage: "24 months", value: 83, label: "Strong graduate profile" },
+    { stage: "36 months", value: 89, label: "High-growth early career" }
+  ],
+
+  growthDrivers: [
+    {
+      title: "Academic momentum",
+      text: "Grades show an upward trend, suggesting the student is adapting well and improving over time."
+    },
+    {
+      title: "Relevant experience signals",
+      text: "Projects and early internship-style work point toward product-facing technical roles."
+    },
+    {
+      title: "Awards and certificates",
+      text: "Certificates, academic recognition, and hackathon participation suggest learning initiative beyond normal coursework."
+    },
+    {
+      title: "Personality and interests",
+      text: "Curiosity, product interest, and willingness to document work can support faster development in ambiguous roles."
+    }
+  ],
+
+  developmentOutlook: [
+    {
+      stage: "Short term",
+      text: "Likely to grow fastest through guided internships, project-based work, and product/AI workflow exposure."
+    },
+    {
+      stage: "Medium term",
+      text: "Could become a strong candidate for AI product, product analyst, or product-facing software roles if academic momentum and project execution continue."
+    },
+    {
+      stage: "Long term",
+      text: "Potential upside is strongest where technical foundation, communication, and product judgment are all used together."
+    }
+  ],
+
+  recruiterInterpretation: "This candidate shows a positive growth pattern rather than a finished profile. Academic momentum, relevant interests, early project evidence, and learning initiative suggest strong development potential for early-career technical/product roles. The current profile is still early-stage, but the direction of improvement is promising."
+};
+
 const careerPaths = [
   {
     title: "Software Engineer",
@@ -748,10 +981,11 @@ function init() {
   bindPersistenceActions();
   bindLivingPortfolio();
   bindCareerTrajectoryCoach();
+  bindUniversityDemo();
   hydrateForms();
   renderAll();
   const initialView = normalizeViewName(new URLSearchParams(window.location.search).get("view") || state.currentView);
-  setView(["landing", "student", "marketplace", "employer", "about"].includes(initialView) ? initialView : "landing");
+  setView(["landing", "student", "marketplace", "employer", "university"].includes(initialView) ? initialView : "landing");
 }
 
 function getDefaultStudentProfile() {
@@ -762,6 +996,11 @@ function getExampleNavigatorProfile() {
   return {
     ...getDefaultStudentProfile(),
     name: "Alya Tan",
+    email: "alya.tan@example.com",
+    phone: "",
+    linkedinUrl: "https://linkedin.com/in/alya-tan-placeholder",
+    githubUrl: "https://github.com/alya-placeholder",
+    portfolioUrl: "https://portfolio.example.com/alya",
     university: "University of Nottingham Malaysia",
     educationLevel: "bachelors",
     degreeId: "bachelors-computer-science",
@@ -778,17 +1017,35 @@ function getExampleNavigatorProfile() {
     otherCredentialText: "",
     experienceLength: "0-6 months",
     location: "Kuala Lumpur / Remote",
+    targetRole: "Software Engineering Intern",
     workMode: "Hybrid",
     careerInterests: ["software", "data", "AI product", "fintech"],
     selectedCareerInterests: ["frontend", "data", "AI product", "fintech"],
     otherCareerInterestText: "",
-    evidence: "Built a React study planner, wrote Python data scripts, and documented SQL analysis for a coursework project."
+    evidence: "Built a React study planner, wrote Python data scripts, and documented SQL analysis for a coursework project.",
+    summary: "Computer Science student interested in product-facing software, data storytelling, and AI workflow tools."
   };
 }
 
 function loadSavedStudentProfile() {
   const saved = readJsonFromStorage(storageKeys.studentProfile);
-  const profile = saved ? { ...getDefaultStudentProfile(), ...saved } : getDefaultStudentProfile();
+  const savedLivingProfile = readJsonFromStorage(storageKeys.livingPortfolioProfile) || {};
+  const migratedProfileFields = Object.fromEntries(Object.entries({
+    name: savedLivingProfile.fullName,
+    email: savedLivingProfile.email,
+    phone: savedLivingProfile.phone,
+    linkedinUrl: savedLivingProfile.linkedinUrl,
+    githubUrl: savedLivingProfile.githubUrl,
+    portfolioUrl: savedLivingProfile.portfolioUrl,
+    university: savedLivingProfile.university,
+    degree: savedLivingProfile.degree,
+    year: savedLivingProfile.year,
+    location: savedLivingProfile.location,
+    targetRole: savedLivingProfile.targetRole,
+    summary: savedLivingProfile.summary,
+    evidence: savedLivingProfile.summary
+  }).filter(([, value]) => value));
+  const profile = saved ? { ...getDefaultStudentProfile(), ...migratedProfileFields, ...saved } : { ...getDefaultStudentProfile(), ...migratedProfileFields };
   return normalizeStudentProfile(profile);
 }
 
@@ -796,17 +1053,17 @@ function getDefaultLivingPortfolioProfile() {
   const profile = loadSavedStudentProfile();
   return {
     fullName: profile.name || "Alya Tan",
-    email: "",
-    phone: "",
-    linkedinUrl: "",
-    githubUrl: "",
-    portfolioUrl: "",
+    email: profile.email || "",
+    phone: profile.phone || "",
+    linkedinUrl: profile.linkedinUrl || "",
+    githubUrl: profile.githubUrl || "",
+    portfolioUrl: profile.portfolioUrl || "",
     university: profile.university || "University of Nottingham Malaysia",
     degree: profile.degree || "Computer Science",
     year: profile.year || "",
-    location: "",
-    summary: "",
-    targetRole: "Software Engineering Intern"
+    location: profile.location || "",
+    summary: profile.summary || profile.evidence || "",
+    targetRole: profile.targetRole || "Software Engineering Intern"
   };
 }
 
@@ -822,7 +1079,9 @@ function loadSavedLivingPortfolioEvidence() {
 
 function loadSavedLivingPortfolioGeneratedCv() {
   const saved = localStorage.getItem(storageKeys.livingPortfolioGeneratedCv) || "";
-  return /PROOF NOTE|evidence entered/i.test(saved) ? "" : saved;
+  if (/PROOF NOTE|evidence entered/i.test(saved)) return "";
+  if (saved && !/Professional Summary[\s\S]*Experience, projects, and achievements/i.test(saved)) return "";
+  return saved;
 }
 
 function getDemoLivingPortfolioEvidence() {
@@ -983,8 +1242,7 @@ function readJsonFromStorage(key) {
 }
 
 function getPersistableStudentProfile(profile) {
-  const { location, ...persistable } = profile;
-  return persistable;
+  return profile;
 }
 
 function normalizeStudentProfile(profile) {
@@ -998,6 +1256,12 @@ function normalizeStudentProfile(profile) {
 
   return {
     ...profile,
+    name: profile.name || "",
+    email: profile.email || "",
+    phone: profile.phone || "",
+    linkedinUrl: profile.linkedinUrl || "",
+    githubUrl: profile.githubUrl || "",
+    portfolioUrl: profile.portfolioUrl || "",
     university: profile.university || "University not set",
     educationLevel,
     degreeId,
@@ -1018,7 +1282,9 @@ function normalizeStudentProfile(profile) {
     otherCareerInterestText: profile.otherCareerInterestText || "",
     workMode: profile.workMode || "Hybrid",
     location: profile.location || "Malaysia",
-    evidence: profile.evidence || ""
+    targetRole: profile.targetRole || "Software Engineering Intern",
+    evidence: profile.evidence || profile.summary || "",
+    summary: profile.summary || profile.evidence || ""
   };
 }
 
@@ -1101,8 +1367,29 @@ function bindNavigation() {
   });
 
   $all("[data-view-jump]").forEach((button) => {
-    button.addEventListener("click", () => setView(button.dataset.viewJump));
+    button.addEventListener("click", () => jumpToView(button.dataset.viewJump, button.dataset.scrollTarget));
   });
+}
+
+function jumpToView(view, scrollTargetId) {
+  setView(view);
+  if (scrollTargetId) {
+    window.setTimeout(() => scrollToTarget(scrollTargetId), 0);
+  }
+}
+
+function scrollToTarget(targetId) {
+  const target = $(`#${targetId}`);
+  if (!target) return;
+  if (targetId === "livingPortfolioPanel") {
+    target.classList.remove("is-hidden");
+  }
+  target.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function bindUniversityDemo() {
+  const targetDirection = $("#universityTargetDirection");
+  if (targetDirection) targetDirection.addEventListener("change", renderCoursePlanner);
 }
 
 function setView(view) {
@@ -1128,6 +1415,9 @@ function setView(view) {
   if (view === "employer") {
     renderEmployerProofView();
   }
+  if (view === "university") {
+    renderUniversityDemo();
+  }
 }
 
 function bindStudentForm() {
@@ -1146,6 +1436,7 @@ function bindStudentForm() {
     populateDegreeOptions();
     populateTargetIndustryOptions();
     hydrateStudentForm();
+    clearGeneratedLivingCv();
     renderStudentProfileControls();
     renderStudentPortal();
     renderOpportunityMarketplace();
@@ -1168,6 +1459,7 @@ function bindStudentForm() {
     });
     populateTargetIndustryOptions();
     hydrateStudentForm();
+    clearGeneratedLivingCv();
     renderStudentProfileControls();
     renderStudentPortal();
     renderOpportunityMarketplace();
@@ -1178,6 +1470,7 @@ function bindStudentForm() {
   $("#studentSector").addEventListener("change", () => {
     markStudentProfileEdited("studentSector");
     state.studentProfile = readStudentProfile();
+    clearGeneratedLivingCv();
     hydrateTargetIndustryControls();
     renderStudentProfileControls();
     renderStudentPortal();
@@ -1186,10 +1479,11 @@ function bindStudentForm() {
     renderLandingStats();
   });
 
-  ["studentName", "studentUniversity", "studentYear", "studentWorkMode", "studentExperience", "customEducationMajor", "customTargetIndustry", "otherCredentialText", "otherCareerInterestText", "studentEvidence"].forEach((id) => {
+  ["studentName", "studentEmail", "studentPhone", "studentLinkedinUrl", "studentGithubUrl", "studentPortfolioUrl", "studentUniversity", "studentYear", "studentLocation", "studentTargetRole", "studentWorkMode", "studentExperience", "customEducationMajor", "customTargetIndustry", "otherCredentialText", "otherCareerInterestText", "studentEvidence"].forEach((id) => {
     $(`#${id}`).addEventListener("input", () => {
       markStudentProfileEdited(id);
       state.studentProfile = readStudentProfile();
+      clearGeneratedLivingCv();
       if (id === "customTargetIndustry" || id === "customEducationMajor") renderStudentProfileControls();
       renderStudentPortal();
       renderOpportunityMarketplace();
@@ -1198,7 +1492,7 @@ function bindStudentForm() {
     });
   });
 
-  ["studentName", "studentUniversity", "studentEducationLevel", "studentDegree", "studentYear", "studentSector", "customEducationMajor", "customTargetIndustry", "studentWorkMode", "studentExperience", "otherCredentialText", "otherCareerInterestText", "studentEvidence"].forEach((id) => {
+  ["studentName", "studentEmail", "studentPhone", "studentLinkedinUrl", "studentGithubUrl", "studentPortfolioUrl", "studentUniversity", "studentEducationLevel", "studentDegree", "studentYear", "studentLocation", "studentSector", "studentTargetRole", "customEducationMajor", "customTargetIndustry", "studentWorkMode", "studentExperience", "otherCredentialText", "otherCareerInterestText", "studentEvidence"].forEach((id) => {
     $(`#${id}`).addEventListener("focus", () => markStudentProfileEdited(id));
   });
 }
@@ -1212,21 +1506,24 @@ function bindPersistenceActions() {
     renderOpportunityMarketplace();
     renderEmployerProofView();
     renderLandingStats();
-    showSaveMessage("studentSaveMessage", "Profile saved for this demo. Directions and fit bands updated.");
+    showSaveMessage("studentSaveMessage", "Career view generated. You can now review directions, outlook, records, and sample opportunities.");
+    scrollToTarget("careerPathNavigator");
   });
 
   $("#resetStudentProfile").addEventListener("click", () => {
     localStorage.removeItem(storageKeys.studentProfile);
-    state.studentProfile = getDefaultStudentProfile();
+    state.studentProfile = getExampleNavigatorProfile();
     state.isStudentDemoSample = true;
     state.editedDemoFields = new Set();
     hydrateStudentForm();
+    clearGeneratedLivingCv();
     renderStudentProfileControls();
     renderStudentPortal();
     renderOpportunityMarketplace();
     renderEmployerProofView();
     renderLandingStats();
-    showSaveMessage("studentSaveMessage", "Demo profile reset.");
+    showSaveMessage("studentSaveMessage", "Example student loaded. Review the career view below, then add experience records or explore sample opportunities.");
+    scrollToTarget("careerPathNavigator");
   });
 
   $("#useNavigatorExample").addEventListener("click", () => {
@@ -1234,12 +1531,14 @@ function bindPersistenceActions() {
     state.isStudentDemoSample = true;
     state.editedDemoFields = new Set();
     hydrateStudentForm();
+    clearGeneratedLivingCv();
     renderStudentProfileControls();
     renderStudentPortal();
     renderOpportunityMarketplace();
     renderEmployerProofView();
     renderLandingStats();
-    showSaveMessage("navigatorSaveMessage", "Example profile loaded. Save it to keep it in this browser.");
+    showSaveMessage("navigatorSaveMessage", "Example student loaded. Review the career view below, then add experience records or explore sample opportunities.");
+    scrollToTarget("careerPathNavigator");
   });
 
   $("#saveNavigatorProfile").addEventListener("click", () => {
@@ -1250,42 +1549,28 @@ function bindPersistenceActions() {
     renderOpportunityMarketplace();
     renderEmployerProofView();
     renderLandingStats();
-    showSaveMessage("navigatorSaveMessage", "Navigator profile saved for this demo.");
+    showSaveMessage("navigatorSaveMessage", "Career view generated. You can now review directions, outlook, records, and sample opportunities.");
+    scrollToTarget("careerPathNavigator");
   });
 
   $("#resetNavigatorDemo").addEventListener("click", () => {
     localStorage.removeItem(storageKeys.studentProfile);
-    state.studentProfile = getDefaultStudentProfile();
+    state.studentProfile = getExampleNavigatorProfile();
     state.isStudentDemoSample = true;
     state.editedDemoFields = new Set();
     hydrateStudentForm();
+    clearGeneratedLivingCv();
     renderStudentProfileControls();
     renderStudentPortal();
     renderOpportunityMarketplace();
     renderEmployerProofView();
     renderLandingStats();
-    showSaveMessage("navigatorSaveMessage", "Navigator demo reset.");
+    showSaveMessage("navigatorSaveMessage", "Example student loaded. Review the career view below, then add experience records or explore sample opportunities.");
+    scrollToTarget("careerPathNavigator");
   });
 }
 
 function bindLivingPortfolio() {
-  const profileFields = ["lpFullName", "lpEmail", "lpPhone", "lpLinkedinUrl", "lpGithubUrl", "lpPortfolioUrl", "lpUniversity", "lpDegree", "lpYear", "lpLocation", "lpSummary", "lpTargetRole"];
-  profileFields.forEach((id) => {
-    const element = $(`#${id}`);
-    element.addEventListener("input", () => {
-      state.livingPortfolioProfile = readLivingPortfolioProfile();
-      clearGeneratedLivingCv();
-      saveLivingPortfolio();
-      renderLivingPortfolio();
-    });
-    element.addEventListener("change", () => {
-      state.livingPortfolioProfile = readLivingPortfolioProfile();
-      clearGeneratedLivingCv();
-      saveLivingPortfolio();
-      renderLivingPortfolio();
-    });
-  });
-
   $("#livingEvidenceForm").addEventListener("submit", (event) => event.preventDefault());
   $("#lpAddEvidence").addEventListener("click", saveAllLivingPortfolioChanges);
   $("#lpAddAnotherExperience").addEventListener("click", addAnotherExperienceRecord);
@@ -1295,30 +1580,21 @@ function bindLivingPortfolio() {
     renderLivingPortfolio();
   });
   $("#lpLoadDemo").addEventListener("click", () => {
-    if (!window.confirm("Load demo? This will replace saved work records with sample data.")) {
+    if (!window.confirm("Load example records? This will replace saved experience records with sample data.")) {
       return;
     }
-    state.livingPortfolioProfile = {
-      ...state.livingPortfolioProfile,
-      fullName: state.livingPortfolioProfile.fullName || state.studentProfile.name || "Alya Tan",
-      email: state.livingPortfolioProfile.email || "alya.tan@example.com",
-      linkedinUrl: state.livingPortfolioProfile.linkedinUrl || "https://linkedin.com/in/alya-tan-placeholder",
-      githubUrl: state.livingPortfolioProfile.githubUrl || "https://github.com/alya-placeholder",
-      portfolioUrl: state.livingPortfolioProfile.portfolioUrl || "https://portfolio.example.com/alya",
-      university: state.livingPortfolioProfile.university || state.studentProfile.university || "University of Nottingham Malaysia",
-      degree: state.livingPortfolioProfile.degree || state.studentProfile.degree || "Computer Science",
-      year: state.livingPortfolioProfile.year || state.studentProfile.year || "Year 2",
-      location: state.livingPortfolioProfile.location || "Kuala Lumpur, Malaysia",
-      targetRole: state.livingPortfolioProfile.targetRole || "Software Engineering Intern"
-    };
+    applyDemoProfileDetails();
     state.livingPortfolioEvidence = getDemoLivingPortfolioEvidence();
     state.selectedLivingEvidenceId = null;
     clearGeneratedLivingCv();
-    hydrateLivingPortfolioProfileForm();
+    hydrateStudentForm();
+    renderStudentProfileControls();
+    state.livingPortfolioProfile = readLivingPortfolioProfile();
     resetLivingEvidenceForm();
     saveLivingPortfolio();
+    localStorage.setItem(storageKeys.studentProfile, JSON.stringify(getPersistableStudentProfile(state.studentProfile)));
     renderLivingPortfolio();
-    showSaveMessage("lpSaveMessage", "Demo loaded. You can edit, delete, or add your own records.");
+    showSaveMessage("lpSaveMessage", "Example records loaded. You can edit, delete, or add your own records.");
   });
   $("#lpClearPortfolio").addEventListener("click", clearLivingPortfolio);
   $("#lpGenerateCv").addEventListener("click", generateCvPreview);
@@ -1334,35 +1610,43 @@ function hydrateLivingPortfolioForm() {
 }
 
 function hydrateLivingPortfolioProfileForm() {
-  $("#lpFullName").value = state.livingPortfolioProfile.fullName;
-  $("#lpEmail").value = state.livingPortfolioProfile.email;
-  $("#lpPhone").value = state.livingPortfolioProfile.phone;
-  $("#lpLinkedinUrl").value = state.livingPortfolioProfile.linkedinUrl;
-  $("#lpGithubUrl").value = state.livingPortfolioProfile.githubUrl;
-  $("#lpPortfolioUrl").value = state.livingPortfolioProfile.portfolioUrl;
-  $("#lpUniversity").value = state.livingPortfolioProfile.university;
-  $("#lpDegree").value = state.livingPortfolioProfile.degree;
-  $("#lpYear").value = state.livingPortfolioProfile.year;
-  $("#lpLocation").value = state.livingPortfolioProfile.location;
-  $("#lpSummary").value = state.livingPortfolioProfile.summary;
-  $("#lpTargetRole").value = state.livingPortfolioProfile.targetRole;
+  state.livingPortfolioProfile = readLivingPortfolioProfile();
 }
 
 function readLivingPortfolioProfile() {
+  const profile = state.studentProfile || {};
   return {
-    fullName: $("#lpFullName").value.trim(),
-    email: $("#lpEmail").value.trim(),
-    phone: $("#lpPhone").value.trim(),
-    linkedinUrl: $("#lpLinkedinUrl").value.trim(),
-    githubUrl: $("#lpGithubUrl").value.trim(),
-    portfolioUrl: $("#lpPortfolioUrl").value.trim(),
-    university: $("#lpUniversity").value.trim(),
-    degree: $("#lpDegree").value.trim(),
-    year: $("#lpYear").value,
-    location: $("#lpLocation").value.trim(),
-    summary: $("#lpSummary").value.trim(),
-    targetRole: $("#lpTargetRole").value
+    fullName: profile.name || "",
+    email: profile.email || "",
+    phone: profile.phone || "",
+    linkedinUrl: profile.linkedinUrl || "",
+    githubUrl: profile.githubUrl || "",
+    portfolioUrl: profile.portfolioUrl || "",
+    university: profile.university || "",
+    degree: profile.degree || profile.customEducationMajor || "",
+    year: profile.year || "",
+    location: profile.location || "",
+    summary: profile.summary || profile.evidence || "",
+    targetRole: profile.targetRole || "Software Engineering Intern"
   };
+}
+
+function applyDemoProfileDetails() {
+  state.studentProfile = normalizeStudentProfile({
+    ...state.studentProfile,
+    name: state.studentProfile.name && state.studentProfile.name !== "Unnamed student" ? state.studentProfile.name : "Alya Tan",
+    email: state.studentProfile.email || "alya.tan@example.com",
+    linkedinUrl: state.studentProfile.linkedinUrl || "https://linkedin.com/in/alya-tan-placeholder",
+    githubUrl: state.studentProfile.githubUrl || "https://github.com/alya-placeholder",
+    portfolioUrl: state.studentProfile.portfolioUrl || "https://portfolio.example.com/alya",
+    university: state.studentProfile.university && state.studentProfile.university !== "University not set" ? state.studentProfile.university : "University of Nottingham Malaysia",
+    degree: state.studentProfile.degree || "Computer Science",
+    year: state.studentProfile.year || "Year 2",
+    location: state.studentProfile.location && state.studentProfile.location !== "Malaysia" ? state.studentProfile.location : "Kuala Lumpur, Malaysia",
+    targetRole: state.studentProfile.targetRole || "Software Engineering Intern",
+    summary: state.studentProfile.summary || "Computer Science student interested in product-facing software, data storytelling, and AI workflow tools.",
+    evidence: state.studentProfile.evidence || "Built a React dashboard, wrote SQL analysis, and documented product decisions for coursework projects."
+  });
 }
 
 function readLivingEvidenceForm() {
@@ -1403,7 +1687,7 @@ function setLivingEvidenceForm(evidence) {
   $("#lpSkills").value = evidence.skills || "";
   $("#lpOutcome").value = evidence.outcome || "";
   $("#lpProof").value = evidence.proof || "";
-  $("#lpAddEvidence").textContent = "Save record";
+  $("#lpAddEvidence").textContent = "Save this record";
 }
 
 function resetLivingEvidenceForm() {
@@ -1514,7 +1798,7 @@ function prepareNextExperienceRecord() {
 function addAnotherExperienceRecord() {
   state.livingPortfolioProfile = readLivingPortfolioProfile();
   if (isLivingDraftEmpty()) {
-    showSaveMessage("lpSaveMessage", "Please fill in the current work record first.");
+    showSaveMessage("lpSaveMessage", "Please fill in the current experience record first.");
     return;
   }
 
@@ -1529,7 +1813,7 @@ function addAnotherExperienceRecord() {
   prepareNextExperienceRecord();
   saveLivingPortfolio();
   renderLivingPortfolio();
-  showSaveMessage("lpSaveMessage", "Record saved. You can now add the next work record.");
+  showSaveMessage("lpSaveMessage", "Record saved. You can add another record, update your resume draft, or explore sample opportunities.");
 }
 
 function saveAllLivingPortfolioChanges() {
@@ -1555,7 +1839,7 @@ function saveAllLivingPortfolioChanges() {
   prepareNextExperienceRecord();
   saveLivingPortfolio();
   renderLivingPortfolio();
-  showSaveMessage("lpSaveMessage", result.mode === "updated" ? "Record saved." : "Record saved.");
+  showSaveMessage("lpSaveMessage", "Record saved. You can add another record, update your resume draft, or explore sample opportunities.");
 }
 
 function editLivingEvidence(id) {
@@ -1584,7 +1868,7 @@ function clearLivingPortfolio() {
     showSaveMessage("lpSaveMessage", "No saved records to clear.");
     return;
   }
-  if (!window.confirm("Clear all saved work records? Your profile details will be kept.")) {
+  if (!window.confirm("Clear all saved experience records? Your Basic information will be kept.")) {
     return;
   }
   state.livingPortfolioEvidence = [];
@@ -1593,7 +1877,7 @@ function clearLivingPortfolio() {
   resetLivingEvidenceForm();
   saveLivingPortfolio();
   renderLivingPortfolio();
-  showSaveMessage("lpSaveMessage", "Saved records cleared. Profile details kept.");
+  showSaveMessage("lpSaveMessage", "Saved records cleared. Basic information kept.");
 }
 
 function clearGeneratedLivingCv() {
@@ -1604,12 +1888,13 @@ function clearGeneratedLivingCv() {
 function renderLivingPortfolio() {
   const panel = $("#livingPortfolioPanel");
   if (!panel) return;
+  state.livingPortfolioProfile = readLivingPortfolioProfile();
   panel.classList.remove("is-hidden");
   $("#livingPortfolioStatus").textContent = `${state.livingPortfolioEvidence.length} saved record${state.livingPortfolioEvidence.length === 1 ? "" : "s"}`;
   $("#lpCancelEdit").classList.toggle("is-hidden", !state.selectedLivingEvidenceId);
   const editingIndex = state.livingPortfolioEvidence.findIndex((item) => item.id === state.selectedLivingEvidenceId);
-  $("#lpActiveEntryTitle").textContent = editingIndex >= 0 ? `Editing Work Record ${editingIndex + 1}` : `Work Record ${state.livingPortfolioEvidence.length + 1}`;
-  $("#lpAddEvidence").textContent = "Save record";
+  $("#lpActiveEntryTitle").textContent = editingIndex >= 0 ? `Editing Experience Record ${editingIndex + 1}` : `Experience Record ${state.livingPortfolioEvidence.length + 1}`;
+  $("#lpAddEvidence").textContent = "Save this record";
   $("#lpEntrySavedPrompt").classList.toggle("is-hidden", !state.livingPortfolioEvidence.length);
   $("#lpEvidenceCount").textContent = `${state.livingPortfolioEvidence.length} saved record${state.livingPortfolioEvidence.length === 1 ? "" : "s"}`;
   renderLivingEvidenceTimeline();
@@ -1624,7 +1909,7 @@ function renderLivingEvidenceTimeline() {
   if (!state.livingPortfolioEvidence.length) {
     container.innerHTML = `
       <div class="empty-state">
-        Add your first work record. Projects, coursework, research activity, internships, certificates, jobs, and leadership records all count.
+        No records yet. Add your first project, internship, coursework, certificate, award, or volunteer activity.
       </div>
     `;
     return;
@@ -1644,7 +1929,7 @@ function renderLivingEvidenceTimeline() {
                 <span class="tag">${escapeHtml(entry.type || "Experience / Project")}</span>
                 <span class="entry-completeness ${completeness.className}">${completeness.label}</span>
               </div>
-              <h3>${escapeHtml(entry.title || "Untitled work record")}</h3>
+              <h3>${escapeHtml(entry.title || "Untitled experience record")}</h3>
               <p class="muted">${escapeHtml(formatEvidenceMeta(entry))}</p>
             </div>
             <div class="evidence-card-actions">
@@ -1779,7 +2064,7 @@ function renderSkillProofMap() {
   const container = $("#lpSkillProofMap");
 
   if (!skillProof.length) {
-    container.innerHTML = `<div class="empty-state">Skills and tools will appear here after work records are added.</div>`;
+    container.innerHTML = `<div class="empty-state">Skills and tools will appear here after experience records are added.</div>`;
     return;
   }
 
@@ -1791,7 +2076,7 @@ function renderSkillProofMap() {
           <span class="skill-support ${item.support.className}">${item.support.label}</span>
         </div>
         <p><strong>${item.count}</strong> record${item.count === 1 ? "" : "s"} mention this skill or tool.</p>
-        <p><span class="muted">Example record:</span> ${escapeHtml(item.strongestEvidence?.title || "Untitled work record")}</p>
+        <p><span class="muted">Example record:</span> ${escapeHtml(item.strongestEvidence?.title || "Untitled experience record")}</p>
       </article>
     `)
     .join("");
@@ -1831,11 +2116,7 @@ function getClaimsNeedingProof() {
 function generateCvPreview() {
   state.livingPortfolioProfile = readLivingPortfolioProfile();
   if (!isLivingDraftEmpty() && validateLivingDraft().valid) {
-    showSaveMessage("lpCvMessage", "You have an unsaved work record. Please save it before generating the profile preview.");
-    return;
-  }
-  if (!state.livingPortfolioEvidence.length) {
-    showSaveMessage("lpCvMessage", "Please add at least one work record or load demo before generating a profile preview.");
+    showSaveMessage("lpCvMessage", "You have an unsaved experience record. Please save it before updating the resume draft.");
     return;
   }
   if (!validateLivingPortfolioProfileForCv()) return;
@@ -1843,75 +2124,165 @@ function generateCvPreview() {
   state.generatedCvText = buildLivingPortfolioCvText();
   saveLivingPortfolio();
   renderLivingPortfolio();
-  const educationWarning = !state.livingPortfolioProfile.university || !state.livingPortfolioProfile.degree ? " Profile preview generated, but add school and degree to strengthen the education section." : " Profile preview generated from your saved records.";
-  showSaveMessage("lpCvMessage", educationWarning);
+  showSaveMessage("lpCvMessage", "Resume draft updated. You can copy or download it, or explore sample opportunities using this profile.");
 }
 
 function validateLivingPortfolioProfileForCv() {
-  if (!state.livingPortfolioProfile.fullName) {
-    showSaveMessage("lpCvMessage", "Please add your full name before generating a profile preview.");
-    return false;
-  }
-  if (!state.livingPortfolioProfile.email) {
-    showSaveMessage("lpCvMessage", "Please add your email before generating a profile preview.");
+  if (!hasBasicInformationForPreview()) {
+    showSaveMessage("lpCvMessage", "Add basic information first, then generate your career view.");
     return false;
   }
   return true;
 }
 
+function hasBasicInformationForPreview() {
+  const profile = state.livingPortfolioProfile || readLivingPortfolioProfile();
+  const student = state.studentProfile || {};
+  const hasName = profile.fullName && profile.fullName !== "Unnamed student";
+  const hasUniversity = profile.university && profile.university !== "University not set";
+  const hasLocation = profile.location && profile.location !== "Malaysia";
+  const hasSkills = Boolean((student.selectedSkills || student.skills || []).length);
+  const hasCredentials = Boolean((student.selectedCredentials || student.certificates || []).length);
+  const hasInterests = Boolean((student.selectedCareerInterests || student.careerInterests || []).length || student.otherCareerInterestText);
+  return Boolean(
+    hasName ||
+    profile.email ||
+    profile.phone ||
+    profile.linkedinUrl ||
+    profile.githubUrl ||
+    profile.portfolioUrl ||
+    hasUniversity ||
+    profile.degree ||
+    profile.year ||
+    hasLocation ||
+    profile.summary ||
+    hasSkills ||
+    hasCredentials ||
+    hasInterests
+  );
+}
+
 function buildLivingPortfolioCvText() {
-  const profile = state.livingPortfolioProfile;
-  const entries = state.livingPortfolioEvidence.map(normalizeLivingEvidenceItem);
-  const skillProof = aggregateSkillProof(entries);
-  const topSkills = getRoleSortedSkills(skillProof, profile.targetRole).slice(0, 12).map((item) => item.skill);
+  return buildResumePreview(readLivingPortfolioProfile(), state.livingPortfolioEvidence);
+}
+
+function buildResumePreview(profile, records) {
+  const student = state.studentProfile || {};
+  const entries = sortResumeRecordsByRelevance(records.map(normalizeLivingEvidenceItem), student, profile);
+  const profileSkills = student.selectedSkills || student.skills || [];
+  const recordSkills = [
+    ...new Set(
+      entries
+        .flatMap((entry) => [...parseDelimitedList(entry.skills), ...parseDelimitedList(entry.tools)])
+        .map((skill) => skill.trim())
+        .filter(Boolean)
+    )
+  ];
+  const topSkills = [...new Set([...profileSkills, ...recordSkills])].slice(0, 16);
+  const credentials = student.selectedCredentials || student.certificates || [];
+  const interests = [...(student.selectedCareerInterests || student.careerInterests || []), student.otherCareerInterestText].filter(Boolean);
+  const links = [profile.linkedinUrl, profile.githubUrl, profile.portfolioUrl].filter(Boolean);
+  const contactLine = [profile.location, profile.email, profile.phone, ...links].filter(Boolean).join(" | ");
   const sections = [];
 
-  sections.push((profile.fullName || "Student Name").toUpperCase());
-  sections.push(profile.targetRole || "Target role not added");
-  sections.push([profile.email, profile.phone, profile.location].filter(Boolean).join(" | "));
-  sections.push([profile.linkedinUrl, profile.githubUrl, profile.portfolioUrl].filter(Boolean).join(" | "));
-  if (profile.summary) {
-    sections.push("");
-    sections.push("PROFILE");
-    sections.push(profile.summary);
-  }
-  sections.push("");
-  sections.push("EDUCATION");
-  sections.push(`${profile.university || "University not added"}${profile.degree ? ` - ${profile.degree}` : " - Degree not added"}${profile.year ? `, ${profile.year}` : ""}`);
-  sections.push("");
-  sections.push("TARGET ROLE SUMMARY");
-  sections.push(buildCvSummary(profile, topSkills, entries));
+  sections.push(profile.fullName || "Student Resume Draft");
+  sections.push(`Target: ${profile.targetRole || getResolvedIndustry(student) || "Early-career role"}`);
+  if (contactLine) sections.push(contactLine);
 
-  if (topSkills.length) {
-    sections.push("");
-    sections.push("TECHNICAL SKILLS / SKILLS");
-    sections.push(topSkills.join(", "));
-  }
+  sections.push("");
+  sections.push("Professional Summary");
+  sections.push(profile.summary || buildAutoResumeSummary(profile, student, topSkills, interests));
 
+  sections.push("");
+  sections.push("Education");
+  sections.push(profile.university || "University / school not added yet");
+  sections.push([profile.degree, profile.year].filter(Boolean).join(" | ") || "Degree / year not added yet");
+  const educationLevelLabel = getEducationLevelLabel(student.educationLevel);
+  if (educationLevelLabel) sections.push(`Education level: ${educationLevelLabel}`);
+  if (credentials.length) sections.push(`Certificates: ${credentials.join(", ")}`);
+
+  sections.push("");
+  sections.push("Skills");
+  sections.push(topSkills.length ? `Technical / role skills: ${topSkills.join(", ")}` : "Technical / role skills can be added in Basic information or experience records.");
+
+  sections.push("");
+  sections.push("Experience, projects, and achievements");
   if (!entries.length) {
-    sections.push("");
-    sections.push("NEXT STEP");
-    sections.push("Add projects, coursework, research, internships, or certificates to make this profile stronger.");
+    sections.push("No experience records added yet. Add projects, internships, coursework, certificates, awards, research, or volunteer work to make this resume more evidence-backed.");
+  } else {
+    entries.forEach((item) => {
+      sections.push("");
+      sections.push(formatResumeEntryHeading(item));
+      buildResumeEntryBullets(item).forEach((bullet) => sections.push(`- ${bullet}`));
+    });
   }
-
-  if (entries.length) {
-    sections.push("");
-    sections.push("EXPERIENCE & PROJECT RECORDS");
-  }
-
-  entries.forEach((item, index) => {
-    sections.push(`Experience ${index + 1}: ${formatCvEvidenceHeading(item)}`);
-    sections.push(`- ${buildCvBullet(item, profile.targetRole)}`);
-    if (item.proof) {
-      sections.push(`  Proof: ${item.proof}`);
-    }
-  });
 
   sections.push("");
-  sections.push("PROOF LINKS NOTE");
-  sections.push("Proof links and notes are student-provided. This prototype does not verify them; employers or reviewers can inspect the links manually.");
+  sections.push("Evidence and proof links");
+  const proofItems = entries.filter((entry) => entry.proof);
+  if (proofItems.length) {
+    proofItems.forEach((entry) => sections.push(`- ${entry.title || "Experience record"} - ${entry.proof}`));
+  } else {
+    sections.push("Proof links can be added later to make the profile easier for employers to review.");
+  }
 
   return sections.filter((line, index, arr) => line !== "" || arr[index - 1] !== "").join("\n");
+}
+
+function buildAutoResumeSummary(profile, student, topSkills, interests) {
+  const year = profile.year || "Student";
+  const degree = profile.degree || "career-focused";
+  const university = profile.university && profile.university !== "University not set" ? ` at ${profile.university}` : "";
+  const target = profile.targetRole || getResolvedIndustry(student) || "early-career opportunities";
+  const interestText = interests.length ? ` Interested in ${interests.slice(0, 4).join(", ")} work.` : "";
+  const skillText = topSkills.length ? ` Key skills include ${topSkills.slice(0, 5).join(", ")}.` : "";
+  return `${year} ${degree} student${university}, targeting ${target} roles.${interestText}${skillText}`.trim();
+}
+
+function sortResumeRecordsByRelevance(records, student, profile) {
+  return records
+    .map((entry, index) => ({ entry, index, score: scoreResumeRecord(entry, student, profile) }))
+    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .map((item) => item.entry);
+}
+
+function scoreResumeRecord(entry, student, profile) {
+  const targetTerms = [profile.targetRole, student.targetIndustry, student.targetSector, getResolvedIndustry(student)]
+    .map(normalizeText)
+    .filter(Boolean);
+  const recordText = normalizeText([entry.industry, entry.role, entry.title, entry.description, entry.skills, entry.tools].join(" "));
+  const profileSkills = (student.selectedSkills || student.skills || []).map(normalizeSkillName);
+  const recordSkills = [...parseDelimitedList(entry.skills), ...parseDelimitedList(entry.tools)].map(normalizeSkillName);
+  const overlapCount = recordSkills.filter((skill) => profileSkills.some((profileSkill) => skill.includes(profileSkill) || profileSkill.includes(skill))).length;
+  const typeText = normalizeText(entry.type);
+  const isHighSignalType = ["internship", "research", "hackathon", "competition", "certificate"].some((term) => typeText.includes(term));
+  const isRecent = /present|current|2026/i.test([entry.start, entry.end].join(" "));
+  let score = 0;
+  if (targetTerms.some((term) => recordText.includes(term))) score += 3;
+  score += overlapCount * 2;
+  if (entry.outcome) score += 2;
+  if (entry.proof) score += 1;
+  if (isHighSignalType) score += 1;
+  if (isRecent) score += 0.5;
+  return score;
+}
+
+function formatResumeEntryHeading(entry) {
+  const meta = [entry.type, entry.organisation, [entry.start, entry.end].filter(Boolean).join(" - "), entry.role].filter(Boolean).join(" | ");
+  return `${entry.title || "Experience record"}${meta ? `\n${meta}` : ""}`;
+}
+
+function buildResumeEntryBullets(entry) {
+  return [
+    entry.description ? `Completed ${cleanCvSentence(entry.description)}` : "",
+    entry.responsibilities ? `Responsible for ${cleanCvSentence(entry.responsibilities)}` : "",
+    entry.decisions ? `Made key decisions around ${cleanCvSentence(entry.decisions)}` : "",
+    entry.tools || entry.skills ? `Used ${[entry.tools, entry.skills].filter(Boolean).join(" to demonstrate ")}.` : "",
+    entry.outcome ? `Outcome: ${cleanCvSentence(entry.outcome)}` : "",
+    entry.proof ? `Proof: ${entry.proof}` : ""
+  ]
+    .filter(Boolean)
+    .slice(0, 6);
 }
 
 function buildCvSummary(profile, topSkills, entries) {
@@ -1922,7 +2293,7 @@ function buildCvSummary(profile, topSkills, entries) {
   }
   const skills = topSkills.length ? topSkills.slice(0, 5).join(", ") : "documented project work";
   const entryTitles = entries.slice(0, 2).map((item) => item.title).filter(Boolean).join(" and ");
-  return `${degree} student targeting ${role} with work records in ${skills}. Saved records include ${entryTitles || "documented work"} with student-provided responsibilities, tools, outcomes, and optional proof links.`;
+  return `${degree} student targeting ${role} with experience records in ${skills}. Saved records include ${entryTitles || "documented work"} with student-provided responsibilities, tools, outcomes, and optional proof links.`;
 }
 
 function formatCvEvidenceHeading(item) {
@@ -1930,7 +2301,7 @@ function formatCvEvidenceHeading(item) {
   const org = item.organisation ? ` - ${item.organisation}` : "";
   const date = period ? ` (${period})` : "";
   const role = item.role ? ` | ${item.role}` : "";
-  return `${item.title || "Untitled work record"}${org}${role}${date}`;
+  return `${item.title || "Untitled experience record"}${org}${role}${date}`;
 }
 
 function getCvEntrySections(entries) {
@@ -2002,7 +2373,7 @@ function getRoleSpecificPriority(targetRole) {
 }
 
 function buildCvBullet(evidence, targetRole) {
-  const title = evidence.title || "work record";
+  const title = evidence.title || "experience record";
   const toolsOrSkills = [evidence.tools, evidence.skills].filter(Boolean).join(", ");
   const responsibility = evidence.responsibilities || evidence.description || "";
   const decision = evidence.decisions ? ` Decisions included ${evidence.decisions}.` : "";
@@ -2037,7 +2408,7 @@ function cleanCvSentence(value) {
 function renderCvPreview() {
   const preview = $("#lpCvPreview");
   if (!state.generatedCvText) {
-    preview.innerHTML = `<p class="empty-state">Add work records or load demo, then generate a profile preview.</p>`;
+    preview.innerHTML = `<p class="empty-state">Add your basic information to generate a basic resume draft. Add experience records to make it stronger.</p>`;
     return;
   }
   preview.innerHTML = `<pre class="cv-text">${escapeHtml(state.generatedCvText)}</pre>`;
@@ -2047,7 +2418,7 @@ async function copyCvText() {
   if (!ensureGeneratedCvText()) return;
   try {
     await navigator.clipboard.writeText(state.generatedCvText);
-    showSaveMessage("lpCvMessage", "Profile text copied.");
+    showSaveMessage("lpCvMessage", "Resume text copied.");
   } catch {
     const textarea = document.createElement("textarea");
     textarea.value = state.generatedCvText;
@@ -2055,7 +2426,7 @@ async function copyCvText() {
     textarea.select();
     document.execCommand("copy");
     textarea.remove();
-    showSaveMessage("lpCvMessage", "Profile text copied.");
+    showSaveMessage("lpCvMessage", "Resume text copied.");
   }
 }
 
@@ -2067,26 +2438,22 @@ function printCv() {
 
 function downloadCvAsDoc() {
   if (!ensureGeneratedCvText()) return;
-  const html = `<!doctype html><html><head><meta charset="utf-8"><title>CareerOS Compass Profile</title></head><body><pre style="font-family:Arial,sans-serif;white-space:pre-wrap;line-height:1.45;">${escapeHtml(state.generatedCvText)}</pre></body></html>`;
-  downloadBlob("careeros-compass-profile.doc", "application/msword", html);
-  showSaveMessage("lpCvMessage", "Word-compatible .doc downloaded.");
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>CareerOS Compass Resume</title></head><body><pre style="font-family:Arial,sans-serif;white-space:pre-wrap;line-height:1.45;">${escapeHtml(state.generatedCvText)}</pre></body></html>`;
+  downloadBlob("careeros-compass-resume.doc", "application/msword", html);
+  showSaveMessage("lpCvMessage", "Resume .doc downloaded.");
 }
 
 function downloadCvAsTxt() {
   if (!ensureGeneratedCvText()) return;
-  downloadBlob("careeros-compass-profile.txt", "text/plain;charset=utf-8", state.generatedCvText);
-  showSaveMessage("lpCvMessage", ".txt profile downloaded.");
+  downloadBlob("careeros-compass-resume.txt", "text/plain;charset=utf-8", state.generatedCvText);
+  showSaveMessage("lpCvMessage", "Resume .txt downloaded.");
 }
 
 function ensureGeneratedCvText() {
   if (!state.generatedCvText) {
     state.livingPortfolioProfile = readLivingPortfolioProfile();
     if (!isLivingDraftEmpty() && validateLivingDraft().valid) {
-      showSaveMessage("lpCvMessage", "You have an unsaved work record. Please save it before generating the profile preview.");
-      return false;
-    }
-    if (!state.livingPortfolioEvidence.length) {
-      showSaveMessage("lpCvMessage", "Please add at least one work record or load demo before generating a profile preview.");
+      showSaveMessage("lpCvMessage", "You have an unsaved experience record. Please save it before updating the resume draft.");
       return false;
     }
     if (!validateLivingPortfolioProfileForCv()) return false;
@@ -2120,12 +2487,19 @@ function hydrateStudentForm() {
   populateDegreeOptions();
   populateTargetIndustryOptions();
   $("#studentName").value = state.studentProfile.name;
+  $("#studentEmail").value = state.studentProfile.email;
+  $("#studentPhone").value = state.studentProfile.phone;
+  $("#studentLinkedinUrl").value = state.studentProfile.linkedinUrl;
+  $("#studentGithubUrl").value = state.studentProfile.githubUrl;
+  $("#studentPortfolioUrl").value = state.studentProfile.portfolioUrl;
   $("#studentUniversity").value = state.studentProfile.university;
   $("#studentEducationLevel").value = state.studentProfile.educationLevel;
   $("#studentDegree").value = state.studentProfile.degreeId;
   $("#customEducationMajor").value = state.studentProfile.customEducationMajor;
   $("#studentYear").value = state.studentProfile.year;
+  $("#studentLocation").value = state.studentProfile.location;
   $("#studentSector").value = state.studentProfile.targetIndustry;
+  $("#studentTargetRole").value = state.studentProfile.targetRole;
   $("#customTargetIndustry").value = state.studentProfile.customTargetIndustry;
   $("#studentWorkMode").value = state.studentProfile.workMode;
   $("#studentExperience").value = state.studentProfile.experienceLength;
@@ -2147,6 +2521,11 @@ function readStudentProfile() {
   return normalizeStudentProfile({
     ...state.studentProfile,
     name: $("#studentName").value.trim() || "Unnamed student",
+    email: $("#studentEmail").value.trim(),
+    phone: $("#studentPhone").value.trim(),
+    linkedinUrl: $("#studentLinkedinUrl").value.trim(),
+    githubUrl: $("#studentGithubUrl").value.trim(),
+    portfolioUrl: $("#studentPortfolioUrl").value.trim(),
     university: $("#studentUniversity").value.trim() || "University not set",
     educationLevel,
     degreeId: degree?.id || "",
@@ -2157,7 +2536,8 @@ function readStudentProfile() {
     targetSector: targetIndustry,
     customTargetIndustry: $("#customTargetIndustry").value.trim(),
     workMode: $("#studentWorkMode").value,
-    location: state.studentProfile.location || "Malaysia",
+    location: $("#studentLocation").value.trim() || "Malaysia",
+    targetRole: $("#studentTargetRole").value,
     selectedSkills,
     skills: selectedSkills,
     selectedCredentials,
@@ -2167,12 +2547,13 @@ function readStudentProfile() {
     selectedCareerInterests,
     careerInterests: selectedCareerInterests,
     otherCareerInterestText: $("#otherCareerInterestText").value.trim(),
-    evidence: $("#studentEvidence").value.trim()
+    evidence: $("#studentEvidence").value.trim(),
+    summary: $("#studentEvidence").value.trim()
   });
 }
 
 function bindCareerTrajectoryCoach() {
-  ["trajectoryTrack", "trajectoryStartingPoint", "trajectoryLocation", "trajectoryLifeChapter", "trajectoryRisk"].forEach((id) => {
+  ["trajectoryTrack", "trajectoryStartingPoint", "trajectoryLifeChapter", "trajectoryRisk"].forEach((id) => {
     const element = $(`#${id}`);
     if (element) element.addEventListener("change", renderCareerTrajectoryCoach);
   });
@@ -2189,7 +2570,6 @@ function hydrateCareerTrajectoryForm() {
 
   trackSelect.value = inferTrajectoryTrackFromProfile();
   $("#trajectoryStartingPoint").value = inferStartingPointFromProfile();
-  $("#trajectoryLocation").value = inferTrajectoryLocationFromProfile();
   $("#trajectoryLifeChapter").value = "Standard full-time path";
   $("#trajectoryRisk").value = "Balanced";
   renderCareerTrajectoryCoach();
@@ -2243,7 +2623,7 @@ function getSelectedTrajectoryBenchmark() {
 function calculateLifeChapterAdjustment() {
   const scenario = $("#trajectoryLifeChapter")?.value || "Standard full-time path";
   const riskPreference = $("#trajectoryRisk")?.value || "Balanced";
-  const location = $("#trajectoryLocation")?.value || "Malaysia";
+  const location = "Malaysia";
   const startingPoint = $("#trajectoryStartingPoint")?.value || inferStartingPointFromProfile();
   const lifeAdjustments = {
     "Standard full-time path": {
@@ -2434,7 +2814,7 @@ function renderCoachNotes(benchmark, adjustment) {
   const notes = [
     `Next 12-month focus: add one ${benchmark.track.toLowerCase()} project or internship record with clear decisions, tools, and outcomes.`,
     missingProof.length
-      ? `Missing proof to add: ${missingProof.join(", ")}.`
+      ? `Evidence to add: ${missingProof.join(", ")}.`
       : "Current proof signals already touch the main evidence themes for this track.",
     `Salary / role risk to watch: ${adjustment.riskPreference.toLowerCase()} path with ${adjustment.scenario.toLowerCase()} needs transparent assumptions and recent proof.`,
     records.length
@@ -2479,6 +2859,7 @@ function renderAll() {
   renderStudentPortal();
   renderOpportunityMarketplace();
   renderEmployerProofView();
+  renderUniversityDemo();
 }
 
 function renderLandingStats() {
@@ -2689,7 +3070,7 @@ function markStudentProfileEdited(fieldId) {
 }
 
 function updateDemoValueStyles() {
-  const fields = ["studentName", "studentUniversity", "studentEducationLevel", "studentDegree", "customEducationMajor", "studentYear", "studentSector", "customTargetIndustry", "studentWorkMode", "studentExperience", "otherCredentialText", "otherCareerInterestText", "studentEvidence"];
+  const fields = ["studentName", "studentEmail", "studentPhone", "studentLinkedinUrl", "studentGithubUrl", "studentPortfolioUrl", "studentUniversity", "studentEducationLevel", "studentDegree", "customEducationMajor", "studentYear", "studentLocation", "studentSector", "studentTargetRole", "customTargetIndustry", "studentWorkMode", "studentExperience", "otherCredentialText", "otherCareerInterestText", "studentEvidence"];
   fields.forEach((id) => {
     const element = $(`#${id}`);
     if (element) element.classList.toggle("is-demo-value", state.isStudentDemoSample && !state.editedDemoFields.has(id));
@@ -2872,7 +3253,7 @@ function renderCareerPathNavigator(profile) {
             </div>
             <span class="score-pill">${getFitBandFromScore(path.fit.score)}</span>
           </div>
-          <p><strong>Why this direction may fit:</strong> ${path.fit.why}</p>
+          <p><strong>Why this may fit:</strong> ${path.fit.why}</p>
           <div class="path-section">
             <span>Matched degree / industry signals</span>
             <div class="tag-row">
@@ -2894,13 +3275,13 @@ function renderCareerPathNavigator(profile) {
             <div class="tag-row">${renderTags(credentialTags, "Credential")}</div>
           </div>
           <div class="path-section">
-            <span>Missing signals</span>
+            <span>Skills or evidence to build next</span>
             <div class="tag-row">${renderTags([...path.fit.missingSkills, ...missingEvidence].slice(0, 5), "Gap")}</div>
           </div>
           ${path.fit.isPivot ? `<p class="pivot-warning">This is a pivot path. The profile needs stronger bridging evidence such as relevant credentials, projects, or experience.</p>` : ""}
-          <p><strong>Trade-offs:</strong> ${path.tradeOffs}</p>
+          <p><strong>Things to keep in mind:</strong> ${path.tradeOffs}</p>
           <div class="path-section">
-            <span>Suggested 2-4 week action plan</span>
+            <span>What to build next</span>
             <ol class="compact-actions">
               ${path.nextSteps.map((step) => `<li>${step}</li>`).join("")}
             </ol>
@@ -2952,7 +3333,7 @@ function getProofLinkCount(records = state.livingPortfolioEvidence) {
 
 function getStudentCareerSignal() {
   const profile = state.studentProfile;
-  const portfolioProfile = state.livingPortfolioProfile;
+  const portfolioProfile = readLivingPortfolioProfile();
   const profileSkills = profile.selectedSkills || profile.skills || [];
   const portfolioSkills = getLivingPortfolioSkills();
   const careerDirections = getCareerPathRecommendations(profile).map((path) => getFitBandFromScore(path.fit.score) === "Exploratory fit" ? `${path.title} (exploratory fit)` : path.title);
@@ -2961,7 +3342,7 @@ function getStudentCareerSignal() {
   const topSkills = [...new Set([...profileSkills, ...portfolioSkills])].slice(0, 10);
   const cvReadinessNote = records.length
     ? `${records.length} saved record${records.length === 1 ? "" : "s"} available for your profile preview.`
-    : "Add at least one work record to strengthen your profile preview.";
+    : "Add at least one experience record to strengthen your profile preview.";
 
   return {
     name: portfolioProfile.fullName || profile.name || "Student candidate",
@@ -3041,7 +3422,7 @@ function getMissingProof(opportunity, records = state.livingPortfolioEvidence) {
   const missing = [];
 
   if (!portfolioRecords.length) {
-    missing.push("Add a saved work record");
+    missing.push("Add a saved experience record");
   }
 
   const matchedEvidenceLabels = new Set(getMatchedEvidence(opportunity, portfolioRecords).flatMap((match) => match.reasons.map(normalizeText)));
@@ -3104,7 +3485,7 @@ function buildOpportunityFitReason(opportunity, requiredMatches, matchedEvidence
     parts.push(`${matchedEvidence.length} portfolio record${matchedEvidence.length === 1 ? "" : "s"} provide relevant evidence`);
   }
   if (missingSkills.length) {
-    parts.push(`missing proof or skill signals remain for ${missingSkills.join(", ")}`);
+    parts.push(`evidence to add remains for ${missingSkills.join(", ")}`);
   }
   return parts.length
     ? `${opportunity.company} is surfaced because ${parts.join("; ")}.`
@@ -3121,8 +3502,8 @@ function renderOpportunityMarketplace() {
     ${renderSignalItem("Target role", signal.targetRole)}
     ${renderSignalItem("Degree / major", signal.degree)}
     ${renderSignalItem("Top skills", signal.topSkills.length ? signal.topSkills.slice(0, 8).join(", ") : "Add skills in the Student Career OS")}
-    ${renderSignalItem("Career directions", signal.careerDirections.join(", ") || "Save profile details to generate directions")}
-    ${renderSignalItem("Saved work records", String(signal.recordCount))}
+    ${renderSignalItem("Career directions", signal.careerDirections.join(", ") || "Add basic information first, then generate your career view")}
+    ${renderSignalItem("Saved experience records", String(signal.recordCount))}
     ${renderSignalItem("Proof links / proof notes", String(signal.proofCount))}
     ${renderSignalItem("Profile preview", signal.cvReadinessNote)}
   `;
@@ -3145,20 +3526,20 @@ function renderOpportunityMarketplace() {
             <span>${escapeHtml(opportunity.location)}</span>
           </div>
           <div class="path-section">
-            <span>Matched skills</span>
+            <span>Skills matched</span>
             <div class="tag-row">${renderSafeTags(fit.matchedSkills, "Matched")}</div>
           </div>
           <div class="path-section">
-            <span>Matched portfolio evidence</span>
+            <span>Work evidence matched</span>
             <div class="tag-row">${renderSafeTags(fit.matchedEvidenceLabels, "Evidence")}</div>
           </div>
           <div class="path-section">
-            <span>Missing proof / missing skill</span>
+            <span>Evidence to add</span>
             <div class="tag-row">${renderSafeTags([...fit.missingSkills, ...fit.missingProof].slice(0, 5), "Gap")}</div>
           </div>
-          <p><strong>Why this matches:</strong> ${escapeHtml(fit.why)}</p>
-          <p><strong>Growth value:</strong> ${escapeHtml(fit.growth)}</p>
-          <button class="primary-action" data-opportunity-preview="${escapeHtml(opportunity.id)}" type="button">Preview employer view</button>
+          <p><strong>Why this may fit:</strong> ${escapeHtml(fit.why)}</p>
+          <p><strong>Why this could help you grow:</strong> ${escapeHtml(fit.growth)}</p>
+          <button class="primary-action" data-opportunity-preview="${escapeHtml(opportunity.id)}" type="button">See what the employer sees</button>
         </article>
       `;
     })
@@ -3167,6 +3548,107 @@ function renderOpportunityMarketplace() {
   cardContainer.querySelectorAll("[data-opportunity-preview]").forEach((button) => {
     button.addEventListener("click", () => selectOpportunityAndPreviewEmployerView(button.dataset.opportunityPreview));
   });
+}
+
+function renderUniversityDemo() {
+  renderCurriculumGapMap();
+  renderCoursePlanner();
+  renderInternshipPartnershipPlanner();
+}
+
+function renderCurriculumGapMap() {
+  const container = $("#curriculumGapMap");
+  if (!container) return;
+
+  container.innerHTML = universityCourses
+    .map((course) => {
+      const gapClass = course.gapLevel.toLowerCase();
+      return `
+        <article class="university-mini-card">
+          <div class="card-head">
+            <div>
+              <span class="muted">${escapeHtml(course.code)}</span>
+              <h3>${escapeHtml(course.name)}</h3>
+            </div>
+            <span class="gap-badge is-${escapeHtml(gapClass)}">Possible gap: ${escapeHtml(course.gapLevel)}</span>
+          </div>
+          <p class="panel-note">This course may need refresh in these areas.</p>
+          <div class="path-section">
+            <span>Where the course is strong</span>
+            <div class="tag-row">${renderSafeTags(course.currentSkills, "Skill")}</div>
+          </div>
+          <div class="path-section">
+            <span>Signals from industry</span>
+            <div class="tag-row">${renderSafeTags(course.industrySignals, "Signal")}</div>
+          </div>
+          <div class="path-section">
+            <span>Suggested course update</span>
+            <p>${escapeHtml(course.suggestedUpdate)}</p>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+}
+
+function renderCoursePlanner() {
+  const container = $("#coursePlannerOutput");
+  if (!container) return;
+
+  const selectedDirection = $("#universityTargetDirection")?.value || "Software Engineering";
+  const track = coursePlannerTracks[selectedDirection] || coursePlannerTracks["Software Engineering"];
+
+  container.innerHTML = `
+    <article class="university-mini-card">
+      <h3>${escapeHtml(selectedDirection)}</h3>
+      <div class="path-section">
+        <span>Recommended courses</span>
+        <div class="tag-row">${renderSafeTags(track.recommendedCourses, "Course")}</div>
+      </div>
+      <div class="path-section">
+        <span>Suggested learning activities</span>
+        <div class="tag-row">${renderSafeTags(track.suggestedActivities, "Activity")}</div>
+      </div>
+      <div class="path-section">
+        <span>Why these courses help</span>
+        <p>${escapeHtml(track.reason)}</p>
+      </div>
+    </article>
+  `;
+}
+
+function renderInternshipPartnershipPlanner() {
+  const container = $("#internshipPartnershipPlanner");
+  if (!container) return;
+
+  container.innerHTML = universityInternshipPartners
+    .map((partner) => {
+      const readinessClass = partner.placementReadiness.toLowerCase();
+      return `
+        <article class="university-mini-card">
+          <div class="card-head">
+            <div>
+              <span class="muted">${escapeHtml(partner.partner)}</span>
+              <h3>${escapeHtml(partner.track)}</h3>
+            </div>
+            <span class="readiness-badge is-${escapeHtml(readinessClass)}">Readiness signal: ${escapeHtml(partner.placementReadiness)}</span>
+          </div>
+          <div class="path-section">
+            <span>Required skills</span>
+            <div class="tag-row">${renderSafeTags(partner.requiredSkills, "Skill")}</div>
+          </div>
+          <div class="path-section">
+            <span>Courses that prepare students</span>
+            <div class="tag-row">${renderSafeTags(partner.preparationCourses, "Course")}</div>
+          </div>
+          <div class="path-section">
+            <span>Suggested university action</span>
+            <p>${escapeHtml(partner.suggestedAction)}</p>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
 }
 
 function renderSignalItem(label, value) {
@@ -3226,16 +3708,18 @@ function renderEmployerProofView() {
         <div class="tag-row">${renderSafeTags(fit.matchedSkills, "Matched")}</div>
       </div>
       <div class="path-section">
-        <span>Relevant work records</span>
+        <span>Relevant experience records</span>
         <div class="tag-row">${renderSafeTags(fit.matchedEvidenceLabels, "Evidence")}</div>
       </div>
       <div class="path-section">
-        <span>Missing proof / development areas</span>
+        <span>Evidence to add / development areas</span>
         <div class="tag-row">${renderSafeTags([...fit.missingSkills, ...fit.missingProof].slice(0, 5), "Gap")}</div>
       </div>
       <p class="panel-note">${escapeHtml(opportunity.employerNeeds)}</p>
       <p class="panel-note">${escapeHtml(fit.growth)}</p>
     </section>
+
+    <section class="panel candidate-potential-panel full-span" id="candidatePotentialSnapshot"></section>
 
     <section class="panel full-span">
       <div class="panel-heading">
@@ -3256,36 +3740,174 @@ function renderEmployerProofView() {
     <section class="panel full-span">
       <div class="section-title">
         <div>
-          <p class="eyebrow">Employer Review Checklist</p>
-          <h2>Manual review before outreach</h2>
+          <p class="eyebrow">Employer Review</p>
+          <h2>Before contacting this student</h2>
+          <p class="panel-note">Use this checklist to confirm the student's evidence is clear enough before starting a conversation.</p>
         </div>
       </div>
       <div class="review-checklist">
-        <label><input type="checkbox"> Review proof links manually</label>
-        <label><input type="checkbox"> Check project relevance</label>
-        <label><input type="checkbox"> Check communication / explanation quality</label>
-        <label><input type="checkbox"> Decide whether to invite for a conversation</label>
-        <label class="wide-field">Optional note field<textarea id="employerReviewNote" placeholder="Employer review note for this mock preview"></textarea></label>
+        <label><input type="checkbox"> Open and review the proof links</label>
+        <label><input type="checkbox"> Check whether the projects match this role</label>
+        <label><input type="checkbox"> Review how clearly the student explains their work</label>
+        <label><input type="checkbox"> Decide whether to contact this student</label>
+        <label class="wide-field">Employer note<textarea id="employerReviewNote" placeholder="Write a short note, e.g. ask for a GitHub link, clarify project scope, or note why the student looks suitable."></textarea></label>
       </div>
       <div class="form-actions">
-        <button class="primary-action" data-proof-action="ready" type="button">Mark ready for outreach</button>
-        <button class="secondary-action" data-proof-action="request-proof" type="button">Request more proof</button>
-        <button class="secondary-action" data-proof-back type="button">Back to marketplace</button>
+        <button class="primary-action" data-proof-action="ready" type="button">Ready to contact student</button>
+        <button class="secondary-action" data-proof-action="request-proof" type="button">Ask student for more proof</button>
       </div>
       <p class="save-message" id="employerProofMessage" role="status"></p>
     </section>
   `;
 
+  renderCandidatePotentialSnapshot();
+
   container.querySelectorAll("[data-proof-action]").forEach((button) => {
     button.addEventListener("click", () => {
       const message = button.dataset.proofAction === "ready"
-        ? "Mock action recorded: proof review marked ready for outreach."
-        : "Mock action recorded: request more proof before outreach.";
+        ? "Marked as ready to contact. In a real system, the employer could now start a conversation with the student."
+        : "Proof request prepared. In a real system, the student would be asked to add stronger evidence or links.";
       showSaveMessage("employerProofMessage", message);
     });
   });
-  const backButton = container.querySelector("[data-proof-back]");
-  if (backButton) backButton.addEventListener("click", () => setView("marketplace"));
+}
+
+function renderCandidatePotentialSnapshot() {
+  const container = $("#candidatePotentialSnapshot");
+  if (!container) return;
+
+  container.innerHTML = `
+    <div class="panel-heading">
+      <p class="eyebrow">Candidate Signals</p>
+      <h2>Candidate Potential Snapshot</h2>
+      <p class="panel-note">A simple recruiter-facing view of the student's likely growth direction based on academic performance, experience signals, awards, interests, and working style.</p>
+      <p class="demo-note">This is a simple demo using sample signals. A real version would need authorised academic records, verified awards, internship feedback, behavioural data, employer outcomes, and AI-assisted analysis. It does not predict a candidate's future performance.</p>
+    </div>
+    ${renderPotentialSignalSummary()}
+    ${renderPotentialTrendChart()}
+    ${renderGrowthDrivers()}
+    ${renderRecruiterInterpretation()}
+  `;
+}
+
+function renderPotentialSignalSummary() {
+  const profile = candidatePotentialSignals.profile;
+  const academicStart = candidatePotentialSignals.academicTrend[0];
+  const academicCurrent = candidatePotentialSignals.academicTrend[candidatePotentialSignals.academicTrend.length - 1];
+  return `
+    <div class="potential-summary-grid">
+      <article class="potential-summary-card">
+        <span>Academic standing</span>
+        <h3>${escapeHtml(profile.academicStanding)}</h3>
+        <p>${escapeHtml(profile.degree)} - ${escapeHtml(profile.year)}</p>
+        <p>Academic trend: ${escapeHtml(academicStart.label)} ${escapeHtml(academicStart.value)} to ${escapeHtml(academicCurrent.label)} ${escapeHtml(academicCurrent.value)}.</p>
+      </article>
+      <article class="potential-summary-card">
+        <span>Target direction</span>
+        <h3>${escapeHtml(profile.targetDirection)}</h3>
+        <p>Experience signal points toward early product-facing technical work.</p>
+      </article>
+      <article class="potential-summary-card">
+        <span>Personality / working style</span>
+        <h3>Working style signal</h3>
+        <p>${escapeHtml(profile.personalityStyle)}</p>
+      </article>
+      <article class="potential-summary-card">
+        <span>Interests and motivation</span>
+        <h3>Interest pattern</h3>
+        <div class="signal-tag-list">${renderSafeTags(profile.interests, "Interest")}</div>
+      </article>
+    </div>
+  `;
+}
+
+function renderPotentialTrendChart() {
+  const trend = candidatePotentialSignals.potentialTrend;
+  const chartWidth = 640;
+  const chartHeight = 260;
+  const paddingX = 56;
+  const paddingTop = 32;
+  const paddingBottom = 62;
+  const minValue = 50;
+  const maxValue = 92;
+  const usableWidth = chartWidth - paddingX * 2;
+  const usableHeight = chartHeight - paddingTop - paddingBottom;
+  const getX = (index) => paddingX + (usableWidth / (trend.length - 1)) * index;
+  const getY = (value) => paddingTop + usableHeight - ((value - minValue) / (maxValue - minValue)) * usableHeight;
+  const points = trend
+    .map((item, index) => `${getX(index).toFixed(1)},${getY(item.value).toFixed(1)}`)
+    .join(" ");
+  const markers = trend
+    .map((item, index) => {
+      const x = getX(index);
+      const y = getY(item.value);
+      return `
+        <g>
+          <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" class="potential-trend-dot"></circle>
+          <text x="${x.toFixed(1)}" y="${(chartHeight - 34).toFixed(1)}" class="potential-trend-stage">${escapeHtml(item.stage)}</text>
+          <text x="${x.toFixed(1)}" y="${(y - 12).toFixed(1)}" class="potential-trend-label">${escapeHtml(item.label)}</text>
+        </g>
+      `;
+    })
+    .join("");
+
+  return `
+    <article class="potential-trend-card">
+      <div class="panel-heading">
+        <h3>Potential growth trend</h3>
+        <p class="panel-note">Sample trend based on academic momentum, experience signals, awards, interests, and learning behaviour.</p>
+      </div>
+      <div class="potential-line-chart" aria-label="Potential growth trend chart">
+        <svg viewBox="0 0 ${chartWidth} ${chartHeight}" role="img" aria-label="Upward line chart showing sample potential trend">
+          <line x1="${paddingX}" y1="${paddingTop}" x2="${paddingX}" y2="${chartHeight - paddingBottom}" class="potential-chart-axis"></line>
+          <line x1="${paddingX}" y1="${chartHeight - paddingBottom}" x2="${chartWidth - paddingX}" y2="${chartHeight - paddingBottom}" class="potential-chart-axis"></line>
+          <text x="18" y="${paddingTop + 4}" class="potential-y-label">Strong potential signal</text>
+          <text x="18" y="${chartHeight - paddingBottom + 4}" class="potential-y-label">Low potential signal</text>
+          <polyline points="${points}" class="potential-trend-line"></polyline>
+          ${markers}
+        </svg>
+      </div>
+    </article>
+  `;
+}
+
+function renderGrowthDrivers() {
+  return `
+    <div>
+      <div class="panel-heading">
+        <h3>Why the trend may improve</h3>
+      </div>
+      <div class="growth-driver-grid">
+        ${candidatePotentialSignals.growthDrivers
+          .map((driver) => `
+            <article class="growth-driver-card">
+              <h3>${escapeHtml(driver.title)}</h3>
+              <p>${escapeHtml(driver.text)}</p>
+            </article>
+          `)
+          .join("")}
+      </div>
+    </div>
+  `;
+}
+
+function renderRecruiterInterpretation() {
+  return `
+    <article class="recruiter-interpretation-card">
+      <h3>Recruiter interpretation</h3>
+      <p>${escapeHtml(candidatePotentialSignals.recruiterInterpretation)}</p>
+      <div class="development-outlook-list">
+        ${candidatePotentialSignals.developmentOutlook
+          .map((item) => `
+            <div>
+              <span>${escapeHtml(item.stage)}</span>
+              <p>${escapeHtml(item.text)}</p>
+            </div>
+          `)
+          .join("")}
+      </div>
+    </article>
+  `;
 }
 
 function renderProofCvPreview(signal, records) {
@@ -3295,15 +3917,15 @@ function renderProofCvPreview(signal, records) {
 
   const topRecords = records.slice(0, 3).map((entry) => entry.title).filter(Boolean);
   const summary = records.length
-    ? `${signal.degree} candidate targeting ${signal.targetRole}. Saved work records include ${topRecords.join(", ") || "documented work"} with student-submitted responsibilities, tools, outcomes, and optional proof notes.`
-    : `${signal.degree} candidate targeting ${signal.targetRole}. Add work records to make this profile stronger.`;
+    ? `${signal.degree} candidate targeting ${signal.targetRole}. Saved experience records include ${topRecords.join(", ") || "documented work"} with student-submitted responsibilities, tools, outcomes, and optional proof notes.`
+    : `${signal.degree} candidate targeting ${signal.targetRole}. Add experience records to make this profile stronger.`;
 
   return `<article class="cv-preview"><p class="cv-text">${escapeHtml(summary)}</p></article>`;
 }
 
 function renderEmployerEvidenceList(records) {
   if (!records.length) {
-    return `<div class="empty-state">No work records yet. Ask the student to add project, coursework, internship, research, certificate, or leadership evidence.</div>`;
+    return `<div class="empty-state">No experience records yet. Ask the student to add project, coursework, internship, research, certificate, or leadership evidence.</div>`;
   }
 
   return records
@@ -3315,7 +3937,7 @@ function renderEmployerEvidenceList(records) {
               <span class="tag entry-number-tag">Experience ${index + 1}</span>
               <span class="tag">${escapeHtml(entry.type)}</span>
             </div>
-            <h3>${escapeHtml(entry.title || "Untitled work record")}</h3>
+            <h3>${escapeHtml(entry.title || "Untitled experience record")}</h3>
           </div>
         </div>
         <dl class="evidence-details">
