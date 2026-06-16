@@ -2,7 +2,7 @@
 
 CareerOS Compass is a static student career workspace backed by a fixed Malaysia job-market snapshot.
 
-The final demo does not crawl the web, call a search provider, require an administrator token, or use API keys at runtime. During the prototype build, Codex performed a one-time public-web research pass and saved the processed results to `data/market-jobs.json`.
+The final demo does not crawl the web, call a search provider, or require administrator credentials at runtime. During the prototype build, Codex performed a one-time public-web research pass and saved the processed results to `data/market-jobs.json`.
 
 ## Run
 

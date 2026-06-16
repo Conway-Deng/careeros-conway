@@ -339,7 +339,7 @@ const opportunityFitWeights = {
   location: 5
 };
 
-const marketJobsPerPage = 48;
+const marketJobsPerPage = 24;
 
 const careerTrajectoryBenchmarks = [
   {
@@ -1064,10 +1064,11 @@ function init() {
   bindMarketplaceModeControls();
   bindMarketplacePagination();
   hydrateForms();
+  const initialView = normalizeViewName(new URLSearchParams(window.location.search).get("view") || state.currentView);
+  state.currentView = ["landing", "student", "marketplace", "employer", "university"].includes(initialView) ? initialView : "landing";
   renderAll();
   loadMarketJobs();
-  const initialView = normalizeViewName(new URLSearchParams(window.location.search).get("view") || state.currentView);
-  setView(["landing", "student", "marketplace", "employer", "university"].includes(initialView) ? initialView : "landing");
+  setView(state.currentView);
 }
 
 function getDefaultStudentProfile() {
@@ -3016,10 +3017,6 @@ function formatMonthlySalary(value) {
 function renderAll() {
   renderLandingStats();
   renderStudentProfileControls();
-  renderStudentPortal();
-  renderOpportunityMarketplace();
-  renderEmployerProofView();
-  renderUniversityDemo();
 }
 
 function renderLandingStats() {
@@ -3365,9 +3362,17 @@ function getCareerPathRecommendations(profile) {
 }
 
 function getFitBandFromScore(score) {
-  if (score >= 82) return "Strong fit";
-  if (score >= 64) return "Developing fit";
-  return "Exploratory fit";
+  if (score >= 75) return "High fit";
+  if (score >= 55) return "Good fit";
+  if (score >= 35) return "Medium fit";
+  return "Low fit";
+}
+
+function getFitScoreClass(score) {
+  if (score >= 75) return "is-fit-high";
+  if (score >= 55) return "is-fit-good";
+  if (score >= 35) return "is-fit-medium";
+  return "is-fit-low";
 }
 
 function getEvidenceStrength(evidence) {
@@ -3411,7 +3416,7 @@ function renderCareerPathNavigator(profile) {
               <span class="muted">${path.sector}</span>
               <h3>${path.title}</h3>
             </div>
-            <span class="score-pill">${getFitBandFromScore(path.fit.score)}</span>
+            <span class="score-pill ${getFitScoreClass(path.fit.score)}">${getFitBandFromScore(path.fit.score)}</span>
           </div>
           <p><strong>Why this may fit:</strong> ${path.fit.why}</p>
           <div class="path-section">
@@ -3651,7 +3656,7 @@ async function loadMarketJobs() {
         lastUpdated: getLatestJobTimestamp(jobs),
         message: "Loaded the local Malaysia snapshot."
       };
-      renderOpportunityMarketplace();
+      if (state.currentView === "marketplace") renderOpportunityMarketplace();
       if (state.currentView === "employer") renderEmployerProofView();
       return;
     } catch {
@@ -3667,7 +3672,7 @@ async function loadMarketJobs() {
     lastUpdated: getLatestJobTimestamp(previousJobs),
     message: "Using built-in demonstration roles because the market dataset could not be loaded."
   };
-  renderOpportunityMarketplace();
+  if (state.currentView === "marketplace") renderOpportunityMarketplace();
   if (state.currentView === "employer") renderEmployerProofView();
 }
 
@@ -3842,7 +3847,7 @@ function getStudentCareerSignal() {
     ...parseDelimitedList(profile.otherCareerInterestText)
   ];
   const portfolioSkills = getLivingPortfolioSkills();
-  const careerDirections = getCareerPathRecommendations(profile).map((path) => getFitBandFromScore(path.fit.score) === "Exploratory fit" ? `${path.title} (exploratory fit)` : path.title);
+  const careerDirections = getCareerPathRecommendations(profile).map((path) => path.fit.score < 35 ? `${path.title} (low fit)` : path.title);
   const records = getPortfolioRecords();
   const proofCount = getProofLinkCount(records);
   const topSkills = [...new Set([...profileSkills, ...portfolioSkills])].slice(0, 10);
@@ -4098,7 +4103,7 @@ function calculateOpportunityFit(studentSignal, opportunity) {
     location: calculateLocationScore(studentSignal, opportunity, opportunityFitWeights.location)
   };
   const fitScore = clampScore(Object.values(scoreBreakdown).reduce((sum, score) => sum + score, 0));
-  const fitBand = fitScore >= 60 ? "Strong fit" : fitScore >= 35 ? "Developing fit" : "Exploratory fit";
+  const fitBand = getFitBandFromScore(fitScore);
   const matchedEvidenceLabels = matchedEvidence
     .slice(0, 3)
     .map((match) => `${match.entry.title || "Untitled record"} (${match.reasons.slice(0, 2).join(", ")})`);
@@ -4144,8 +4149,9 @@ function updateMarketplaceModeControls(entries, totalJobs, pageInfo) {
 
   const summary = $("#marketModeSummary");
   if (!summary) return;
-  const strongMatches = entries.filter((entry) => entry.fit.fitScore >= 60).length;
-  const developingMatches = entries.filter((entry) => entry.fit.fitScore >= 35 && entry.fit.fitScore < 60).length;
+  const highMatches = entries.filter((entry) => entry.fit.fitScore >= 75).length;
+  const goodMatches = entries.filter((entry) => entry.fit.fitScore >= 55 && entry.fit.fitScore < 75).length;
+  const mediumMatches = entries.filter((entry) => entry.fit.fitScore >= 35 && entry.fit.fitScore < 55).length;
   const filteredText = entries.length === totalJobs
     ? `${entries.length} active roles`
     : `${entries.length} filtered roles from ${totalJobs} active roles`;
@@ -4154,7 +4160,7 @@ function updateMarketplaceModeControls(entries, totalJobs, pageInfo) {
     : "";
 
   summary.innerHTML = state.marketMode === "match"
-    ? `<strong>Automatic matching:</strong> CareerOS scores every filtered role with a 100-point model: skills 30, portfolio evidence 18, career alignment 18, bonus skills 8, work mode 7, interests 7, seniority 7, location 5. Ranking ${escapeHtml(filteredText)} with ${escapeHtml(String(strongMatches))} strong and ${escapeHtml(String(developingMatches))} developing matches.${escapeHtml(renderedText)}`
+    ? `<strong>Automatic matching:</strong> CareerOS scores every filtered role with a 100-point model: skills 30, portfolio evidence 18, career alignment 18, bonus skills 8, work mode 7, interests 7, seniority 7, location 5. Ranking ${escapeHtml(filteredText)} with ${escapeHtml(String(highMatches))} high, ${escapeHtml(String(goodMatches))} good, and ${escapeHtml(String(mediumMatches))} medium matches.${escapeHtml(renderedText)}`
     : `<strong>All jobs:</strong> Browse the full fixed Malaysia market snapshot. Filtering covers ${escapeHtml(filteredText)}.${escapeHtml(renderedText)} Use filters for company, industry, state, seniority, work mode, source, date, or verification status.`;
 }
 
@@ -4266,7 +4272,7 @@ function renderOpportunityMarketplace() {
               <span class="muted">${escapeHtml(opportunity.company)} - ${escapeHtml(opportunity.sourceDomain || opportunity.source)}</span>
               <h3>${escapeHtml(opportunity.title)}</h3>
             </div>
-            <span class="score-pill">CareerOS fit signal ${escapeHtml(String(fit.fitScore))}/100</span>
+            <span class="score-pill ${getFitScoreClass(fit.fitScore)}">Match ${escapeHtml(String(fit.fitScore))}/100 - ${escapeHtml(fit.fitBand)}</span>
           </div>
           <p>${escapeHtml(opportunity.descriptionSummary)}</p>
           <div class="opportunity-meta">
