@@ -778,6 +778,20 @@ button {
   text-decoration: none;
 }
 
+.market-load-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 14px;
+}
+
+.market-load-more .secondary-action {
+  min-width: 180px;
+}
+
+.market-load-more.is-hidden {
+  display: none;
+}
+
 .university-card {
   display: grid;
   gap: 16px;

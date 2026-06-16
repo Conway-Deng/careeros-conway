@@ -339,6 +339,8 @@ const opportunityFitWeights = {
   location: 5
 };
 
+const marketRenderBatchSize = 80;
+
 const careerTrajectoryBenchmarks = [
   {
     track: "Software Engineering",
@@ -1036,6 +1038,7 @@ const state = {
   },
   marketFilters: getDefaultMarketFilters(),
   marketMode: "all",
+  marketVisibleCount: marketRenderBatchSize,
   isStudentDemoSample: !readJsonFromStorage(storageKeys.studentProfile),
   editedDemoFields: new Set(),
   selectedLivingEvidenceId: null,
@@ -1059,6 +1062,7 @@ function init() {
   bindUniversityDemo();
   bindMarketplaceFilters();
   bindMarketplaceModeControls();
+  bindMarketplaceLoadMore();
   hydrateForms();
   renderAll();
   loadMarketJobs();
@@ -1515,6 +1519,7 @@ function bindMarketplaceFilters() {
         ...state.marketFilters,
         [key]: element.value
       };
+      state.marketVisibleCount = marketRenderBatchSize;
       renderOpportunityMarketplace();
     });
   });
@@ -1529,8 +1534,18 @@ function bindMarketplaceModeControls() {
         ...state.marketFilters,
         sort: nextMode === "match" ? "fit" : "newest"
       };
+      state.marketVisibleCount = marketRenderBatchSize;
       renderOpportunityMarketplace();
     });
+  });
+}
+
+function bindMarketplaceLoadMore() {
+  const button = $("#marketLoadMore");
+  if (!button) return;
+  button.addEventListener("click", () => {
+    state.marketVisibleCount += marketRenderBatchSize;
+    renderOpportunityMarketplace();
   });
 }
 
@@ -4119,7 +4134,7 @@ function buildOpportunityFitReason(opportunity, requiredMatches, matchedEvidence
     : `${opportunity.company} is adjacent to the current profile, but important skills and proof are still missing.`;
 }
 
-function updateMarketplaceModeControls(entries, totalJobs) {
+function updateMarketplaceModeControls(entries, totalJobs, visibleLength) {
   $all("[data-market-mode]").forEach((button) => {
     button.classList.toggle("is-active", button.dataset.marketMode === state.marketMode);
   });
@@ -4131,10 +4146,22 @@ function updateMarketplaceModeControls(entries, totalJobs) {
   const filteredText = entries.length === totalJobs
     ? `${entries.length} active roles`
     : `${entries.length} filtered roles from ${totalJobs} active roles`;
+  const renderedText = visibleLength < entries.length ? ` Showing first ${visibleLength} cards for faster loading.` : " All matching cards are shown.";
 
   summary.innerHTML = state.marketMode === "match"
-    ? `<strong>Automatic matching:</strong> CareerOS scores every filtered role with a 100-point model: skills 30, portfolio evidence 18, career alignment 18, bonus skills 8, work mode 7, interests 7, seniority 7, location 5. Showing ${escapeHtml(filteredText)} with ${escapeHtml(String(strongMatches))} strong and ${escapeHtml(String(developingMatches))} developing matches.`
-    : `<strong>All jobs:</strong> Browse the full fixed Malaysia market snapshot. Showing ${escapeHtml(filteredText)}. Use filters for company, industry, state, seniority, work mode, source, date, or verification status.`;
+    ? `<strong>Automatic matching:</strong> CareerOS scores every filtered role with a 100-point model: skills 30, portfolio evidence 18, career alignment 18, bonus skills 8, work mode 7, interests 7, seniority 7, location 5. Ranking ${escapeHtml(filteredText)} with ${escapeHtml(String(strongMatches))} strong and ${escapeHtml(String(developingMatches))} developing matches.${escapeHtml(renderedText)}`
+    : `<strong>All jobs:</strong> Browse the full fixed Malaysia market snapshot. Filtering covers ${escapeHtml(filteredText)}.${escapeHtml(renderedText)} Use filters for company, industry, state, seniority, work mode, source, date, or verification status.`;
+}
+
+function updateMarketplaceLoadMore(entriesLength, visibleLength) {
+  const wrapper = $(".market-load-more");
+  const button = $("#marketLoadMore");
+  if (!wrapper || !button) return;
+  const hasMore = visibleLength < entriesLength;
+  wrapper.classList.toggle("is-hidden", !hasMore);
+  button.textContent = hasMore
+    ? `Load more jobs (${visibleLength} of ${entriesLength})`
+    : "All matching jobs shown";
 }
 
 function renderFitScoreBreakdown(fit) {
@@ -4164,7 +4191,9 @@ function renderOpportunityMarketplace() {
   populateMarketplaceFilters(opportunities);
   updateMarketplaceStatus(opportunities);
   const entries = getFilteredMarketplaceEntries(signal, opportunities);
-  updateMarketplaceModeControls(entries, opportunities.length);
+  const visibleEntries = entries.slice(0, state.marketVisibleCount);
+  updateMarketplaceModeControls(entries, opportunities.length, visibleEntries.length);
+  updateMarketplaceLoadMore(entries.length, visibleEntries.length);
 
   signalContainer.innerHTML = `
     ${renderSignalItem("Target role", signal.targetRole)}
@@ -4182,7 +4211,7 @@ function renderOpportunityMarketplace() {
     return;
   }
 
-  cardContainer.innerHTML = entries
+  cardContainer.innerHTML = visibleEntries
     .map(({ opportunity, fit }) => `
         <article class="opportunity-card">
           <div class="card-head">
