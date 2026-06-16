@@ -339,7 +339,7 @@ const opportunityFitWeights = {
   location: 5
 };
 
-const marketRenderBatchSize = 80;
+const marketJobsPerPage = 48;
 
 const careerTrajectoryBenchmarks = [
   {
@@ -1038,7 +1038,7 @@ const state = {
   },
   marketFilters: getDefaultMarketFilters(),
   marketMode: "all",
-  marketVisibleCount: marketRenderBatchSize,
+  marketCurrentPage: 1,
   isStudentDemoSample: !readJsonFromStorage(storageKeys.studentProfile),
   editedDemoFields: new Set(),
   selectedLivingEvidenceId: null,
@@ -1062,7 +1062,7 @@ function init() {
   bindUniversityDemo();
   bindMarketplaceFilters();
   bindMarketplaceModeControls();
-  bindMarketplaceLoadMore();
+  bindMarketplacePagination();
   hydrateForms();
   renderAll();
   loadMarketJobs();
@@ -1519,7 +1519,7 @@ function bindMarketplaceFilters() {
         ...state.marketFilters,
         [key]: element.value
       };
-      state.marketVisibleCount = marketRenderBatchSize;
+      state.marketCurrentPage = 1;
       renderOpportunityMarketplace();
     });
   });
@@ -1534,18 +1534,21 @@ function bindMarketplaceModeControls() {
         ...state.marketFilters,
         sort: nextMode === "match" ? "fit" : "newest"
       };
-      state.marketVisibleCount = marketRenderBatchSize;
+      state.marketCurrentPage = 1;
       renderOpportunityMarketplace();
     });
   });
 }
 
-function bindMarketplaceLoadMore() {
-  const button = $("#marketLoadMore");
-  if (!button) return;
-  button.addEventListener("click", () => {
-    state.marketVisibleCount += marketRenderBatchSize;
+function bindMarketplacePagination() {
+  const pagination = $("#marketPagination");
+  if (!pagination) return;
+  pagination.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-market-page]");
+    if (!button || button.disabled) return;
+    state.marketCurrentPage = Number(button.dataset.marketPage) || 1;
     renderOpportunityMarketplace();
+    $("#opportunityCards")?.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 }
 
@@ -4134,7 +4137,7 @@ function buildOpportunityFitReason(opportunity, requiredMatches, matchedEvidence
     : `${opportunity.company} is adjacent to the current profile, but important skills and proof are still missing.`;
 }
 
-function updateMarketplaceModeControls(entries, totalJobs, visibleLength) {
+function updateMarketplaceModeControls(entries, totalJobs, pageInfo) {
   $all("[data-market-mode]").forEach((button) => {
     button.classList.toggle("is-active", button.dataset.marketMode === state.marketMode);
   });
@@ -4146,22 +4149,65 @@ function updateMarketplaceModeControls(entries, totalJobs, visibleLength) {
   const filteredText = entries.length === totalJobs
     ? `${entries.length} active roles`
     : `${entries.length} filtered roles from ${totalJobs} active roles`;
-  const renderedText = visibleLength < entries.length ? ` Showing first ${visibleLength} cards for faster loading.` : " All matching cards are shown.";
+  const renderedText = entries.length
+    ? ` Page ${pageInfo.currentPage} shows roles ${pageInfo.start + 1}-${pageInfo.end} (${marketJobsPerPage} per page).`
+    : "";
 
   summary.innerHTML = state.marketMode === "match"
     ? `<strong>Automatic matching:</strong> CareerOS scores every filtered role with a 100-point model: skills 30, portfolio evidence 18, career alignment 18, bonus skills 8, work mode 7, interests 7, seniority 7, location 5. Ranking ${escapeHtml(filteredText)} with ${escapeHtml(String(strongMatches))} strong and ${escapeHtml(String(developingMatches))} developing matches.${escapeHtml(renderedText)}`
     : `<strong>All jobs:</strong> Browse the full fixed Malaysia market snapshot. Filtering covers ${escapeHtml(filteredText)}.${escapeHtml(renderedText)} Use filters for company, industry, state, seniority, work mode, source, date, or verification status.`;
 }
 
-function updateMarketplaceLoadMore(entriesLength, visibleLength) {
-  const wrapper = $(".market-load-more");
-  const button = $("#marketLoadMore");
-  if (!wrapper || !button) return;
-  const hasMore = visibleLength < entriesLength;
-  wrapper.classList.toggle("is-hidden", !hasMore);
-  button.textContent = hasMore
-    ? `Load more jobs (${visibleLength} of ${entriesLength})`
-    : "All matching jobs shown";
+function getMarketplacePageInfo(entriesLength) {
+  const totalPages = Math.max(1, Math.ceil(entriesLength / marketJobsPerPage));
+  const currentPage = Math.max(1, Math.min(state.marketCurrentPage || 1, totalPages));
+  state.marketCurrentPage = currentPage;
+  const start = (currentPage - 1) * marketJobsPerPage;
+  const end = Math.min(start + marketJobsPerPage, entriesLength);
+  return { currentPage, totalPages, start, end };
+}
+
+function getMarketplacePageNumbers(currentPage, totalPages) {
+  const pages = new Set([1, totalPages, currentPage - 1, currentPage, currentPage + 1]);
+  if (currentPage <= 4) {
+    [2, 3, 4, 5].forEach((page) => pages.add(page));
+  }
+  if (currentPage >= totalPages - 3) {
+    [totalPages - 4, totalPages - 3, totalPages - 2, totalPages - 1].forEach((page) => pages.add(page));
+  }
+  return [...pages].filter((page) => page >= 1 && page <= totalPages).sort((a, b) => a - b);
+}
+
+function renderPageButton(label, page, pageInfo, extraLabel = "") {
+  const disabled = page < 1 || page > pageInfo.totalPages;
+  const isActive = page === pageInfo.currentPage && !extraLabel;
+  return `<button class="${isActive ? "is-active" : ""}" data-market-page="${escapeHtml(String(page))}" type="button" ${disabled ? "disabled" : ""} aria-label="${escapeHtml(extraLabel || `Page ${page}`)}">${escapeHtml(label)}</button>`;
+}
+
+function updateMarketplacePagination(entriesLength, pageInfo) {
+  const pagination = $("#marketPagination");
+  if (!pagination) return;
+  if (entriesLength <= marketJobsPerPage) {
+    pagination.classList.add("is-hidden");
+    pagination.innerHTML = "";
+    return;
+  }
+
+  pagination.classList.remove("is-hidden");
+  const pageNumbers = getMarketplacePageNumbers(pageInfo.currentPage, pageInfo.totalPages);
+  const controls = [
+    renderPageButton("Prev", pageInfo.currentPage - 1, pageInfo, "Previous page")
+  ];
+
+  pageNumbers.forEach((page, index) => {
+    if (index > 0 && page - pageNumbers[index - 1] > 1) {
+      controls.push("<span>...</span>");
+    }
+    controls.push(renderPageButton(String(page), page, pageInfo));
+  });
+
+  controls.push(renderPageButton("Next", pageInfo.currentPage + 1, pageInfo, "Next page"));
+  pagination.innerHTML = controls.join("");
 }
 
 function renderFitScoreBreakdown(fit) {
@@ -4191,9 +4237,10 @@ function renderOpportunityMarketplace() {
   populateMarketplaceFilters(opportunities);
   updateMarketplaceStatus(opportunities);
   const entries = getFilteredMarketplaceEntries(signal, opportunities);
-  const visibleEntries = entries.slice(0, state.marketVisibleCount);
-  updateMarketplaceModeControls(entries, opportunities.length, visibleEntries.length);
-  updateMarketplaceLoadMore(entries.length, visibleEntries.length);
+  const pageInfo = getMarketplacePageInfo(entries.length);
+  const visibleEntries = entries.slice(pageInfo.start, pageInfo.end);
+  updateMarketplaceModeControls(entries, opportunities.length, pageInfo);
+  updateMarketplacePagination(entries.length, pageInfo);
 
   signalContainer.innerHTML = `
     ${renderSignalItem("Target role", signal.targetRole)}
