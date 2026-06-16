@@ -1,0 +1,76 @@
+const http = require("node:http");
+const fs = require("node:fs/promises");
+const path = require("node:path");
+
+const HOST = "127.0.0.1";
+const PORT = 4173;
+const ROOT_DIR = __dirname;
+const DATA_DIR = path.join(ROOT_DIR, "data");
+
+const contentTypes = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8"
+};
+
+function resolveStaticPath(pathname) {
+  if (pathname === "/" || pathname === "/index.html") {
+    return { filePath: path.join(ROOT_DIR, "index.html"), root: ROOT_DIR };
+  }
+  if (pathname === "/app.js") return { filePath: path.join(ROOT_DIR, "app.js"), root: ROOT_DIR };
+  if (pathname === "/styles.css") return { filePath: path.join(ROOT_DIR, "styles.css"), root: ROOT_DIR };
+  if (pathname === "/data/market-jobs.json") {
+    return { filePath: path.join(DATA_DIR, "market-jobs.json"), root: DATA_DIR };
+  }
+  return null;
+}
+
+async function serveStatic(req, res) {
+  const { pathname } = new URL(req.url, `http://${HOST}:${PORT}`);
+  if (pathname === "/favicon.ico") {
+    res.writeHead(204, { "Cache-Control": "public, max-age=86400" });
+    res.end();
+    return;
+  }
+
+  const target = resolveStaticPath(decodeURIComponent(pathname));
+  const resolved = path.resolve(target?.filePath || "");
+  const root = path.resolve(target?.root || "");
+  const allowed = target && (resolved === root || resolved.startsWith(`${root}${path.sep}`));
+
+  if (!allowed) {
+    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end("Not found");
+    return;
+  }
+
+  try {
+    const content = await fs.readFile(resolved);
+    res.writeHead(200, {
+      "Content-Type": contentTypes[path.extname(resolved)] || "application/octet-stream",
+      "Cache-Control": path.extname(resolved) === ".json" ? "no-store" : "no-cache"
+    });
+    res.end(content);
+  } catch {
+    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end("Not found");
+  }
+}
+
+function createServer() {
+  return http.createServer((req, res) => {
+    serveStatic(req, res).catch((error) => {
+      res.writeHead(500, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+      res.end(JSON.stringify({ ok: false, message: error.message || "Unexpected static server error." }));
+    });
+  });
+}
+
+if (require.main === module) {
+  createServer().listen(PORT, HOST, () => {
+    console.log(`CareerOS static prototype running at http://${HOST}:${PORT}/index.html`);
+  });
+}
+
+module.exports = { createServer };

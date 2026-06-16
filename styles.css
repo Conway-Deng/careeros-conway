@@ -601,6 +601,115 @@ button {
   top: 20px;
 }
 
+.market-status {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.35fr) minmax(520px, 0.65fr);
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.market-status h2 {
+  margin: 4px 0 0;
+}
+
+.market-status-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.market-status-grid div {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+
+.market-status-grid span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.market-status-grid strong {
+  display: block;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+
+.market-status.is-current {
+  border-color: rgba(14, 118, 110, 0.32);
+}
+
+.market-status.is-cached {
+  border-color: rgba(37, 99, 168, 0.28);
+}
+
+.market-status.is-seed {
+  border-color: rgba(199, 90, 27, 0.24);
+}
+
+.market-mode-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+
+.market-mode-switch button {
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 900;
+}
+
+.market-mode-switch button.is-active {
+  border-color: rgba(14, 118, 110, 0.22);
+  background: #fff;
+  color: var(--accent-dark);
+  box-shadow: 0 8px 22px rgba(21, 32, 43, 0.07);
+}
+
+.market-mode-summary {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.market-mode-summary strong {
+  color: var(--ink);
+}
+
+.market-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+
 .signal-list,
 .opportunity-list,
 .proof-evidence-list,
@@ -653,6 +762,20 @@ button {
 
 .opportunity-card .primary-action {
   justify-self: start;
+}
+
+.opportunity-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.opportunity-actions .primary-action,
+.opportunity-actions .secondary-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
 }
 
 .university-card {
@@ -1169,6 +1292,21 @@ textarea {
   color: var(--muted);
 }
 
+.tag.is-match {
+  background: #e1f4f1;
+  color: var(--accent-dark);
+}
+
+.tag.is-evidence {
+  background: #eaf4fb;
+  color: var(--blue);
+}
+
+.tag.is-gap {
+  background: #fff5e8;
+  color: var(--orange);
+}
+
 .score-pill {
   background: #e1f4f1;
   color: var(--accent-dark);
@@ -1677,6 +1815,10 @@ textarea {
   }
 
   .value-steps,
+  .market-status,
+  .market-status-grid,
+  .market-mode-switch,
+  .market-filter-grid,
   .marketplace-layout,
   .proof-view-layout,
   .university-grid,
@@ -1778,6 +1920,9 @@ textarea {
   .value-steps,
   .platform-strip,
   .form-grid,
+  .market-status,
+  .market-status-grid,
+  .market-filter-grid,
   .metric-row,
   .card-grid,
   .marketplace-layout,

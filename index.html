@@ -592,11 +592,48 @@
             <div>
               <p class="eyebrow">Opportunity Marketplace</p>
               <h1>Opportunity Marketplace</h1>
-              <p>Sample opportunities show how a student's skills and work records could connect to employer needs.</p>
-              <p class="demo-note">Sample opportunity data is used for this demo. A real version would require authorised employer role data and marketplace data.</p>
+              <p>Malaysia opportunities show how a student's skills and work records could connect to employer needs.</p>
+              <p class="demo-note">CareerOS displays a fixed demonstration snapshot of publicly discoverable Malaysia vacancies collected during the prototype build. It does not represent every available job. Availability, requirements, and application status should be verified on the original source page.</p>
             </div>
             <button class="secondary-action" data-view-jump="student" data-scroll-target="livingPortfolioPanel">Add experience record</button>
           </header>
+
+          <section class="market-status is-seed" id="marketStatusPanel" aria-live="polite">
+              <div>
+                <p class="eyebrow">Market data</p>
+                <h2 id="marketCurrentStatus">Fixed Malaysia vacancy snapshot</h2>
+              </div>
+              <div class="market-status-grid">
+                <div>
+                  <span>Collection date</span>
+                  <strong id="marketLastUpdated">Not available</strong>
+                </div>
+                <div>
+                  <span>Malaysia jobs</span>
+                  <strong id="marketJobCount">0</strong>
+                </div>
+                <div>
+                  <span>Industries</span>
+                  <strong id="marketIndustryCount">0</strong>
+                </div>
+                <div>
+                  <span>States / locations</span>
+                  <strong id="marketLocationCount">0</strong>
+                </div>
+                <div>
+                  <span>Verified</span>
+                  <strong id="marketVerifiedCount">0</strong>
+                </div>
+                <div>
+                  <span>Likely valid</span>
+                  <strong id="marketLikelyCount">0</strong>
+                </div>
+                <div>
+                  <span>Source</span>
+                  <strong id="marketDataSource">Existing hardcoded jobs</strong>
+                </div>
+              </div>
+          </section>
 
           <div class="marketplace-layout">
             <aside class="panel career-signal-panel">
@@ -613,9 +650,114 @@
               <div class="section-title">
                 <div>
                   <p class="eyebrow">Suitable opportunities</p>
-                  <h2>Sample internships</h2>
+                  <h2>Malaysia roles</h2>
                 </div>
                 <button class="secondary-action" data-view-jump="student" data-scroll-target="careerNavigatorProfilePanel" type="button">Edit basic information</button>
+              </div>
+              <div class="market-mode-switch" aria-label="Opportunity Marketplace mode">
+                <button class="is-active" data-market-mode="all" type="button">Browse all jobs</button>
+                <button data-market-mode="match" type="button">Best matches for my profile</button>
+              </div>
+              <div class="market-mode-summary" id="marketModeSummary" role="status"></div>
+              <div class="market-filter-grid" id="marketplaceFilters">
+                <label>
+                  Keyword
+                  <input id="marketKeywordFilter" type="search" placeholder="Search title, company, skill">
+                </label>
+                <label>
+                  Company
+                  <input id="marketCompanyFilter" type="search" placeholder="Company name">
+                </label>
+                <label>
+                  Career family
+                  <select id="marketCareerFamilyFilter">
+                    <option value="">All career families</option>
+                  </select>
+                </label>
+                <label>
+                  Industry
+                  <select id="marketIndustryFilter">
+                    <option value="">All industries</option>
+                  </select>
+                </label>
+                <label>
+                  Location
+                  <select id="marketLocationFilter">
+                    <option value="">All Malaysia locations</option>
+                  </select>
+                </label>
+                <label>
+                  State
+                  <select id="marketStateFilter">
+                    <option value="">All states</option>
+                  </select>
+                </label>
+                <label>
+                  Work mode
+                  <select id="marketWorkModeFilter">
+                    <option value="">All work modes</option>
+                  </select>
+                </label>
+                <label>
+                  Employment type
+                  <select id="marketEmploymentTypeFilter">
+                    <option value="">All employment types</option>
+                  </select>
+                </label>
+                <label>
+                  Seniority
+                  <select id="marketLevelFilter">
+                    <option value="">All seniority levels</option>
+                  </select>
+                </label>
+                <label>
+                  Career stage
+                  <select id="marketStageFilter">
+                    <option value="">All stages</option>
+                    <option value="internship">Internship</option>
+                    <option value="graduate">Graduate</option>
+                    <option value="junior">Junior</option>
+                    <option value="mid-level">Mid-level</option>
+                    <option value="senior">Senior</option>
+                    <option value="manager">Manager</option>
+                    <option value="director">Director</option>
+                    <option value="full-time">Full-time</option>
+                    <option value="contract">Contract</option>
+                    <option value="part-time">Part-time</option>
+                    <option value="remote">Remote</option>
+                  </select>
+                </label>
+                <label>
+                  Data source
+                  <select id="marketSourceFilter">
+                    <option value="">All sources</option>
+                  </select>
+                </label>
+                <label>
+                  Date posted
+                  <select id="marketDatePostedFilter">
+                    <option value="">Any date</option>
+                    <option value="7d">Last 7 days</option>
+                    <option value="30d">Last 30 days</option>
+                    <option value="90d">Last 90 days</option>
+                    <option value="has-date">Has posted date</option>
+                  </select>
+                </label>
+                <label>
+                  Verification
+                  <select id="marketVerificationFilter">
+                    <option value="">All verified statuses</option>
+                    <option value="verified">Verified</option>
+                    <option value="likely valid">Likely valid</option>
+                  </select>
+                </label>
+                <label>
+                  Sort
+                  <select id="marketSortFilter">
+                    <option value="fit">Highest CareerOS fit</option>
+                    <option value="newest">Newest</option>
+                  </select>
+                </label>
               </div>
               <div class="opportunity-list" id="opportunityCards"></div>
             </section>

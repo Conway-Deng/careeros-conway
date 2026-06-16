@@ -1,0 +1,12 @@
+{
+  "name": "careeros-compass-prototype",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CareerOS Compass prototype with a fixed Malaysia job-market snapshot.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

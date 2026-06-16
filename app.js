@@ -319,6 +319,26 @@ const internships = [
   }
 ];
 
+const marketDataFiles = [
+  {
+    url: "data/market-jobs.json",
+    source: "data/market-jobs.json",
+    status: "Fixed Malaysia vacancy snapshot",
+    statusClass: "is-current"
+  }
+];
+
+const opportunityFitWeights = {
+  requiredSkills: 30,
+  portfolioEvidence: 18,
+  careerAlignment: 18,
+  niceSkills: 8,
+  workMode: 7,
+  careerInterests: 7,
+  seniorityExperience: 7,
+  location: 5
+};
+
 const careerTrajectoryBenchmarks = [
   {
     track: "Software Engineering",
@@ -1006,6 +1026,16 @@ const state = {
   livingPortfolioProfile: loadSavedLivingPortfolioProfile(),
   livingPortfolioEvidence: loadSavedLivingPortfolioEvidence(),
   generatedCvText: loadSavedLivingPortfolioGeneratedCv(),
+  marketJobs: getBuiltInMarketJobs(),
+  marketDataStatus: {
+    status: "Built-in demonstration data",
+    source: "existing hardcoded jobs",
+    statusClass: "is-seed",
+    lastUpdated: "",
+    message: ""
+  },
+  marketFilters: getDefaultMarketFilters(),
+  marketMode: "all",
   isStudentDemoSample: !readJsonFromStorage(storageKeys.studentProfile),
   editedDemoFields: new Set(),
   selectedLivingEvidenceId: null,
@@ -1027,8 +1057,11 @@ function init() {
   bindLivingPortfolio();
   bindCareerTrajectoryCoach();
   bindUniversityDemo();
+  bindMarketplaceFilters();
+  bindMarketplaceModeControls();
   hydrateForms();
   renderAll();
+  loadMarketJobs();
   const initialView = normalizeViewName(new URLSearchParams(window.location.search).get("view") || state.currentView);
   setView(["landing", "student", "marketplace", "employer", "university"].includes(initialView) ? initialView : "landing");
 }
@@ -1435,6 +1468,70 @@ function scrollToTarget(targetId) {
 function bindUniversityDemo() {
   const targetDirection = $("#universityTargetDirection");
   if (targetDirection) targetDirection.addEventListener("change", renderCoursePlanner);
+}
+
+function getDefaultMarketFilters() {
+  return {
+    keyword: "",
+    company: "",
+    careerFamily: "",
+    industry: "",
+    location: "",
+    state: "",
+    workMode: "",
+    employmentType: "",
+    level: "",
+    stage: "",
+    source: "",
+    datePosted: "",
+    verificationStatus: "",
+    sort: "newest"
+  };
+}
+
+function bindMarketplaceFilters() {
+  const filterBindings = [
+    ["#marketKeywordFilter", "keyword", "input"],
+    ["#marketCompanyFilter", "company", "input"],
+    ["#marketCareerFamilyFilter", "careerFamily", "change"],
+    ["#marketIndustryFilter", "industry", "change"],
+    ["#marketLocationFilter", "location", "change"],
+    ["#marketStateFilter", "state", "change"],
+    ["#marketWorkModeFilter", "workMode", "change"],
+    ["#marketEmploymentTypeFilter", "employmentType", "change"],
+    ["#marketLevelFilter", "level", "change"],
+    ["#marketStageFilter", "stage", "change"],
+    ["#marketSourceFilter", "source", "change"],
+    ["#marketDatePostedFilter", "datePosted", "change"],
+    ["#marketVerificationFilter", "verificationStatus", "change"],
+    ["#marketSortFilter", "sort", "change"]
+  ];
+
+  filterBindings.forEach(([selector, key, eventName]) => {
+    const element = $(selector);
+    if (!element) return;
+    element.addEventListener(eventName, () => {
+      state.marketFilters = {
+        ...state.marketFilters,
+        [key]: element.value
+      };
+      renderOpportunityMarketplace();
+    });
+  });
+}
+
+function bindMarketplaceModeControls() {
+  $all("[data-market-mode]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const nextMode = button.dataset.marketMode === "match" ? "match" : "all";
+      state.marketMode = nextMode;
+      state.marketFilters = {
+        ...state.marketFilters,
+        sort: nextMode === "match" ? "fit" : "newest"
+      };
+      renderOpportunityMarketplace();
+    });
+  });
 }
 
 function setView(view) {
@@ -3357,6 +3454,348 @@ function updateStudentModulePanels() {
   if (livingPanel) livingPanel.classList.remove("is-hidden");
 }
 
+function toArrayValue(value) {
+  if (Array.isArray(value)) return value.map((item) => String(item || "").trim()).filter(Boolean);
+  return parseDelimitedList(value);
+}
+
+function getBuiltInMarketJobs() {
+  const demoApplyUrls = {
+    "role-1": "https://example.com/careeros-compass/demo/frontend-product-intern",
+    "role-2": "https://example.com/careeros-compass/demo/data-analyst-intern",
+    "role-3": "https://example.com/careeros-compass/demo/ai-product-intern",
+    "role-4": "https://example.com/careeros-compass/demo/platform-api-intern"
+  };
+
+  return internships.map((item) => normalizeMarketJob({
+    id: `careeros-seed-${item.id}`,
+    source: "CareerOS Seed",
+    externalId: item.id,
+    title: item.role,
+    company: item.company,
+    location: item.location === "Remote" ? "Remote within Malaysia" : item.location,
+    country: "Malaysia",
+    remoteEligibility: item.location === "Remote" ? "Malaysia-based remote applicants" : "",
+    workMode: item.workMode === "Remote" ? "Remote within Malaysia" : item.workMode,
+    employmentType: "Internship",
+    experienceLevel: "Internship",
+    careerFamily: item.sector === "FinTech / Banking" ? "Finance / Banking" : item.role.includes("Data") ? "Data Analytics" : item.role.includes("API") ? "Backend Development" : item.role.includes("AI") ? "AI / Machine Learning" : "Frontend Development",
+    industry: item.sector,
+    descriptionSummary: item.description,
+    requiredSkills: item.requiredSkills,
+    niceSkills: item.niceSkills,
+    applyUrl: demoApplyUrls[item.id],
+    fetchedAt: "2026-06-14T00:00:00.000Z",
+    preferredEvidence: item.preferredEvidence,
+    growthValue: item.growthValue,
+    employerNeeds: item.employerNeeds
+  }));
+}
+
+function isValidClientApplyUrl(value) {
+  try {
+    const url = new URL(String(value || ""), window.location.href);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function derivePreferredEvidence(job) {
+  const family = normalizeText(`${job.careerFamily || ""} ${job.industry || ""} ${job.title || ""}`);
+  if (family.includes("frontend") || family.includes("design") || family.includes("ux")) {
+    return ["Frontend project", "GitHub link", "UI prototype"];
+  }
+  if (family.includes("data") || family.includes("analytics") || family.includes("finance")) {
+    return ["Dashboard project", "coursework report", "data cleaning notes"];
+  }
+  if (family.includes("ai") || family.includes("machine learning") || family.includes("product")) {
+    return ["Hackathon", "AI workflow prototype", "product memo"];
+  }
+  if (family.includes("backend") || family.includes("software") || family.includes("cloud")) {
+    return ["API project", "documentation", "deployment note"];
+  }
+  return ["coursework report", "documentation", "portfolio evidence"];
+}
+
+function normalizeMarketJob(job) {
+  const title = job.title || job.role || "Untitled role";
+  const source = job.source || "Unknown source";
+  const requiredSkills = toArrayValue(job.requiredSkills || job.skills);
+  const niceSkills = toArrayValue(job.niceSkills || job.preferredSkills).filter((skill) => !requiredSkills.includes(skill));
+  const careerFamily = job.careerFamily || job.sector || job.industry || "General";
+  const applyUrl = job.applyUrl || job.originalUrl || job.url || "";
+  const sourceDomain = job.sourceDomain || getUrlHost(applyUrl);
+  const seniority = job.seniority || job.experienceLevel || "Not specified";
+  const verificationStatus = job.verificationStatus || (job.jobConfidenceScore >= 85 ? "verified" : job.jobConfidenceScore >= 70 ? "likely valid" : "unverified");
+
+  return {
+    id: job.id || job.externalId || `${source}-${title}-${job.company || ""}`,
+    source,
+    sourceDomain,
+    externalId: job.externalId || job.jobId || "",
+    title,
+    role: title,
+    company: job.company || job.employer || "Company not listed",
+    location: job.location || "Malaysia",
+    state: job.state || "",
+    country: job.country || "Malaysia",
+    remoteEligibility: job.remoteEligibility || "",
+    workMode: job.workMode || "Not specified",
+    employmentType: job.employmentType || "Not specified",
+    seniority,
+    experienceLevel: seniority,
+    careerFamily,
+    sector: careerFamily,
+    industry: job.industry || job.sector || careerFamily,
+    descriptionSummary: job.descriptionSummary || job.description || "",
+    description: job.descriptionSummary || job.description || "",
+    requiredSkills,
+    niceSkills,
+    preferredSkills: toArrayValue(job.preferredSkills || job.niceSkills),
+    preferredEvidence: toArrayValue(job.preferredEvidence).length ? toArrayValue(job.preferredEvidence) : derivePreferredEvidence(job),
+    postedAt: job.postedAt || job.datePosted || "",
+    datePosted: job.datePosted || job.postedAt || "",
+    expiresAt: job.expiresAt || "",
+    applyUrl,
+    originalUrl: job.originalUrl || applyUrl,
+    discoveredFrom: job.discoveredFrom || job.originalUrl || applyUrl,
+    fetchedAt: job.fetchedAt || job.lastVerifiedAt || job.lastSeenAt || "",
+    firstSeenAt: job.firstSeenAt || "",
+    lastSeenAt: job.lastSeenAt || "",
+    lastVerifiedAt: job.lastVerifiedAt || "",
+    activeStatus: job.activeStatus || "active",
+    verificationStatus,
+    jobConfidenceScore: Number.isFinite(Number(job.jobConfidenceScore)) ? Number(job.jobConfidenceScore) : null,
+    confidenceReasons: toArrayValue(job.confidenceReasons),
+    growthValue: job.growthValue || "Good for students building early evidence in this career direction.",
+    employerNeeds: job.employerNeeds || "A student who can connect relevant skills with clear portfolio or coursework evidence."
+  };
+}
+
+function getUrlHost(value) {
+  try {
+    return new URL(String(value || "")).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
+
+function isUsableMarketJob(job) {
+  return Boolean(job.title && job.company && isValidClientApplyUrl(job.applyUrl) && job.activeStatus !== "inactive");
+}
+
+function getLatestJobTimestamp(jobs) {
+  const timestamps = jobs
+    .map((job) => job.snapshotCollectedAt || job.lastVerifiedAt || job.lastSeenAt || job.fetchedAt || job.postedAt || job.datePosted)
+    .filter(Boolean)
+    .map((value) => Date.parse(value))
+    .filter((value) => !Number.isNaN(value))
+    .sort((a, b) => b - a);
+  return timestamps.length ? new Date(timestamps[0]).toISOString() : "";
+}
+
+function getMarketplaceSnapshotStats(jobs) {
+  return {
+    industries: new Set(jobs.map((job) => job.careerFamily || job.industry).filter(Boolean)).size,
+    locations: new Set(jobs.map((job) => job.state || job.location).filter(Boolean)).size,
+    verified: jobs.filter((job) => job.verificationStatus === "verified").length,
+    likelyValid: jobs.filter((job) => job.verificationStatus === "likely valid").length
+  };
+}
+
+async function fetchMarketDataFile(source) {
+  const response = await fetch(`${source.url}?v=${Date.now()}`, {
+    cache: "no-store",
+    headers: { Accept: "application/json" }
+  });
+  if (!response.ok) return null;
+  const payload = await response.json();
+  const rawJobs = Array.isArray(payload) ? payload : payload.jobs;
+  if (!Array.isArray(rawJobs) || !rawJobs.length) return null;
+  const jobs = rawJobs.map(normalizeMarketJob).filter(isUsableMarketJob);
+  if (!jobs.length) return null;
+  return jobs;
+}
+
+async function loadMarketJobs() {
+  const previousJobs = state.marketJobs.length ? state.marketJobs : getBuiltInMarketJobs();
+
+  for (const source of marketDataFiles) {
+    try {
+      const jobs = await fetchMarketDataFile(source);
+      if (!jobs) continue;
+      state.marketJobs = jobs;
+      state.marketDataStatus = {
+        status: source.status,
+        source: source.source,
+        statusClass: source.statusClass,
+        lastUpdated: getLatestJobTimestamp(jobs),
+        message: "Loaded the local Malaysia snapshot."
+      };
+      renderOpportunityMarketplace();
+      if (state.currentView === "employer") renderEmployerProofView();
+      return;
+    } catch {
+      // Keep the previous displayed data and continue through the fallback chain.
+    }
+  }
+
+  state.marketJobs = previousJobs;
+  state.marketDataStatus = {
+    status: "Built-in demonstration data",
+    source: "existing hardcoded jobs",
+    statusClass: "is-seed",
+    lastUpdated: getLatestJobTimestamp(previousJobs),
+    message: "Using built-in demonstration roles because the market dataset could not be loaded."
+  };
+  renderOpportunityMarketplace();
+  if (state.currentView === "employer") renderEmployerProofView();
+}
+
+function getMarketplaceOpportunities() {
+  return state.marketJobs.length ? state.marketJobs : getBuiltInMarketJobs();
+}
+
+function findMarketplaceOpportunityById(opportunityId) {
+  const opportunities = getMarketplaceOpportunities();
+  return opportunities.find((item) => item.id === opportunityId || item.externalId === opportunityId) || opportunities[0];
+}
+
+function formatMarketDate(value, fallback = "Not listed") {
+  if (!value) return fallback;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return fallback;
+  return date.toLocaleDateString("en-MY", {
+    year: "numeric",
+    month: "short",
+    day: "numeric"
+  });
+}
+
+function updateMarketplaceStatus(jobs) {
+  const panel = $("#marketStatusPanel");
+  if (!panel) return;
+  const stats = getMarketplaceSnapshotStats(jobs);
+  panel.classList.remove("is-current", "is-cached", "is-seed");
+  panel.classList.add(state.marketDataStatus.statusClass || "is-seed");
+  $("#marketCurrentStatus").textContent = state.marketDataStatus.status || "Built-in demonstration data";
+  $("#marketLastUpdated").textContent = formatMarketDate(state.marketDataStatus.lastUpdated, "Not available");
+  $("#marketJobCount").textContent = String(jobs.length);
+  $("#marketIndustryCount").textContent = String(stats.industries);
+  $("#marketLocationCount").textContent = String(stats.locations);
+  $("#marketVerifiedCount").textContent = String(stats.verified);
+  $("#marketLikelyCount").textContent = String(stats.likelyValid);
+  $("#marketDataSource").textContent = state.marketDataStatus.source || "existing hardcoded jobs";
+}
+
+function setSelectOptions(select, values, defaultLabel, currentValue) {
+  if (!select) return currentValue || "";
+  const uniqueValues = [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  select.innerHTML = [
+    `<option value="">${escapeHtml(defaultLabel)}</option>`,
+    ...uniqueValues.map((value) => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`)
+  ].join("");
+  select.value = uniqueValues.includes(currentValue) ? currentValue : "";
+  return select.value;
+}
+
+function populateMarketplaceFilters(jobs) {
+  state.marketFilters.careerFamily = setSelectOptions($("#marketCareerFamilyFilter"), jobs.map((job) => job.careerFamily), "All career families", state.marketFilters.careerFamily);
+  state.marketFilters.industry = setSelectOptions($("#marketIndustryFilter"), jobs.map((job) => job.industry), "All industries", state.marketFilters.industry);
+  state.marketFilters.location = setSelectOptions($("#marketLocationFilter"), jobs.map((job) => job.location), "All locations", state.marketFilters.location);
+  state.marketFilters.state = setSelectOptions($("#marketStateFilter"), jobs.map((job) => job.state), "All states", state.marketFilters.state);
+  state.marketFilters.workMode = setSelectOptions($("#marketWorkModeFilter"), jobs.map((job) => job.workMode), "All work modes", state.marketFilters.workMode);
+  state.marketFilters.employmentType = setSelectOptions($("#marketEmploymentTypeFilter"), jobs.map((job) => job.employmentType), "All employment types", state.marketFilters.employmentType);
+  state.marketFilters.level = setSelectOptions($("#marketLevelFilter"), jobs.map((job) => job.seniority || job.experienceLevel), "All seniority levels", state.marketFilters.level);
+  state.marketFilters.source = setSelectOptions($("#marketSourceFilter"), jobs.map((job) => job.sourceDomain || job.source), "All sources", state.marketFilters.source);
+  const sortFilter = $("#marketSortFilter");
+  if (sortFilter) sortFilter.value = state.marketFilters.sort || "fit";
+  const stageFilter = $("#marketStageFilter");
+  if (stageFilter) stageFilter.value = state.marketFilters.stage || "";
+  const datePostedFilter = $("#marketDatePostedFilter");
+  if (datePostedFilter) datePostedFilter.value = state.marketFilters.datePosted || "";
+  const verificationFilter = $("#marketVerificationFilter");
+  if (verificationFilter) verificationFilter.value = state.marketFilters.verificationStatus || "";
+}
+
+function getOpportunitySearchText(opportunity) {
+  return normalizeText([
+    opportunity.title,
+    opportunity.company,
+    opportunity.source,
+    opportunity.sourceDomain,
+    opportunity.location,
+    opportunity.state,
+    opportunity.workMode,
+    opportunity.employmentType,
+    opportunity.seniority,
+    opportunity.experienceLevel,
+    opportunity.careerFamily,
+    opportunity.industry,
+    opportunity.verificationStatus,
+    opportunity.descriptionSummary,
+    ...(opportunity.requiredSkills || []),
+    ...(opportunity.niceSkills || [])
+  ].join(" "));
+}
+
+function matchesMarketStage(opportunity, stage) {
+  if (!stage) return true;
+  const text = normalizeText([
+    opportunity.title,
+    opportunity.employmentType,
+    opportunity.seniority,
+    opportunity.experienceLevel,
+    opportunity.workMode
+  ].join(" "));
+  if (stage === "mid-level") return text.includes("mid");
+  if (stage === "part-time") return text.includes("part time") || text.includes("part-time");
+  if (stage === "full-time") return text.includes("full time") || text.includes("full-time");
+  return text.includes(normalizeText(stage));
+}
+
+function matchesPostedDate(opportunity, filterValue) {
+  if (!filterValue) return true;
+  const postedAt = Date.parse(opportunity.postedAt || opportunity.datePosted || "");
+  if (filterValue === "has-date") return !Number.isNaN(postedAt);
+  if (Number.isNaN(postedAt)) return false;
+  const days = Number(filterValue.replace("d", ""));
+  if (!Number.isFinite(days)) return true;
+  return Date.now() - postedAt <= days * 24 * 60 * 60 * 1000;
+}
+
+function getFilteredMarketplaceEntries(signal, opportunities) {
+  const filters = state.marketFilters;
+  const keyword = normalizeText(filters.keyword);
+  const company = normalizeText(filters.company);
+  const entries = opportunities
+    .filter((opportunity) => !keyword || getOpportunitySearchText(opportunity).includes(keyword))
+    .filter((opportunity) => !company || normalizeText(opportunity.company).includes(company))
+    .filter((opportunity) => !filters.careerFamily || opportunity.careerFamily === filters.careerFamily)
+    .filter((opportunity) => !filters.industry || opportunity.industry === filters.industry)
+    .filter((opportunity) => !filters.location || opportunity.location === filters.location)
+    .filter((opportunity) => !filters.state || opportunity.state === filters.state)
+    .filter((opportunity) => !filters.workMode || opportunity.workMode === filters.workMode)
+    .filter((opportunity) => !filters.employmentType || opportunity.employmentType === filters.employmentType)
+    .filter((opportunity) => !filters.level || opportunity.seniority === filters.level || opportunity.experienceLevel === filters.level)
+    .filter((opportunity) => matchesMarketStage(opportunity, filters.stage))
+    .filter((opportunity) => !filters.source || opportunity.source === filters.source || opportunity.sourceDomain === filters.source)
+    .filter((opportunity) => matchesPostedDate(opportunity, filters.datePosted))
+    .filter((opportunity) => !filters.verificationStatus || opportunity.verificationStatus === filters.verificationStatus)
+    .map((opportunity) => ({
+      opportunity,
+      fit: calculateOpportunityFit(signal, opportunity)
+    }));
+
+  return entries.sort((a, b) => {
+    if (filters.sort === "newest") {
+      return (Date.parse(b.opportunity.postedAt || b.opportunity.fetchedAt) || 0) - (Date.parse(a.opportunity.postedAt || a.opportunity.fetchedAt) || 0);
+    }
+    return b.fit.fitScore - a.fit.fitScore;
+  });
+}
+
 function getPortfolioRecords(records = state.livingPortfolioEvidence) {
   return records.map(normalizeLivingEvidenceItem);
 }
@@ -3380,6 +3819,10 @@ function getStudentCareerSignal() {
   const profile = state.studentProfile;
   const portfolioProfile = readLivingPortfolioProfile();
   const profileSkills = profile.selectedSkills || profile.skills || [];
+  const careerInterests = [
+    ...toArrayValue(profile.selectedCareerInterests || profile.careerInterests),
+    ...parseDelimitedList(profile.otherCareerInterestText)
+  ];
   const portfolioSkills = getLivingPortfolioSkills();
   const careerDirections = getCareerPathRecommendations(profile).map((path) => getFitBandFromScore(path.fit.score) === "Exploratory fit" ? `${path.title} (exploratory fit)` : path.title);
   const records = getPortfolioRecords();
@@ -3396,6 +3839,8 @@ function getStudentCareerSignal() {
     targetIndustry: getResolvedIndustry(profile),
     workMode: profile.workMode || "Work mode not set",
     location: portfolioProfile.location || profile.location || "Location not set",
+    experienceLength: profile.experienceLength || "Experience not set",
+    careerInterests,
     profileSkills,
     portfolioSkills,
     topSkills,
@@ -3484,31 +3929,168 @@ function getMissingProof(opportunity, records = state.livingPortfolioEvidence) {
   return [...new Set(missing)].slice(0, 4);
 }
 
+function normalizeSkillSignal(value) {
+  return normalizeText(value)
+    .replace(/visualisation/g, "visualization")
+    .replace(/cloud fundamentals/g, "cloud")
+    .replace(/networking basics/g, "networking")
+    .replace(/linux basics/g, "linux")
+    .replace(/machine learning basics/g, "machine learning")
+    .replace(/dashboard design/g, "data visualization")
+    .replace(/ai prompting/g, "machine learning");
+}
+
 function hasSkillSignal(skills, targetSkill) {
-  const normalizedTarget = normalizeText(targetSkill);
+  const normalizedTarget = normalizeSkillSignal(targetSkill);
   return skills.some((skill) => {
-    const normalizedSkill = normalizeText(skill);
-    return normalizedSkill === normalizedTarget || normalizedSkill.includes(normalizedTarget) || normalizedTarget.includes(normalizedSkill);
+    const normalizedSkill = normalizeSkillSignal(skill);
+    const skillTerms = normalizedSkill.split(/\s+/).filter((term) => term.length > 3);
+    const targetTerms = normalizedTarget.split(/\s+/).filter((term) => term.length > 3);
+    const hasSharedMeaningfulTerm = skillTerms.some((term) => targetTerms.includes(term));
+    return normalizedSkill === normalizedTarget || normalizedSkill.includes(normalizedTarget) || normalizedTarget.includes(normalizedSkill) || hasSharedMeaningfulTerm;
   });
 }
 
+function clampScore(value) {
+  return Math.max(0, Math.min(100, Math.round(value)));
+}
+
+function getSkillOverlapScore(matches, total, maxScore) {
+  if (!total) return 0;
+  const effectiveTotal = Math.max(1, Math.min(total, 6));
+  return (Math.min(matches, effectiveTotal) / effectiveTotal) * maxScore;
+}
+
+function calculateEvidenceScore(matchedEvidence, studentSignal, maxScore = opportunityFitWeights.portfolioEvidence) {
+  if (matchedEvidence.length >= 2) return maxScore;
+  if (matchedEvidence.length === 1) return studentSignal.proofCount ? maxScore * 0.82 : maxScore * 0.65;
+  return studentSignal.recordCount ? maxScore * 0.2 : 0;
+}
+
+function getOpportunityFullText(opportunity) {
+  return normalizeSkillSignal([
+    opportunity.title,
+    opportunity.company,
+    opportunity.location,
+    opportunity.state,
+    opportunity.workMode,
+    opportunity.employmentType,
+    opportunity.seniority,
+    opportunity.experienceLevel,
+    opportunity.careerFamily,
+    opportunity.industry,
+    opportunity.sector,
+    opportunity.descriptionSummary,
+    ...(opportunity.requiredSkills || []),
+    ...(opportunity.niceSkills || [])
+  ].join(" "));
+}
+
+function calculateCareerAlignmentScore(studentSignal, opportunity, maxScore = opportunityFitWeights.careerAlignment) {
+  const targetText = normalizeSkillSignal([
+    studentSignal.targetRole,
+    studentSignal.targetIndustry,
+    studentSignal.degree,
+    ...(studentSignal.careerDirections || [])
+  ].join(" "));
+  const opportunityText = normalizeSkillSignal([
+    opportunity.title,
+    opportunity.careerFamily,
+    opportunity.industry,
+    opportunity.sector
+  ].join(" "));
+
+  if (!targetText || !opportunityText) return 0;
+  const opportunityFamily = normalizeSkillSignal(opportunity.careerFamily);
+  const targetIndustry = normalizeSkillSignal(studentSignal.targetIndustry);
+  if ((opportunityFamily && targetText.includes(opportunityFamily)) || (targetIndustry && opportunityText.includes(targetIndustry))) return maxScore;
+  const sharedTerms = ["software", "frontend", "backend", "data", "analytics", "ai", "machine learning", "cybersecurity", "cloud", "product", "business", "consulting", "finance", "banking", "accounting", "audit", "marketing", "design", "legal", "compliance", "engineering"];
+  return sharedTerms.some((term) => targetText.includes(term) && opportunityText.includes(term)) ? maxScore * 0.67 : 0;
+}
+
+function calculateWorkModeScore(studentSignal, opportunity, maxScore = opportunityFitWeights.workMode) {
+  const preference = normalizeText(studentSignal.workMode);
+  const workMode = normalizeText(opportunity.workMode);
+  if (!preference || preference.includes("not set") || !workMode || workMode.includes("not specified")) return maxScore * 0.55;
+  if (workMode.includes(preference) || preference.includes(workMode)) return maxScore;
+  if (preference.includes("hybrid") && (workMode.includes("remote") || workMode.includes("site"))) return maxScore * 0.82;
+  if (preference.includes("remote") && workMode.includes("hybrid")) return maxScore * 0.76;
+  if (preference.includes("on-site") && workMode.includes("hybrid")) return maxScore * 0.64;
+  return maxScore * 0.2;
+}
+
+function calculateEducationExperienceScore(studentSignal, opportunity, maxScore = opportunityFitWeights.seniorityExperience) {
+  const level = normalizeText(opportunity.experienceLevel);
+  const targetRole = normalizeText(studentSignal.targetRole);
+  const experience = normalizeText(studentSignal.experienceLength);
+  if (level.includes("intern") && targetRole.includes("intern")) return maxScore;
+  if ((level.includes("graduate") || level.includes("entry") || level.includes("junior")) && !experience.includes("2+")) return maxScore;
+  if ((level.includes("senior") || level.includes("manager") || level.includes("director")) && (experience.includes("2+") || experience.includes("1-2"))) return maxScore * 0.72;
+  if (level.includes("not specified")) return maxScore * 0.52;
+  return maxScore * 0.42;
+}
+
+function calculateCareerInterestScore(studentSignal, opportunity, maxScore = opportunityFitWeights.careerInterests) {
+  const interests = (studentSignal.careerInterests || []).map(normalizeSkillSignal).filter(Boolean);
+  if (!interests.length) return maxScore * 0.35;
+  const opportunityText = getOpportunityFullText(opportunity);
+  const matched = interests.filter((interest) => opportunityText.includes(interest) || interest.split(/\s+/).some((term) => term.length > 3 && opportunityText.includes(term)));
+  return getSkillOverlapScore(matched.length, interests.length, maxScore);
+}
+
+function calculateLocationScore(studentSignal, opportunity, maxScore = opportunityFitWeights.location) {
+  const preferredLocation = normalizeText(studentSignal.location);
+  const opportunityLocation = normalizeText([opportunity.location, opportunity.state, opportunity.remoteEligibility].join(" "));
+  if (!preferredLocation || preferredLocation.includes("not set") || !opportunityLocation) return maxScore * 0.55;
+  if (opportunityLocation.includes("remote")) return maxScore * 0.82;
+  const locationTerms = preferredLocation.split(/[\s,/-]+/).filter((term) => term.length > 3);
+  return locationTerms.some((term) => opportunityLocation.includes(term)) ? maxScore : maxScore * 0.45;
+}
+
 function calculateOpportunityFit(studentSignal, opportunity) {
-  const allSkills = [...new Set([...studentSignal.profileSkills, ...studentSignal.portfolioSkills])];
-  const requiredMatches = opportunity.requiredSkills.filter((skill) => hasSkillSignal(allSkills, skill));
-  const niceMatches = opportunity.niceSkills.filter((skill) => hasSkillSignal(allSkills, skill));
-  const missingSkills = opportunity.requiredSkills.filter((skill) => !hasSkillSignal(allSkills, skill));
+  const allSkills = [
+    ...new Set([
+      ...studentSignal.profileSkills,
+      ...studentSignal.portfolioSkills,
+      ...(studentSignal.careerInterests || []),
+      studentSignal.targetRole,
+      studentSignal.targetIndustry,
+      studentSignal.degree
+    ].filter(Boolean))
+  ];
+  const requiredSkills = opportunity.requiredSkills || [];
+  const niceSkills = opportunity.niceSkills || [];
+  const requiredMatches = requiredSkills.filter((skill) => hasSkillSignal(allSkills, skill));
+  const niceMatches = niceSkills.filter((skill) => hasSkillSignal(allSkills, skill));
+  const missingSkills = requiredSkills.filter((skill) => !hasSkillSignal(allSkills, skill));
   const matchedEvidence = getMatchedEvidence(opportunity);
   const missingProof = getMissingProof(opportunity);
-  const hasRelevantRecord = matchedEvidence.length > 0;
-  const manyRequiredSkills = requiredMatches.length >= Math.max(2, opportunity.requiredSkills.length - 1);
-  const someSignal = requiredMatches.length > 0 || niceMatches.length > 0 || hasRelevantRecord;
-  const fitBand = manyRequiredSkills && hasRelevantRecord ? "Strong fit" : someSignal ? "Developing fit" : "Exploratory fit";
+  const scoreBreakdown = {
+    requiredSkills: requiredSkills.length
+      ? getSkillOverlapScore(requiredMatches.length, requiredSkills.length, opportunityFitWeights.requiredSkills)
+      : opportunityFitWeights.requiredSkills * 0.28,
+    portfolioEvidence: calculateEvidenceScore(matchedEvidence, studentSignal, opportunityFitWeights.portfolioEvidence),
+    careerAlignment: calculateCareerAlignmentScore(studentSignal, opportunity, opportunityFitWeights.careerAlignment),
+    niceSkills: niceSkills.length
+      ? getSkillOverlapScore(niceMatches.length, niceSkills.length, opportunityFitWeights.niceSkills)
+      : opportunityFitWeights.niceSkills * 0.25,
+    workMode: calculateWorkModeScore(studentSignal, opportunity, opportunityFitWeights.workMode),
+    careerInterests: calculateCareerInterestScore(studentSignal, opportunity, opportunityFitWeights.careerInterests),
+    seniorityExperience: calculateEducationExperienceScore(studentSignal, opportunity, opportunityFitWeights.seniorityExperience),
+    location: calculateLocationScore(studentSignal, opportunity, opportunityFitWeights.location)
+  };
+  const fitScore = clampScore(Object.values(scoreBreakdown).reduce((sum, score) => sum + score, 0));
+  const fitBand = fitScore >= 60 ? "Strong fit" : fitScore >= 35 ? "Developing fit" : "Exploratory fit";
   const matchedEvidenceLabels = matchedEvidence
     .slice(0, 3)
     .map((match) => `${match.entry.title || "Untitled record"} (${match.reasons.slice(0, 2).join(", ")})`);
 
   return {
+    fitScore,
     fitBand,
+    fitSignal: `${fitScore}/100 ${fitBand}`,
+    scoreBreakdown,
+    scoreWeights: opportunityFitWeights,
     matchedSkills: [...new Set([...requiredMatches, ...niceMatches])],
     requiredMatches,
     niceMatches,
@@ -3537,57 +4119,112 @@ function buildOpportunityFitReason(opportunity, requiredMatches, matchedEvidence
     : `${opportunity.company} is adjacent to the current profile, but important skills and proof are still missing.`;
 }
 
+function updateMarketplaceModeControls(entries, totalJobs) {
+  $all("[data-market-mode]").forEach((button) => {
+    button.classList.toggle("is-active", button.dataset.marketMode === state.marketMode);
+  });
+
+  const summary = $("#marketModeSummary");
+  if (!summary) return;
+  const strongMatches = entries.filter((entry) => entry.fit.fitScore >= 60).length;
+  const developingMatches = entries.filter((entry) => entry.fit.fitScore >= 35 && entry.fit.fitScore < 60).length;
+  const filteredText = entries.length === totalJobs
+    ? `${entries.length} active roles`
+    : `${entries.length} filtered roles from ${totalJobs} active roles`;
+
+  summary.innerHTML = state.marketMode === "match"
+    ? `<strong>Automatic matching:</strong> CareerOS scores every filtered role with a 100-point model: skills 30, portfolio evidence 18, career alignment 18, bonus skills 8, work mode 7, interests 7, seniority 7, location 5. Showing ${escapeHtml(filteredText)} with ${escapeHtml(String(strongMatches))} strong and ${escapeHtml(String(developingMatches))} developing matches.`
+    : `<strong>All jobs:</strong> Browse the full fixed Malaysia market snapshot. Showing ${escapeHtml(filteredText)}. Use filters for company, industry, state, seniority, work mode, source, date, or verification status.`;
+}
+
+function renderFitScoreBreakdown(fit) {
+  const rows = [
+    ["Skills", "requiredSkills"],
+    ["Portfolio", "portfolioEvidence"],
+    ["Career", "careerAlignment"],
+    ["Bonus skills", "niceSkills"],
+    ["Work mode", "workMode"],
+    ["Interests", "careerInterests"],
+    ["Seniority", "seniorityExperience"],
+    ["Location", "location"]
+  ];
+
+  return rows
+    .map(([label, key]) => `${label} ${Math.round(fit.scoreBreakdown[key] || 0)}/${fit.scoreWeights[key]}`)
+    .join(", ");
+}
+
 function renderOpportunityMarketplace() {
   const signalContainer = $("#marketplaceCareerSignal");
   const cardContainer = $("#opportunityCards");
   if (!signalContainer || !cardContainer) return;
 
   const signal = getStudentCareerSignal();
+  const opportunities = getMarketplaceOpportunities();
+  populateMarketplaceFilters(opportunities);
+  updateMarketplaceStatus(opportunities);
+  const entries = getFilteredMarketplaceEntries(signal, opportunities);
+  updateMarketplaceModeControls(entries, opportunities.length);
+
   signalContainer.innerHTML = `
     ${renderSignalItem("Target role", signal.targetRole)}
     ${renderSignalItem("Degree / major", signal.degree)}
     ${renderSignalItem("Top skills", signal.topSkills.length ? signal.topSkills.slice(0, 8).join(", ") : "Add skills in the Student Career OS")}
+    ${renderSignalItem("Career interests", signal.careerInterests.length ? signal.careerInterests.slice(0, 6).join(", ") : "Add interests in the Student Career OS")}
     ${renderSignalItem("Career directions", signal.careerDirections.join(", ") || "Add basic information first, then generate your career view")}
     ${renderSignalItem("Saved experience records", String(signal.recordCount))}
     ${renderSignalItem("Proof links / proof notes", String(signal.proofCount))}
     ${renderSignalItem("Profile preview", signal.cvReadinessNote)}
   `;
 
-  cardContainer.innerHTML = internships
-    .map((opportunity) => {
-      const fit = calculateOpportunityFit(signal, opportunity);
-      return `
+  if (!entries.length) {
+    cardContainer.innerHTML = `<div class="empty-state">No Malaysia roles match the current filters. Adjust the filters to explore the fixed snapshot.</div>`;
+    return;
+  }
+
+  cardContainer.innerHTML = entries
+    .map(({ opportunity, fit }) => `
         <article class="opportunity-card">
           <div class="card-head">
             <div>
-              <span class="muted">${escapeHtml(opportunity.company)} - ${escapeHtml(opportunity.sector)}</span>
-              <h3>${escapeHtml(opportunity.role)}</h3>
+              <span class="muted">${escapeHtml(opportunity.company)} - ${escapeHtml(opportunity.sourceDomain || opportunity.source)}</span>
+              <h3>${escapeHtml(opportunity.title)}</h3>
             </div>
-            <span class="score-pill">${escapeHtml(fit.fitBand)}</span>
+            <span class="score-pill">CareerOS fit signal ${escapeHtml(String(fit.fitScore))}/100</span>
           </div>
-          <p>${escapeHtml(opportunity.description)}</p>
+          <p>${escapeHtml(opportunity.descriptionSummary)}</p>
           <div class="opportunity-meta">
-            <span>${escapeHtml(opportunity.workMode)}</span>
             <span>${escapeHtml(opportunity.location)}</span>
+            ${opportunity.state ? `<span>${escapeHtml(opportunity.state)}</span>` : ""}
+            <span>${escapeHtml(opportunity.workMode)}</span>
+            <span>${escapeHtml(opportunity.employmentType)}</span>
+            <span>${escapeHtml(opportunity.seniority || opportunity.experienceLevel)}</span>
+            <span>Source: ${escapeHtml(opportunity.sourceDomain || opportunity.source)}</span>
+            <span>Posted: ${escapeHtml(formatMarketDate(opportunity.postedAt, "Not listed"))}</span>
+            <span>${escapeHtml(opportunity.verificationStatus || "unverified")}</span>
+            ${opportunity.jobConfidenceScore === null ? "" : `<span>Confidence: ${escapeHtml(String(opportunity.jobConfidenceScore))}/100</span>`}
           </div>
           <div class="path-section">
             <span>Skills matched</span>
-            <div class="tag-row">${renderSafeTags(fit.matchedSkills, "Matched")}</div>
+            <div class="tag-row">${renderSafeTags(fit.matchedSkills, "Matched", "is-match")}</div>
           </div>
           <div class="path-section">
-            <span>Work evidence matched</span>
-            <div class="tag-row">${renderSafeTags(fit.matchedEvidenceLabels, "Evidence")}</div>
+            <span>Matched Living Portfolio evidence</span>
+            <div class="tag-row">${renderSafeTags(fit.matchedEvidenceLabels, "Evidence", "is-evidence")}</div>
           </div>
           <div class="path-section">
-            <span>Evidence to add</span>
-            <div class="tag-row">${renderSafeTags([...fit.missingSkills, ...fit.missingProof].slice(0, 5), "Gap")}</div>
+            <span>Missing or developing skills</span>
+            <div class="tag-row">${renderSafeTags([...fit.missingSkills, ...fit.missingProof].slice(0, 5), "Gap", "is-gap")}</div>
           </div>
-          <p><strong>Why this may fit:</strong> ${escapeHtml(fit.why)}</p>
-          <p><strong>Why this could help you grow:</strong> ${escapeHtml(fit.growth)}</p>
-          <button class="primary-action" data-opportunity-preview="${escapeHtml(opportunity.id)}" type="button">See what the employer sees</button>
+          <p><strong>CareerOS fit signal:</strong> ${escapeHtml(fit.fitSignal)}. ${escapeHtml(renderFitScoreBreakdown(fit))}.</p>
+          <p><strong>Short matching explanation:</strong> ${escapeHtml(fit.why)}</p>
+          <div class="opportunity-actions">
+            <a class="primary-action" href="${escapeHtml(opportunity.applyUrl)}" target="_blank" rel="noopener noreferrer">View original job</a>
+            <a class="secondary-action" href="${escapeHtml(opportunity.applyUrl)}" target="_blank" rel="noopener noreferrer">Apply</a>
+            <button class="secondary-action" data-opportunity-preview="${escapeHtml(opportunity.id)}" type="button">Preview proof view</button>
+          </div>
         </article>
-      `;
-    })
+      `)
     .join("");
 
   cardContainer.querySelectorAll("[data-opportunity-preview]").forEach((button) => {
@@ -3717,11 +4354,12 @@ function renderSignalItem(label, value) {
   `;
 }
 
-function renderSafeTags(items, label) {
+function renderSafeTags(items, label, className = "") {
   if (!items.length) {
     return `<span class="tag is-muted">${escapeHtml(label)}: none yet</span>`;
   }
-  return items.map((item) => `<span class="tag">${escapeHtml(label)}: ${escapeHtml(item)}</span>`).join("");
+  const extraClass = className ? ` ${escapeHtml(className)}` : "";
+  return items.map((item) => `<span class="tag${extraClass}">${escapeHtml(label)}: ${escapeHtml(item)}</span>`).join("");
 }
 
 function selectOpportunityAndPreviewEmployerView(opportunityId) {
@@ -3734,7 +4372,7 @@ function renderEmployerProofView() {
   const container = $("#employerProofView");
   if (!container) return;
 
-  const opportunity = internships.find((item) => item.id === state.selectedOpportunityId) || internships[0];
+  const opportunity = findMarketplaceOpportunityById(state.selectedOpportunityId);
   state.selectedOpportunityId = opportunity.id;
   const signal = getStudentCareerSignal();
   const fit = calculateOpportunityFit(signal, opportunity);
@@ -3751,26 +4389,26 @@ function renderEmployerProofView() {
         ${renderSignalItem("Target role", signal.targetRole)}
         ${renderSignalItem("Location / work mode", `${signal.location} / ${signal.workMode}`)}
         ${renderSignalItem("Career direction", signal.careerDirections[0] || "Direction not generated yet")}
-        ${renderSignalItem(`Fit band for ${opportunity.role}`, fit.fitBand)}
+        ${renderSignalItem(`CareerOS fit signal for ${opportunity.title}`, fit.fitSignal)}
       </div>
     </section>
 
     <section class="panel">
       <div class="panel-heading">
         <p class="eyebrow">Why this candidate was surfaced</p>
-        <h2>${escapeHtml(opportunity.role)} at ${escapeHtml(opportunity.company)}</h2>
+        <h2>${escapeHtml(opportunity.title)} at ${escapeHtml(opportunity.company)}</h2>
       </div>
       <div class="path-section">
         <span>Matched skills</span>
-        <div class="tag-row">${renderSafeTags(fit.matchedSkills, "Matched")}</div>
+        <div class="tag-row">${renderSafeTags(fit.matchedSkills, "Matched", "is-match")}</div>
       </div>
       <div class="path-section">
         <span>Relevant experience records</span>
-        <div class="tag-row">${renderSafeTags(fit.matchedEvidenceLabels, "Evidence")}</div>
+        <div class="tag-row">${renderSafeTags(fit.matchedEvidenceLabels, "Evidence", "is-evidence")}</div>
       </div>
       <div class="path-section">
         <span>Evidence to add / development areas</span>
-        <div class="tag-row">${renderSafeTags([...fit.missingSkills, ...fit.missingProof].slice(0, 5), "Gap")}</div>
+        <div class="tag-row">${renderSafeTags([...fit.missingSkills, ...fit.missingProof].slice(0, 5), "Gap", "is-gap")}</div>
       </div>
       <p class="panel-note">${escapeHtml(opportunity.employerNeeds)}</p>
       <p class="panel-note">${escapeHtml(fit.growth)}</p>
