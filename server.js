@@ -23,6 +23,9 @@ function resolveStaticPath(pathname) {
   if (pathname === "/data/market-jobs.json") {
     return { filePath: path.join(DATA_DIR, "market-jobs.json"), root: DATA_DIR };
   }
+  if (pathname === "/data/university-courses.js") {
+    return { filePath: path.join(DATA_DIR, "university-courses.js"), root: DATA_DIR };
+  }
   return null;
 }
 

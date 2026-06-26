@@ -6,7 +6,7 @@
     <title>CareerOS Compass</title>
     <link rel="stylesheet" href="styles.css">
   </head>
-  <body>
+  <body class="is-public-landing">
     <div class="app-shell">
       <aside class="sidebar" aria-label="Main navigation">
         <div class="brand">
@@ -24,74 +24,151 @@
           </button>
           <button class="nav-item" data-view="student">
             <span>02</span>
-            <strong>My Profile</strong>
+            <strong>Candidate</strong>
           </button>
           <button class="nav-item" data-view="marketplace">
             <span>03</span>
-            <strong>Job Market</strong>
+            <strong>Market</strong>
           </button>
           <button class="nav-item" data-view="employer">
             <span>04</span>
-            <strong>Proof View</strong>
+            <strong>Employers</strong>
           </button>
           <button class="nav-item" data-view="university">
             <span>05</span>
-            <strong>University</strong>
+            <strong>Universities</strong>
           </button>
         </nav>
+
+        <div class="sidebar-actions">
+          <button class="secondary-action" data-role-modal-open type="button">Switch role</button>
+          <button class="subtle-link" data-portal-exit type="button">Exit portal</button>
+        </div>
       </aside>
 
       <main class="main">
         <section class="view is-active" id="view-landing">
+          <div class="public-landing-top">
+            <div class="public-brand">
+              <div class="brand-mark">CO</div>
+              <div>
+                <strong>CareerOS Compass</strong>
+                <span>Career intelligence workspace</span>
+              </div>
+            </div>
+            <button class="secondary-action" data-role-modal-open type="button">Choose portal</button>
+          </div>
+
           <header class="landing-hero">
             <div>
               <p class="eyebrow">CareerOS Compass</p>
-              <h1>CareerOS Compass</h1>
-              <p class="hero-copy">A student-first Career OS for evidence-backed career navigation.</p>
-              <p class="hero-description">Build a student profile, explore career directions, keep a living portfolio of real work, connect evidence to sample opportunities, and show how universities could support curriculum and internship planning.</p>
+              <h1>Career readiness, <span>made accountable.</span></h1>
+              <p class="hero-copy">A calm career intelligence system for candidates, employers, and universities to work from the same evidence.</p>
+              <p class="hero-description">Build living proof, match roles with reasons, understand readiness gaps, and connect curriculum decisions to employability outcomes.</p>
+              <div class="landing-actions">
+                <button class="primary-action" data-role-modal-open type="button">Get started</button>
+                <button class="secondary-action" data-role-modal-open type="button">Select your role</button>
+              </div>
+            </div>
+            <div class="landing-orbit" aria-hidden="true">
+              <span></span>
+              <strong>16-30</strong>
+              <small>student-to-career focus</small>
             </div>
           </header>
 
-          <div class="entry-grid">
-            <article class="entry-card">
-              <div class="entry-icon">OS</div>
-              <p class="eyebrow">Student Career OS</p>
-              <h2>Set your profile, career direction, trajectory assumptions, and experience records.</h2>
-              <p>Use the Career Path Navigator, Career Trajectory Coach, and Living Portfolio in one student workspace.</p>
-              <button class="primary-action" data-view-jump="student" data-scroll-target="careerNavigatorProfilePanel">Start with your profile</button>
+          <section class="landing-overview">
+            <article>
+              <span>01</span>
+              <h2>One profile for the whole journey</h2>
+              <p>Students collect projects, coursework, internships, certificates, and reflections into a living evidence layer.</p>
+            </article>
+            <article>
+              <span>02</span>
+              <h2>Role fit with explainable signals</h2>
+              <p>Jobs, candidate proof, employer needs, and missing readiness areas are shown with transparent matching reasons.</p>
+            </article>
+            <article>
+              <span>03</span>
+              <h2>Outcome loop for institutions</h2>
+              <p>Universities can review course gaps, co-op readiness, internships, and long-term learning pathways in one place.</p>
+            </article>
+          </section>
+
+          <section class="landing-module-strip" aria-label="CareerOS modules">
+            <span>Career Profile</span>
+            <span>Living Portfolio</span>
+            <span>Job Market</span>
+            <span>Talent Console</span>
+            <span>Course OS</span>
+            <span>Outcome Loop</span>
+          </section>
+
+          <div class="role-modal" id="roleModal" aria-hidden="true">
+            <div class="role-modal-backdrop" data-role-modal-close></div>
+            <section class="role-dialog" role="dialog" aria-modal="true" aria-labelledby="roleDialogTitle">
+              <div class="role-dialog-heading">
+                <div>
+                  <p class="eyebrow">Choose your workspace</p>
+                  <h2 id="roleDialogTitle">What are you here to do?</h2>
+                </div>
+                <button class="role-close" data-role-modal-close type="button" aria-label="Close role selection">×</button>
+              </div>
+
+              <div class="entry-grid role-choice-grid">
+                <article class="entry-card portal-card portal-card-candidate">
+              <div class="entry-icon">01</div>
+              <p class="eyebrow">Candidates</p>
+              <h2>Build one career profile that grows from student life into work.</h2>
+              <p>Career direction, Living Portfolio proof, job-market fit, and explainable next steps for early-career candidates.</p>
+              <div class="portal-feature-list">
+                <span>Career Navigator</span>
+                <span>Living Portfolio</span>
+                <span>Fit-ranked jobs</span>
+                <span>Trajectory coach</span>
+              </div>
+                  <button class="primary-action" data-role-select="candidate" type="button">Enter candidate portal</button>
             </article>
 
-            <article class="entry-card">
-              <div class="entry-icon">M</div>
-              <p class="eyebrow">Opportunity Marketplace</p>
-              <h2>See sample opportunities connected to skills and work records.</h2>
-              <p>Each card explains why it may fit, which skills match, and what evidence could make the profile stronger.</p>
-              <button class="primary-action" data-view-jump="marketplace">Explore sample opportunities</button>
+                <article class="entry-card portal-card portal-card-employer">
+              <div class="entry-icon">02</div>
+              <p class="eyebrow">Employers</p>
+              <h2>Find, engage, and retain candidates with clearer proof signals.</h2>
+              <p>A hiring-side console inspired by employer benchmarking: match smarter, predict onboarding risk, and re-engage warm talent.</p>
+              <div class="portal-feature-list">
+                <span>Smart Talent Matching</span>
+                <span>Retention Signals</span>
+                <span>Re-Engagement</span>
+                <span>Onboarding Predictor</span>
+                <span>Workforce Resilience</span>
+              </div>
+                  <button class="primary-action" data-role-select="employer" type="button">Enter employer portal</button>
             </article>
 
-            <article class="entry-card">
-              <div class="entry-icon">P</div>
-              <p class="eyebrow">Employer Proof View</p>
-              <h2>Preview the proof-backed candidate view an employer could review.</h2>
-              <p>This is a lightweight connection view, not a full employer module.</p>
-              <button class="primary-action" data-view-jump="employer">See what an employer sees</button>
+                <article class="entry-card portal-card portal-card-university">
+              <div class="entry-icon">03</div>
+              <p class="eyebrow">Universities</p>
+              <h2>Track, align, and intervene before graduate outcomes drift.</h2>
+              <p>Course planning, curriculum gap review, readiness profiles, internship signals, and a lifelong learning wallet direction.</p>
+              <div class="portal-feature-list">
+                <span>Outcome Loop</span>
+                <span>Curriculum Engine</span>
+                <span>Readiness Profile</span>
+                <span>Internship Marketplace</span>
+                <span>Learning Wallet</span>
+              </div>
+                  <button class="primary-action" data-role-select="university" type="button">Enter university portal</button>
             </article>
-
-            <article class="entry-card">
-              <div class="entry-icon">U</div>
-              <p class="eyebrow">University Demo</p>
-              <h2>Help universities connect courses, student interests, and internship preparation.</h2>
-              <p>A lightweight view for curriculum teams and career offices to spot course gaps, recommend electives, and plan industry-linked internships.</p>
-              <button class="primary-action" data-view-jump="university">View university demo</button>
-            </article>
+          </div>
+            </section>
           </div>
         </section>
 
         <section class="view" id="view-student">
           <header class="page-header">
             <div>
-              <p class="eyebrow">Student-first Career OS</p>
-              <h1>Student Career OS</h1>
+              <p class="eyebrow">Candidate Career OS</p>
+              <h1>Candidate Career OS</h1>
               <p>Build a profile, explore realistic directions, test transparent trajectory assumptions, and collect proof of real work in a living portfolio.</p>
             </div>
             <button class="secondary-action" data-view-jump="marketplace">View sample opportunities</button>
@@ -768,13 +845,13 @@
         <section class="view" id="view-employer">
           <header class="page-header">
             <div>
-              <p class="eyebrow">Employer Proof View</p>
-              <h1>Employer Proof View</h1>
-              <p>What an employer could review when a student shares a proof-backed profile.</p>
+              <p class="eyebrow">Employer Talent OS</p>
+              <h1>Find, engage, retain</h1>
+              <p>What employers could review when a candidate shares a proof-backed profile, with room for smart matching, retention signals, re-engagement, onboarding prediction, and workforce resilience planning.</p>
             </div>
           </header>
 
-          <p class="prototype-disclaimer">Prototype only. Employers would review submitted proof links manually.</p>
+          <p class="prototype-disclaimer">Prototype only. Employers would review submitted proof links manually while CareerOS explains fit, gaps, and readiness signals.</p>
 
           <div class="proof-view-layout" id="employerProofView"></div>
         </section>
@@ -782,46 +859,95 @@
         <section class="view" id="view-university">
           <header class="page-header">
             <div>
-              <p class="eyebrow">University Demo</p>
-              <h1>University Demo</h1>
-              <p>A lightweight view for curriculum teams and career offices to connect courses, student interests, and internship preparation.</p>
-              <p class="demo-note">This is a simple demo using sample data. A real version would need authorised university course data, student outcome data, employer role data, internship placement records, and AI-assisted analysis.</p>
+              <p class="eyebrow">University Course OS</p>
+              <h1>Course and Co-op Planner</h1>
+              <p>Track, align, and intervene across courses, readiness profiles, internship pathways, curriculum gaps, and long-term graduate outcomes.</p>
+              <p class="demo-note">Local static catalog. Course cards show whether data came from an official public page or from a transparent fallback record after the official scan.</p>
             </div>
           </header>
 
           <div class="university-grid">
             <section class="panel university-card full-span">
+              <div class="panel-heading split">
+                <div>
+                  <p class="eyebrow">Local Course Database</p>
+                  <h2>Prototype university course catalog</h2>
+                </div>
+                <span class="demo-badge">Lightweight local data</span>
+              </div>
+              <div class="university-db-summary" id="universityDbSummary"></div>
+            </section>
+
+            <section class="panel university-card full-span">
+              <div class="panel-heading">
+                  <p class="eyebrow">Student Course Planner</p>
+                  <h2>Choose school, year, programme, and target direction</h2>
+                </div>
+              <div class="university-control-grid">
+                <label class="university-combo-label">
+                  University / Malaysia campus
+                  <div class="university-combobox" id="universityCombobox">
+                    <input id="universitySearch" type="search" role="combobox" aria-controls="universitySearchResults" aria-expanded="false" aria-autocomplete="list" placeholder="Search or choose UM, Monash, Nottingham, Reading...">
+                    <button class="combo-toggle" id="universityComboToggle" type="button" aria-label="Show universities"></button>
+                    <div class="university-search-results" id="universitySearchResults" role="listbox" aria-live="polite"></div>
+                  </div>
+                  <select id="universityDataset" class="visually-hidden-select" aria-hidden="true" tabindex="-1"></select>
+                </label>
+                <label>
+                  Student year
+                  <select id="universityStudentYear">
+                    <option value="1">Year 1</option>
+                    <option value="2" selected>Year 2</option>
+                    <option value="3">Year 3</option>
+                    <option value="4">Year 4</option>
+                  </select>
+                </label>
+                <label>
+                  Programme / major
+                  <select id="universityProgramme">
+                    <option value="">Choose programme after school and year</option>
+                  </select>
+                </label>
+                <label>
+                  Target direction
+                  <select id="universityTargetDirection">
+                    <option>Software Engineering</option>
+                    <option>Data Analytics</option>
+                    <option>AI Product</option>
+                    <option>Cybersecurity</option>
+                    <option>Product Management</option>
+                    <option>Finance / Banking</option>
+                    <option>Consulting</option>
+                  </select>
+                </label>
+                <label>
+                  Learning goal
+                  <select id="universityLearningGoal">
+                    <option value="career-proof">Build portfolio proof</option>
+                    <option value="coop-ready">Prepare for co-op / internship</option>
+                    <option value="foundation">Strengthen fundamentals</option>
+                    <option value="industry-specialist">Explore specialist track</option>
+                  </select>
+                </label>
+              </div>
+              <div class="university-interest-picker" id="universityInterestPicker" aria-label="Student interests"></div>
+              <div class="university-planner-summary" id="coursePlannerSummary"></div>
+              <div class="university-planner-output" id="coursePlannerOutput"></div>
+              <div class="university-roadmap-output" id="courseRoadmapOutput"></div>
+            </section>
+
+            <section class="panel university-card full-span">
               <div class="panel-heading">
                 <p class="eyebrow">Curriculum Gap Map</p>
-                <h2>Course gaps to review</h2>
+                <h2>Course gaps to review for this direction</h2>
               </div>
               <div class="university-card-list" id="curriculumGapMap"></div>
             </section>
 
             <section class="panel university-card full-span">
               <div class="panel-heading">
-                <p class="eyebrow">Student Course Planner</p>
-                <h2>Course planner by career direction</h2>
-              </div>
-              <label>
-                Choose a target direction
-                <select id="universityTargetDirection">
-                  <option>Software Engineering</option>
-                  <option>Data Analytics</option>
-                  <option>AI Product</option>
-                  <option>Cybersecurity</option>
-                  <option>Product Management</option>
-                  <option>Finance / Banking</option>
-                  <option>Consulting</option>
-                </select>
-              </label>
-              <div class="university-planner-output" id="coursePlannerOutput"></div>
-            </section>
-
-            <section class="panel university-card full-span">
-              <div class="panel-heading">
-                <p class="eyebrow">Internship Partnership Planner</p>
-                <h2>Internship partnership planner</h2>
+                <p class="eyebrow">Co-op Direction Planner</p>
+                <h2>Suggested co-op and employer partnership focus</h2>
               </div>
               <div class="university-card-list" id="internshipPartnershipPlanner"></div>
             </section>
@@ -832,6 +958,7 @@
       </main>
     </div>
 
+    <script src="data/university-courses.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
