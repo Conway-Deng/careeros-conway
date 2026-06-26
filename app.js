@@ -1195,6 +1195,7 @@ const state = {
   editedDemoFields: new Set(),
   selectedLivingEvidenceId: null,
   selectedOpportunityId: "role-1",
+  activeNavTarget: "",
   activePortal: readSavedPortalChoice()
 };
 
@@ -1221,10 +1222,17 @@ function init() {
   bindMarketplacePagination();
   hydrateForms();
   const requestedView = normalizeViewName(new URLSearchParams(window.location.search).get("view") || "");
-  const rememberedPortalView = state.activePortal ? portalDefaultViews[state.activePortal] : "";
-  const initialView = state.activePortal
-    ? (isViewAllowedForPortal(requestedView, state.activePortal) ? requestedView : rememberedPortalView)
-    : "landing";
+  let initialView = "landing";
+  if (requestedView && requestedView !== "landing") {
+    const requestedPortal = state.activePortal || getPortalForView(requestedView);
+    if (requestedPortal && !state.activePortal) {
+      state.activePortal = requestedPortal;
+      localStorage.setItem(storageKeys.activePortal, requestedPortal);
+    }
+    initialView = requestedPortal && !isViewAllowedForPortal(requestedView, requestedPortal)
+      ? portalDefaultViews[requestedPortal]
+      : requestedView;
+  }
   state.currentView = ["landing", "student", "marketplace", "employer", "university"].includes(initialView) ? initialView : "landing";
   renderAll();
   setView(state.currentView);
@@ -1638,6 +1646,7 @@ function closeRoleModal() {
 function selectPortal(portal) {
   if (!Object.hasOwn(portalDefaultViews, portal)) return;
   state.activePortal = portal;
+  state.activeNavTarget = "";
   localStorage.setItem(storageKeys.activePortal, portal);
   closeRoleModal();
   setView(portalDefaultViews[portal]);
@@ -1645,6 +1654,7 @@ function selectPortal(portal) {
 
 function exitPortal() {
   state.activePortal = "";
+  state.activeNavTarget = "";
   localStorage.removeItem(storageKeys.activePortal);
   closeRoleModal();
   setView("landing");
@@ -1678,10 +1688,12 @@ function updatePortalShell() {
   $all(".nav-item").forEach((button) => {
     const view = button.dataset.view;
     const label = button.querySelector("strong");
-    if (label && navLabels[view]) label.textContent = navLabels[view];
+    if (label && navLabels[view] && !button.dataset.navScope) label.textContent = navLabels[view];
+    const scope = button.dataset.navScope || "";
     const shouldHide = state.currentView !== "landing" && (
-      view === "landing" ||
-      (state.activePortal && !isViewAllowedForPortal(view, state.activePortal))
+      scope === "public" ||
+      (state.activePortal && scope && scope !== state.activePortal) ||
+      (!scope && state.activePortal && !isViewAllowedForPortal(view, state.activePortal))
     );
     button.classList.toggle("is-hidden-nav", shouldHide);
   });
@@ -1689,7 +1701,7 @@ function updatePortalShell() {
 
 function bindNavigation() {
   $all("[data-view]").forEach((button) => {
-    button.addEventListener("click", () => setView(button.dataset.view));
+    button.addEventListener("click", () => jumpToView(button.dataset.view, button.dataset.scrollTarget));
   });
 
   $all("[data-view-jump]").forEach((button) => {
@@ -1721,6 +1733,7 @@ function bindPortalSelection() {
 
 function jumpToView(view, scrollTargetId) {
   view = normalizeViewName(view);
+  state.activeNavTarget = scrollTargetId || "";
   if (view !== "landing" && !state.activePortal) {
     const inferredPortal = getPortalForView(view);
     if (inferredPortal) {
@@ -1886,6 +1899,9 @@ function bindMarketplacePagination() {
 
 function setView(view) {
   view = normalizeViewName(view);
+  if (view !== "student") {
+    state.activeNavTarget = "";
+  }
   if (view !== "landing") {
     const nextPortal = state.activePortal || getPortalForView(view);
     if (nextPortal && !isViewAllowedForPortal(view, nextPortal)) {
@@ -1902,7 +1918,15 @@ function setView(view) {
   if (targetView) targetView.classList.add("is-active");
 
   $all(".nav-item").forEach((button) => {
-    button.classList.toggle("is-active", button.dataset.view === view);
+    const target = button.dataset.scrollTarget || "";
+    let isActive = button.dataset.view === view;
+    if (view === "student" && state.activePortal === "candidate") {
+      const preferredTarget = state.activeNavTarget || "careerNavigatorProfilePanel";
+      isActive = button.dataset.view === "student" && target === preferredTarget;
+    } else if (target) {
+      isActive = false;
+    }
+    button.classList.toggle("is-active", isActive);
   });
   updatePortalShell();
 

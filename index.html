@@ -18,25 +18,33 @@
         </div>
 
         <nav class="nav-stack">
-          <button class="nav-item is-active" data-view="landing">
-            <span>01</span>
+          <button class="nav-item is-active" data-view="landing" data-nav-scope="public">
+            <span>OS</span>
             <strong>Home</strong>
           </button>
-          <button class="nav-item" data-view="student">
-            <span>02</span>
-            <strong>Candidate</strong>
+          <button class="nav-item" data-view="student" data-scroll-target="careerNavigatorProfilePanel" data-nav-scope="candidate">
+            <span>PF</span>
+            <strong>Profile</strong>
           </button>
-          <button class="nav-item" data-view="marketplace">
-            <span>03</span>
-            <strong>Market</strong>
+          <button class="nav-item" data-view="student" data-scroll-target="livingPortfolioPanel" data-nav-scope="candidate">
+            <span>EV</span>
+            <strong>Experience Records</strong>
           </button>
-          <button class="nav-item" data-view="employer">
-            <span>04</span>
-            <strong>Employers</strong>
+          <button class="nav-item" data-view="student" data-scroll-target="careerTrajectoryCoach" data-nav-scope="candidate">
+            <span>TR</span>
+            <strong>Trajectory</strong>
           </button>
-          <button class="nav-item" data-view="university">
-            <span>05</span>
-            <strong>Universities</strong>
+          <button class="nav-item" data-view="marketplace" data-nav-scope="candidate">
+            <span>JM</span>
+            <strong>Job Market</strong>
+          </button>
+          <button class="nav-item" data-view="employer" data-nav-scope="employer">
+            <span>TC</span>
+            <strong>Talent Console</strong>
+          </button>
+          <button class="nav-item" data-view="university" data-nav-scope="university">
+            <span>UO</span>
+            <strong>University OS</strong>
           </button>
         </nav>
 
@@ -53,55 +61,161 @@
               <div class="brand-mark">CO</div>
               <div>
                 <strong>CareerOS Compass</strong>
-                <span>Career intelligence workspace</span>
+                <span>Asia's lifelong career platform</span>
               </div>
             </div>
-            <button class="secondary-action" data-role-modal-open type="button">Choose portal</button>
           </div>
 
           <header class="landing-hero">
-            <div>
-              <p class="eyebrow">CareerOS Compass</p>
-              <h1>Career readiness, <span>made accountable.</span></h1>
-              <p class="hero-copy">A calm career intelligence system for candidates, employers, and universities to work from the same evidence.</p>
-              <p class="hero-description">Build living proof, match roles with reasons, understand readiness gaps, and connect curriculum decisions to employability outcomes.</p>
-              <div class="landing-actions">
-                <button class="primary-action" data-role-modal-open type="button">Get started</button>
-                <button class="secondary-action" data-role-modal-open type="button">Select your role</button>
-              </div>
+            <div class="landing-scene" aria-label="Salary growth curve preview">
+              <figure class="salary-curve-card">
+                <figcaption>
+                  <span>Live - career trajectory</span>
+                  <strong>Salary growth after proof-backed matching</strong>
+                </figcaption>
+                <svg class="salary-chart" viewBox="0 0 520 310" role="img" aria-label="Projected salary curve rising from first job to early career">
+                  <defs>
+                    <linearGradient id="salaryCurveGradient" x1="0" x2="1" y1="0" y2="0">
+                      <stop offset="0%" stop-color="#c2a15f"></stop>
+                      <stop offset="58%" stop-color="#d8bd77"></stop>
+                      <stop offset="100%" stop-color="#8fb7d7"></stop>
+                    </linearGradient>
+                  </defs>
+                  <g class="salary-grid">
+                    <line x1="54" y1="58" x2="470" y2="58"></line>
+                    <line x1="54" y1="122" x2="470" y2="122"></line>
+                    <line x1="54" y1="186" x2="470" y2="186"></line>
+                    <line x1="54" y1="250" x2="470" y2="250"></line>
+                  </g>
+                  <path class="salary-ghost" d="M62 246 C128 228 168 190 220 174 C276 156 328 128 388 104 C426 88 454 72 472 55"></path>
+                  <path class="salary-curve" pathLength="1" d="M62 246 C128 228 168 190 220 174 C276 156 328 128 388 104 C426 88 454 72 472 55"></path>
+                  <g class="curve-point-group" tabindex="0">
+                    <circle cx="62" cy="246" r="8"></circle>
+                    <text x="62" y="280">First job</text>
+                    <text class="curve-tooltip" x="28" y="222">RM 3.8k</text>
+                  </g>
+                  <g class="curve-point-group" tabindex="0">
+                    <circle cx="220" cy="174" r="8"></circle>
+                    <text x="178" y="210">Proof added</text>
+                    <text class="curve-tooltip" x="174" y="150">+22% fit</text>
+                  </g>
+                  <g class="curve-point-group" tabindex="0">
+                    <circle cx="388" cy="104" r="8"></circle>
+                    <text x="334" y="140">Matched role</text>
+                    <text class="curve-tooltip" x="332" y="82">RM 8.2k</text>
+                  </g>
+                  <g class="curve-point-group" tabindex="0">
+                    <circle class="last-point" cx="472" cy="55" r="8"></circle>
+                    <text x="398" y="36">Early career</text>
+                    <text class="curve-tooltip" x="414" y="86">92% match</text>
+                  </g>
+                </svg>
+                <div class="salary-card-callout">
+                  <strong>+RM 4.4k</strong>
+                  <span>projected monthly salary lift</span>
+                </div>
+              </figure>
             </div>
-            <div class="landing-orbit" aria-hidden="true">
-              <span></span>
-              <strong>16-30</strong>
-              <small>student-to-career focus</small>
+            <div class="landing-hero-content">
+              <p class="eyebrow">Talentbank - CareerOS Compass</p>
+              <h1><strong>Career<em>OS</em></strong><span>one operating system for career readiness.</span></h1>
+              <p class="hero-copy">A product layer for candidates, employers, and schools to work from the same proof: profile, market fit, hiring signals, and curriculum outcomes.</p>
+              <p class="hero-description">Build living evidence, explain why a role fits, surface candidates with clearer signals, and help schools close employability gaps before outcomes drift.</p>
+              <div class="landing-actions landing-role-actions" aria-label="Choose your CareerOS workspace">
+                <button class="primary-action" data-role-select="candidate" type="button"><span>Get started with</span> Candidate</button>
+                <button class="primary-action" data-role-select="employer" type="button"><span>Get started with</span> Employer</button>
+                <button class="primary-action" data-role-select="university" type="button"><span>Get started with</span> School</button>
+              </div>
+              <div class="landing-proof-row" aria-label="CareerOS demo signals">
+                <span><strong id="landingSignals">0</strong> profile signals</span>
+                <span><strong id="landingEvidenceRecords">0</strong> evidence records</span>
+                <span><strong id="landingMockOpportunities">0</strong> live role samples</span>
+                <span><strong id="landingProofLinks">0</strong> proof links</span>
+              </div>
             </div>
           </header>
 
-          <section class="landing-overview">
-            <article>
-              <span>01</span>
-              <h2>One profile for the whole journey</h2>
-              <p>Students collect projects, coursework, internships, certificates, and reflections into a living evidence layer.</p>
+          <section class="landing-audience-grid" aria-label="CareerOS workspaces">
+            <article class="landing-audience-card landing-audience-candidate">
+              <div class="audience-emoji" aria-hidden="true">🎓</div>
+              <p class="eyebrow">Candidate OS</p>
+              <h2>Your whole career, in one place.</h2>
+              <p>Turn coursework, projects, internships, and certificates into one living profile that explains where you fit next.</p>
+              <div class="audience-demo candidate-demo" aria-hidden="true">
+                <div class="demo-topline">
+                  <span>Role readiness trajectory</span>
+                  <strong>46 -> 92</strong>
+                </div>
+                <svg viewBox="0 0 280 138" role="img" aria-label="Candidate readiness curve from profile setup to interview shortlist">
+                  <path class="mini-grid" d="M24 92H254 M24 64H254 M24 36H254"></path>
+                  <path class="mini-axis" d="M24 16V106H254"></path>
+                  <path class="mini-curve-shadow" d="M28 96 C58 90 74 78 94 72 C126 62 142 48 170 42 C202 34 226 22 250 16"></path>
+                  <path class="mini-curve-path" pathLength="1" d="M28 96 C58 90 74 78 94 72 C126 62 142 48 170 42 C202 34 226 22 250 16"></path>
+                  <circle cx="28" cy="96" r="5"></circle>
+                  <circle cx="94" cy="72" r="5"></circle>
+                  <circle cx="170" cy="42" r="5"></circle>
+                  <circle cx="250" cy="16" r="6"></circle>
+                  <text x="20" y="126">Profile</text>
+                  <text x="78" y="126">Proof</text>
+                  <text x="151" y="126">Match</text>
+                  <text x="216" y="126">Shortlist</text>
+                </svg>
+              </div>
+              <div class="landing-card-list">
+                <span>Career Navigator</span>
+                <span>Living Portfolio</span>
+                <span>Fit-ranked roles</span>
+              </div>
+              <button class="primary-action" data-role-select="candidate" type="button">Get started with Candidate</button>
             </article>
-            <article>
-              <span>02</span>
-              <h2>Role fit with explainable signals</h2>
-              <p>Jobs, candidate proof, employer needs, and missing readiness areas are shown with transparent matching reasons.</p>
+            <article class="landing-audience-card landing-audience-employer">
+              <div class="audience-emoji" aria-hidden="true">🏢</div>
+              <p class="eyebrow">Employer OS</p>
+              <h2>Hire on fit, not on guesswork.</h2>
+              <p>See reason-attached matches, proof previews, readiness gaps, and pipeline health before you decide who to contact.</p>
+              <div class="audience-demo employer-demo" aria-hidden="true">
+                <div class="demo-topline">
+                  <span>Hiring funnel</span>
+                  <strong>126 candidates</strong>
+                </div>
+                <div class="mini-funnel">
+                  <span><i style="--bar: 92%"></i><b>Applied</b><em>126</em></span>
+                  <span><i style="--bar: 66%"></i><b>Screened</b><em>68</em></span>
+                  <span><i style="--bar: 42%"></i><b>Interview</b><em>24</em></span>
+                  <span><i style="--bar: 24%"></i><b>Offer</b><em>7</em></span>
+                </div>
+              </div>
+              <div class="landing-card-list">
+                <span>Talent Console</span>
+                <span>Proof preview</span>
+                <span>Pipeline health</span>
+              </div>
+              <button class="primary-action" data-role-select="employer" type="button">Get started with Employer</button>
             </article>
-            <article>
-              <span>03</span>
-              <h2>Outcome loop for institutions</h2>
-              <p>Universities can review course gaps, co-op readiness, internships, and long-term learning pathways in one place.</p>
+            <article class="landing-audience-card landing-audience-school">
+              <div class="audience-emoji" aria-hidden="true">🏫</div>
+              <p class="eyebrow">School OS</p>
+              <h2>Prove employability with live data.</h2>
+              <p>Connect course gaps, readiness signals, internship demand, and graduate outcomes in one operating view.</p>
+              <div class="audience-demo school-demo" aria-hidden="true">
+                <div class="demo-topline">
+                  <span>Outcome loop</span>
+                  <strong>88.6%</strong>
+                </div>
+                <div class="mini-school-bars">
+                  <span><b>CS</b><i style="--bar: 94%"></i><em>94</em></span>
+                  <span><b>Eng</b><i style="--bar: 91%"></i><em>91</em></span>
+                  <span><b>Biz</b><i style="--bar: 86%"></i><em>86</em></span>
+                  <span><b>Arts</b><i style="--bar: 78%"></i><em>78</em></span>
+                </div>
+              </div>
+              <div class="landing-card-list">
+                <span>Course OS</span>
+                <span>Outcome Loop</span>
+                <span>Curriculum gaps</span>
+              </div>
+              <button class="primary-action" data-role-select="university" type="button">Get started with School</button>
             </article>
-          </section>
-
-          <section class="landing-module-strip" aria-label="CareerOS modules">
-            <span>Career Profile</span>
-            <span>Living Portfolio</span>
-            <span>Job Market</span>
-            <span>Talent Console</span>
-            <span>Course OS</span>
-            <span>Outcome Loop</span>
           </section>
 
           <div class="role-modal" id="roleModal" aria-hidden="true">
@@ -117,7 +231,7 @@
 
               <div class="entry-grid role-choice-grid">
                 <article class="entry-card portal-card portal-card-candidate">
-              <div class="entry-icon">01</div>
+              <div class="entry-icon">🎓</div>
               <p class="eyebrow">Candidates</p>
               <h2>Build one career profile that grows from student life into work.</h2>
               <p>Career direction, Living Portfolio proof, job-market fit, and explainable next steps for early-career candidates.</p>
@@ -131,7 +245,7 @@
             </article>
 
                 <article class="entry-card portal-card portal-card-employer">
-              <div class="entry-icon">02</div>
+              <div class="entry-icon">🏢</div>
               <p class="eyebrow">Employers</p>
               <h2>Find, engage, and retain candidates with clearer proof signals.</h2>
               <p>A hiring-side console inspired by employer benchmarking: match smarter, predict onboarding risk, and re-engage warm talent.</p>
@@ -146,7 +260,7 @@
             </article>
 
                 <article class="entry-card portal-card portal-card-university">
-              <div class="entry-icon">03</div>
+              <div class="entry-icon">🏫</div>
               <p class="eyebrow">Universities</p>
               <h2>Track, align, and intervene before graduate outcomes drift.</h2>
               <p>Course planning, curriculum gap review, readiness profiles, internship signals, and a lifelong learning wallet direction.</p>
