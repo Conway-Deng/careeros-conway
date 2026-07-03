@@ -1208,6 +1208,9 @@ function $all(selector) {
 }
 
 function init() {
+  if ("scrollRestoration" in window.history) {
+    window.history.scrollRestoration = "manual";
+  }
   const roleModal = $("#roleModal");
   if (roleModal) document.body.appendChild(roleModal);
   bindNavigation();
@@ -1222,7 +1225,7 @@ function init() {
   bindMarketplacePagination();
   hydrateForms();
   const requestedView = normalizeViewName(new URLSearchParams(window.location.search).get("view") || "");
-  let initialView = "landing";
+  let initialView = state.activePortal ? portalDefaultViews[state.activePortal] : "landing";
   if (requestedView && requestedView !== "landing") {
     const requestedPortal = state.activePortal || getPortalForView(requestedView);
     if (requestedPortal && !state.activePortal) {
@@ -1236,6 +1239,7 @@ function init() {
   state.currentView = ["landing", "student", "marketplace", "employer", "university"].includes(initialView) ? initialView : "landing";
   renderAll();
   setView(state.currentView);
+  window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" }));
 }
 
 function getDefaultStudentProfile() {
@@ -1898,6 +1902,7 @@ function bindMarketplacePagination() {
 }
 
 function setView(view) {
+  const previousView = state.currentView;
   view = normalizeViewName(view);
   if (view !== "student") {
     state.activeNavTarget = "";
@@ -1913,6 +1918,9 @@ function setView(view) {
     }
   }
   state.currentView = view;
+  if (view !== previousView) {
+    window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" }));
+  }
   $all(".view").forEach((section) => section.classList.remove("is-active"));
   const targetView = $(`#view-${view}`);
   if (targetView) targetView.classList.add("is-active");

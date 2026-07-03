@@ -4,6 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>CareerOS Compass</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700;800&amp;family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
   </head>
   <body class="is-public-landing">
@@ -57,13 +60,18 @@
       <main class="main">
         <section class="view is-active" id="view-landing">
           <div class="public-landing-top">
-            <div class="public-brand">
+            <a class="public-brand" href="#view-landing" aria-label="CareerOS Compass home">
               <div class="brand-mark">CO</div>
               <div>
-                <strong>CareerOS Compass</strong>
+                <strong>Career<em>OS</em> Compass</strong>
                 <span>Asia's lifelong career platform</span>
               </div>
-            </div>
+            </a>
+            <nav class="public-nav-links" aria-label="Public navigation">
+              <a href="#landingWorkspaces">Workspaces</a>
+              <a href="#landingSignals">Live signals</a>
+              <button class="primary-action public-nav-cta" data-role-modal-open type="button">Get started</button>
+            </nav>
           </div>
 
           <header class="landing-hero">
@@ -122,9 +130,8 @@
               <p class="hero-copy">A product layer for candidates, employers, and schools to work from the same proof: profile, market fit, hiring signals, and curriculum outcomes.</p>
               <p class="hero-description">Build living evidence, explain why a role fits, surface candidates with clearer signals, and help schools close employability gaps before outcomes drift.</p>
               <div class="landing-actions landing-role-actions" aria-label="Choose your CareerOS workspace">
-                <button class="primary-action" data-role-select="candidate" type="button"><span>Get started with</span> Candidate</button>
-                <button class="primary-action" data-role-select="employer" type="button"><span>Get started with</span> Employer</button>
-                <button class="primary-action" data-role-select="university" type="button"><span>Get started with</span> School</button>
+                <button class="primary-action" data-role-modal-open type="button">Get started</button>
+                <a class="secondary-action" href="#landingWorkspaces">Explore workspaces</a>
               </div>
               <div class="landing-proof-row" aria-label="CareerOS demo signals">
                 <span><strong id="landingSignals">0</strong> profile signals</span>
@@ -135,9 +142,9 @@
             </div>
           </header>
 
-          <section class="landing-audience-grid" aria-label="CareerOS workspaces">
+          <section class="landing-audience-grid" id="landingWorkspaces" aria-label="CareerOS workspaces">
             <article class="landing-audience-card landing-audience-candidate">
-              <div class="audience-emoji" aria-hidden="true">🎓</div>
+              <div class="audience-emoji" aria-hidden="true">CA</div>
               <p class="eyebrow">Candidate OS</p>
               <h2>Your whole career, in one place.</h2>
               <p>Turn coursework, projects, internships, and certificates into one living profile that explains where you fit next.</p>
@@ -169,7 +176,7 @@
               <button class="primary-action" data-role-select="candidate" type="button">Get started with Candidate</button>
             </article>
             <article class="landing-audience-card landing-audience-employer">
-              <div class="audience-emoji" aria-hidden="true">🏢</div>
+              <div class="audience-emoji" aria-hidden="true">EM</div>
               <p class="eyebrow">Employer OS</p>
               <h2>Hire on fit, not on guesswork.</h2>
               <p>See reason-attached matches, proof previews, readiness gaps, and pipeline health before you decide who to contact.</p>
@@ -193,7 +200,7 @@
               <button class="primary-action" data-role-select="employer" type="button">Get started with Employer</button>
             </article>
             <article class="landing-audience-card landing-audience-school">
-              <div class="audience-emoji" aria-hidden="true">🏫</div>
+              <div class="audience-emoji" aria-hidden="true">UN</div>
               <p class="eyebrow">School OS</p>
               <h2>Prove employability with live data.</h2>
               <p>Connect course gaps, readiness signals, internship demand, and graduate outcomes in one operating view.</p>
@@ -226,12 +233,12 @@
                   <p class="eyebrow">Choose your workspace</p>
                   <h2 id="roleDialogTitle">What are you here to do?</h2>
                 </div>
-                <button class="role-close" data-role-modal-close type="button" aria-label="Close role selection">×</button>
+                <button class="role-close" data-role-modal-close type="button" aria-label="Close role selection">&times;</button>
               </div>
 
               <div class="entry-grid role-choice-grid">
                 <article class="entry-card portal-card portal-card-candidate">
-              <div class="entry-icon">🎓</div>
+              <div class="entry-icon">CA</div>
               <p class="eyebrow">Candidates</p>
               <h2>Build one career profile that grows from student life into work.</h2>
               <p>Career direction, Living Portfolio proof, job-market fit, and explainable next steps for early-career candidates.</p>
@@ -245,7 +252,7 @@
             </article>
 
                 <article class="entry-card portal-card portal-card-employer">
-              <div class="entry-icon">🏢</div>
+              <div class="entry-icon">EM</div>
               <p class="eyebrow">Employers</p>
               <h2>Find, engage, and retain candidates with clearer proof signals.</h2>
               <p>A hiring-side console inspired by employer benchmarking: match smarter, predict onboarding risk, and re-engage warm talent.</p>
@@ -260,7 +267,7 @@
             </article>
 
                 <article class="entry-card portal-card portal-card-university">
-              <div class="entry-icon">🏫</div>
+              <div class="entry-icon">UN</div>
               <p class="eyebrow">Universities</p>
               <h2>Track, align, and intervene before graduate outcomes drift.</h2>
               <p>Course planning, curriculum gap review, readiness profiles, internship signals, and a lifelong learning wallet direction.</p>
