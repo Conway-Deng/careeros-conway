@@ -172,6 +172,294 @@ const skillCatalog = [
   ])
 ];
 
+const careerStageOptions = [
+  "Still studying",
+  "Final-year student",
+  "Recent graduate",
+  "Early-career professional",
+  "Experienced professional",
+  "Career switcher",
+  "Returning to work",
+  "Freelancer / portfolio professional",
+  "Other"
+];
+
+const profileDomainSpecialOptions = [
+  { id: "not-sure-yet", label: "Not sure yet", description: "Keep career direction exploratory while CareerOS looks for broad evidence patterns." },
+  { id: "explore-multiple-directions", label: "Explore multiple directions", description: "Use this when the candidate wants to compare several pathways." },
+  { id: "other-type-your-own", label: "Other - type your own", description: "Add a custom direction in the other interests field." }
+];
+
+const profileLanguageProficiencyOptions = [
+  "Basic",
+  "Conversational",
+  "Professional working proficiency",
+  "Fluent",
+  "Native / bilingual"
+];
+
+const profileLanguageOptions = [
+  "English",
+  "Malay",
+  "Mandarin Chinese",
+  "Tamil",
+  "Cantonese",
+  "Bahasa Indonesia",
+  "Thai",
+  "Vietnamese",
+  "Japanese",
+  "Korean",
+  "Arabic",
+  "Other"
+];
+
+const profileCoreSkills = [
+  "Communication",
+  "Written communication",
+  "Presentation",
+  "Problem solving",
+  "Critical thinking",
+  "Analytical thinking",
+  "Teamwork",
+  "Leadership",
+  "Stakeholder management",
+  "Project management",
+  "Time management",
+  "Adaptability",
+  "Negotiation",
+  "Customer orientation",
+  "Research",
+  "Attention to detail",
+  "Creativity",
+  "Decision making",
+  "Cross-cultural collaboration"
+];
+
+const profileAchievementExamples = [
+  "Hackathon participation",
+  "Hackathon finalist",
+  "Hackathon winner",
+  "ICPC",
+  "MCM / ICM",
+  "International Mathematical Olympiad",
+  "National mathematics competition",
+  "Kaggle competition",
+  "Datathon",
+  "Case competition",
+  "Business plan competition",
+  "Innovation competition",
+  "Moot court",
+  "Debate competition",
+  "Research poster competition",
+  "Published paper",
+  "Dean's List",
+  "Scholarship",
+  "Academic award",
+  "Leadership award",
+  "Sports achievement",
+  "Volunteer recognition",
+  "Other achievement"
+];
+
+const profileTargetRoleOptions = [
+  "Not sure yet",
+  "Explore multiple directions",
+  "Software Engineering Intern",
+  "Frontend Developer Intern",
+  "Backend Developer Intern",
+  "Data Analyst Intern",
+  "AI Product Intern",
+  "Business Analyst Intern",
+  "Finance Analyst Intern",
+  "Audit Associate",
+  "Marketing Executive",
+  "Product Operations Intern",
+  "Cybersecurity Analyst Intern",
+  "HR Analyst Intern",
+  "Supply Chain Analyst",
+  "Research Assistant",
+  "General Graduate Profile",
+  "Other - type your own"
+];
+
+const profileSignalCategoryLabels = {
+  professionalSkills: "Professional / technical skills",
+  toolsAndPlatforms: "Tools and platforms",
+  coreSkills: "Core / transferable skills",
+  languages: "Languages",
+  credentials: "Credentials and professional licences",
+  achievements: "Achievements and competitions",
+  portfolioEvidence: "Portfolio evidence"
+};
+
+const profileTaxonomy = [
+  {
+    id: "technology-digital",
+    label: "Technology & Digital",
+    description: "Software, platforms, cybersecurity, cloud, and digital product delivery.",
+    professionalSkills: ["C", "C++", "Java", "Python", "JavaScript", "TypeScript", "SQL", "HTML / CSS", "React", "Node.js", "REST APIs", "Software testing", "Cybersecurity", "Cloud computing", "Database design", "System design", "API documentation", "Responsive UI"],
+    toolsAndPlatforms: ["Git", "GitHub", "VS Code", "Jira", "Postman", "Docker", "AWS", "Microsoft Azure", "Google Cloud", "Firebase", "Linux", "Vercel"],
+    credentials: ["AWS Certified Cloud Practitioner", "Microsoft Azure Fundamentals", "Google Cybersecurity Certificate", "CompTIA A+", "CompTIA Network+", "CompTIA Security+", "Cisco CCNA", "Oracle Java Certification"],
+    achievements: ["Hackathon participation", "Hackathon finalist", "Hackathon winner", "ICPC", "Open-source contribution", "Published app or website"]
+  },
+  {
+    id: "data-ai-analytics",
+    label: "Data, AI & Analytics",
+    description: "Analytics, BI, machine learning, AI workflows, and evidence-backed insight work.",
+    professionalSkills: ["Python", "R", "SQL", "Statistics", "Data cleaning", "Data visualization", "Machine learning", "Model evaluation", "Prompt engineering", "AI workflow design", "Dashboard design", "Experiment design", "Data storytelling", "ETL", "A/B testing"],
+    toolsAndPlatforms: ["Microsoft Excel", "Power BI", "Tableau", "Google Sheets", "Python notebooks", "RStudio", "SPSS", "BigQuery", "Snowflake", "Looker Studio", "GitHub", "Kaggle"],
+    credentials: ["Google Data Analytics Certificate", "IBM Data Science Professional Certificate", "Microsoft Power BI PL-300", "Google Advanced Data Analytics Certificate", "AWS Certified Cloud Practitioner"],
+    achievements: ["Kaggle competition", "Datathon", "MCM / ICM", "Research poster competition", "Published paper", "Analytics case competition"]
+  },
+  {
+    id: "finance-accounting-banking",
+    label: "Finance, Accounting & Banking",
+    description: "Accounting, audit, banking, fintech, risk, financial planning, and valuation.",
+    professionalSkills: ["Financial accounting", "Management accounting", "Audit", "Taxation", "Financial modelling", "FP&A", "Valuation", "Risk analysis", "Corporate finance", "IFRS", "Budgeting", "Treasury", "Banking operations", "Credit analysis", "FinTech analysis"],
+    toolsAndPlatforms: ["Microsoft Excel", "Power BI", "Tableau", "SAP", "Bloomberg Terminal", "SQL", "QuickBooks", "Xero", "Oracle NetSuite", "Google Sheets"],
+    credentials: ["ACCA", "CPA", "CFA", "CIMA", "ICAEW", "FRM", "CFP", "Malaysian tax credential", "Bloomberg Market Concepts"],
+    achievements: ["Case competition", "Business plan competition", "Investment challenge", "Dean's List", "Scholarship", "Academic award"]
+  },
+  {
+    id: "business-consulting-operations",
+    label: "Business, Consulting & Operations",
+    description: "Business analysis, strategy, operations, project work, and process improvement.",
+    professionalSkills: ["Business analysis", "Process mapping", "Requirements gathering", "Market research", "Strategy analysis", "Operations planning", "Project coordination", "Change management", "Customer research", "Business model analysis", "Presentation storytelling", "KPI design", "Service blueprinting"],
+    toolsAndPlatforms: ["Microsoft Excel", "PowerPoint", "Power BI", "Tableau", "Notion", "Miro", "Jira", "Asana", "Trello", "Google Workspace"],
+    credentials: ["Google Project Management Certificate", "PMP", "PRINCE2", "Scrum Master", "Six Sigma Yellow Belt", "Six Sigma Green Belt"],
+    achievements: ["Case competition", "Business plan competition", "Innovation competition", "Leadership award", "Volunteer recognition", "Consulting project showcase"]
+  },
+  {
+    id: "engineering-manufacturing",
+    label: "Engineering & Manufacturing",
+    description: "Mechanical, electrical, civil, chemical, process, quality, and manufacturing systems.",
+    professionalSkills: ["CAD", "SolidWorks", "AutoCAD", "MATLAB", "PLC programming", "Process engineering", "Quality engineering", "Lean manufacturing", "Six Sigma", "Maintenance engineering", "Root cause analysis", "Engineering drawing", "Materials testing", "Automation", "Safety analysis"],
+    toolsAndPlatforms: ["AutoCAD", "SolidWorks", "MATLAB", "Simulink", "Ansys", "LabVIEW", "SAP", "Microsoft Excel", "Minitab", "Arduino", "PLC software"],
+    credentials: ["Board of Engineers registration", "Safety certification", "Technical trade licence", "Six Sigma Green Belt", "ISO 9001 training", "Occupational safety and health certificate"],
+    achievements: ["Engineering design competition", "Robotics competition", "Innovation competition", "Research poster competition", "Published paper", "Academic award"]
+  },
+  {
+    id: "healthcare-life-sciences",
+    label: "Healthcare & Life Sciences",
+    description: "Clinical, laboratory, public health, pharmacy, biotechnology, and health operations.",
+    professionalSkills: ["Patient care", "Clinical assessment", "Laboratory procedures", "Pharmacy operations", "Medical documentation", "Public health", "Clinical research", "Healthcare compliance", "Biostatistics", "Scientific writing", "Bioinformatics basics", "Quality assurance", "Health education"],
+    toolsAndPlatforms: ["SPSS", "RStudio", "Microsoft Excel", "Laboratory information systems", "Electronic medical records", "PubMed", "Mendeley", "GraphPad Prism", "Power BI"],
+    credentials: ["Relevant professional registration", "First aid / CPR", "Clinical certification", "Laboratory certification", "Good Clinical Practice", "Healthcare compliance training"],
+    achievements: ["Published paper", "Research poster competition", "Volunteer recognition", "Scholarship", "Academic award", "Public health campaign"]
+  },
+  {
+    id: "sales-marketing-media",
+    label: "Sales, Marketing & Media",
+    description: "Growth, campaigns, brand, content, customer insight, sales, and communications.",
+    professionalSkills: ["Content marketing", "Digital marketing", "SEO", "SEM", "Campaign management", "Brand strategy", "Market research", "Social media management", "CRM", "Performance marketing", "Copywriting", "Media planning", "Customer segmentation", "Sales prospecting"],
+    toolsAndPlatforms: ["Google Analytics", "Google Ads", "Meta Business Suite", "HubSpot", "Salesforce", "Canva", "Adobe Creative Cloud", "Mailchimp", "Hootsuite", "TikTok Ads", "Power BI"],
+    credentials: ["Google Analytics Certification", "Google Ads Certification", "HubSpot Content Marketing", "Meta Digital Marketing Associate", "Salesforce Associate"],
+    achievements: ["Campaign portfolio", "Business plan competition", "Innovation competition", "Debate competition", "Leadership award", "Published media work"]
+  },
+  {
+    id: "human-resources-people",
+    label: "Human Resources & People",
+    description: "Recruitment, learning, employee experience, people analytics, and HR operations.",
+    professionalSkills: ["Recruitment", "Interview coordination", "People analytics", "Employee engagement", "Learning and development", "HR operations", "Onboarding", "Performance management", "Compensation basics", "Conflict resolution", "Policy communication", "Talent mapping"],
+    toolsAndPlatforms: ["Microsoft Excel", "Power BI", "LinkedIn Recruiter", "Workday", "SAP SuccessFactors", "BambooHR", "Notion", "Google Workspace", "Survey tools"],
+    credentials: ["SHRM foundation course", "CIPD foundation course", "HR analytics certificate", "Google Project Management Certificate", "Mental health first aid"],
+    achievements: ["Leadership award", "Volunteer recognition", "Campus ambassador", "Debate competition", "Research poster competition", "Student society leadership"]
+  },
+  {
+    id: "legal-compliance-risk",
+    label: "Legal, Compliance & Risk",
+    description: "Legal research, compliance, contracts, governance, privacy, risk, and policy.",
+    professionalSkills: ["Legal research", "Contract drafting", "Regulatory compliance", "Corporate governance", "Data privacy", "Risk assessment", "Policy analysis", "Due diligence", "Legal writing", "AML basics", "Compliance monitoring", "Negotiation", "Case analysis"],
+    toolsAndPlatforms: ["Microsoft Word", "Microsoft Excel", "LexisNexis", "Westlaw", "Google Scholar", "Notion", "Diligence platforms", "Policy management tools"],
+    credentials: ["CLP Malaysia or equivalent", "Bar qualification / bar course", "Compliance certification", "Risk management certification", "Anti-money laundering certificate", "Data privacy certification"],
+    achievements: ["Moot court", "Debate competition", "Legal writing competition", "Case competition", "Published paper", "Scholarship"]
+  },
+  {
+    id: "education-research",
+    label: "Education & Research",
+    description: "Teaching, research, curriculum, instruction, academic support, and learning design.",
+    professionalSkills: ["Teaching", "Curriculum design", "Academic research", "Quantitative research", "Qualitative research", "SPSS", "R", "Literature review", "Instructional design", "Assessment design", "Tutoring", "Data collection", "Academic writing"],
+    toolsAndPlatforms: ["SPSS", "RStudio", "Google Scholar", "Mendeley", "Zotero", "Canvas", "Moodle", "Google Classroom", "Microsoft Teams", "Survey tools"],
+    credentials: ["Teaching credential", "Research ethics training", "Google Project Management Certificate", "TESOL / TEFL", "Academic writing certificate"],
+    achievements: ["Published paper", "Research poster competition", "Academic award", "Dean's List", "Scholarship", "Teaching assistant experience"]
+  },
+  {
+    id: "construction-architecture-property",
+    label: "Construction, Architecture & Property",
+    description: "Built environment, design, surveying, property, planning, and project delivery.",
+    professionalSkills: ["Architectural drafting", "Building information modelling", "Quantity surveying", "Construction planning", "Project scheduling", "Site coordination", "Sustainable design", "Cost estimation", "Property valuation", "Urban planning", "Contract administration", "Safety compliance"],
+    toolsAndPlatforms: ["AutoCAD", "Revit", "SketchUp", "BIM 360", "Microsoft Project", "Primavera P6", "Microsoft Excel", "Adobe Creative Cloud", "GIS tools"],
+    credentials: ["Professional architecture registration pathway", "Quantity surveying registration pathway", "Safety certification", "Green building certification", "Technical trade licence"],
+    achievements: ["Design competition", "Innovation competition", "Research poster competition", "Academic award", "Portfolio showcase", "Volunteer build project"]
+  },
+  {
+    id: "supply-chain-logistics-transportation",
+    label: "Supply Chain, Logistics & Transportation",
+    description: "Procurement, logistics, warehousing, demand planning, transport, and operations.",
+    professionalSkills: ["Procurement", "Inventory management", "Logistics planning", "Demand forecasting", "Warehouse operations", "Vendor management", "Supply planning", "Route optimisation", "Operations analytics", "Import / export documentation", "Process improvement", "S&OP basics"],
+    toolsAndPlatforms: ["SAP", "Microsoft Excel", "Power BI", "Tableau", "Warehouse management systems", "ERP systems", "SQL", "Google Sheets"],
+    credentials: ["Supply chain certificate", "Procurement certificate", "Lean Six Sigma", "Forklift or technical licence where relevant", "Safety certification"],
+    achievements: ["Case competition", "Operations improvement project", "Business plan competition", "Innovation competition", "Leadership award", "Academic award"]
+  },
+  {
+    id: "hospitality-tourism-retail-food",
+    label: "Hospitality, Tourism, Retail & Food",
+    description: "Service operations, customer experience, retail, travel, events, and food service.",
+    professionalSkills: ["Customer service", "Front office operations", "Event planning", "Revenue management", "Retail operations", "Food safety", "Guest experience", "Service recovery", "Visual merchandising", "Inventory control", "Tour planning", "Reservation operations"],
+    toolsAndPlatforms: ["POS systems", "CRM", "Booking platforms", "Microsoft Excel", "Canva", "Google Workspace", "Inventory systems", "Social media tools"],
+    credentials: ["Food safety certification", "First aid / CPR", "Hospitality operations certificate", "Event management certificate", "Customer service certification"],
+    achievements: ["Volunteer recognition", "Leadership award", "Service excellence award", "Event portfolio", "Sports achievement", "Campus ambassador"]
+  },
+  {
+    id: "government-public-ngo",
+    label: "Government, Public Sector & NGO",
+    description: "Policy, public service, impact work, community programmes, and public operations.",
+    professionalSkills: ["Policy analysis", "Programme coordination", "Grant writing", "Stakeholder engagement", "Community research", "Monitoring and evaluation", "Public communication", "Data collection", "Impact reporting", "Event coordination", "Advocacy", "Public administration"],
+    toolsAndPlatforms: ["Microsoft Excel", "Power BI", "Google Workspace", "Survey tools", "GIS tools", "Notion", "Canva", "CRM"],
+    credentials: ["Project management certificate", "Monitoring and evaluation certificate", "Data privacy training", "First aid / CPR", "Public policy certificate"],
+    achievements: ["Volunteer recognition", "Leadership award", "Debate competition", "Research poster competition", "Scholarship", "Community impact project"]
+  },
+  {
+    id: "energy-environment-agriculture",
+    label: "Energy, Environment & Agriculture",
+    description: "Energy systems, climate, sustainability, agriculture, ESG, and environmental operations.",
+    professionalSkills: ["Sustainability analysis", "ESG reporting", "Environmental impact assessment", "Renewable energy basics", "Energy auditing", "Agricultural operations", "Climate risk analysis", "GIS analysis", "Waste management", "Water management", "Field data collection", "Life cycle assessment"],
+    toolsAndPlatforms: ["Microsoft Excel", "Power BI", "GIS tools", "AutoCAD", "MATLAB", "RStudio", "Remote sensing tools", "Sustainability reporting tools"],
+    credentials: ["ESG certificate", "Safety certification", "Environmental management certificate", "Energy management certificate", "Technical trade licence"],
+    achievements: ["Innovation competition", "Research poster competition", "Published paper", "Volunteer recognition", "Sustainability campaign", "Academic award"]
+  },
+  {
+    id: "creative-design-arts",
+    label: "Creative, Design & Arts",
+    description: "Visual design, UX, content, creative production, arts, and portfolio-led work.",
+    professionalSkills: ["UX research", "Wireframing", "Visual design", "User testing", "Brand design", "Illustration", "Motion design", "Video editing", "Copywriting", "Creative direction", "Design systems", "Storyboarding", "Photography"],
+    toolsAndPlatforms: ["Figma", "Adobe Creative Cloud", "Canva", "Blender", "Final Cut Pro", "DaVinci Resolve", "Webflow", "Notion", "Miro"],
+    credentials: ["Google UX Design Certificate", "Figma certification / verified course", "Adobe certification", "Design portfolio case study", "Creative coding certificate"],
+    achievements: ["Design award", "Portfolio showcase", "Published media work", "Hackathon finalist", "Innovation competition", "Arts exhibition"]
+  },
+  {
+    id: "skilled-trades-technical-services",
+    label: "Skilled Trades & Technical Services",
+    description: "Hands-on technical, maintenance, installation, safety, and service delivery work.",
+    professionalSkills: ["Equipment maintenance", "Electrical troubleshooting", "Mechanical troubleshooting", "Installation", "Technical documentation", "Safety compliance", "Quality inspection", "Customer service", "Field service", "Calibration", "Repair diagnostics", "Preventive maintenance"],
+    toolsAndPlatforms: ["Diagnostic tools", "CMMS", "Microsoft Excel", "AutoCAD", "PLC software", "Inventory systems", "Safety reporting tools"],
+    credentials: ["Technical trade licence", "Safety certification", "First aid / CPR", "Equipment-specific certification", "Electrical competency certificate"],
+    achievements: ["Skills competition", "Service excellence award", "Safety award", "Apprenticeship portfolio", "Volunteer recognition", "Technical project showcase"]
+  },
+  {
+    id: "interdisciplinary-other",
+    label: "Interdisciplinary / Other",
+    description: "Exploratory paths, mixed majors, portfolio careers, or new roles that cross categories.",
+    professionalSkills: ["Problem framing", "Interdisciplinary research", "Product thinking", "Systems thinking", "Rapid prototyping", "Community research", "Business model analysis", "Technical writing", "Experiment design", "Facilitation", "Data interpretation", "Portfolio storytelling"],
+    toolsAndPlatforms: ["Microsoft Excel", "Notion", "Figma", "PowerPoint", "Canva", "Miro", "Google Workspace", "GitHub", "No-code tools"],
+    credentials: ["Google Project Management Certificate", "Google Data Analytics Certificate", "Scrum Master", "Relevant professional registration", "Other credential or licence"],
+    achievements: ["Hackathon participation", "Case competition", "Innovation competition", "Leadership award", "Volunteer recognition", "Other achievement"]
+  }
+];
+
+let allTaxonomySignalCache = null;
+let credentialSignalLabelCache = null;
+
 const students = [
   {
     id: "student-1",
@@ -329,14 +617,18 @@ const marketDataFiles = [
 ];
 
 const opportunityFitWeights = {
-  requiredSkills: 30,
-  portfolioEvidence: 18,
-  careerAlignment: 18,
-  niceSkills: 8,
-  workMode: 7,
-  careerInterests: 7,
-  seniorityExperience: 7,
-  location: 5
+  professionalSkills: 26,
+  toolsAndPlatforms: 14,
+  portfolioEvidence: 16,
+  requiredCredentials: 8,
+  preferredCredentials: 5,
+  coreSkills: 8,
+  achievements: 4,
+  languageRequirements: 3,
+  careerAlignment: 8,
+  workMode: 4,
+  seniorityExperience: 3,
+  location: 1
 };
 
 const marketJobsPerPage = 24;
@@ -1199,6 +1491,14 @@ const state = {
   activePortal: readSavedPortalChoice()
 };
 
+const profileUi = {
+  activeStage: "basics",
+  activeDomainId: "technology-digital",
+  searchQuery: "",
+  domainSearchQuery: "",
+  showAllSignals: false
+};
+
 function $(selector) {
   return document.querySelector(selector);
 }
@@ -1273,6 +1573,37 @@ function getExampleNavigatorProfile() {
     location: "Kuala Lumpur / Remote",
     targetRole: "Software Engineering Intern",
     workMode: "Hybrid",
+    careerStage: "Still studying",
+    workEligibility: "Student pass - internship eligible",
+    preferredLocation: "Kuala Lumpur / Remote",
+    careerPreferences: {
+      careerStages: ["Still studying"],
+      targetDomains: ["technology-digital", "data-ai-analytics"],
+      targetIndustries: ["Technology", "Data / AI"],
+      targetRoles: ["Software Engineering Intern", "AI Product Intern"],
+      preferredLocations: ["Kuala Lumpur / Remote"],
+      workPreferences: ["Hybrid"]
+    },
+    capabilities: {
+      professionalSkills: ["C", "Java", "Python", "React", "SQL", "REST APIs"],
+      toolsAndPlatforms: ["Git", "GitHub", "Power BI"],
+      coreSkills: ["Communication", "Problem solving", "Analytical thinking"],
+      languages: [
+        { label: "English", proficiency: "Fluent" },
+        { label: "Malay", proficiency: "Conversational" },
+        { label: "Mandarin Chinese", proficiency: "Native / bilingual" }
+      ]
+    },
+    credentials: [
+      { id: "credential:google-data-analytics", label: "Google Data Analytics Certificate", type: "credential", domainId: "data-ai-analytics", issuer: "Google" },
+      { id: "credential:aws-cloud-practitioner", label: "AWS Certified Cloud Practitioner", type: "credential", domainId: "technology-digital", issuer: "AWS" }
+    ],
+    achievements: [
+      { id: "achievement:hackathon-finalist-demo", label: "Hackathon finalist", type: "achievement", level: "University", result: "Finalist", year: "2026" }
+    ],
+    portfolioEvidence: [
+      { id: "portfolio:student-finance-dashboard-demo", label: "Student finance dashboard", type: "portfolioEvidence", evidenceLink: "https://portfolio.example.com/alya" }
+    ],
     careerInterests: ["software", "data", "AI product", "fintech"],
     selectedCareerInterests: ["frontend", "data", "AI product", "fintech"],
     otherCareerInterestText: "",
@@ -1499,14 +1830,267 @@ function getPersistableStudentProfile(profile) {
   return profile;
 }
 
+function uniqueStrings(values) {
+  return [...new Set(
+    (values || [])
+      .flatMap((value) => Array.isArray(value) ? value : [value])
+      .map((value) => String(value || "").trim())
+      .filter(Boolean)
+  )];
+}
+
+function normalizeSignalRecord(item, fallbackType = "") {
+  if (!item) return null;
+  if (typeof item === "string") {
+    const label = item.trim();
+    return label ? { id: `${fallbackType || "signal"}:${slugify(label)}`, label, type: fallbackType } : null;
+  }
+  const label = String(item.label || item.name || item.title || "").trim();
+  if (!label) return null;
+  return {
+    id: item.id || `${item.type || fallbackType || "signal"}:${slugify(label)}`,
+    label,
+    type: item.type || fallbackType,
+    category: item.category || fallbackType,
+    domainId: item.domainId || "",
+    issuer: item.issuer || item.issuingOrganisation || "",
+    organiser: item.organiser || item.organizer || "",
+    level: item.level || "",
+    result: item.result || "",
+    year: item.year || "",
+    description: item.description || "",
+    evidenceLink: item.evidenceLink || item.evidence || item.proof || "",
+    isCustom: Boolean(item.isCustom)
+  };
+}
+
+function normalizeSignalRecords(items, fallbackType = "") {
+  return (Array.isArray(items) ? items : parseDelimitedList(items))
+    .map((item) => normalizeSignalRecord(item, fallbackType))
+    .filter(Boolean)
+    .filter((item, index, list) => list.findIndex((candidate) => normalizeText(candidate.label) === normalizeText(item.label) && candidate.type === item.type) === index);
+}
+
+function normalizeLanguageRecords(items) {
+  return (Array.isArray(items) ? items : parseDelimitedList(items))
+    .map((item) => {
+      if (typeof item === "string") {
+        return { label: item.trim(), proficiency: "Professional working proficiency" };
+      }
+      return {
+        label: String(item?.label || item?.name || "").trim(),
+        proficiency: item?.proficiency || "Professional working proficiency"
+      };
+    })
+    .filter((item) => item.label)
+    .filter((item, index, list) => list.findIndex((candidate) => normalizeText(candidate.label) === normalizeText(item.label)) === index);
+}
+
+function getAllCareerDomainOptions() {
+  return [...profileDomainSpecialOptions, ...profileTaxonomy.map(({ id, label, description }) => ({ id, label, description }))];
+}
+
+function getDomainById(domainId) {
+  return profileTaxonomy.find((domain) => domain.id === domainId) || profileTaxonomy[0];
+}
+
+function getTaxonomyItemsForDomain(domain, key) {
+  const baseItems = domain?.[key] || [];
+  if (key === "coreSkills") return profileCoreSkills;
+  if (key === "achievements") return uniqueStrings([...baseItems, ...profileAchievementExamples, "Other achievement"]);
+  if (key === "credentials") return uniqueStrings([...baseItems, "Other credential or licence"]);
+  return uniqueStrings(baseItems);
+}
+
+function getAllTaxonomySignals() {
+  if (allTaxonomySignalCache) return allTaxonomySignalCache;
+  const domainSignals = profileTaxonomy.flatMap((domain) => [
+    ...getTaxonomyItemsForDomain(domain, "professionalSkills").map((label) => ({ label, type: "professionalSkills", domainId: domain.id, domainLabel: domain.label })),
+    ...getTaxonomyItemsForDomain(domain, "toolsAndPlatforms").map((label) => ({ label, type: "toolsAndPlatforms", domainId: domain.id, domainLabel: domain.label })),
+    ...getTaxonomyItemsForDomain(domain, "credentials").map((label) => ({ label, type: "credentials", domainId: domain.id, domainLabel: domain.label })),
+    ...getTaxonomyItemsForDomain(domain, "achievements").map((label) => ({ label, type: "achievements", domainId: domain.id, domainLabel: domain.label }))
+  ]);
+  const globalSignals = [
+    ...profileCoreSkills.map((label) => ({ label, type: "coreSkills", domainId: "core", domainLabel: "Core skills" })),
+    ...profileLanguageOptions.map((label) => ({ label, type: "languages", domainId: "languages", domainLabel: "Languages" }))
+  ];
+  allTaxonomySignalCache = [...domainSignals, ...globalSignals]
+    .filter((signal, index, list) => list.findIndex((candidate) => normalizeText(candidate.label) === normalizeText(signal.label) && candidate.type === signal.type) === index);
+  return allTaxonomySignalCache;
+}
+
+function findSignalCategory(label) {
+  const normalized = normalizeText(label);
+  const signal = getAllTaxonomySignals().find((item) => normalizeText(item.label) === normalized);
+  if (signal) return signal.type;
+  if (profileCoreSkills.some((item) => normalizeText(item) === normalized)) return "coreSkills";
+  return "professionalSkills";
+}
+
+function getCredentialSignalLabels() {
+  if (credentialSignalLabelCache) return credentialSignalLabelCache;
+  credentialSignalLabelCache = uniqueStrings(
+    getAllTaxonomySignals()
+      .filter((signal) => signal.type === "credentials")
+      .map((signal) => signal.label)
+  );
+  return credentialSignalLabelCache;
+}
+
+function isAchievementLabel(label) {
+  const normalized = normalizeText(label);
+  return profileAchievementExamples.some((item) => normalizeText(item) === normalized) || /award|winner|finalist|competition|hackathon|scholarship|dean|published|poster|moot|debate|olympiad|kaggle|datathon/.test(normalized);
+}
+
+function getProfileSignalLabels(profile, key) {
+  if (key === "credentials") return normalizeSignalRecords(profile.credentials, "credential").map((item) => item.label);
+  if (key === "achievements") return normalizeSignalRecords(profile.achievements, "achievement").map((item) => item.label);
+  if (key === "portfolioEvidence") return normalizeSignalRecords(profile.portfolioEvidence, "portfolioEvidence").map((item) => item.label);
+  if (key === "languages") return normalizeLanguageRecords(profile.capabilities?.languages || profile.languages).map((item) => item.label);
+  return uniqueStrings(profile.capabilities?.[key] || []);
+}
+
+function addUniqueSignalLabel(items, label) {
+  return uniqueStrings([...(items || []), label]);
+}
+
+function removeSignalLabel(items, label) {
+  return uniqueStrings(items || []).filter((item) => normalizeText(item) !== normalizeText(label));
+}
+
+function createCredentialRecord(label, domainId = "", extra = {}) {
+  return {
+    id: `credential:${slugify(label)}:${slugify(domainId || "general")}`,
+    label,
+    type: "credential",
+    domainId,
+    ...extra
+  };
+}
+
+function createAchievementRecord(label, extra = {}) {
+  return {
+    id: `achievement:${slugify(label)}:${Date.now().toString(36)}`,
+    label,
+    type: "achievement",
+    ...extra
+  };
+}
+
+function createPortfolioEvidenceRecord(label, extra = {}) {
+  return {
+    id: `portfolio:${slugify(label)}:${Date.now().toString(36)}`,
+    label,
+    type: "portfolioEvidence",
+    ...extra
+  };
+}
+
+function normalizeCareerPreferences(profile, targetIndustry) {
+  const existing = profile.careerPreferences || {};
+  const targetDomains = uniqueStrings([
+    ...(existing.targetDomains || []),
+    ...(profile.targetDomains || []),
+    ...(Array.isArray(profile.selectedCareerInterests) ? profile.selectedCareerInterests.filter((item) => profileTaxonomy.some((domain) => domain.id === item)) : [])
+  ]);
+  return {
+    careerStages: uniqueStrings(existing.careerStages || profile.careerStage || []),
+    targetDomains,
+    targetIndustries: uniqueStrings([...(existing.targetIndustries || []), targetIndustry].filter(Boolean)),
+    targetRoles: uniqueStrings([...(existing.targetRoles || []), profile.targetRole].filter(Boolean)),
+    preferredLocations: uniqueStrings([...(existing.preferredLocations || []), profile.preferredLocation || profile.location].filter(Boolean)),
+    workPreferences: uniqueStrings([...(existing.workPreferences || []), profile.workMode].filter(Boolean))
+  };
+}
+
+function normalizeProfileCapabilities(profile) {
+  const existing = profile.capabilities || {};
+  const professionalSkills = uniqueStrings(existing.professionalSkills || []);
+  const toolsAndPlatforms = uniqueStrings(existing.toolsAndPlatforms || []);
+  const coreSkills = uniqueStrings(existing.coreSkills || []);
+  const languages = normalizeLanguageRecords(existing.languages || profile.languages || []);
+  const legacySkills = uniqueStrings([
+    ...(Array.isArray(profile.selectedSkills) ? profile.selectedSkills : parseDelimitedList(profile.selectedSkills)),
+    ...(Array.isArray(profile.skills) ? profile.skills : parseDelimitedList(profile.skills))
+  ]);
+
+  legacySkills.forEach((skill) => {
+    const category = findSignalCategory(skill);
+    if (category === "toolsAndPlatforms") toolsAndPlatforms.push(skill);
+    else if (category === "coreSkills") coreSkills.push(skill);
+    else if (category === "languages") languages.push({ label: skill, proficiency: "Professional working proficiency" });
+    else professionalSkills.push(skill);
+  });
+
+  return {
+    professionalSkills: uniqueStrings(professionalSkills),
+    toolsAndPlatforms: uniqueStrings(toolsAndPlatforms),
+    coreSkills: uniqueStrings(coreSkills),
+    languages: normalizeLanguageRecords(languages)
+  };
+}
+
+function normalizeProfileCredentials(profile) {
+  const existing = normalizeSignalRecords(profile.credentials || [], "credential");
+  const legacyCredentials = uniqueStrings([
+    ...(Array.isArray(profile.selectedCredentials) ? profile.selectedCredentials : parseDelimitedList(profile.selectedCredentials)),
+    ...(Array.isArray(profile.certificates) ? profile.certificates : parseDelimitedList(profile.certificates))
+  ])
+    .filter((label) => !isAchievementLabel(label))
+    .map((label) => createCredentialRecord(label));
+  return normalizeSignalRecords([...existing, ...legacyCredentials], "credential");
+}
+
+function normalizeProfileAchievements(profile) {
+  const existing = normalizeSignalRecords(profile.achievements || [], "achievement");
+  const legacyAchievements = uniqueStrings([
+    ...(Array.isArray(profile.selectedCredentials) ? profile.selectedCredentials : parseDelimitedList(profile.selectedCredentials)),
+    ...(Array.isArray(profile.certificates) ? profile.certificates : parseDelimitedList(profile.certificates))
+  ])
+    .filter(isAchievementLabel)
+    .map((label) => createAchievementRecord(label));
+  return normalizeSignalRecords([...existing, ...legacyAchievements], "achievement");
+}
+
+function getFlatSelectedSkills(capabilities) {
+  return uniqueStrings([
+    ...(capabilities.professionalSkills || []),
+    ...(capabilities.toolsAndPlatforms || []),
+    ...(capabilities.coreSkills || [])
+  ]);
+}
+
+function getFlatCredentials(credentials) {
+  return normalizeSignalRecords(credentials, "credential").map((item) => item.label);
+}
+
+function getFlatCareerInterests(profile, careerPreferences) {
+  const targetDomains = careerPreferences.targetDomains || [];
+  return uniqueStrings([
+    ...targetDomains,
+    ...targetDomains.map(getTargetDomainLabel),
+    ...(careerPreferences.targetIndustries || []),
+    ...(Array.isArray(profile.selectedCareerInterests) ? profile.selectedCareerInterests : parseDelimitedList(profile.selectedCareerInterests)),
+    ...(Array.isArray(profile.careerInterests) ? profile.careerInterests : parseDelimitedList(profile.careerInterests))
+  ]);
+}
+
 function normalizeStudentProfile(profile) {
   const educationLevel = profile.educationLevel || getEducationLevelForDegree(profile.degreeId, profile.degree);
   const degreeId = profile.degreeId || getDegreeIdFromLabel(profile.degree, educationLevel);
   const degree = getDegreeById(degreeId);
   const targetIndustry = profile.targetIndustry || profile.targetSector || "";
-  const selectedSkills = Array.isArray(profile.selectedSkills) ? profile.selectedSkills : Array.isArray(profile.skills) ? profile.skills : parseDelimitedList(profile.skills);
-  const selectedCredentials = Array.isArray(profile.selectedCredentials) ? profile.selectedCredentials : Array.isArray(profile.certificates) ? profile.certificates : parseDelimitedList(profile.certificates);
-  const selectedCareerInterests = Array.isArray(profile.selectedCareerInterests) ? profile.selectedCareerInterests : Array.isArray(profile.careerInterests) ? profile.careerInterests : parseDelimitedList(profile.careerInterests);
+  const capabilities = normalizeProfileCapabilities(profile);
+  const credentials = normalizeProfileCredentials(profile);
+  const achievements = normalizeProfileAchievements(profile);
+  const portfolioEvidence = normalizeSignalRecords(profile.portfolioEvidence || [], "portfolioEvidence");
+  const careerPreferences = normalizeCareerPreferences(profile, targetIndustry);
+  const selectedSkills = getFlatSelectedSkills(capabilities);
+  const selectedCredentials = getFlatCredentials(credentials);
+  const selectedCareerInterests = getFlatCareerInterests(profile, careerPreferences);
+  const preferredLocation = profile.preferredLocation || careerPreferences.preferredLocations[0] || profile.location || "Malaysia";
+  const careerStage = profile.careerStage || careerPreferences.careerStages[0] || "Still studying";
+  const workEligibility = profile.workEligibility || "Not specified";
 
   return {
     ...profile,
@@ -1525,17 +2109,50 @@ function normalizeStudentProfile(profile) {
     targetIndustry,
     targetSector: targetIndustry,
     customTargetIndustry: profile.customTargetIndustry || "",
+    careerStage,
+    workEligibility,
+    preferredLocation,
+    profileBasics: {
+      ...(profile.profileBasics || {}),
+      fullName: profile.name || profile.profileBasics?.fullName || "",
+      email: profile.email || profile.profileBasics?.email || "",
+      currentLocation: profile.location || profile.profileBasics?.currentLocation || "Malaysia",
+      careerStage,
+      workEligibility,
+      preferredWorkArrangement: profile.workMode || profile.profileBasics?.preferredWorkArrangement || "Hybrid",
+      phone: profile.phone || profile.profileBasics?.phone || "",
+      linkedinUrl: profile.linkedinUrl || profile.profileBasics?.linkedinUrl || "",
+      githubUrl: profile.githubUrl || profile.profileBasics?.githubUrl || "",
+      portfolioUrl: profile.portfolioUrl || profile.profileBasics?.portfolioUrl || ""
+    },
+    education: {
+      ...(profile.education || {}),
+      university: profile.university || profile.education?.university || "University not set",
+      educationLevel,
+      degreeId,
+      degree: degree?.label || profile.degree || profile.education?.degree || "",
+      year: profile.year || profile.education?.year || "Year 1",
+      experienceLength: profile.experienceLength || profile.education?.experienceLength || "0-6 months"
+    },
+    careerPreferences,
+    capabilities,
+    credentials,
+    achievements,
+    portfolioEvidence,
+    customProfileSignals: normalizeSignalRecords(profile.customProfileSignals || [], "custom"),
     selectedSkills,
     skills: selectedSkills,
     selectedCredentials,
     certificates: selectedCredentials,
     otherCredentialText: profile.otherCredentialText || "",
+    otherCredentialIssuer: profile.otherCredentialIssuer || "",
     experienceLength: profile.experienceLength || "0-6 months",
     selectedCareerInterests,
     careerInterests: selectedCareerInterests,
     otherCareerInterestText: profile.otherCareerInterestText || "",
     workMode: profile.workMode || "Hybrid",
     location: profile.location || "Malaysia",
+    preferredLocations: careerPreferences.preferredLocations,
     targetRole: profile.targetRole || "Software Engineering Intern",
     evidence: profile.evidence || profile.summary || "",
     summary: profile.summary || profile.evidence || ""
@@ -1577,12 +2194,18 @@ function getEducationLevelForDegree(degreeId, degreeLabel) {
 
 function getIndustryOptions(profile) {
   const degree = getDegreeById(profile.degreeId);
-  return degree ? [...degree.relatedIndustries, "Other / unrelated pivot"] : [];
+  const broadDomains = profileTaxonomy.map((domain) => domain.label);
+  const exploratory = ["Not sure yet", "Explore multiple directions"];
+  return degree ? uniqueStrings([...exploratory, ...degree.relatedIndustries, ...broadDomains, "Other / unrelated pivot"]) : exploratory;
 }
 
 function getResolvedIndustry(profile) {
   if (profile.targetIndustry === "Other / unrelated pivot") {
     return profile.customTargetIndustry || "Other / custom industry";
+  }
+  if (profile.targetIndustry === "Not sure yet" || profile.targetIndustry === "Explore multiple directions") {
+    const firstDomain = getSelectedTargetDomains(profile).find((domainId) => profileTaxonomy.some((domain) => domain.id === domainId));
+    return firstDomain ? getTargetDomainLabel(firstDomain) : profile.targetIndustry;
   }
   return profile.targetIndustry || "Other / custom industry";
 }
@@ -1957,81 +2580,662 @@ function setView(view) {
   }
 }
 
+function bindProfileStageControls() {
+  $("#profileStageProgress")?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-profile-stage]");
+    if (!button) return;
+    setProfileStage(button.dataset.profileStage);
+  });
+
+  $all("[data-profile-next]").forEach((button) => {
+    button.addEventListener("click", () => {
+      syncStudentProfileFromForm({ renderControls: true });
+      setProfileStage(button.dataset.profileNext);
+    });
+  });
+
+  $all("[data-profile-back]").forEach((button) => {
+    button.addEventListener("click", () => {
+      syncStudentProfileFromForm({ renderControls: true });
+      setProfileStage(button.dataset.profileBack);
+    });
+  });
+}
+
+function setProfileStage(stage) {
+  const allowedStages = ["basics", "direction", "signals"];
+  profileUi.activeStage = allowedStages.includes(stage) ? stage : "basics";
+  $all("[data-profile-stage]").forEach((button) => {
+    button.classList.toggle("is-active", button.dataset.profileStage === profileUi.activeStage);
+  });
+  $all("[data-profile-stage-panel]").forEach((panel) => {
+    panel.classList.toggle("is-active", panel.dataset.profileStagePanel === profileUi.activeStage);
+  });
+  if (profileUi.activeStage === "signals") {
+    renderProfileSignalSelector();
+  }
+  $("#careerNavigatorProfilePanel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function populateCareerStageOptions() {
+  const select = $("#studentCareerStage");
+  if (!select) return;
+  select.innerHTML = [
+    `<option value="">Select current stage</option>`,
+    ...careerStageOptions.map((stage) => `<option value="${escapeHtml(stage)}">${escapeHtml(stage)}</option>`)
+  ].join("");
+}
+
+function populateProfileDatalists() {
+  const roleList = $("#targetRoleOptions");
+  if (roleList) {
+    roleList.innerHTML = profileTargetRoleOptions.map((role) => `<option value="${escapeHtml(role)}"></option>`).join("");
+  }
+}
+
+function populateProfileLanguageOptions() {
+  const datalist = $("#languageOptions");
+  if (datalist) {
+    datalist.innerHTML = profileLanguageOptions.map((language) => `<option value="${escapeHtml(language)}"></option>`).join("");
+  }
+  const proficiencySelect = $("#profileLanguageProficiency");
+  if (proficiencySelect) {
+    proficiencySelect.innerHTML = profileLanguageProficiencyOptions.map((level) => `<option>${escapeHtml(level)}</option>`).join("");
+    if (!proficiencySelect.value) proficiencySelect.value = "Professional working proficiency";
+  }
+}
+
+function getSelectedTargetDomains(profile = state.studentProfile) {
+  return uniqueStrings(profile.careerPreferences?.targetDomains || profile.targetDomains || []);
+}
+
+function getTargetDomainLabel(domainId) {
+  return getAllCareerDomainOptions().find((domain) => domain.id === domainId)?.label || domainId;
+}
+
+function renderTargetDomainSelector() {
+  const chips = $("#targetDomainChips");
+  const results = $("#targetDomainSuggestions");
+  if (!chips || !results) return;
+  const selected = getSelectedTargetDomains();
+  const query = normalizeText(profileUi.domainSearchQuery || $("#targetDomainSearch")?.value || "");
+  const options = getAllCareerDomainOptions()
+    .filter((domain) => !query || normalizeText([domain.label, domain.description].join(" ")).includes(query))
+    .slice(0, query ? 8 : 7);
+
+  chips.innerHTML = selected.length
+    ? selected.map((domainId) => `
+      <button class="selected-mini-chip" data-remove-target-domain="${escapeHtml(domainId)}" type="button" aria-label="Remove ${escapeHtml(getTargetDomainLabel(domainId))}">
+        ${escapeHtml(getTargetDomainLabel(domainId))}
+        <span aria-hidden="true">&times;</span>
+      </button>
+    `).join("")
+    : `<span class="empty-inline-note">No target domain selected yet. "Not sure yet" is allowed.</span>`;
+
+  results.innerHTML = options.length
+    ? options.map((domain) => {
+        const isSelected = selected.includes(domain.id);
+        return `
+          <button class="${isSelected ? "is-selected" : ""}" data-target-domain="${escapeHtml(domain.id)}" role="option" aria-selected="${isSelected ? "true" : "false"}" type="button">
+            <strong>${highlightSearchMatch(domain.label, query)}</strong>
+            <span>${escapeHtml(domain.description || "Career direction option")}</span>
+          </button>
+        `;
+      }).join("")
+    : `<div class="profile-search-empty">No matching domain. Choose Other - type your own, then describe it in other interests.</div>`;
+}
+
+function handleTargetDomainSearchKeydown(event) {
+  if (event.key === "ArrowDown") {
+    const first = $("#targetDomainSuggestions [data-target-domain]");
+    if (first) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+  if (event.key === "Enter") {
+    const first = $("#targetDomainSuggestions [data-target-domain]");
+    if (first) {
+      event.preventDefault();
+      toggleTargetDomain(first.dataset.targetDomain);
+    }
+  }
+}
+
+function toggleTargetDomain(domainId) {
+  markStudentProfileEdited();
+  const selected = getSelectedTargetDomains();
+  const nextDomains = selected.includes(domainId)
+    ? selected.filter((item) => item !== domainId)
+    : uniqueStrings([...selected, domainId]);
+  state.studentProfile = normalizeStudentProfile({
+    ...state.studentProfile,
+    careerPreferences: {
+      ...(state.studentProfile.careerPreferences || {}),
+      targetDomains: nextDomains
+    }
+  });
+  if (profileTaxonomy.some((domain) => domain.id === domainId)) {
+    profileUi.activeDomainId = domainId;
+  }
+  const input = $("#targetDomainSearch");
+  if (input) input.value = "";
+  profileUi.domainSearchQuery = "";
+  renderStudentProfileControls();
+  renderStudentPortal();
+  renderOpportunityMarketplace();
+  renderEmployerProofView();
+  renderLandingStats();
+}
+
+function removeTargetDomain(domainId) {
+  markStudentProfileEdited();
+  state.studentProfile = normalizeStudentProfile({
+    ...state.studentProfile,
+    careerPreferences: {
+      ...(state.studentProfile.careerPreferences || {}),
+      targetDomains: getSelectedTargetDomains().filter((item) => item !== domainId)
+    }
+  });
+  renderStudentProfileControls();
+  renderStudentPortal();
+  renderOpportunityMarketplace();
+  renderEmployerProofView();
+  renderLandingStats();
+}
+
+function renderProfileDomainControls() {
+  const domainSelect = $("#profileDomainSelect");
+  const domainNav = $("#profileDomainNav");
+  if (domainSelect) {
+    domainSelect.innerHTML = profileTaxonomy
+      .map((domain) => `<option value="${escapeHtml(domain.id)}">${escapeHtml(domain.label)}</option>`)
+      .join("");
+    domainSelect.value = profileUi.activeDomainId;
+  }
+  if (domainNav) {
+    const selectedTargets = getSelectedTargetDomains();
+    domainNav.innerHTML = profileTaxonomy
+      .map((domain) => `
+        <button class="${domain.id === profileUi.activeDomainId ? "is-active" : ""}" data-profile-domain="${escapeHtml(domain.id)}" type="button">
+          <span>${escapeHtml(domain.label)}</span>
+          ${selectedTargets.includes(domain.id) ? `<strong>Target</strong>` : ""}
+        </button>
+      `)
+      .join("");
+  }
+}
+
+function isProfileSignalSelected(type, label) {
+  if (type === "credentials") return getProfileSignalLabels(state.studentProfile, "credentials").some((item) => normalizeText(item) === normalizeText(label));
+  if (type === "achievements") return getProfileSignalLabels(state.studentProfile, "achievements").some((item) => normalizeText(item) === normalizeText(label));
+  if (type === "portfolioEvidence") return getProfileSignalLabels(state.studentProfile, "portfolioEvidence").some((item) => normalizeText(item) === normalizeText(label));
+  if (type === "languages") return getProfileSignalLabels(state.studentProfile, "languages").some((item) => normalizeText(item) === normalizeText(label));
+  return getProfileSignalLabels(state.studentProfile, type).some((item) => normalizeText(item) === normalizeText(label));
+}
+
+function getRecommendedSignalLimit(type) {
+  if (type === "coreSkills") return 8;
+  if (type === "credentials" || type === "achievements") return 6;
+  return 10;
+}
+
+function getSignalsForActiveDomain() {
+  const query = normalizeText(profileUi.searchQuery);
+  if (query) {
+    return getAllTaxonomySignals()
+      .filter((signal) => normalizeText([signal.label, signal.domainLabel, profileSignalCategoryLabels[signal.type]].join(" ")).includes(query))
+      .slice(0, 72);
+  }
+
+  const domain = getDomainById(profileUi.activeDomainId);
+  const domainSignals = [
+    ...getTaxonomyItemsForDomain(domain, "professionalSkills").map((label) => ({ label, type: "professionalSkills", domainId: domain.id, domainLabel: domain.label })),
+    ...getTaxonomyItemsForDomain(domain, "toolsAndPlatforms").map((label) => ({ label, type: "toolsAndPlatforms", domainId: domain.id, domainLabel: domain.label })),
+    ...getTaxonomyItemsForDomain(domain, "credentials").map((label) => ({ label, type: "credentials", domainId: domain.id, domainLabel: domain.label })),
+    ...getTaxonomyItemsForDomain(domain, "achievements").map((label) => ({ label, type: "achievements", domainId: domain.id, domainLabel: domain.label })),
+    ...profileCoreSkills.map((label) => ({ label, type: "coreSkills", domainId: "core", domainLabel: "Core skills" }))
+  ];
+
+  if (profileUi.showAllSignals) return domainSignals;
+  const grouped = Object.groupBy ? Object.groupBy(domainSignals, (signal) => signal.type) : domainSignals.reduce((acc, signal) => {
+    acc[signal.type] = acc[signal.type] || [];
+    acc[signal.type].push(signal);
+    return acc;
+  }, {});
+  return Object.entries(grouped).flatMap(([type, signals]) => signals.slice(0, getRecommendedSignalLimit(type)));
+}
+
+function renderProfileSignalSelector() {
+  renderProfileDomainControls();
+  const domain = getDomainById(profileUi.activeDomainId);
+  const title = $("#profileActiveDomainTitle");
+  const description = $("#profileActiveDomainDescription");
+  const eyebrow = $("#profileActiveDomainEyebrow");
+  const browseButton = $("#profileBrowseAllButton");
+  if (title) title.textContent = profileUi.searchQuery ? "Global profile search" : domain.label;
+  if (description) description.textContent = profileUi.searchQuery
+    ? "Searching across every career domain, skill category, tool, credential, achievement, and language."
+    : domain.description;
+  if (eyebrow) eyebrow.textContent = profileUi.searchQuery ? "Across all categories" : profileUi.showAllSignals ? "Browsing full domain" : "Recommended first";
+  if (browseButton) browseButton.textContent = profileUi.showAllSignals ? "Show less" : "Browse all";
+
+  const container = $("#profileSignalResults");
+  if (!container) return;
+  const signals = getSignalsForActiveDomain();
+  if (!signals.length) {
+    container.innerHTML = `<div class="empty-state">No matching signal found. Add a custom item below if this is important evidence.</div>`;
+    renderProfileSelectedTray();
+    updateSkillCounts();
+    return;
+  }
+
+  const grouped = signals.reduce((acc, signal) => {
+    acc[signal.type] = acc[signal.type] || [];
+    acc[signal.type].push(signal);
+    return acc;
+  }, {});
+  const query = normalizeText(profileUi.searchQuery);
+
+  container.innerHTML = Object.entries(grouped)
+    .map(([type, items]) => `
+      <section class="profile-signal-group" data-signal-group="${escapeHtml(type)}">
+        <div class="profile-signal-group-head">
+          <h5>${escapeHtml(profileSignalCategoryLabels[type] || type)}</h5>
+          <span>${items.length} option${items.length === 1 ? "" : "s"}</span>
+        </div>
+        <div class="profile-signal-grid">
+          ${items.map((signal) => {
+            const selected = isProfileSignalSelected(signal.type, signal.label);
+            return `
+              <button class="profile-signal-option${selected ? " is-active" : ""}" data-profile-signal="${escapeHtml(signal.label)}" data-signal-type="${escapeHtml(signal.type)}" data-signal-domain="${escapeHtml(signal.domainId || "")}" type="button" aria-pressed="${selected ? "true" : "false"}">
+                <strong>${highlightSearchMatch(signal.label, query)}</strong>
+                <span>${escapeHtml(signal.domainLabel || profileSignalCategoryLabels[signal.type] || "Profile signal")}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      </section>
+    `)
+    .join("");
+
+  renderProfileSelectedTray();
+  updateSkillCounts();
+}
+
+function handleProfileGlobalSearchKeydown(event) {
+  if (event.key === "ArrowDown") {
+    const first = $("#profileSignalResults [data-profile-signal]");
+    if (first) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+  if (event.key === "Enter") {
+    const first = $("#profileSignalResults [data-profile-signal]");
+    if (first) {
+      event.preventDefault();
+      toggleProfileSignal(first.dataset.signalType, first.dataset.profileSignal, first.dataset.signalDomain || "");
+    }
+  }
+}
+
+function toggleProfileSignal(type, label, domainId = "") {
+  markStudentProfileEdited();
+  const profile = state.studentProfile;
+  const capabilities = structuredClone(profile.capabilities || normalizeProfileCapabilities(profile));
+  let credentials = normalizeSignalRecords(profile.credentials || [], "credential");
+  let achievements = normalizeSignalRecords(profile.achievements || [], "achievement");
+  let portfolioEvidence = normalizeSignalRecords(profile.portfolioEvidence || [], "portfolioEvidence");
+
+  if (type === "professionalSkills" || type === "toolsAndPlatforms" || type === "coreSkills") {
+    capabilities[type] = isProfileSignalSelected(type, label)
+      ? removeSignalLabel(capabilities[type], label)
+      : addUniqueSignalLabel(capabilities[type], label);
+  } else if (type === "credentials") {
+    credentials = isProfileSignalSelected(type, label)
+      ? credentials.filter((item) => normalizeText(item.label) !== normalizeText(label))
+      : [...credentials, createCredentialRecord(label, domainId)];
+  } else if (type === "achievements") {
+    achievements = isProfileSignalSelected(type, label)
+      ? achievements.filter((item) => normalizeText(item.label) !== normalizeText(label))
+      : [...achievements, createAchievementRecord(label, { domainId })];
+  } else if (type === "portfolioEvidence") {
+    portfolioEvidence = isProfileSignalSelected(type, label)
+      ? portfolioEvidence.filter((item) => normalizeText(item.label) !== normalizeText(label))
+      : [...portfolioEvidence, createPortfolioEvidenceRecord(label, { domainId })];
+  } else if (type === "languages") {
+    capabilities.languages = isProfileSignalSelected(type, label)
+      ? normalizeLanguageRecords(capabilities.languages).filter((item) => normalizeText(item.label) !== normalizeText(label))
+      : normalizeLanguageRecords([...(capabilities.languages || []), { label, proficiency: "Professional working proficiency" }]);
+  }
+
+  state.studentProfile = normalizeStudentProfile({
+    ...profile,
+    capabilities,
+    credentials,
+    achievements,
+    portfolioEvidence
+  });
+  renderStudentProfileControls();
+  renderStudentPortal();
+  renderOpportunityMarketplace();
+  renderEmployerProofView();
+  renderLandingStats();
+}
+
+function removeProfileSignal(type, label) {
+  if (!type || !label) return;
+  if (isProfileSignalSelected(type, label)) {
+    toggleProfileSignal(type, label);
+  }
+}
+
+function renderProfileSelectedTray() {
+  const tray = $("#profileSelectedTray");
+  if (!tray) return;
+  const profile = state.studentProfile;
+  const groups = [
+    ["professionalSkills", getProfileSignalLabels(profile, "professionalSkills")],
+    ["toolsAndPlatforms", getProfileSignalLabels(profile, "toolsAndPlatforms")],
+    ["coreSkills", getProfileSignalLabels(profile, "coreSkills")],
+    ["languages", normalizeLanguageRecords(profile.capabilities?.languages || []).map((item) => `${item.label} - ${item.proficiency}`)],
+    ["credentials", getProfileSignalLabels(profile, "credentials")],
+    ["achievements", getProfileSignalLabels(profile, "achievements")],
+    ["portfolioEvidence", getProfileSignalLabels(profile, "portfolioEvidence")]
+  ];
+  const hasAny = groups.some(([, items]) => items.length);
+  if (!hasAny) {
+    tray.innerHTML = `<div class="empty-state">No profile signals selected yet. Choose recommended items or search across all categories.</div>`;
+    return;
+  }
+  tray.innerHTML = groups
+    .filter(([, items]) => items.length)
+    .map(([type, items]) => `
+      <div class="selected-signal-group">
+        <span>${escapeHtml(profileSignalCategoryLabels[type] || type)}</span>
+        <div class="selected-signal-list">
+          ${items.map((item) => {
+            const label = type === "languages" ? item.split(" - ")[0] : item;
+            return `
+              <button data-remove-profile-signal="${escapeHtml(label)}" data-signal-type="${escapeHtml(type)}" type="button">
+                ${escapeHtml(item)}
+                <span aria-hidden="true">&times;</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    `)
+    .join("");
+}
+
+function addProfileLanguageFromForm() {
+  const input = $("#profileLanguageSearch");
+  const proficiency = $("#profileLanguageProficiency")?.value || "Professional working proficiency";
+  const label = input?.value.trim();
+  if (!label) {
+    showSaveMessage("studentSaveMessage", "Add a language first.");
+    return;
+  }
+  markStudentProfileEdited();
+  const capabilities = structuredClone(state.studentProfile.capabilities || normalizeProfileCapabilities(state.studentProfile));
+  capabilities.languages = normalizeLanguageRecords([...(capabilities.languages || []), { label, proficiency }]);
+  state.studentProfile = normalizeStudentProfile({ ...state.studentProfile, capabilities });
+  if (input) input.value = "";
+  renderStudentProfileControls();
+  renderStudentPortal();
+  renderOpportunityMarketplace();
+  renderEmployerProofView();
+  renderLandingStats();
+}
+
+function addCustomProfileSignalFromForm() {
+  const category = $("#customSignalCategory")?.value || "professionalSkills";
+  const label = $("#customSignalLabel")?.value.trim();
+  const description = $("#customSignalDescription")?.value.trim();
+  const evidenceLink = $("#customSignalEvidence")?.value.trim();
+  if (!label) {
+    showSaveMessage("studentSaveMessage", "Add a custom label first.");
+    return;
+  }
+  markStudentProfileEdited();
+  const capabilities = structuredClone(state.studentProfile.capabilities || normalizeProfileCapabilities(state.studentProfile));
+  let credentials = normalizeSignalRecords(state.studentProfile.credentials || [], "credential");
+  let achievements = normalizeSignalRecords(state.studentProfile.achievements || [], "achievement");
+  let portfolioEvidence = normalizeSignalRecords(state.studentProfile.portfolioEvidence || [], "portfolioEvidence");
+  const customProfileSignals = normalizeSignalRecords(state.studentProfile.customProfileSignals || [], "custom");
+  const customRecord = normalizeSignalRecord({ label, type: category, category, description, evidenceLink, isCustom: true }, category);
+
+  if (category === "professionalSkills" || category === "toolsAndPlatforms" || category === "coreSkills") {
+    capabilities[category] = addUniqueSignalLabel(capabilities[category] || [], label);
+  } else if (category === "credentials") {
+    credentials = [...credentials, createCredentialRecord(label, "", { description, evidenceLink, isCustom: true })];
+  } else if (category === "achievements") {
+    achievements = [...achievements, createAchievementRecord(label, { description, evidenceLink, isCustom: true })];
+  } else if (category === "portfolioEvidence") {
+    portfolioEvidence = [...portfolioEvidence, createPortfolioEvidenceRecord(label, { description, evidenceLink, isCustom: true })];
+  }
+
+  state.studentProfile = normalizeStudentProfile({
+    ...state.studentProfile,
+    capabilities,
+    credentials,
+    achievements,
+    portfolioEvidence,
+    customProfileSignals: [...customProfileSignals, customRecord]
+  });
+  ["customSignalLabel", "customSignalDescription", "customSignalEvidence"].forEach((id) => {
+    const element = $(`#${id}`);
+    if (element) element.value = "";
+  });
+  renderStudentProfileControls();
+  renderStudentPortal();
+  renderOpportunityMarketplace();
+  renderEmployerProofView();
+  renderLandingStats();
+}
+
+function addAchievementRecordFromForm() {
+  const label = $("#achievementName")?.value.trim();
+  if (!label) {
+    showSaveMessage("studentSaveMessage", "Add an achievement name first.");
+    return;
+  }
+  markStudentProfileEdited();
+  const achievement = createAchievementRecord(label, {
+    organiser: $("#achievementOrganiser")?.value.trim() || "",
+    level: $("#achievementLevel")?.value || "",
+    result: $("#achievementResult")?.value || "",
+    year: $("#achievementYear")?.value.trim() || "",
+    evidenceLink: $("#achievementEvidence")?.value.trim() || "",
+    isCustom: true
+  });
+  state.studentProfile = normalizeStudentProfile({
+    ...state.studentProfile,
+    achievements: [...normalizeSignalRecords(state.studentProfile.achievements || [], "achievement"), achievement]
+  });
+  ["achievementName", "achievementOrganiser", "achievementYear", "achievementEvidence"].forEach((id) => {
+    const element = $(`#${id}`);
+    if (element) element.value = "";
+  });
+  renderStudentProfileControls();
+  renderStudentPortal();
+  renderOpportunityMarketplace();
+  renderEmployerProofView();
+  renderLandingStats();
+}
+
 function bindStudentForm() {
-  $("#studentEducationLevel").addEventListener("change", () => {
-    markStudentProfileEdited("studentEducationLevel");
-    state.studentProfile = normalizeStudentProfile({
-      ...state.studentProfile,
-      educationLevel: $("#studentEducationLevel").value,
-      degreeId: "",
-      degree: "",
-      customEducationMajor: "",
-      targetIndustry: "",
-      targetSector: "",
-      customTargetIndustry: ""
+  bindProfileStageControls();
+
+  const educationLevel = $("#studentEducationLevel");
+  if (educationLevel) {
+    educationLevel.addEventListener("change", () => {
+      markStudentProfileEdited("studentEducationLevel");
+      state.studentProfile = normalizeStudentProfile({
+        ...state.studentProfile,
+        educationLevel: educationLevel.value,
+        degreeId: "",
+        degree: "",
+        customEducationMajor: "",
+        targetIndustry: "",
+        targetSector: "",
+        customTargetIndustry: ""
+      });
+      populateDegreeOptions();
+      populateTargetIndustryOptions();
+      hydrateStudentForm();
+      syncStudentProfileFromForm({ renderControls: true });
     });
-    populateDegreeOptions();
-    populateTargetIndustryOptions();
-    hydrateStudentForm();
-    clearGeneratedLivingCv();
-    renderStudentProfileControls();
-    renderStudentPortal();
-    renderOpportunityMarketplace();
-    renderEmployerProofView();
-    renderLandingStats();
-  });
+  }
 
-  $("#studentDegree").addEventListener("change", () => {
-    markStudentProfileEdited("studentDegree");
-    const degree = getDegreeById($("#studentDegree").value);
-    state.studentProfile = normalizeStudentProfile({
-      ...state.studentProfile,
-      educationLevel: $("#studentEducationLevel").value,
-      degreeId: degree?.id || "",
-      degree: degree?.label || "",
-      customEducationMajor: "",
-      targetIndustry: "",
-      targetSector: "",
-      customTargetIndustry: ""
+  const degreeSelect = $("#studentDegree");
+  if (degreeSelect) {
+    degreeSelect.addEventListener("change", () => {
+      markStudentProfileEdited("studentDegree");
+      const degree = getDegreeById(degreeSelect.value);
+      state.studentProfile = normalizeStudentProfile({
+        ...state.studentProfile,
+        educationLevel: $("#studentEducationLevel").value,
+        degreeId: degree?.id || "",
+        degree: degree?.label || "",
+        customEducationMajor: "",
+        targetIndustry: "",
+        targetSector: "",
+        customTargetIndustry: ""
+      });
+      populateTargetIndustryOptions();
+      hydrateStudentForm();
+      syncStudentProfileFromForm({ renderControls: true });
     });
-    populateTargetIndustryOptions();
-    hydrateStudentForm();
-    clearGeneratedLivingCv();
-    renderStudentProfileControls();
-    renderStudentPortal();
-    renderOpportunityMarketplace();
-    renderEmployerProofView();
-    renderLandingStats();
-  });
+  }
 
-  $("#studentSector").addEventListener("change", () => {
-    markStudentProfileEdited("studentSector");
-    state.studentProfile = readStudentProfile();
-    clearGeneratedLivingCv();
-    hydrateTargetIndustryControls();
-    renderStudentProfileControls();
-    renderStudentPortal();
-    renderOpportunityMarketplace();
-    renderEmployerProofView();
-    renderLandingStats();
-  });
+  const sectorSelect = $("#studentSector");
+  if (sectorSelect) {
+    sectorSelect.addEventListener("change", () => {
+      markStudentProfileEdited("studentSector");
+      syncStudentProfileFromForm({ renderControls: true });
+      hydrateTargetIndustryControls();
+    });
+  }
 
-  ["studentName", "studentEmail", "studentPhone", "studentLinkedinUrl", "studentGithubUrl", "studentPortfolioUrl", "studentUniversity", "studentYear", "studentLocation", "studentTargetRole", "studentWorkMode", "studentExperience", "customEducationMajor", "customTargetIndustry", "otherCredentialText", "otherCareerInterestText", "studentEvidence"].forEach((id) => {
-    $(`#${id}`).addEventListener("input", () => {
+  [
+    "studentName",
+    "studentEmail",
+    "studentCareerStage",
+    "studentWorkEligibility",
+    "studentPhone",
+    "studentLinkedinUrl",
+    "studentGithubUrl",
+    "studentPortfolioUrl",
+    "studentUniversity",
+    "studentYear",
+    "studentLocation",
+    "studentPreferredLocation",
+    "studentTargetRole",
+    "studentWorkMode",
+    "studentExperience",
+    "customEducationMajor",
+    "customTargetIndustry",
+    "otherCredentialText",
+    "otherCredentialIssuer",
+    "otherCareerInterestText",
+    "studentEvidence"
+  ].forEach((id) => {
+    const element = $(`#${id}`);
+    if (!element) return;
+    const eventName = element.tagName === "SELECT" ? "change" : "input";
+    element.addEventListener(eventName, () => {
       markStudentProfileEdited(id);
-      state.studentProfile = readStudentProfile();
-      clearGeneratedLivingCv();
-      if (id === "customTargetIndustry" || id === "customEducationMajor") renderStudentProfileControls();
-      renderStudentPortal();
-      renderOpportunityMarketplace();
-      renderEmployerProofView();
-      renderLandingStats();
+      syncStudentProfileFromForm({ renderControls: id === "customTargetIndustry" || id === "customEducationMajor" || id === "otherCredentialText" });
     });
+    element.addEventListener("focus", () => markStudentProfileEdited(id));
   });
 
-  ["studentName", "studentEmail", "studentPhone", "studentLinkedinUrl", "studentGithubUrl", "studentPortfolioUrl", "studentUniversity", "studentEducationLevel", "studentDegree", "studentYear", "studentLocation", "studentSector", "studentTargetRole", "customEducationMajor", "customTargetIndustry", "studentWorkMode", "studentExperience", "otherCredentialText", "otherCareerInterestText", "studentEvidence"].forEach((id) => {
-    $(`#${id}`).addEventListener("focus", () => markStudentProfileEdited(id));
+  const targetDomainSearch = $("#targetDomainSearch");
+  if (targetDomainSearch) {
+    targetDomainSearch.addEventListener("input", () => {
+      profileUi.domainSearchQuery = targetDomainSearch.value;
+      renderTargetDomainSelector();
+    });
+    targetDomainSearch.addEventListener("keydown", handleTargetDomainSearchKeydown);
+  }
+
+  $("#targetDomainSuggestions")?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-target-domain]");
+    if (!button) return;
+    toggleTargetDomain(button.dataset.targetDomain);
   });
+
+  $("#targetDomainChips")?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-remove-target-domain]");
+    if (!button) return;
+    removeTargetDomain(button.dataset.removeTargetDomain);
+  });
+
+  const globalSearch = $("#profileGlobalSearch");
+  if (globalSearch) {
+    globalSearch.addEventListener("input", () => {
+      profileUi.searchQuery = globalSearch.value;
+      profileUi.showAllSignals = Boolean(profileUi.searchQuery.trim());
+      renderProfileSignalSelector();
+    });
+    globalSearch.addEventListener("keydown", handleProfileGlobalSearchKeydown);
+  }
+
+  $("#clearProfileSearch")?.addEventListener("click", () => {
+    profileUi.searchQuery = "";
+    profileUi.showAllSignals = false;
+    if ($("#profileGlobalSearch")) $("#profileGlobalSearch").value = "";
+    renderProfileSignalSelector();
+  });
+
+  $("#profileDomainSelect")?.addEventListener("change", (event) => {
+    profileUi.activeDomainId = event.target.value || profileTaxonomy[0].id;
+    profileUi.showAllSignals = false;
+    renderProfileSignalSelector();
+  });
+
+  $("#profileDomainNav")?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-profile-domain]");
+    if (!button) return;
+    profileUi.activeDomainId = button.dataset.profileDomain;
+    profileUi.showAllSignals = false;
+    renderProfileSignalSelector();
+  });
+
+  $("#profileBrowseAllButton")?.addEventListener("click", () => {
+    profileUi.showAllSignals = !profileUi.showAllSignals;
+    renderProfileSignalSelector();
+  });
+
+  $("#profileSignalResults")?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-profile-signal]");
+    if (!button) return;
+    toggleProfileSignal(button.dataset.signalType, button.dataset.profileSignal, button.dataset.signalDomain || "");
+  });
+
+  $("#profileSelectedTray")?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-remove-profile-signal]");
+    if (!button) return;
+    removeProfileSignal(button.dataset.signalType, button.dataset.removeProfileSignal);
+  });
+
+  $("#addProfileLanguage")?.addEventListener("click", addProfileLanguageFromForm);
+  $("#addCustomProfileSignal")?.addEventListener("click", addCustomProfileSignalFromForm);
+  $("#addAchievementRecord")?.addEventListener("click", addAchievementRecordFromForm);
+  $("#profileReturnToBasics")?.addEventListener("click", () => setProfileStage("basics"));
+}
+
+function syncStudentProfileFromForm(options = {}) {
+  state.studentProfile = readStudentProfile();
+  clearGeneratedLivingCv();
+  if (options.renderControls) renderStudentProfileControls();
+  renderStudentPortal();
+  renderOpportunityMarketplace();
+  renderEmployerProofView();
+  renderLandingStats();
 }
 
 function bindPersistenceActions() {
@@ -2039,6 +3243,7 @@ function bindPersistenceActions() {
     markStudentProfileEdited();
     state.studentProfile = readStudentProfile();
     localStorage.setItem(storageKeys.studentProfile, JSON.stringify(getPersistableStudentProfile(state.studentProfile)));
+    renderStudentProfileControls();
     renderStudentPortal();
     renderOpportunityMarketplace();
     renderEmployerProofView();
@@ -2049,7 +3254,8 @@ function bindPersistenceActions() {
 
   $("#resetStudentProfile").addEventListener("click", () => {
     localStorage.removeItem(storageKeys.studentProfile);
-    state.studentProfile = getExampleNavigatorProfile();
+    state.studentProfile = normalizeStudentProfile(getExampleNavigatorProfile());
+    profileUi.activeDomainId = getSelectedTargetDomains(state.studentProfile).find((domainId) => profileTaxonomy.some((domain) => domain.id === domainId)) || profileTaxonomy[0].id;
     state.isStudentDemoSample = true;
     state.editedDemoFields = new Set();
     hydrateStudentForm();
@@ -2064,7 +3270,8 @@ function bindPersistenceActions() {
   });
 
   $("#useNavigatorExample").addEventListener("click", () => {
-    state.studentProfile = getExampleNavigatorProfile();
+    state.studentProfile = normalizeStudentProfile(getExampleNavigatorProfile());
+    profileUi.activeDomainId = getSelectedTargetDomains(state.studentProfile).find((domainId) => profileTaxonomy.some((domain) => domain.id === domainId)) || profileTaxonomy[0].id;
     state.isStudentDemoSample = true;
     state.editedDemoFields = new Set();
     hydrateStudentForm();
@@ -2082,6 +3289,7 @@ function bindPersistenceActions() {
     markStudentProfileEdited();
     state.studentProfile = readStudentProfile();
     localStorage.setItem(storageKeys.studentProfile, JSON.stringify(getPersistableStudentProfile(state.studentProfile)));
+    renderStudentProfileControls();
     renderStudentPortal();
     renderOpportunityMarketplace();
     renderEmployerProofView();
@@ -2092,7 +3300,8 @@ function bindPersistenceActions() {
 
   $("#resetNavigatorDemo").addEventListener("click", () => {
     localStorage.removeItem(storageKeys.studentProfile);
-    state.studentProfile = getExampleNavigatorProfile();
+    state.studentProfile = normalizeStudentProfile(getExampleNavigatorProfile());
+    profileUi.activeDomainId = getSelectedTargetDomains(state.studentProfile).find((domainId) => profileTaxonomy.some((domain) => domain.id === domainId)) || profileTaxonomy[0].id;
     state.isStudentDemoSample = true;
     state.editedDemoFields = new Set();
     hydrateStudentForm();
@@ -3020,11 +4229,16 @@ function hydrateForms() {
 }
 
 function hydrateStudentForm() {
+  populateCareerStageOptions();
+  populateProfileDatalists();
+  populateProfileLanguageOptions();
   populateEducationLevelOptions();
   populateDegreeOptions();
   populateTargetIndustryOptions();
   $("#studentName").value = state.studentProfile.name;
   $("#studentEmail").value = state.studentProfile.email;
+  $("#studentCareerStage").value = state.studentProfile.careerStage;
+  $("#studentWorkEligibility").value = state.studentProfile.workEligibility;
   $("#studentPhone").value = state.studentProfile.phone;
   $("#studentLinkedinUrl").value = state.studentProfile.linkedinUrl;
   $("#studentGithubUrl").value = state.studentProfile.githubUrl;
@@ -3038,9 +4252,11 @@ function hydrateStudentForm() {
   $("#studentSector").value = state.studentProfile.targetIndustry;
   $("#studentTargetRole").value = state.studentProfile.targetRole;
   $("#customTargetIndustry").value = state.studentProfile.customTargetIndustry;
+  $("#studentPreferredLocation").value = state.studentProfile.preferredLocation || state.studentProfile.location;
   $("#studentWorkMode").value = state.studentProfile.workMode;
   $("#studentExperience").value = state.studentProfile.experienceLength;
   $("#otherCredentialText").value = state.studentProfile.otherCredentialText;
+  $("#otherCredentialIssuer").value = state.studentProfile.otherCredentialIssuer;
   $("#otherCareerInterestText").value = state.studentProfile.otherCareerInterestText;
   $("#studentEvidence").value = state.studentProfile.evidence;
   hydrateTargetIndustryControls();
@@ -3051,14 +4267,33 @@ function readStudentProfile() {
   const degree = getDegreeById($("#studentDegree").value);
   const educationLevel = $("#studentEducationLevel").value;
   const targetIndustry = $("#studentSector").value;
-  const selectedSkills = state.studentProfile.selectedSkills || [];
-  const selectedCredentials = state.studentProfile.selectedCredentials || [];
-  const selectedCareerInterests = state.studentProfile.selectedCareerInterests || [];
+  const capabilities = state.studentProfile.capabilities || normalizeProfileCapabilities(state.studentProfile);
+  const credentials = state.studentProfile.credentials || [];
+  const achievements = state.studentProfile.achievements || [];
+  const portfolioEvidence = state.studentProfile.portfolioEvidence || [];
+  const customProfileSignals = state.studentProfile.customProfileSignals || [];
+  const careerStage = $("#studentCareerStage").value || "Still studying";
+  const workEligibility = $("#studentWorkEligibility").value || "Not specified";
+  const preferredLocation = $("#studentPreferredLocation").value.trim() || $("#studentLocation").value.trim() || "Malaysia";
+  const careerPreferences = {
+    ...(state.studentProfile.careerPreferences || {}),
+    careerStages: [careerStage],
+    targetDomains: state.studentProfile.careerPreferences?.targetDomains || [],
+    targetIndustries: uniqueStrings([targetIndustry, ...(state.studentProfile.careerPreferences?.targetIndustries || [])].filter(Boolean)),
+    targetRoles: uniqueStrings([$("#studentTargetRole").value.trim(), ...(state.studentProfile.careerPreferences?.targetRoles || [])].filter(Boolean)),
+    preferredLocations: [preferredLocation],
+    workPreferences: [$("#studentWorkMode").value]
+  };
+  const selectedSkills = getFlatSelectedSkills(capabilities);
+  const selectedCredentials = getFlatCredentials(credentials);
+  const selectedCareerInterests = getFlatCareerInterests(state.studentProfile, careerPreferences);
 
   return normalizeStudentProfile({
     ...state.studentProfile,
     name: $("#studentName").value.trim() || "Unnamed student",
     email: $("#studentEmail").value.trim(),
+    careerStage,
+    workEligibility,
     phone: $("#studentPhone").value.trim(),
     linkedinUrl: $("#studentLinkedinUrl").value.trim(),
     githubUrl: $("#studentGithubUrl").value.trim(),
@@ -3074,12 +4309,20 @@ function readStudentProfile() {
     customTargetIndustry: $("#customTargetIndustry").value.trim(),
     workMode: $("#studentWorkMode").value,
     location: $("#studentLocation").value.trim() || "Malaysia",
-    targetRole: $("#studentTargetRole").value,
+    preferredLocation,
+    targetRole: $("#studentTargetRole").value.trim() || "Not sure yet",
+    careerPreferences,
+    capabilities,
+    credentials,
+    achievements,
+    portfolioEvidence,
+    customProfileSignals,
     selectedSkills,
     skills: selectedSkills,
     selectedCredentials,
     certificates: selectedCredentials,
     otherCredentialText: $("#otherCredentialText").value.trim(),
+    otherCredentialIssuer: $("#otherCredentialIssuer").value.trim(),
     experienceLength: $("#studentExperience").value,
     selectedCareerInterests,
     careerInterests: selectedCareerInterests,
@@ -3413,9 +4656,8 @@ function renderLandingStats() {
 }
 
 function renderStudentProfileControls() {
-  renderSkillChips("studentSkills", state.studentProfile.selectedSkills, "student");
-  renderCredentialChips();
-  renderCareerInterestChips();
+  renderTargetDomainSelector();
+  renderProfileSignalSelector();
   updateDemoValueStyles();
 }
 
@@ -3541,16 +4783,16 @@ function populateDegreeOptions() {
 function populateTargetIndustryOptions() {
   const options = getIndustryOptions(state.studentProfile);
   const select = $("#studentSector");
-  if (!state.studentProfile.degreeId || !options.length) {
+  if (!options.length) {
     select.disabled = true;
-    select.innerHTML = `<option value="">Select degree / major first</option>`;
+    select.innerHTML = `<option value="">No sector options available</option>`;
     return;
   }
 
   select.disabled = false;
   select.innerHTML = `
-    <option value="">Select target industry</option>
-    ${options.map((industry) => `<option value="${industry}">${industry}</option>`).join("")}
+    <option value="">Select or keep exploratory</option>
+    ${options.map((industry) => `<option value="${escapeHtml(industry)}">${escapeHtml(industry)}</option>`).join("")}
   `;
 }
 
@@ -3603,18 +4845,33 @@ function markStudentProfileEdited(fieldId) {
 }
 
 function updateDemoValueStyles() {
-  const fields = ["studentName", "studentEmail", "studentPhone", "studentLinkedinUrl", "studentGithubUrl", "studentPortfolioUrl", "studentUniversity", "studentEducationLevel", "studentDegree", "customEducationMajor", "studentYear", "studentLocation", "studentSector", "studentTargetRole", "customTargetIndustry", "studentWorkMode", "studentExperience", "otherCredentialText", "otherCareerInterestText", "studentEvidence"];
+  const fields = ["studentName", "studentEmail", "studentCareerStage", "studentWorkEligibility", "studentPhone", "studentLinkedinUrl", "studentGithubUrl", "studentPortfolioUrl", "studentUniversity", "studentEducationLevel", "studentDegree", "customEducationMajor", "studentYear", "studentLocation", "studentPreferredLocation", "studentSector", "studentTargetRole", "customTargetIndustry", "studentWorkMode", "studentExperience", "otherCredentialText", "otherCredentialIssuer", "otherCareerInterestText", "studentEvidence"];
   fields.forEach((id) => {
     const element = $(`#${id}`);
     if (element) element.classList.toggle("is-demo-value", state.isStudentDemoSample && !state.editedDemoFields.has(id));
   });
-  $("#studentDemoBadge").classList.toggle("is-hidden", !state.isStudentDemoSample);
+  $("#studentDemoBadge")?.classList.toggle("is-hidden", !state.isStudentDemoSample);
 }
 
 function updateSkillCounts() {
-  $("#studentSkillCount").textContent = `${state.studentProfile.selectedSkills.length} selected`;
-  $("#studentCredentialCount").textContent = `${state.studentProfile.selectedCredentials.length} selected`;
-  $("#studentInterestCount").textContent = `${state.studentProfile.selectedCareerInterests.length} selected`;
+  const profile = state.studentProfile;
+  const capabilityCount = [
+    ...getProfileSignalLabels(profile, "professionalSkills"),
+    ...getProfileSignalLabels(profile, "toolsAndPlatforms"),
+    ...getProfileSignalLabels(profile, "coreSkills"),
+    ...getProfileSignalLabels(profile, "languages")
+  ].length;
+  const credentialCount = getProfileSignalLabels(profile, "credentials").length;
+  const achievementCount = getProfileSignalLabels(profile, "achievements").length;
+  const portfolioCount = getProfileSignalLabels(profile, "portfolioEvidence").length;
+  const directionCount = getSelectedTargetDomains(profile).length + uniqueStrings([profile.targetRole, profile.targetIndustry, profile.preferredLocation].filter(Boolean)).length;
+  const skillCount = $("#studentSkillCount");
+  const credentialCounter = $("#studentCredentialCount");
+  const interestCount = $("#studentInterestCount");
+  if (skillCount) skillCount.textContent = `${capabilityCount + credentialCount + achievementCount + portfolioCount} selected`;
+  if (credentialCounter) credentialCounter.textContent = `${credentialCount} credential${credentialCount === 1 ? "" : "s"} / ${achievementCount} achievement${achievementCount === 1 ? "" : "s"}`;
+  if (interestCount) interestCount.textContent = `${directionCount} direction signal${directionCount === 1 ? "" : "s"}`;
+  $("#otherCredentialField")?.classList.toggle("is-hidden", !getProfileSignalLabels(profile, "credentials").some((label) => normalizeText(label) === "other credential or licence"));
 }
 
 function showSaveMessage(elementId, message) {
@@ -3770,7 +5027,8 @@ function renderCareerPathNavigator(profile) {
     ["Target industry", getResolvedIndustry(profile) || "Not set"],
     ["Year", profile.year],
     ["Skills", `${profile.selectedSkills.length} selected`],
-    ["Credentials / awards", formatList(profile.selectedCredentials, "None")],
+    ["Credentials", formatList(getProfileSignalLabels(profile, "credentials"), "None")],
+    ["Achievements", formatList(getProfileSignalLabels(profile, "achievements"), "None")],
     ["Experience", profile.experienceLength],
     ["Work mode", profile.workMode],
     ["Interests", formatList([...profile.selectedCareerInterests, profile.otherCareerInterestText].filter(Boolean), "Not set")]
@@ -3812,8 +5070,12 @@ function renderCareerPathNavigator(profile) {
             <div class="tag-row">${renderTags(path.fit.matchedSkills, "Matched")}</div>
           </div>
           <div class="path-section">
-            <span>Credentials / awards matched</span>
+            <span>Credentials matched</span>
             <div class="tag-row">${renderTags(credentialTags, "Credential")}</div>
+          </div>
+          <div class="path-section">
+            <span>Achievements and competitions</span>
+            <div class="tag-row">${renderTags(getProfileSignalLabels(profile, "achievements").slice(0, 4), "Achievement")}</div>
           </div>
           <div class="path-section">
             <span>Skills or evidence to build next</span>
@@ -3952,6 +5214,9 @@ function normalizeMarketJob(job) {
     requiredSkills,
     niceSkills,
     preferredSkills: toArrayValue(job.preferredSkills || job.niceSkills),
+    requiredCredentials: toArrayValue(job.requiredCredentials || job.mandatoryCredentials),
+    preferredCredentials: toArrayValue(job.preferredCredentials || job.certifications),
+    languageRequirements: toArrayValue(job.languageRequirements || job.languages),
     preferredEvidence: toArrayValue(job.preferredEvidence).length ? toArrayValue(job.preferredEvidence) : derivePreferredEvidence(job),
     postedAt: job.postedAt || job.datePosted || "",
     datePosted: job.datePosted || job.postedAt || "",
@@ -4141,7 +5406,10 @@ function getOpportunitySearchText(opportunity) {
     opportunity.verificationStatus,
     opportunity.descriptionSummary,
     ...(opportunity.requiredSkills || []),
-    ...(opportunity.niceSkills || [])
+    ...(opportunity.niceSkills || []),
+    ...(opportunity.requiredCredentials || []),
+    ...(opportunity.preferredCredentials || []),
+    ...(opportunity.languageRequirements || [])
   ].join(" "));
 }
 
@@ -4223,7 +5491,14 @@ function getProofLinkCount(records = state.livingPortfolioEvidence) {
 function getStudentCareerSignal() {
   const profile = state.studentProfile;
   const portfolioProfile = readLivingPortfolioProfile();
-  const profileSkills = profile.selectedSkills || profile.skills || [];
+  const professionalSkills = getProfileSignalLabels(profile, "professionalSkills");
+  const toolsAndPlatforms = getProfileSignalLabels(profile, "toolsAndPlatforms");
+  const coreSkills = getProfileSignalLabels(profile, "coreSkills");
+  const languages = normalizeLanguageRecords(profile.capabilities?.languages || []);
+  const credentials = normalizeSignalRecords(profile.credentials || [], "credential");
+  const achievements = normalizeSignalRecords(profile.achievements || [], "achievement");
+  const portfolioEvidence = normalizeSignalRecords(profile.portfolioEvidence || [], "portfolioEvidence");
+  const profileSkills = uniqueStrings([...professionalSkills, ...toolsAndPlatforms, ...coreSkills]);
   const careerInterests = [
     ...toArrayValue(profile.selectedCareerInterests || profile.careerInterests),
     ...parseDelimitedList(profile.otherCareerInterestText)
@@ -4232,7 +5507,7 @@ function getStudentCareerSignal() {
   const careerDirections = getCareerPathRecommendations(profile).map((path) => path.fit.score < 35 ? `${path.title} (low fit)` : path.title);
   const records = getPortfolioRecords();
   const proofCount = getProofLinkCount(records);
-  const topSkills = [...new Set([...profileSkills, ...portfolioSkills])].slice(0, 10);
+  const topSkills = uniqueStrings([...professionalSkills, ...toolsAndPlatforms, ...coreSkills, ...portfolioSkills]).slice(0, 10);
   const cvReadinessNote = records.length
     ? `${records.length} saved record${records.length === 1 ? "" : "s"} available for your profile preview.`
     : "Add at least one experience record to strengthen your profile preview.";
@@ -4246,6 +5521,13 @@ function getStudentCareerSignal() {
     location: portfolioProfile.location || profile.location || "Location not set",
     experienceLength: profile.experienceLength || "Experience not set",
     careerInterests,
+    professionalSkills,
+    toolsAndPlatforms,
+    coreSkills,
+    languages,
+    credentials,
+    achievements,
+    portfolioEvidence,
     profileSkills,
     portfolioSkills,
     topSkills,
@@ -4452,35 +5734,130 @@ function calculateLocationScore(studentSignal, opportunity, maxScore = opportuni
   return locationTerms.some((term) => opportunityLocation.includes(term)) ? maxScore : maxScore * 0.45;
 }
 
+function splitOpportunitySkills(skills = []) {
+  return skills.reduce((groups, skill) => {
+    const type = findSignalCategory(skill);
+    if (type === "toolsAndPlatforms") groups.toolsAndPlatforms.push(skill);
+    else if (type === "coreSkills") groups.coreSkills.push(skill);
+    else groups.professionalSkills.push(skill);
+    return groups;
+  }, { professionalSkills: [], toolsAndPlatforms: [], coreSkills: [] });
+}
+
+function calculateProfileSignalOverlap(studentItems, opportunityItems, maxScore, fallbackRatio = 0.25) {
+  const items = uniqueStrings(opportunityItems || []);
+  if (!items.length) return maxScore * fallbackRatio;
+  const matches = items.filter((item) => hasSkillSignal(studentItems, item));
+  return getSkillOverlapScore(matches.length, items.length, maxScore);
+}
+
+function getOpportunityCredentialRequirements(opportunity) {
+  const requiredCredentials = toArrayValue(opportunity.requiredCredentials || opportunity.mandatoryCredentials || []);
+  const preferredCredentials = toArrayValue(opportunity.preferredCredentials || opportunity.certifications || []);
+  const text = normalizeText([
+    opportunity.title,
+    opportunity.descriptionSummary,
+    opportunity.employerNeeds,
+    ...(opportunity.requiredSkills || []),
+    ...(opportunity.niceSkills || [])
+  ].join(" "));
+  const inferred = getCredentialSignalLabels()
+    .filter((credential) => {
+      const normalized = normalizeText(credential);
+      const shortTokens = normalized.split(/\s+/).filter((token) => token.length >= 3);
+      return text.includes(normalized) || shortTokens.some((token) => /acca|cpa|cfa|aws|azure|ccna|pmp|scrum|six|ifrs|cpr/.test(token) && text.includes(token));
+    })
+    .slice(0, 4);
+  return {
+    requiredCredentials: uniqueStrings(requiredCredentials),
+    preferredCredentials: uniqueStrings([...preferredCredentials, ...inferred])
+  };
+}
+
+function calculateCredentialFit(studentSignal, requiredCredentials, preferredCredentials) {
+  const studentCredentials = (studentSignal.credentials || []).map((item) => item.label || item);
+  const requiredMatches = requiredCredentials.filter((credential) => hasSkillSignal(studentCredentials, credential));
+  const preferredMatches = preferredCredentials.filter((credential) => hasSkillSignal(studentCredentials, credential));
+  return {
+    requiredMatches,
+    preferredMatches,
+    requiredScore: requiredCredentials.length
+      ? getSkillOverlapScore(requiredMatches.length, requiredCredentials.length, opportunityFitWeights.requiredCredentials)
+      : opportunityFitWeights.requiredCredentials * 0.35,
+    preferredScore: preferredCredentials.length
+      ? getSkillOverlapScore(preferredMatches.length, preferredCredentials.length, opportunityFitWeights.preferredCredentials)
+      : opportunityFitWeights.preferredCredentials * 0.28
+  };
+}
+
+function calculateAchievementFit(studentSignal, opportunity, maxScore = opportunityFitWeights.achievements) {
+  const achievementLabels = (studentSignal.achievements || []).map((item) => item.label || item);
+  if (!achievementLabels.length) return 0;
+  const opportunityText = getOpportunityFullText(opportunity);
+  const relevant = achievementLabels.filter((achievement) => {
+    const normalized = normalizeSkillSignal(achievement);
+    if (opportunityText.includes(normalized)) return true;
+    if (/hackathon|datathon|case|innovation|competition|published|research|moot|debate/.test(normalized)) {
+      return /intern|graduate|analyst|product|research|software|data|consulting|legal|marketing/.test(opportunityText);
+    }
+    return false;
+  });
+  return relevant.length ? Math.min(maxScore, relevant.length * 1.6 + 1.2) : maxScore * 0.12;
+}
+
+function calculateLanguageFit(studentSignal, opportunity, maxScore = opportunityFitWeights.languageRequirements) {
+  const opportunityText = getOpportunityFullText(opportunity);
+  const studentLanguages = (studentSignal.languages || []).map((item) => item.label || item);
+  const mentionedLanguages = profileLanguageOptions.filter((language) => opportunityText.includes(normalizeSkillSignal(language)));
+  if (!mentionedLanguages.length) return maxScore * 0.45;
+  const matches = mentionedLanguages.filter((language) => hasSkillSignal(studentLanguages, language));
+  return getSkillOverlapScore(matches.length, mentionedLanguages.length, maxScore);
+}
+
 function calculateOpportunityFit(studentSignal, opportunity) {
-  const allSkills = [
-    ...new Set([
-      ...studentSignal.profileSkills,
-      ...studentSignal.portfolioSkills,
-      ...(studentSignal.careerInterests || []),
-      studentSignal.targetRole,
-      studentSignal.targetIndustry,
-      studentSignal.degree
-    ].filter(Boolean))
-  ];
   const requiredSkills = opportunity.requiredSkills || [];
   const niceSkills = opportunity.niceSkills || [];
-  const requiredMatches = requiredSkills.filter((skill) => hasSkillSignal(allSkills, skill));
-  const niceMatches = niceSkills.filter((skill) => hasSkillSignal(allSkills, skill));
-  const missingSkills = requiredSkills.filter((skill) => !hasSkillSignal(allSkills, skill));
+  const requiredGroups = splitOpportunitySkills(requiredSkills);
+  const niceGroups = splitOpportunitySkills(niceSkills);
+  const professionalTargets = uniqueStrings([...requiredGroups.professionalSkills, ...niceGroups.professionalSkills]);
+  const toolTargets = uniqueStrings([...requiredGroups.toolsAndPlatforms, ...niceGroups.toolsAndPlatforms]);
+  const coreTargets = uniqueStrings([...requiredGroups.coreSkills, ...niceGroups.coreSkills]);
+  const professionalMatches = professionalTargets.filter((skill) => hasSkillSignal(studentSignal.professionalSkills || [], skill));
+  const toolMatches = toolTargets.filter((skill) => hasSkillSignal(studentSignal.toolsAndPlatforms || [], skill));
+  const coreMatches = coreTargets.filter((skill) => hasSkillSignal(studentSignal.coreSkills || [], skill));
+  const requiredMatches = [
+    ...requiredGroups.professionalSkills.filter((skill) => hasSkillSignal(studentSignal.professionalSkills || [], skill)),
+    ...requiredGroups.toolsAndPlatforms.filter((skill) => hasSkillSignal(studentSignal.toolsAndPlatforms || [], skill)),
+    ...requiredGroups.coreSkills.filter((skill) => hasSkillSignal(studentSignal.coreSkills || [], skill))
+  ];
+  const niceMatches = [
+    ...niceGroups.professionalSkills.filter((skill) => hasSkillSignal(studentSignal.professionalSkills || [], skill)),
+    ...niceGroups.toolsAndPlatforms.filter((skill) => hasSkillSignal(studentSignal.toolsAndPlatforms || [], skill)),
+    ...niceGroups.coreSkills.filter((skill) => hasSkillSignal(studentSignal.coreSkills || [], skill))
+  ];
+  const allStudentCapabilitySignals = uniqueStrings([
+    ...(studentSignal.professionalSkills || []),
+    ...(studentSignal.toolsAndPlatforms || []),
+    ...(studentSignal.coreSkills || []),
+    ...(studentSignal.profileSkills || []),
+    ...(studentSignal.portfolioSkills || [])
+  ]);
+  const missingSkills = requiredSkills.filter((skill) => !hasSkillSignal(allStudentCapabilitySignals, skill));
   const matchedEvidence = getMatchedEvidence(opportunity);
   const missingProof = getMissingProof(opportunity);
+  const credentialRequirements = getOpportunityCredentialRequirements(opportunity);
+  const credentialFit = calculateCredentialFit(studentSignal, credentialRequirements.requiredCredentials, credentialRequirements.preferredCredentials);
   const scoreBreakdown = {
-    requiredSkills: requiredSkills.length
-      ? getSkillOverlapScore(requiredMatches.length, requiredSkills.length, opportunityFitWeights.requiredSkills)
-      : opportunityFitWeights.requiredSkills * 0.28,
+    professionalSkills: calculateProfileSignalOverlap(studentSignal.professionalSkills || [], professionalTargets, opportunityFitWeights.professionalSkills, 0.28),
+    toolsAndPlatforms: calculateProfileSignalOverlap(studentSignal.toolsAndPlatforms || [], toolTargets, opportunityFitWeights.toolsAndPlatforms, 0.28),
     portfolioEvidence: calculateEvidenceScore(matchedEvidence, studentSignal, opportunityFitWeights.portfolioEvidence),
+    requiredCredentials: credentialFit.requiredScore,
+    preferredCredentials: credentialFit.preferredScore,
+    coreSkills: calculateProfileSignalOverlap(studentSignal.coreSkills || [], coreTargets, opportunityFitWeights.coreSkills, 0.35),
+    achievements: calculateAchievementFit(studentSignal, opportunity, opportunityFitWeights.achievements),
+    languageRequirements: calculateLanguageFit(studentSignal, opportunity, opportunityFitWeights.languageRequirements),
     careerAlignment: calculateCareerAlignmentScore(studentSignal, opportunity, opportunityFitWeights.careerAlignment),
-    niceSkills: niceSkills.length
-      ? getSkillOverlapScore(niceMatches.length, niceSkills.length, opportunityFitWeights.niceSkills)
-      : opportunityFitWeights.niceSkills * 0.25,
     workMode: calculateWorkModeScore(studentSignal, opportunity, opportunityFitWeights.workMode),
-    careerInterests: calculateCareerInterestScore(studentSignal, opportunity, opportunityFitWeights.careerInterests),
     seniorityExperience: calculateEducationExperienceScore(studentSignal, opportunity, opportunityFitWeights.seniorityExperience),
     location: calculateLocationScore(studentSignal, opportunity, opportunityFitWeights.location)
   };
@@ -4496,22 +5873,30 @@ function calculateOpportunityFit(studentSignal, opportunity) {
     fitSignal: `${fitScore}/100 ${fitBand}`,
     scoreBreakdown,
     scoreWeights: opportunityFitWeights,
-    matchedSkills: [...new Set([...requiredMatches, ...niceMatches])],
+    matchedSkills: uniqueStrings([...requiredMatches, ...niceMatches, ...professionalMatches, ...toolMatches, ...coreMatches]),
     requiredMatches,
     niceMatches,
+    professionalMatches,
+    toolMatches,
+    coreMatches,
+    credentialMatches: uniqueStrings([...credentialFit.requiredMatches, ...credentialFit.preferredMatches]),
     missingSkills,
     matchedEvidence,
     matchedEvidenceLabels,
     missingProof,
-    why: buildOpportunityFitReason(opportunity, requiredMatches, matchedEvidence, missingSkills),
+    why: buildOpportunityFitReason(opportunity, requiredMatches, matchedEvidence, missingSkills, credentialFit),
     growth: opportunity.growthValue
   };
 }
 
-function buildOpportunityFitReason(opportunity, requiredMatches, matchedEvidence, missingSkills) {
+function buildOpportunityFitReason(opportunity, requiredMatches, matchedEvidence, missingSkills, credentialFit = { requiredMatches: [], preferredMatches: [] }) {
   const parts = [];
   if (requiredMatches.length) {
     parts.push(`${requiredMatches.join(", ")} already connect to required skills`);
+  }
+  const credentialMatches = uniqueStrings([...(credentialFit.requiredMatches || []), ...(credentialFit.preferredMatches || [])]);
+  if (credentialMatches.length) {
+    parts.push(`${credentialMatches.join(", ")} adds credential support`);
   }
   if (matchedEvidence.length) {
     parts.push(`${matchedEvidence.length} portfolio record${matchedEvidence.length === 1 ? "" : "s"} provide relevant evidence`);
@@ -4542,7 +5927,7 @@ function updateMarketplaceModeControls(entries, totalJobs, pageInfo) {
     : "";
 
   summary.innerHTML = state.marketMode === "match"
-    ? `<strong>Automatic matching:</strong> CareerOS scores every filtered role with a 100-point model: skills 30, portfolio evidence 18, career alignment 18, bonus skills 8, work mode 7, interests 7, seniority 7, location 5. Ranking ${escapeHtml(filteredText)} with ${escapeHtml(String(highMatches))} high, ${escapeHtml(String(goodMatches))} good, and ${escapeHtml(String(mediumMatches))} medium matches.${escapeHtml(renderedText)}`
+    ? `<strong>Automatic matching:</strong> CareerOS scores every filtered role with a 100-point model: professional skills 26, tools 14, portfolio evidence 16, credentials 13, core skills 8, achievements 4, language 3, career alignment 8, work mode 4, seniority 3, location 1. Ranking ${escapeHtml(filteredText)} with ${escapeHtml(String(highMatches))} high, ${escapeHtml(String(goodMatches))} good, and ${escapeHtml(String(mediumMatches))} medium matches.${escapeHtml(renderedText)}`
     : `<strong>All jobs:</strong> Browse the full fixed Malaysia market snapshot. Filtering covers ${escapeHtml(filteredText)}.${escapeHtml(renderedText)} Use filters for company, industry, state, seniority, work mode, source, date, or verification status.`;
 }
 
@@ -4600,12 +5985,16 @@ function updateMarketplacePagination(entriesLength, pageInfo) {
 
 function renderFitScoreBreakdown(fit) {
   const rows = [
-    ["Skills", "requiredSkills"],
+    ["Professional skills", "professionalSkills"],
+    ["Tools", "toolsAndPlatforms"],
     ["Portfolio", "portfolioEvidence"],
+    ["Required credentials", "requiredCredentials"],
+    ["Preferred credentials", "preferredCredentials"],
+    ["Core skills", "coreSkills"],
+    ["Achievements", "achievements"],
+    ["Language", "languageRequirements"],
     ["Career", "careerAlignment"],
-    ["Bonus skills", "niceSkills"],
     ["Work mode", "workMode"],
-    ["Interests", "careerInterests"],
     ["Seniority", "seniorityExperience"],
     ["Location", "location"]
   ];
@@ -4675,6 +6064,10 @@ function renderOpportunityMarketplace() {
           <div class="path-section">
             <span>Matched Living Portfolio evidence</span>
             <div class="tag-row">${renderSafeTags(fit.matchedEvidenceLabels, "Evidence", "is-evidence")}</div>
+          </div>
+          <div class="path-section">
+            <span>Credential signals matched</span>
+            <div class="tag-row">${renderSafeTags(fit.credentialMatches, "Credential", "is-evidence")}</div>
           </div>
           <div class="path-section">
             <span>Missing or developing skills</span>
@@ -5333,6 +6726,10 @@ function renderEmployerProofView() {
       <div class="path-section">
         <span>Relevant experience records</span>
         <div class="tag-row">${renderSafeTags(fit.matchedEvidenceLabels, "Evidence", "is-evidence")}</div>
+      </div>
+      <div class="path-section">
+        <span>Credential signals</span>
+        <div class="tag-row">${renderSafeTags(fit.credentialMatches, "Credential", "is-evidence")}</div>
       </div>
       <div class="path-section">
         <span>Evidence to add / development areas</span>

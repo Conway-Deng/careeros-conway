@@ -495,158 +495,396 @@
             </section>
           </section>
 
-          <section class="panel student-profile-panel" id="careerNavigatorProfilePanel">
+          <section class="panel student-profile-panel profile-onboarding-panel" id="careerNavigatorProfilePanel">
             <div class="panel-heading">
               <div class="heading-line">
                 <div>
-                  <p class="eyebrow">Step 1 - Career Profile</p>
-                  <h2>Basic information</h2>
-                  <p class="panel-note">Start by adding your personal, academic, and career information. This gives CareerOS Compass enough context to generate your career view and connect your experience records later.</p>
+                  <p class="eyebrow">Candidate Career OS</p>
+                  <h2>Guided career profile</h2>
+                  <p class="panel-note">Build structured profile signals for matching, readiness, employer review, university planning, and your Living Portfolio.</p>
                 </div>
                 <span class="demo-badge" id="studentDemoBadge">Demo sample</span>
               </div>
             </div>
 
-            <div class="form-grid">
-              <label>
-                Full name
-                <input id="studentName" type="text" placeholder="Example: Alya Tan">
-              </label>
-              <label>
-                Email
-                <input id="studentEmail" type="email" placeholder="alya@example.com">
-              </label>
-              <label>
-                Phone
-                <input id="studentPhone" type="tel" placeholder="+60 12 345 6789">
-              </label>
-              <label>
-                LinkedIn URL
-                <input id="studentLinkedinUrl" type="url" placeholder="https://linkedin.com/in/example">
-              </label>
-              <label>
-                GitHub URL
-                <input id="studentGithubUrl" type="url" placeholder="https://github.com/example">
-              </label>
-              <label>
-                Portfolio / personal website
-                <input id="studentPortfolioUrl" type="url" placeholder="https://example.dev">
-              </label>
-              <label>
-                University / school
-                <input id="studentUniversity" type="text" placeholder="Example: University of Nottingham Malaysia">
-              </label>
-              <label>
-                Education level
-                <select id="studentEducationLevel" required>
-                  <option value="">Select your education level</option>
-                </select>
-              </label>
-              <label>
-                Degree / major
-                <select id="studentDegree" disabled>
-                  <option value="">Select your degree / major</option>
-                </select>
-              </label>
-              <label class="is-hidden" id="customEducationField">
-                Describe your education / major
-                <input id="customEducationMajor" type="text" placeholder="Example: interdisciplinary foundation, self-directed coding track">
-              </label>
-              <label>
-                Year of study
-                <select id="studentYear">
-                  <option>Year 1</option>
-                  <option>Year 2</option>
-                  <option>Year 3</option>
-                  <option>Final year</option>
-                </select>
-              </label>
-              <label>
-                Location
-                <input id="studentLocation" type="text" placeholder="Kuala Lumpur, Malaysia">
-              </label>
-              <label>
-                Target industry / sector
-                <select id="studentSector" disabled>
-                  <option value="">Select degree / major first</option>
-                </select>
-              </label>
-              <label class="is-hidden" id="customIndustryField">
-                Describe target industry
-                <input id="customTargetIndustry" type="text" placeholder="Example: climate tech, education, sports analytics">
-                <span class="helper-text">This is possible, but the navigator will treat it as a career pivot and ask for stronger bridging evidence.</span>
-              </label>
-              <label>
-                Target role
-                <select id="studentTargetRole">
-                  <option>Software Engineering Intern</option>
-                  <option>Data Analyst Intern</option>
-                  <option>AI Product Intern</option>
-                  <option>Business Analyst Intern</option>
-                  <option>General Graduate Profile</option>
-                </select>
-              </label>
-              <label>
-                Work preference
-                <select id="studentWorkMode">
-                  <option>Hybrid</option>
-                  <option>Remote</option>
-                  <option>On-site</option>
-                </select>
-              </label>
-              <label>
-                Work experience length
-                <select id="studentExperience">
-                  <option>0-6 months</option>
-                  <option>6-12 months</option>
-                  <option>1-2 years</option>
-                  <option>2+ years</option>
-                </select>
-              </label>
-            </div>
+            <nav class="profile-progress" id="profileStageProgress" aria-label="Candidate profile progress">
+              <button class="is-active" data-profile-stage="basics" type="button">
+                <span>01</span>
+                <strong>Profile basics</strong>
+              </button>
+              <button data-profile-stage="direction" type="button">
+                <span>02</span>
+                <strong>Education & direction</strong>
+              </button>
+              <button data-profile-stage="signals" type="button">
+                <span>03</span>
+                <strong>Skills & evidence</strong>
+              </button>
+            </nav>
 
-            <div class="field-block">
-              <div class="section-title">
-                <h3>Skills</h3>
-                <span id="studentSkillCount">0 selected</span>
-              </div>
-              <div class="chip-grid grouped-chip-grid" id="studentSkills"></div>
-            </div>
+            <div class="profile-stage-stack">
+              <article class="profile-stage-card is-active" data-profile-stage-panel="basics">
+                <div class="section-title">
+                  <div>
+                    <h3>Profile basics</h3>
+                    <p class="panel-note">Only the core identity fields are prominent. Optional links stay tucked away until they are useful.</p>
+                  </div>
+                  <span class="profile-required-note">Required fields are marked</span>
+                </div>
 
-            <div class="field-block">
-              <div class="section-title">
-                <h3>Credentials / awards</h3>
-                <span id="studentCredentialCount">0 selected</span>
-              </div>
-              <p class="helper-text">Select recognised certificates or awards, or choose Other.</p>
-              <div class="chip-grid grouped-chip-grid" id="studentCredentials"></div>
-              <label class="other-input is-hidden" id="otherCredentialField">
-                Other credential / award
-                <input id="otherCredentialText" type="text" placeholder="Example: hackathon finalist, dean's list, research award">
-                <span class="helper-text">Other credentials can be reviewed by production matching tools later; this Stage 1 prototype uses recognised options and simple keyword matches.</span>
-              </label>
-            </div>
+                <div class="form-grid compact-profile-grid">
+                  <label>
+                    Full name <span class="required-mark">Required</span>
+                    <input id="studentName" type="text" placeholder="Example: Alya Tan" required autocomplete="name">
+                  </label>
+                  <label>
+                    Email <span class="required-mark">Required</span>
+                    <input id="studentEmail" type="email" placeholder="alya@example.com" required autocomplete="email">
+                  </label>
+                  <label>
+                    Current location <span class="required-mark">Required</span>
+                    <input id="studentLocation" type="text" placeholder="Kuala Lumpur, Malaysia" required autocomplete="address-level2">
+                  </label>
+                  <label>
+                    Current career stage <span class="required-mark">Required</span>
+                    <select id="studentCareerStage" required>
+                      <option value="">Select current stage</option>
+                    </select>
+                  </label>
+                  <label>
+                    Work eligibility <span class="optional-mark">Optional</span>
+                    <select id="studentWorkEligibility">
+                      <option>Not specified</option>
+                      <option>Malaysia citizen / PR</option>
+                      <option>Student pass - internship eligible</option>
+                      <option>Employment pass required</option>
+                      <option>Open to sponsorship discussion</option>
+                      <option>Other / clarify later</option>
+                    </select>
+                  </label>
+                  <label>
+                    Preferred work arrangement <span class="optional-mark">Optional</span>
+                    <select id="studentWorkMode">
+                      <option>Hybrid</option>
+                      <option>Remote</option>
+                      <option>On-site</option>
+                      <option>Flexible / depends on role</option>
+                      <option>Not sure yet</option>
+                    </select>
+                  </label>
+                </div>
 
-            <div class="field-block">
-              <div class="section-title">
-                <h3>Career interests</h3>
-                <span id="studentInterestCount">0 selected</span>
-              </div>
-              <div class="chip-grid grouped-chip-grid" id="studentCareerInterests"></div>
-              <label class="other-input">
-                Other interests
-                <input id="otherCareerInterestText" type="text" placeholder="Example: software, data, AI product, fintech">
-              </label>
-            </div>
+                <details class="optional-details" id="studentContactDetails">
+                  <summary>Links and contact details <span>Optional</span></summary>
+                  <div class="form-grid compact-profile-grid">
+                    <label>
+                      Phone <span class="optional-mark">Optional</span>
+                      <input id="studentPhone" type="tel" placeholder="+60 12 345 6789" autocomplete="tel">
+                    </label>
+                    <label>
+                      LinkedIn URL <span class="optional-mark">Optional</span>
+                      <input id="studentLinkedinUrl" type="url" placeholder="https://linkedin.com/in/example">
+                    </label>
+                    <label>
+                      GitHub URL <span class="optional-mark">Optional</span>
+                      <input id="studentGithubUrl" type="url" placeholder="https://github.com/example">
+                    </label>
+                    <label>
+                      Portfolio / personal website <span class="optional-mark">Optional</span>
+                      <input id="studentPortfolioUrl" type="url" placeholder="https://example.dev">
+                    </label>
+                  </div>
+                </details>
 
-            <label class="field-block">
-              Short personal summary / experience note
-              <textarea id="studentEvidence" placeholder="Example: Built a React dashboard, wrote SQL analysis, shipped a Python prototype, or documented a case study."></textarea>
-            </label>
+                <div class="form-actions profile-stage-actions">
+                  <button class="primary-action" data-profile-next="direction" type="button">Save and continue</button>
+                  <button class="secondary-action" id="resetStudentProfile" type="button">Load demo sample</button>
+                </div>
+              </article>
 
-            <div class="form-actions">
-              <button class="primary-action" id="saveStudentProfile" type="button">Save and generate career view</button>
-              <button class="secondary-action" id="resetStudentProfile" type="button">Load example student</button>
+              <article class="profile-stage-card" data-profile-stage-panel="direction">
+                <div class="section-title">
+                  <div>
+                    <h3>Education and career direction</h3>
+                    <p class="panel-note">Choose a direction if you know it, or keep it exploratory. CareerOS can still generate guidance from broader signals.</p>
+                  </div>
+                  <span id="studentInterestCount">0 direction signals</span>
+                </div>
+
+                <div class="form-grid compact-profile-grid">
+                  <label>
+                    University / school
+                    <input id="studentUniversity" type="text" placeholder="Example: University of Nottingham Malaysia" autocomplete="organization">
+                  </label>
+                  <label>
+                    Education level
+                    <select id="studentEducationLevel" required>
+                      <option value="">Select your education level</option>
+                    </select>
+                  </label>
+                  <label>
+                    Degree / major
+                    <select id="studentDegree" disabled>
+                      <option value="">Select your degree / major</option>
+                    </select>
+                  </label>
+                  <label class="is-hidden" id="customEducationField">
+                    Other major or pathway
+                    <input id="customEducationMajor" type="text" placeholder="Example: interdisciplinary foundation, self-directed coding track">
+                  </label>
+                  <label>
+                    Year of study or graduation year
+                    <select id="studentYear">
+                      <option>Year 1</option>
+                      <option>Year 2</option>
+                      <option>Year 3</option>
+                      <option>Year 4</option>
+                      <option>Final year</option>
+                      <option>Graduated 2026</option>
+                      <option>Graduated 2025</option>
+                      <option>Graduated 2024 or earlier</option>
+                    </select>
+                  </label>
+                  <label>
+                    Work experience length
+                    <select id="studentExperience">
+                      <option>0-6 months</option>
+                      <option>6-12 months</option>
+                      <option>1-2 years</option>
+                      <option>2+ years</option>
+                      <option>Not sure / mixed experience</option>
+                    </select>
+                  </label>
+                </div>
+
+                <div class="profile-combobox-block">
+                  <label for="targetDomainSearch">Target career domain</label>
+                  <div class="profile-search-shell">
+                    <input id="targetDomainSearch" type="search" role="combobox" aria-controls="targetDomainSuggestions" aria-expanded="false" aria-autocomplete="list" placeholder="Search domains, or choose Not sure yet / Explore multiple directions">
+                    <div class="profile-autocomplete-list" id="targetDomainSuggestions" role="listbox"></div>
+                  </div>
+                  <div class="selected-inline-tray" id="targetDomainChips" aria-live="polite"></div>
+                </div>
+
+                <div class="form-grid compact-profile-grid">
+                  <label>
+                    Target role
+                    <input id="studentTargetRole" list="targetRoleOptions" type="text" placeholder="Not sure yet, Data Analyst Intern, Product Intern...">
+                    <datalist id="targetRoleOptions"></datalist>
+                  </label>
+                  <label>
+                    Target industry / sector
+                    <select id="studentSector" disabled>
+                      <option value="">Select degree / major first</option>
+                    </select>
+                  </label>
+                  <label class="is-hidden" id="customIndustryField">
+                    Other sector
+                    <input id="customTargetIndustry" type="text" placeholder="Example: climate tech, education, sports analytics">
+                    <span class="helper-text">CareerOS will treat this as exploratory and look for bridging proof.</span>
+                  </label>
+                  <label>
+                    Preferred location
+                    <input id="studentPreferredLocation" type="text" placeholder="Kuala Lumpur, Penang, remote Malaysia, Singapore...">
+                  </label>
+                  <label>
+                    Other interests or directions
+                    <input id="otherCareerInterestText" type="text" placeholder="Example: software, data, AI product, fintech">
+                  </label>
+                </div>
+
+                <div class="form-actions profile-stage-actions">
+                  <button class="secondary-action" data-profile-back="basics" type="button">Back</button>
+                  <button class="primary-action" data-profile-next="signals" type="button">Save and continue</button>
+                </div>
+              </article>
+
+              <article class="profile-stage-card" data-profile-stage-panel="signals">
+                <div class="section-title">
+                  <div>
+                    <h3>Skills, credentials and evidence</h3>
+                    <p class="panel-note">Select signals from multiple domains. CareerOS separates professional skills, tools, core skills, languages, credentials, achievements, and proof.</p>
+                  </div>
+                  <span id="studentSkillCount">0 selected</span>
+                </div>
+
+                <div class="profile-search-shell global-profile-search">
+                  <label class="visually-hidden" for="profileGlobalSearch">Search skills, tools, certificates or achievements</label>
+                  <input id="profileGlobalSearch" type="search" placeholder="Search skills, tools, certificates or achievements" aria-label="Search skills, tools, certificates or achievements">
+                  <button class="secondary-action" id="clearProfileSearch" type="button">Clear</button>
+                </div>
+
+                <div class="profile-selector-layout">
+                  <aside class="profile-domain-sidebar" aria-label="Career domains">
+                    <label class="mobile-domain-picker">
+                      Career domain
+                      <select id="profileDomainSelect"></select>
+                    </label>
+                    <div class="profile-domain-list" id="profileDomainNav"></div>
+                  </aside>
+
+                  <div class="profile-signal-panel">
+                    <div class="profile-signal-head">
+                      <div>
+                        <span class="eyebrow" id="profileActiveDomainEyebrow">Recommended first</span>
+                        <h4 id="profileActiveDomainTitle">Technology & Digital</h4>
+                        <p class="panel-note" id="profileActiveDomainDescription">Choose a domain to see structured professional skills, tools, credentials, and achievements.</p>
+                      </div>
+                      <button class="secondary-action" id="profileBrowseAllButton" type="button">Browse all</button>
+                    </div>
+                    <div class="profile-signal-results" id="profileSignalResults" aria-live="polite"></div>
+                  </div>
+                </div>
+
+                <section class="selected-profile-signals" aria-live="polite">
+                  <div class="section-title">
+                    <div>
+                      <h3>Your selected profile signals</h3>
+                      <p class="panel-note">Remove any signal here. Selecting from multiple domains is expected.</p>
+                    </div>
+                    <span id="studentCredentialCount">0 credentials</span>
+                  </div>
+                  <div id="profileSelectedTray"></div>
+                </section>
+
+                <section class="language-selector-block">
+                  <div class="section-title">
+                    <div>
+                      <h3>Languages</h3>
+                      <p class="panel-note">Add language proficiency when it matters for the role or market.</p>
+                    </div>
+                  </div>
+                  <div class="form-grid compact-profile-grid language-add-grid">
+                    <label>
+                      Language
+                      <input id="profileLanguageSearch" list="languageOptions" type="text" placeholder="English, Malay, Mandarin Chinese...">
+                      <datalist id="languageOptions"></datalist>
+                    </label>
+                    <label>
+                      Proficiency
+                      <select id="profileLanguageProficiency"></select>
+                    </label>
+                    <button class="primary-action" id="addProfileLanguage" type="button">Add language</button>
+                  </div>
+                </section>
+
+                <section class="custom-profile-signal-block">
+                  <div class="section-title">
+                    <div>
+                      <h3>Other - add your own</h3>
+                      <p class="panel-note">Use this for a skill, tool, credential, achievement, or portfolio evidence that is not listed.</p>
+                    </div>
+                  </div>
+                  <div class="form-grid compact-profile-grid">
+                    <label>
+                      Category
+                      <select id="customSignalCategory">
+                        <option value="professionalSkills">Professional / technical skill</option>
+                        <option value="toolsAndPlatforms">Tool or platform</option>
+                        <option value="coreSkills">Core / transferable skill</option>
+                        <option value="credentials">Credential or professional licence</option>
+                        <option value="achievements">Achievement or competition</option>
+                        <option value="portfolioEvidence">Portfolio evidence</option>
+                      </select>
+                    </label>
+                    <label>
+                      Label
+                      <input id="customSignalLabel" type="text" placeholder="Example: Robotics club automation project">
+                    </label>
+                    <label class="wide-field">
+                      Description <span class="optional-mark">Optional</span>
+                      <textarea id="customSignalDescription" placeholder="Short context, result, level, or why this matters."></textarea>
+                    </label>
+                    <label class="wide-field">
+                      Evidence link <span class="optional-mark">Optional</span>
+                      <input id="customSignalEvidence" type="url" placeholder="https://...">
+                    </label>
+                  </div>
+                  <div class="form-actions">
+                    <button class="secondary-action" id="addCustomProfileSignal" type="button">Add custom signal</button>
+                  </div>
+                </section>
+
+                <section class="other-credential-builder is-hidden" id="otherCredentialField">
+                  <div class="section-title">
+                    <div>
+                      <h3>Other credential or licence</h3>
+                      <p class="panel-note">Add the credential name and issuing organisation if it is not in the recommended list.</p>
+                    </div>
+                  </div>
+                  <div class="form-grid compact-profile-grid">
+                    <label>
+                      Credential name
+                      <input id="otherCredentialText" type="text" placeholder="Example: Safety training certificate">
+                    </label>
+                    <label>
+                      Issuing organisation <span class="optional-mark">Optional</span>
+                      <input id="otherCredentialIssuer" type="text" placeholder="Example: Board, company, training provider">
+                    </label>
+                  </div>
+                </section>
+
+                <section class="achievement-builder">
+                  <div class="section-title">
+                    <div>
+                      <h3>Achievements and competitions</h3>
+                      <p class="panel-note">Add structured achievement evidence. Result and level help CareerOS avoid treating every competition equally.</p>
+                    </div>
+                  </div>
+                  <div class="form-grid compact-profile-grid">
+                    <label>
+                      Achievement name
+                      <input id="achievementName" type="text" placeholder="Example: Hackathon finalist">
+                    </label>
+                    <label>
+                      Organiser
+                      <input id="achievementOrganiser" type="text" placeholder="Example: University club, company, national body">
+                    </label>
+                    <label>
+                      Level
+                      <select id="achievementLevel">
+                        <option>University</option>
+                        <option>State</option>
+                        <option>National</option>
+                        <option>International</option>
+                        <option>Community / open</option>
+                      </select>
+                    </label>
+                    <label>
+                      Result
+                      <select id="achievementResult">
+                        <option>Participant</option>
+                        <option>Finalist</option>
+                        <option>Winner</option>
+                        <option>Merit</option>
+                        <option>Published / accepted</option>
+                      </select>
+                    </label>
+                    <label>
+                      Year
+                      <input id="achievementYear" type="number" min="2000" max="2030" placeholder="2026">
+                    </label>
+                    <label>
+                      Evidence link <span class="optional-mark">Optional</span>
+                      <input id="achievementEvidence" type="url" placeholder="https://...">
+                    </label>
+                  </div>
+                  <div class="form-actions">
+                    <button class="secondary-action" id="addAchievementRecord" type="button">Add achievement</button>
+                  </div>
+                </section>
+
+                <label class="field-block profile-summary-field">
+                  Short personal summary / experience note
+                  <textarea id="studentEvidence" placeholder="Example: Built a React dashboard, wrote SQL analysis, shipped a Python prototype, or documented a case study."></textarea>
+                </label>
+
+                <div class="form-actions profile-stage-actions">
+                  <button class="secondary-action" data-profile-back="direction" type="button">Back</button>
+                  <button class="primary-action" id="saveStudentProfile" type="button">Save and generate career view</button>
+                  <button class="secondary-action" id="profileReturnToBasics" type="button">Review basics</button>
+                </div>
+              </article>
             </div>
             <p class="save-message" id="studentSaveMessage" role="status"></p>
           </section>
