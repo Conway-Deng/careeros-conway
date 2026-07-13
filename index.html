@@ -703,43 +703,53 @@
                 <div class="section-title">
                   <div>
                     <h3>Skills, credentials and evidence</h3>
-                    <p class="panel-note">Select signals from multiple domains. CareerOS separates professional skills, tools, core skills, languages, credentials, achievements, and proof.</p>
+                    <p class="panel-note">Start with role-relevant recommendations, then search or browse the full taxonomy only when needed.</p>
                   </div>
                   <span id="studentSkillCount">0 selected</span>
                 </div>
 
-                <div class="profile-search-shell global-profile-search">
-                  <label class="visually-hidden" for="profileGlobalSearch">Search skills, tools, certificates or achievements</label>
-                  <input id="profileGlobalSearch" type="search" placeholder="Search skills, tools, certificates or achievements" aria-label="Search skills, tools, certificates or achievements">
-                  <button class="secondary-action" id="clearProfileSearch" type="button">Clear</button>
-                </div>
+                <section class="profile-career-context" aria-label="Recommended career context">
+                  <div>
+                    <span class="eyebrow">Recommended for your direction</span>
+                    <h4 id="profileContextRole">Target role not set</h4>
+                    <p id="profileContextDomains">Choose a target role and domain to improve recommendations.</p>
+                  </div>
+                  <div class="profile-context-meta">
+                    <span id="profileContextStage">Career stage not set</span>
+                    <button class="secondary-action" id="profileChangeDirectionButton" type="button">Change direction</button>
+                  </div>
+                </section>
 
                 <div class="profile-selector-layout">
-                  <aside class="profile-domain-sidebar" aria-label="Career domains">
-                    <label class="mobile-domain-picker">
-                      Career domain
-                      <select id="profileDomainSelect"></select>
-                    </label>
-                    <div class="profile-domain-list" id="profileDomainNav"></div>
-                  </aside>
-
                   <div class="profile-signal-panel">
                     <div class="profile-signal-head">
                       <div>
-                        <span class="eyebrow" id="profileActiveDomainEyebrow">Recommended first</span>
-                        <h4 id="profileActiveDomainTitle">Technology & Digital</h4>
-                        <p class="panel-note" id="profileActiveDomainDescription">Choose a domain to see structured professional skills, tools, credentials, and achievements.</p>
+                        <span class="eyebrow" id="profileActiveDomainEyebrow">Recommended signals</span>
+                        <h4 id="profileActiveDomainTitle">Recommended for your target</h4>
+                        <p class="panel-note" id="profileActiveDomainDescription">Role-relevant signals are prioritised first. Search or Browse all when you need the complete taxonomy.</p>
                       </div>
                       <button class="secondary-action" id="profileBrowseAllButton" type="button">Browse all</button>
                     </div>
+
+                    <div class="profile-signal-tabs" id="profileSignalTabs" role="tablist" aria-label="Signal type"></div>
+
+                    <div class="profile-search-shell global-profile-search">
+                      <label class="visually-hidden" for="profileGlobalSearch">Search skills, tools, credentials or achievements</label>
+                      <input id="profileGlobalSearch" type="search" placeholder="Search skills, tools, credentials or achievements" aria-label="Search skills, tools, credentials or achievements">
+                      <button class="secondary-action" id="clearProfileSearch" type="button">Clear</button>
+                    </div>
+
                     <div class="profile-signal-results" id="profileSignalResults" aria-live="polite"></div>
+                    <div class="profile-signal-more-row">
+                      <button class="secondary-action is-hidden" id="profileSignalShowMore" type="button">Show more</button>
+                    </div>
                   </div>
 
                   <aside class="selected-profile-signals" aria-live="polite" aria-label="Selected profile signals">
                     <div class="selected-profile-summary-head">
                       <div>
-                        <h3>Your selected signals</h3>
-                        <p class="panel-note">Compact summary. Remove any signal without leaving this stage.</p>
+                        <h3>Your profile signals</h3>
+                        <p class="panel-note">Compact summary. Review details only when needed.</p>
                       </div>
                       <span id="studentCredentialCount">0 credentials</span>
                     </div>
@@ -784,7 +794,7 @@
                       </label>
                       <label>
                         Domain
-                        <select id="browseSignalsDomain"></select>
+                        <select id="browseSignalsDomain" multiple size="4"></select>
                       </label>
                       <label>
                         Type
@@ -795,8 +805,27 @@
                           <option value="coreSkills">Core skills</option>
                           <option value="credentials">Credentials</option>
                           <option value="achievements">Achievements</option>
+                          <option value="languages">Languages</option>
                         </select>
                       </label>
+                    </div>
+                    <div class="browse-custom-row">
+                      <label>
+                        Add custom
+                        <input id="browseCustomSignalLabel" type="text" placeholder="Other skill, tool, credential...">
+                      </label>
+                      <label>
+                        Type
+                        <select id="browseCustomSignalType">
+                          <option value="professionalSkills">Professional skill</option>
+                          <option value="toolsAndPlatforms">Tool or platform</option>
+                          <option value="coreSkills">Core skill</option>
+                          <option value="credentials">Credential</option>
+                          <option value="achievements">Achievement</option>
+                          <option value="languages">Language</option>
+                        </select>
+                      </label>
+                      <button class="secondary-action" id="browseAddCustomSignal" type="button">Add</button>
                     </div>
                     <div class="browse-signals-meta">
                       <span id="browseSignalsCount">0 results</span>

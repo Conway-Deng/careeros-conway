@@ -292,6 +292,95 @@ const profileSignalCategoryLabels = {
   portfolioEvidence: "Portfolio evidence"
 };
 
+const profileSignalTypeTabs = [
+  { id: "professionalSkills", label: "Skills" },
+  { id: "toolsAndPlatforms", label: "Tools" },
+  { id: "coreSkills", label: "Core skills" },
+  { id: "credentials", label: "Credentials" },
+  { id: "achievements", label: "Achievements" },
+  { id: "languages", label: "Languages" }
+];
+
+const commonProfileRecommendations = {
+  professionalSkills: [],
+  toolsAndPlatforms: ["Microsoft Excel"],
+  coreSkills: ["Problem solving", "Analytical thinking", "Communication", "Teamwork", "Adaptability"],
+  credentials: [],
+  achievements: ["Academic award"],
+  languages: ["English"]
+};
+
+const domainProfileRecommendationRules = {
+  "technology-digital": {
+    professionalSkills: ["JavaScript", "Python", "Java", "REST APIs", "SQL", "Software testing"],
+    toolsAndPlatforms: ["Git", "GitHub", "VS Code", "Postman"],
+    coreSkills: ["Problem solving", "Communication"],
+    credentials: ["AWS Certified Cloud Practitioner"],
+    achievements: ["Hackathon participation"],
+    languages: ["English"]
+  },
+  "data-ai-analytics": {
+    professionalSkills: ["SQL", "Python", "Statistics", "Data visualization", "Data cleaning", "Dashboard design"],
+    toolsAndPlatforms: ["Microsoft Excel", "Power BI", "Tableau", "Google Sheets"],
+    coreSkills: ["Analytical thinking", "Communication"],
+    credentials: ["Google Data Analytics Certificate"],
+    achievements: ["Kaggle competition"],
+    languages: ["English"]
+  },
+  "finance-accounting-banking": {
+    professionalSkills: ["Financial accounting", "Audit", "Taxation", "IFRS", "Financial reporting", "Risk analysis"],
+    toolsAndPlatforms: ["Microsoft Excel", "Power BI", "SAP"],
+    coreSkills: ["Attention to detail", "Analytical thinking", "Communication"],
+    credentials: ["ACCA", "CPA"],
+    achievements: ["Case competition"],
+    languages: ["English"]
+  },
+  "sales-marketing-media": {
+    professionalSkills: ["Digital marketing", "Content marketing", "SEO", "Campaign management", "Market research", "CRM"],
+    toolsAndPlatforms: ["Google Analytics", "HubSpot", "Canva", "Meta Business Suite"],
+    coreSkills: ["Communication", "Creativity"],
+    credentials: ["Google Analytics Certification"],
+    achievements: ["Campaign portfolio"],
+    languages: ["English"]
+  },
+  "healthcare-life-sciences": {
+    professionalSkills: ["Patient care", "Clinical assessment", "Medical documentation", "Healthcare compliance"],
+    toolsAndPlatforms: ["Microsoft Excel", "Electronic medical records", "SPSS"],
+    coreSkills: ["Communication", "Attention to detail"],
+    credentials: ["Relevant professional registration", "First aid / CPR"],
+    achievements: ["Research poster competition"],
+    languages: ["English"]
+  }
+};
+
+const roleProfileRecommendationRules = [
+  {
+    id: "software-engineering",
+    match: /software|frontend|backend|developer|engineering|platform api|programmer/i,
+    signals: domainProfileRecommendationRules["technology-digital"]
+  },
+  {
+    id: "data-analyst",
+    match: /data analyst|analytics|business intelligence|bi analyst/i,
+    signals: domainProfileRecommendationRules["data-ai-analytics"]
+  },
+  {
+    id: "accounting-audit",
+    match: /accounting|audit|auditor|tax|finance analyst/i,
+    signals: domainProfileRecommendationRules["finance-accounting-banking"]
+  },
+  {
+    id: "marketing",
+    match: /marketing|growth|content|campaign|brand|media/i,
+    signals: domainProfileRecommendationRules["sales-marketing-media"]
+  },
+  {
+    id: "healthcare",
+    match: /health|clinical|medical|patient|pharmacy|life science/i,
+    signals: domainProfileRecommendationRules["healthcare-life-sciences"]
+  }
+];
+
 const profileTaxonomy = [
   {
     id: "technology-digital",
@@ -315,7 +404,7 @@ const profileTaxonomy = [
     id: "finance-accounting-banking",
     label: "Finance, Accounting & Banking",
     description: "Accounting, audit, banking, fintech, risk, financial planning, and valuation.",
-    professionalSkills: ["Financial accounting", "Management accounting", "Audit", "Taxation", "Financial modelling", "FP&A", "Valuation", "Risk analysis", "Corporate finance", "IFRS", "Budgeting", "Treasury", "Banking operations", "Credit analysis", "FinTech analysis"],
+    professionalSkills: ["Financial accounting", "Management accounting", "Audit", "Taxation", "Financial modelling", "Financial reporting", "FP&A", "Valuation", "Risk analysis", "Corporate finance", "IFRS", "Budgeting", "Treasury", "Banking operations", "Credit analysis", "FinTech analysis"],
     toolsAndPlatforms: ["Microsoft Excel", "Power BI", "Tableau", "SAP", "Bloomberg Terminal", "SQL", "QuickBooks", "Xero", "Oracle NetSuite", "Google Sheets"],
     credentials: ["ACCA", "CPA", "CFA", "CIMA", "ICAEW", "FRM", "CFP", "Malaysian tax credential", "Bloomberg Market Concepts"],
     achievements: ["Case competition", "Business plan competition", "Investment challenge", "Dean's List", "Scholarship", "Academic award"]
@@ -1494,9 +1583,12 @@ const state = {
 const profileUi = {
   activeStage: "basics",
   activeDomainId: "technology-digital",
+  activeSignalType: "professionalSkills",
   searchQuery: "",
   domainSearchQuery: "",
   showAllSignals: false,
+  recommendationVisibleLimit: 12,
+  searchVisibleLimit: 36,
   domainComboboxOpen: false,
   domainActiveIndex: 0,
   searchDebounceId: 0,
@@ -1504,6 +1596,7 @@ const profileUi = {
   browseModalOpen: false,
   browseSearchQuery: "",
   browseDomainId: "",
+  browseDomainIds: [],
   browseSignalType: "",
   browseVisibleLimit: 48,
   selectedSheetOpen: false,
@@ -1842,8 +1935,9 @@ function getPersistableStudentProfile(profile) {
 }
 
 function uniqueStrings(values) {
+  const list = Array.isArray(values) ? values : [values];
   return [...new Set(
-    (values || [])
+    list
       .flatMap((value) => Array.isArray(value) ? value : [value])
       .map((value) => String(value || "").trim())
       .filter(Boolean)
@@ -2818,28 +2912,6 @@ function removeTargetDomain(domainId) {
   renderLandingStats();
 }
 
-function renderProfileDomainControls() {
-  const domainSelect = $("#profileDomainSelect");
-  const domainNav = $("#profileDomainNav");
-  if (domainSelect) {
-    domainSelect.innerHTML = profileTaxonomy
-      .map((domain) => `<option value="${escapeHtml(domain.id)}">${escapeHtml(domain.label)}</option>`)
-      .join("");
-    domainSelect.value = profileUi.activeDomainId;
-  }
-  if (domainNav) {
-    const selectedTargets = getSelectedTargetDomains();
-    domainNav.innerHTML = profileTaxonomy
-      .map((domain) => `
-        <button class="${domain.id === profileUi.activeDomainId ? "is-active" : ""}" data-profile-domain="${escapeHtml(domain.id)}" type="button">
-          <span>${escapeHtml(domain.label)}</span>
-          ${selectedTargets.includes(domain.id) ? `<strong>Target</strong>` : ""}
-        </button>
-      `)
-      .join("");
-  }
-}
-
 function isProfileSignalSelected(type, label) {
   if (type === "credentials") return getProfileSignalLabels(state.studentProfile, "credentials").some((item) => normalizeText(item) === normalizeText(label));
   if (type === "achievements") return getProfileSignalLabels(state.studentProfile, "achievements").some((item) => normalizeText(item) === normalizeText(label));
@@ -2854,83 +2926,207 @@ function getRecommendedSignalLimit(type) {
   return 10;
 }
 
-function getSignalsForActiveDomain() {
-  const query = normalizeText(profileUi.searchQuery);
-  if (query) {
-    return getAllTaxonomySignals()
-      .filter((signal) => signal.searchText.includes(query))
-      .slice(0, 36);
-  }
-
-  const domain = getDomainById(profileUi.activeDomainId);
-  const domainSignals = [
-    ...getTaxonomyItemsForDomain(domain, "professionalSkills").map((label) => ({ label, type: "professionalSkills", domainId: domain.id, domainLabel: domain.label })),
-    ...getTaxonomyItemsForDomain(domain, "toolsAndPlatforms").map((label) => ({ label, type: "toolsAndPlatforms", domainId: domain.id, domainLabel: domain.label })),
-    ...getTaxonomyItemsForDomain(domain, "credentials").map((label) => ({ label, type: "credentials", domainId: domain.id, domainLabel: domain.label })),
-    ...getTaxonomyItemsForDomain(domain, "achievements").map((label) => ({ label, type: "achievements", domainId: domain.id, domainLabel: domain.label })),
-    ...profileCoreSkills.map((label) => ({ label, type: "coreSkills", domainId: "core", domainLabel: "Core skills" }))
-  ];
-
-  const grouped = Object.groupBy ? Object.groupBy(domainSignals, (signal) => signal.type) : domainSignals.reduce((acc, signal) => {
+function groupProfileSignals(signals) {
+  return signals.reduce((acc, signal) => {
     acc[signal.type] = acc[signal.type] || [];
     acc[signal.type].push(signal);
     return acc;
   }, {});
-  return Object.entries(grouped).flatMap(([type, signals]) => signals.slice(0, getRecommendedSignalLimit(type)));
+}
+
+function getSignalByTypeAndLabel(type, label) {
+  const normalized = normalizeText(label);
+  return getAllTaxonomySignals().find((signal) => signal.type === type && normalizeText(signal.label) === normalized);
+}
+
+function addRecommendationLabels(collection, labelsByType = {}, reason = "Recommended") {
+  profileSignalTypeTabs.forEach(({ id: type }) => {
+    (labelsByType[type] || []).forEach((label) => {
+      const signal = getSignalByTypeAndLabel(type, label);
+      if (!signal) return;
+      const key = `${signal.type}:${normalizeText(signal.label)}`;
+      if (!collection.has(key)) collection.set(key, { ...signal, reason });
+    });
+  });
+}
+
+function getSelectedProfileSignalRecords(profile = state.studentProfile) {
+  const selected = [];
+  profileSignalTypeTabs.forEach(({ id: type }) => {
+    getProfileSignalLabels(profile, type).forEach((label) => {
+      selected.push(getSignalByTypeAndLabel(type, label) || {
+        label,
+        type,
+        domainId: "",
+        domainLabel: profileSignalCategoryLabels[type] || "Custom profile signal",
+        isCustom: true
+      });
+    });
+  });
+  return selected;
+}
+
+function getRecommendedProfileSignals(profile = state.studentProfile) {
+  const profileText = normalizeText([
+    profile.targetRole,
+    ...(profile.careerPreferences?.targetRoles || []),
+    profile.targetIndustry,
+    ...(profile.careerPreferences?.targetIndustries || []),
+    profile.careerStage
+  ].join(" "));
+  const targetDomains = getSelectedTargetDomains(profile).filter((domainId) => profileTaxonomy.some((domain) => domain.id === domainId));
+  const recommendations = new Map();
+  const roleRule = roleProfileRecommendationRules.find((rule) => rule.match.test(profileText));
+
+  if (roleRule) addRecommendationLabels(recommendations, roleRule.signals, "Target-role match");
+  targetDomains.forEach((domainId) => addRecommendationLabels(recommendations, domainProfileRecommendationRules[domainId], "Career-domain match"));
+
+  if (!recommendations.size && targetDomains.length) {
+    targetDomains.forEach((domainId) => {
+      const domain = getDomainById(domainId);
+      addRecommendationLabels(recommendations, {
+        professionalSkills: getTaxonomyItemsForDomain(domain, "professionalSkills").slice(0, 6),
+        toolsAndPlatforms: getTaxonomyItemsForDomain(domain, "toolsAndPlatforms").slice(0, 4),
+        credentials: getTaxonomyItemsForDomain(domain, "credentials").slice(0, 2),
+        achievements: getTaxonomyItemsForDomain(domain, "achievements").slice(0, 1),
+        coreSkills: ["Communication", "Problem solving"]
+      }, "Career-domain match");
+    });
+  }
+
+  getSelectedProfileSignalRecords(profile).forEach((signal) => {
+    const key = `${signal.type}:${normalizeText(signal.label)}`;
+    if (!recommendations.has(key)) recommendations.set(key, { ...signal, reason: "Already selected" });
+  });
+  addRecommendationLabels(recommendations, commonProfileRecommendations, recommendations.size ? "Common support" : "Common fallback");
+  return Array.from(recommendations.values());
+}
+
+function getSearchProfileSignals() {
+  const query = normalizeText(profileUi.searchQuery);
+  if (!query) return [];
+  return getAllTaxonomySignals()
+    .filter((signal) => signal.searchText.includes(query))
+    .slice(0, Math.max(profileUi.searchVisibleLimit, 1));
+}
+
+function getSearchProfileSignalsTotalCount() {
+  const query = normalizeText(profileUi.searchQuery);
+  return query ? getAllTaxonomySignals().filter((signal) => signal.searchText.includes(query)).length : 0;
+}
+
+function getVisibleRecommendedSignals() {
+  return getRecommendedProfileSignals()
+    .filter((signal) => signal.type === profileUi.activeSignalType)
+    .slice(0, Math.max(profileUi.recommendationVisibleLimit, 1));
+}
+
+function renderProfileCareerContext() {
+  const profile = state.studentProfile;
+  const role = profile.targetRole || profile.careerPreferences?.targetRoles?.[0] || "Target role not set";
+  const domains = getSelectedTargetDomains(profile)
+    .filter((domainId) => domainId !== "not-sure-yet" && domainId !== "other")
+    .map(getTargetDomainLabel);
+  const primaryDomain = domains[0] || profile.targetIndustry || "Career domain not set";
+  const secondaryDomain = domains[1] ? ` · ${domains[1]}` : "";
+  const roleElement = $("#profileContextRole");
+  const domainsElement = $("#profileContextDomains");
+  const stageElement = $("#profileContextStage");
+  if (roleElement) roleElement.textContent = role;
+  if (domainsElement) domainsElement.textContent = `${primaryDomain}${secondaryDomain}`;
+  if (stageElement) stageElement.textContent = profile.careerStage || "Career stage not set";
+}
+
+function renderProfileSignalTabs() {
+  const tabs = $("#profileSignalTabs");
+  if (!tabs) return;
+  const recommended = getRecommendedProfileSignals();
+  tabs.innerHTML = profileSignalTypeTabs.map(({ id, label }) => {
+    const selectedCount = getProfileSignalLabels(state.studentProfile, id).length;
+    const recommendedCount = recommended.filter((signal) => signal.type === id).length;
+    return `
+      <button class="${id === profileUi.activeSignalType ? "is-active" : ""}" data-profile-signal-tab="${escapeHtml(id)}" role="tab" aria-selected="${id === profileUi.activeSignalType ? "true" : "false"}" type="button">
+        <span>${escapeHtml(label)}</span>
+        <strong>${selectedCount || recommendedCount}</strong>
+      </button>
+    `;
+  }).join("");
+}
+
+function renderProfileSignalCards(signals, query = "") {
+  return signals.map((signal) => {
+    const selected = isProfileSignalSelected(signal.type, signal.label);
+    const typeLabel = profileSignalCategoryLabels[signal.type] || signal.type;
+    return `
+      <button class="profile-signal-option${selected ? " is-active" : ""}" data-profile-signal="${escapeHtml(signal.label)}" data-signal-type="${escapeHtml(signal.type)}" data-signal-domain="${escapeHtml(signal.domainId || "")}" type="button" aria-pressed="${selected ? "true" : "false"}">
+        <strong>${highlightSearchMatch(signal.label, query)}</strong>
+        <span>${escapeHtml(typeLabel)}${selected ? " · selected" : ""}</span>
+      </button>
+    `;
+  }).join("");
 }
 
 function renderProfileSignalSelector() {
-  renderProfileDomainControls();
-  const domain = getDomainById(profileUi.activeDomainId);
+  renderProfileCareerContext();
+  renderProfileSignalTabs();
   const title = $("#profileActiveDomainTitle");
   const description = $("#profileActiveDomainDescription");
   const eyebrow = $("#profileActiveDomainEyebrow");
   const browseButton = $("#profileBrowseAllButton");
-  if (title) title.textContent = profileUi.searchQuery ? "Global profile search" : domain.label;
+  const activeTabLabel = profileSignalTypeTabs.find((tab) => tab.id === profileUi.activeSignalType)?.label || "Signals";
+  if (title) title.textContent = profileUi.searchQuery ? "Search results" : "Recommended for your target";
   if (description) description.textContent = profileUi.searchQuery
-    ? "Searching across every career domain, skill category, tool, credential, achievement, and language."
-    : domain.description;
-  if (eyebrow) eyebrow.textContent = profileUi.searchQuery ? "Across all categories" : "Recommended first";
+    ? "Searching across every career domain, skill category, tool, credential, achievement, and language from the data model."
+    : `Showing ${activeTabLabel.toLowerCase()} first. Switch tabs, search, or Browse all for the full taxonomy.`;
+  if (eyebrow) eyebrow.textContent = profileUi.searchQuery ? "Optional search" : "Role-first recommendations";
   if (browseButton) browseButton.textContent = "Browse all";
 
   const container = $("#profileSignalResults");
   if (!container) return;
-  const signals = getSignalsForActiveDomain();
-  if (!signals.length) {
-    container.innerHTML = `<div class="empty-state">No matching signal found. Add a custom item below if this is important evidence.</div>`;
+  const moreButton = $("#profileSignalShowMore");
+  const query = normalizeText(profileUi.searchQuery);
+
+  if (query) {
+    const results = getSearchProfileSignals();
+    const total = getSearchProfileSignalsTotalCount();
+    const grouped = groupProfileSignals(results);
+    container.innerHTML = results.length
+      ? Object.entries(grouped).map(([type, items]) => `
+          <section class="profile-signal-group" data-signal-group="${escapeHtml(type)}">
+            <div class="profile-signal-group-head">
+              <h5>${escapeHtml(profileSignalCategoryLabels[type] || type)}</h5>
+              <span>${items.length} shown</span>
+            </div>
+            <div class="profile-signal-grid">${renderProfileSignalCards(items, query)}</div>
+          </section>
+        `).join("")
+      : `<div class="empty-state">No matching signal found. Add a custom item below if this is important evidence.</div>`;
+    if (moreButton) {
+      moreButton.textContent = `Show more${total > results.length ? ` (${total - results.length} more)` : ""}`;
+      moreButton.classList.toggle("is-hidden", results.length >= total);
+    }
     renderProfileSelectedTray();
     updateSkillCounts();
     return;
   }
 
-  const grouped = signals.reduce((acc, signal) => {
-    acc[signal.type] = acc[signal.type] || [];
-    acc[signal.type].push(signal);
-    return acc;
-  }, {});
-  const query = normalizeText(profileUi.searchQuery);
-
-  container.innerHTML = Object.entries(grouped)
-    .map(([type, items]) => `
-      <section class="profile-signal-group" data-signal-group="${escapeHtml(type)}">
+  const recommended = getVisibleRecommendedSignals();
+  const totalRecommended = getRecommendedProfileSignals().filter((signal) => signal.type === profileUi.activeSignalType).length;
+  container.innerHTML = recommended.length
+    ? `
+      <section class="profile-signal-group" data-signal-group="${escapeHtml(profileUi.activeSignalType)}">
         <div class="profile-signal-group-head">
-          <h5>${escapeHtml(profileSignalCategoryLabels[type] || type)}</h5>
-          <span>${items.length} option${items.length === 1 ? "" : "s"}</span>
+          <h5>${escapeHtml(activeTabLabel)}</h5>
+          <span>${recommended.length} of ${totalRecommended} recommended</span>
         </div>
-        <div class="profile-signal-grid">
-          ${items.map((signal) => {
-            const selected = isProfileSignalSelected(signal.type, signal.label);
-            return `
-              <button class="profile-signal-option${selected ? " is-active" : ""}" data-profile-signal="${escapeHtml(signal.label)}" data-signal-type="${escapeHtml(signal.type)}" data-signal-domain="${escapeHtml(signal.domainId || "")}" type="button" aria-pressed="${selected ? "true" : "false"}">
-                <strong>${highlightSearchMatch(signal.label, query)}</strong>
-                <span>${escapeHtml(signal.domainLabel || profileSignalCategoryLabels[signal.type] || "Profile signal")}</span>
-              </button>
-            `;
-          }).join("")}
-        </div>
+        <div class="profile-signal-grid">${renderProfileSignalCards(recommended)}</div>
       </section>
-    `)
-    .join("");
+    `
+    : `<div class="empty-state">There is not enough role context for precise ${escapeHtml(activeTabLabel.toLowerCase())} recommendations yet. Use search, Browse all, or add a custom item.</div>`;
+  if (moreButton) {
+    moreButton.textContent = `Show more${totalRecommended > recommended.length ? ` (${totalRecommended - recommended.length} more)` : ""}`;
+    moreButton.classList.toggle("is-hidden", recommended.length >= totalRecommended);
+  }
 
   renderProfileSelectedTray();
   updateSkillCounts();
@@ -2938,22 +3134,22 @@ function renderProfileSignalSelector() {
 
 function getBrowseSignalsResults() {
   const query = normalizeText(profileUi.browseSearchQuery);
-  const domainId = profileUi.browseDomainId;
+  const domainIds = profileUi.browseDomainIds || [];
   const signalType = profileUi.browseSignalType;
   return getAllTaxonomySignals()
     .filter((signal) => !query || signal.searchText.includes(query))
-    .filter((signal) => !domainId || signal.domainId === domainId || signal.domainId === "core")
+    .filter((signal) => !domainIds.length || domainIds.includes(signal.domainId) || signal.domainId === "core" || signal.domainId === "languages")
     .filter((signal) => !signalType || signal.type === signalType)
     .slice(0, Math.max(profileUi.browseVisibleLimit, 1));
 }
 
 function getBrowseSignalsTotalCount() {
   const query = normalizeText(profileUi.browseSearchQuery);
-  const domainId = profileUi.browseDomainId;
+  const domainIds = profileUi.browseDomainIds || [];
   const signalType = profileUi.browseSignalType;
   return getAllTaxonomySignals()
     .filter((signal) => !query || signal.searchText.includes(query))
-    .filter((signal) => !domainId || signal.domainId === domainId || signal.domainId === "core")
+    .filter((signal) => !domainIds.length || domainIds.includes(signal.domainId) || signal.domainId === "core" || signal.domainId === "languages")
     .filter((signal) => !signalType || signal.type === signalType)
     .length;
 }
@@ -2968,11 +3164,14 @@ function renderBrowseSignalsModal() {
   const domainSelect = $("#browseSignalsDomain");
   if (domainSelect && !domainSelect.options.length) {
     domainSelect.innerHTML = [
-      `<option value="">All domains</option>`,
       ...profileTaxonomy.map((domain) => `<option value="${escapeHtml(domain.id)}">${escapeHtml(domain.label)}</option>`)
     ].join("");
   }
-  if (domainSelect) domainSelect.value = profileUi.browseDomainId;
+  if (domainSelect) {
+    Array.from(domainSelect.options).forEach((option) => {
+      option.selected = (profileUi.browseDomainIds || []).includes(option.value);
+    });
+  }
   const typeSelect = $("#browseSignalsType");
   if (typeSelect) typeSelect.value = profileUi.browseSignalType;
   const searchInput = $("#browseSignalsSearch");
@@ -2997,7 +3196,7 @@ function renderBrowseSignalsModal() {
                 return `
                   <button class="browse-result-option${selected ? " is-active" : ""}" data-browse-signal="${escapeHtml(signal.label)}" data-signal-type="${escapeHtml(signal.type)}" data-signal-domain="${escapeHtml(signal.domainId || "")}" aria-pressed="${selected ? "true" : "false"}" type="button">
                     <strong>${highlightSearchMatch(signal.label, normalizeText(profileUi.browseSearchQuery))}</strong>
-                    <span>${escapeHtml(signal.domainLabel || profileSignalCategoryLabels[signal.type] || "Profile signal")}${selected ? " - selected" : ""}</span>
+                    <span>${escapeHtml(profileSignalCategoryLabels[signal.type] || "Profile signal")}${selected ? " - selected" : ""}</span>
                   </button>
                 `;
               }).join("")}
@@ -3098,6 +3297,18 @@ function removeProfileSignal(type, label) {
   }
 }
 
+function addBrowseCustomSignal() {
+  const labelInput = $("#browseCustomSignalLabel");
+  const type = $("#browseCustomSignalType")?.value || "professionalSkills";
+  const label = labelInput?.value.trim();
+  if (!label) return;
+  if (!isProfileSignalSelected(type, label)) {
+    toggleProfileSignal(type, label);
+  }
+  if (labelInput) labelInput.value = "";
+  renderBrowseSignalsModal();
+}
+
 function renderProfileSelectedTray() {
   const tray = $("#profileSelectedTray");
   const sheetTray = $("#profileSelectedSheetTray");
@@ -3122,7 +3333,27 @@ function renderProfileSelectedTray() {
     if (sheetTray) sheetTray.innerHTML = empty;
     return;
   }
-  const html = groups
+  const countHtml = groups
+    .filter(([, items]) => items.length)
+    .map(([type, items]) => `<span>${items.length} ${escapeHtml(profileSignalCategoryLabels[type] || type)}</span>`)
+    .join("");
+  const previewChips = groups
+    .flatMap(([type, items]) => items.map((item) => ({ type, item })))
+    .slice(0, 5)
+    .map(({ type, item }) => {
+      const label = type === "languages" ? item.split(" - ")[0] : item;
+      return `<span class="selected-preview-chip">${escapeHtml(label)}</span>`;
+    })
+    .join("");
+  const compactHtml = `
+    <div class="selected-compact-summary">
+      <strong>${selectedCount} selected</strong>
+      <div class="selected-count-breakdown">${countHtml}</div>
+      <div class="selected-preview-list">${previewChips}</div>
+      <button class="secondary-action" data-open-selected-review type="button">Review all selected</button>
+    </div>
+  `;
+  const reviewHtml = groups
     .filter(([, items]) => items.length)
     .map(([type, items]) => `
       <div class="selected-signal-group">
@@ -3130,19 +3361,28 @@ function renderProfileSelectedTray() {
         <div class="selected-signal-list">
           ${items.map((item) => {
             const label = type === "languages" ? item.split(" - ")[0] : item;
+            const language = type === "languages" ? normalizeLanguageRecords(profile.capabilities?.languages || []).find((record) => normalizeText(record.label) === normalizeText(label)) : null;
             return `
-              <button data-remove-profile-signal="${escapeHtml(label)}" data-signal-type="${escapeHtml(type)}" type="button">
-                ${escapeHtml(item)}
-                <span aria-hidden="true">&times;</span>
-              </button>
+              <div class="selected-review-item">
+                <div>
+                  <strong>${escapeHtml(label)}</strong>
+                  <span>${escapeHtml(profileSignalCategoryLabels[type] || type)}</span>
+                </div>
+                ${language ? `
+                  <select data-language-proficiency="${escapeHtml(label)}" aria-label="Set ${escapeHtml(label)} proficiency">
+                    ${profileLanguageProficiencyOptions.map((level) => `<option value="${escapeHtml(level)}"${level === language.proficiency ? " selected" : ""}>${escapeHtml(level)}</option>`).join("")}
+                  </select>
+                ` : ""}
+                <button data-remove-profile-signal="${escapeHtml(label)}" data-signal-type="${escapeHtml(type)}" type="button" aria-label="Remove ${escapeHtml(label)}">&times;</button>
+              </div>
             `;
           }).join("")}
         </div>
       </div>
     `)
     .join("");
-  if (tray) tray.innerHTML = html;
-  if (sheetTray) sheetTray.innerHTML = html;
+  if (tray) tray.innerHTML = compactHtml;
+  if (sheetTray) sheetTray.innerHTML = reviewHtml;
 }
 
 function openSelectedSignalsSheet(trigger = null) {
@@ -3169,6 +3409,16 @@ function renderSelectedSignalsSheet() {
   sheet.classList.toggle("is-open", profileUi.selectedSheetOpen);
   sheet.setAttribute("aria-hidden", profileUi.selectedSheetOpen ? "false" : "true");
   renderProfileSelectedTray();
+}
+
+function updateProfileLanguageProficiency(label, proficiency) {
+  const capabilities = structuredClone(state.studentProfile.capabilities || normalizeProfileCapabilities(state.studentProfile));
+  capabilities.languages = normalizeLanguageRecords(capabilities.languages || []).map((item) => (
+    normalizeText(item.label) === normalizeText(label) ? { ...item, proficiency } : item
+  ));
+  state.studentProfile = normalizeStudentProfile({ ...state.studentProfile, capabilities });
+  markStudentProfileEdited();
+  refreshProfileSignalUi();
 }
 
 function addProfileLanguageFromForm() {
@@ -3375,6 +3625,7 @@ function bindStudentForm() {
       profileUi.searchDebounceId = window.setTimeout(() => {
         if (nextVersion !== profileUi.searchVersion) return;
         profileUi.searchQuery = globalSearch.value;
+        profileUi.searchVisibleLimit = 36;
         renderProfileSignalSelector();
       }, 170);
     });
@@ -3383,23 +3634,28 @@ function bindStudentForm() {
 
   $("#clearProfileSearch")?.addEventListener("click", () => {
     profileUi.searchQuery = "";
+    profileUi.searchVisibleLimit = 36;
     profileUi.showAllSignals = false;
     window.clearTimeout(profileUi.searchDebounceId);
     if ($("#profileGlobalSearch")) $("#profileGlobalSearch").value = "";
     renderProfileSignalSelector();
   });
 
-  $("#profileDomainSelect")?.addEventListener("change", (event) => {
-    profileUi.activeDomainId = event.target.value || profileTaxonomy[0].id;
-    profileUi.showAllSignals = false;
+  $("#profileChangeDirectionButton")?.addEventListener("click", () => {
+    setProfileStage("direction");
+  });
+
+  $("#profileSignalTabs")?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-profile-signal-tab]");
+    if (!button) return;
+    profileUi.activeSignalType = button.dataset.profileSignalTab;
+    profileUi.recommendationVisibleLimit = 12;
     renderProfileSignalSelector();
   });
 
-  $("#profileDomainNav")?.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-profile-domain]");
-    if (!button) return;
-    profileUi.activeDomainId = button.dataset.profileDomain;
-    profileUi.showAllSignals = false;
+  $("#profileSignalShowMore")?.addEventListener("click", () => {
+    if (profileUi.searchQuery) profileUi.searchVisibleLimit += 24;
+    else profileUi.recommendationVisibleLimit += 12;
     renderProfileSignalSelector();
   });
 
@@ -3414,6 +3670,10 @@ function bindStudentForm() {
   });
 
   $("#profileSelectedTray")?.addEventListener("click", (event) => {
+    if (event.target.closest("[data-open-selected-review]")) {
+      openSelectedSignalsSheet($("#profileSelectedTray"));
+      return;
+    }
     const button = event.target.closest("[data-remove-profile-signal]");
     if (!button) return;
     removeProfileSignal(button.dataset.signalType, button.dataset.removeProfileSignal);
@@ -3423,6 +3683,11 @@ function bindStudentForm() {
     const button = event.target.closest("[data-remove-profile-signal]");
     if (!button) return;
     removeProfileSignal(button.dataset.signalType, button.dataset.removeProfileSignal);
+  });
+  $("#profileSelectedSheetTray")?.addEventListener("change", (event) => {
+    const select = event.target.closest("[data-language-proficiency]");
+    if (!select) return;
+    updateProfileLanguageProficiency(select.dataset.languageProficiency, select.value);
   });
 
   $("#selectedSignalsMobileBar")?.addEventListener("click", () => openSelectedSignalsSheet($("#selectedSignalsMobileBar")));
@@ -3450,7 +3715,8 @@ function bindStudentForm() {
     renderBrowseSignalsModal();
   });
   $("#browseSignalsDomain")?.addEventListener("change", (event) => {
-    profileUi.browseDomainId = event.target.value;
+    profileUi.browseDomainIds = Array.from(event.target.selectedOptions).map((option) => option.value).filter(Boolean);
+    profileUi.browseDomainId = profileUi.browseDomainIds[0] || "";
     profileUi.browseVisibleLimit = 48;
     renderBrowseSignalsModal();
   });
@@ -3458,6 +3724,12 @@ function bindStudentForm() {
     profileUi.browseSignalType = event.target.value;
     profileUi.browseVisibleLimit = 48;
     renderBrowseSignalsModal();
+  });
+  $("#browseAddCustomSignal")?.addEventListener("click", addBrowseCustomSignal);
+  $("#browseCustomSignalLabel")?.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    addBrowseCustomSignal();
   });
 
   document.addEventListener("click", (event) => {
