@@ -1496,7 +1496,18 @@ const profileUi = {
   activeDomainId: "technology-digital",
   searchQuery: "",
   domainSearchQuery: "",
-  showAllSignals: false
+  showAllSignals: false,
+  domainComboboxOpen: false,
+  domainActiveIndex: 0,
+  searchDebounceId: 0,
+  searchVersion: 0,
+  browseModalOpen: false,
+  browseSearchQuery: "",
+  browseDomainId: "",
+  browseSignalType: "",
+  browseVisibleLimit: 48,
+  selectedSheetOpen: false,
+  lastOverlayTrigger: null
 };
 
 function $(selector) {
@@ -1915,7 +1926,11 @@ function getAllTaxonomySignals() {
     ...profileLanguageOptions.map((label) => ({ label, type: "languages", domainId: "languages", domainLabel: "Languages" }))
   ];
   allTaxonomySignalCache = [...domainSignals, ...globalSignals]
-    .filter((signal, index, list) => list.findIndex((candidate) => normalizeText(candidate.label) === normalizeText(signal.label) && candidate.type === signal.type) === index);
+    .filter((signal, index, list) => list.findIndex((candidate) => normalizeText(candidate.label) === normalizeText(signal.label) && candidate.type === signal.type) === index)
+    .map((signal) => ({
+      ...signal,
+      searchText: normalizeText([signal.label, signal.domainLabel, profileSignalCategoryLabels[signal.type]].join(" "))
+    }));
   return allTaxonomySignalCache;
 }
 
@@ -2617,6 +2632,35 @@ function setProfileStage(stage) {
   $("#careerNavigatorProfilePanel")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+function setBodyScrollLocked(isLocked) {
+  document.body.classList.toggle("is-profile-overlay-open", isLocked);
+  document.body.style.overflow = isLocked ? "hidden" : "";
+}
+
+function closeProfileOverlays() {
+  closeTargetDomainCombobox();
+  closeBrowseSignalsModal();
+  closeSelectedSignalsSheet();
+}
+
+function getSelectedProfileSignalCount(profile = state.studentProfile) {
+  return [
+    ...getProfileSignalLabels(profile, "professionalSkills"),
+    ...getProfileSignalLabels(profile, "toolsAndPlatforms"),
+    ...getProfileSignalLabels(profile, "coreSkills"),
+    ...getProfileSignalLabels(profile, "languages"),
+    ...getProfileSignalLabels(profile, "credentials"),
+    ...getProfileSignalLabels(profile, "achievements"),
+    ...getProfileSignalLabels(profile, "portfolioEvidence")
+  ].length;
+}
+
+function refreshProfileSignalUi() {
+  renderProfileSignalSelector();
+  renderBrowseSignalsModal();
+  renderLandingStats();
+}
+
 function populateCareerStageOptions() {
   const select = $("#studentCareerStage");
   if (!select) return;
@@ -2656,12 +2700,18 @@ function getTargetDomainLabel(domainId) {
 function renderTargetDomainSelector() {
   const chips = $("#targetDomainChips");
   const results = $("#targetDomainSuggestions");
+  const input = $("#targetDomainSearch");
   if (!chips || !results) return;
   const selected = getSelectedTargetDomains();
-  const query = normalizeText(profileUi.domainSearchQuery || $("#targetDomainSearch")?.value || "");
+  const query = normalizeText(profileUi.domainSearchQuery || input?.value || "");
   const options = getAllCareerDomainOptions()
     .filter((domain) => !query || normalizeText([domain.label, domain.description].join(" ")).includes(query))
     .slice(0, query ? 8 : 7);
+  profileUi.domainActiveIndex = Math.max(0, Math.min(profileUi.domainActiveIndex, options.length - 1));
+
+  if (input) {
+    input.setAttribute("aria-expanded", profileUi.domainComboboxOpen ? "true" : "false");
+  }
 
   chips.innerHTML = selected.length
     ? selected.map((domainId) => `
@@ -2672,11 +2722,18 @@ function renderTargetDomainSelector() {
     `).join("")
     : `<span class="empty-inline-note">No target domain selected yet. "Not sure yet" is allowed.</span>`;
 
+  if (!profileUi.domainComboboxOpen) {
+    results.innerHTML = "";
+    return;
+  }
+
   results.innerHTML = options.length
     ? options.map((domain) => {
+        const index = options.findIndex((item) => item.id === domain.id);
         const isSelected = selected.includes(domain.id);
+        const isActive = index === profileUi.domainActiveIndex;
         return `
-          <button class="${isSelected ? "is-selected" : ""}" data-target-domain="${escapeHtml(domain.id)}" role="option" aria-selected="${isSelected ? "true" : "false"}" type="button">
+          <button class="${isSelected ? "is-selected" : ""}${isActive ? " is-key-active" : ""}" data-target-domain="${escapeHtml(domain.id)}" role="option" aria-selected="${isSelected ? "true" : "false"}" type="button">
             <strong>${highlightSearchMatch(domain.label, query)}</strong>
             <span>${escapeHtml(domain.description || "Career direction option")}</span>
           </button>
@@ -2686,20 +2743,40 @@ function renderTargetDomainSelector() {
 }
 
 function handleTargetDomainSearchKeydown(event) {
-  if (event.key === "ArrowDown") {
-    const first = $("#targetDomainSuggestions [data-target-domain]");
-    if (first) {
-      event.preventDefault();
-      first.focus();
-    }
+  const buttons = $all("#targetDomainSuggestions [data-target-domain]");
+  if (event.key === "Escape") {
+    event.preventDefault();
+    closeTargetDomainCombobox();
+    return;
+  }
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault();
+    if (!profileUi.domainComboboxOpen) openTargetDomainCombobox();
+    const count = Math.max(1, buttons.length);
+    profileUi.domainActiveIndex = event.key === "ArrowDown"
+      ? (profileUi.domainActiveIndex + 1) % count
+      : (profileUi.domainActiveIndex - 1 + count) % count;
+    renderTargetDomainSelector();
+    return;
   }
   if (event.key === "Enter") {
-    const first = $("#targetDomainSuggestions [data-target-domain]");
-    if (first) {
+    const active = buttons[profileUi.domainActiveIndex] || buttons[0];
+    if (active) {
       event.preventDefault();
-      toggleTargetDomain(first.dataset.targetDomain);
+      toggleTargetDomain(active.dataset.targetDomain);
     }
   }
+}
+
+function openTargetDomainCombobox() {
+  profileUi.domainComboboxOpen = true;
+  renderTargetDomainSelector();
+}
+
+function closeTargetDomainCombobox() {
+  if (!profileUi.domainComboboxOpen) return;
+  profileUi.domainComboboxOpen = false;
+  renderTargetDomainSelector();
 }
 
 function toggleTargetDomain(domainId) {
@@ -2721,10 +2798,9 @@ function toggleTargetDomain(domainId) {
   const input = $("#targetDomainSearch");
   if (input) input.value = "";
   profileUi.domainSearchQuery = "";
-  renderStudentProfileControls();
-  renderStudentPortal();
-  renderOpportunityMarketplace();
-  renderEmployerProofView();
+  profileUi.domainComboboxOpen = false;
+  renderTargetDomainSelector();
+  renderProfileSignalSelector();
   renderLandingStats();
 }
 
@@ -2737,10 +2813,8 @@ function removeTargetDomain(domainId) {
       targetDomains: getSelectedTargetDomains().filter((item) => item !== domainId)
     }
   });
-  renderStudentProfileControls();
-  renderStudentPortal();
-  renderOpportunityMarketplace();
-  renderEmployerProofView();
+  renderTargetDomainSelector();
+  renderProfileSignalSelector();
   renderLandingStats();
 }
 
@@ -2784,8 +2858,8 @@ function getSignalsForActiveDomain() {
   const query = normalizeText(profileUi.searchQuery);
   if (query) {
     return getAllTaxonomySignals()
-      .filter((signal) => normalizeText([signal.label, signal.domainLabel, profileSignalCategoryLabels[signal.type]].join(" ")).includes(query))
-      .slice(0, 72);
+      .filter((signal) => signal.searchText.includes(query))
+      .slice(0, 36);
   }
 
   const domain = getDomainById(profileUi.activeDomainId);
@@ -2797,7 +2871,6 @@ function getSignalsForActiveDomain() {
     ...profileCoreSkills.map((label) => ({ label, type: "coreSkills", domainId: "core", domainLabel: "Core skills" }))
   ];
 
-  if (profileUi.showAllSignals) return domainSignals;
   const grouped = Object.groupBy ? Object.groupBy(domainSignals, (signal) => signal.type) : domainSignals.reduce((acc, signal) => {
     acc[signal.type] = acc[signal.type] || [];
     acc[signal.type].push(signal);
@@ -2817,8 +2890,8 @@ function renderProfileSignalSelector() {
   if (description) description.textContent = profileUi.searchQuery
     ? "Searching across every career domain, skill category, tool, credential, achievement, and language."
     : domain.description;
-  if (eyebrow) eyebrow.textContent = profileUi.searchQuery ? "Across all categories" : profileUi.showAllSignals ? "Browsing full domain" : "Recommended first";
-  if (browseButton) browseButton.textContent = profileUi.showAllSignals ? "Show less" : "Browse all";
+  if (eyebrow) eyebrow.textContent = profileUi.searchQuery ? "Across all categories" : "Recommended first";
+  if (browseButton) browseButton.textContent = "Browse all";
 
   const container = $("#profileSignalResults");
   if (!container) return;
@@ -2861,6 +2934,104 @@ function renderProfileSignalSelector() {
 
   renderProfileSelectedTray();
   updateSkillCounts();
+}
+
+function getBrowseSignalsResults() {
+  const query = normalizeText(profileUi.browseSearchQuery);
+  const domainId = profileUi.browseDomainId;
+  const signalType = profileUi.browseSignalType;
+  return getAllTaxonomySignals()
+    .filter((signal) => !query || signal.searchText.includes(query))
+    .filter((signal) => !domainId || signal.domainId === domainId || signal.domainId === "core")
+    .filter((signal) => !signalType || signal.type === signalType)
+    .slice(0, Math.max(profileUi.browseVisibleLimit, 1));
+}
+
+function getBrowseSignalsTotalCount() {
+  const query = normalizeText(profileUi.browseSearchQuery);
+  const domainId = profileUi.browseDomainId;
+  const signalType = profileUi.browseSignalType;
+  return getAllTaxonomySignals()
+    .filter((signal) => !query || signal.searchText.includes(query))
+    .filter((signal) => !domainId || signal.domainId === domainId || signal.domainId === "core")
+    .filter((signal) => !signalType || signal.type === signalType)
+    .length;
+}
+
+function renderBrowseSignalsModal() {
+  const modal = $("#browseSignalsModal");
+  if (!modal) return;
+  modal.classList.toggle("is-open", profileUi.browseModalOpen);
+  modal.setAttribute("aria-hidden", profileUi.browseModalOpen ? "false" : "true");
+  if (!profileUi.browseModalOpen) return;
+
+  const domainSelect = $("#browseSignalsDomain");
+  if (domainSelect && !domainSelect.options.length) {
+    domainSelect.innerHTML = [
+      `<option value="">All domains</option>`,
+      ...profileTaxonomy.map((domain) => `<option value="${escapeHtml(domain.id)}">${escapeHtml(domain.label)}</option>`)
+    ].join("");
+  }
+  if (domainSelect) domainSelect.value = profileUi.browseDomainId;
+  const typeSelect = $("#browseSignalsType");
+  if (typeSelect) typeSelect.value = profileUi.browseSignalType;
+  const searchInput = $("#browseSignalsSearch");
+  if (searchInput && document.activeElement !== searchInput) searchInput.value = profileUi.browseSearchQuery;
+
+  const results = getBrowseSignalsResults();
+  const total = getBrowseSignalsTotalCount();
+  const grouped = results.reduce((acc, signal) => {
+    acc[signal.type] = acc[signal.type] || [];
+    acc[signal.type].push(signal);
+    return acc;
+  }, {});
+  const container = $("#browseSignalsResults");
+  if (container) {
+    container.innerHTML = results.length
+      ? Object.entries(grouped).map(([type, items]) => `
+          <section class="browse-result-group">
+            <h4>${escapeHtml(profileSignalCategoryLabels[type] || type)}</h4>
+            <div class="browse-result-grid">
+              ${items.map((signal) => {
+                const selected = isProfileSignalSelected(signal.type, signal.label);
+                return `
+                  <button class="browse-result-option${selected ? " is-active" : ""}" data-browse-signal="${escapeHtml(signal.label)}" data-signal-type="${escapeHtml(signal.type)}" data-signal-domain="${escapeHtml(signal.domainId || "")}" aria-pressed="${selected ? "true" : "false"}" type="button">
+                    <strong>${highlightSearchMatch(signal.label, normalizeText(profileUi.browseSearchQuery))}</strong>
+                    <span>${escapeHtml(signal.domainLabel || profileSignalCategoryLabels[signal.type] || "Profile signal")}${selected ? " - selected" : ""}</span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </section>
+        `).join("")
+      : `<div class="empty-state">No matching signals. Try another keyword, domain, or type.</div>`;
+  }
+
+  const count = $("#browseSignalsCount");
+  const selectedCount = $("#browseSignalsSelectedCount");
+  const more = $("#browseSignalsMore");
+  if (count) count.textContent = `${Math.min(results.length, total)} of ${total} results shown`;
+  if (selectedCount) selectedCount.textContent = `${getSelectedProfileSignalCount()} selected`;
+  if (more) more.classList.toggle("is-hidden", results.length >= total);
+}
+
+function openBrowseSignalsModal(trigger = null) {
+  profileUi.lastOverlayTrigger = trigger || document.activeElement;
+  profileUi.browseModalOpen = true;
+  profileUi.browseVisibleLimit = 48;
+  closeTargetDomainCombobox();
+  setBodyScrollLocked(true);
+  renderBrowseSignalsModal();
+  window.requestAnimationFrame(() => $("#browseSignalsSearch")?.focus());
+}
+
+function closeBrowseSignalsModal() {
+  if (!profileUi.browseModalOpen) return;
+  profileUi.browseModalOpen = false;
+  renderBrowseSignalsModal();
+  setBodyScrollLocked(profileUi.selectedSheetOpen);
+  const trigger = profileUi.lastOverlayTrigger;
+  if (trigger && typeof trigger.focus === "function") trigger.focus();
 }
 
 function handleProfileGlobalSearchKeydown(event) {
@@ -2917,11 +3088,7 @@ function toggleProfileSignal(type, label, domainId = "") {
     achievements,
     portfolioEvidence
   });
-  renderStudentProfileControls();
-  renderStudentPortal();
-  renderOpportunityMarketplace();
-  renderEmployerProofView();
-  renderLandingStats();
+  refreshProfileSignalUi();
 }
 
 function removeProfileSignal(type, label) {
@@ -2933,7 +3100,8 @@ function removeProfileSignal(type, label) {
 
 function renderProfileSelectedTray() {
   const tray = $("#profileSelectedTray");
-  if (!tray) return;
+  const sheetTray = $("#profileSelectedSheetTray");
+  if (!tray && !sheetTray) return;
   const profile = state.studentProfile;
   const groups = [
     ["professionalSkills", getProfileSignalLabels(profile, "professionalSkills")],
@@ -2945,11 +3113,16 @@ function renderProfileSelectedTray() {
     ["portfolioEvidence", getProfileSignalLabels(profile, "portfolioEvidence")]
   ];
   const hasAny = groups.some(([, items]) => items.length);
+  const selectedCount = getSelectedProfileSignalCount(profile);
+  const mobileCount = $("#selectedSignalsMobileCount");
+  if (mobileCount) mobileCount.textContent = `${selectedCount} signal${selectedCount === 1 ? "" : "s"} selected`;
   if (!hasAny) {
-    tray.innerHTML = `<div class="empty-state">No profile signals selected yet. Choose recommended items or search across all categories.</div>`;
+    const empty = `<div class="empty-state">No profile signals selected yet. Choose recommended items or search across all categories.</div>`;
+    if (tray) tray.innerHTML = empty;
+    if (sheetTray) sheetTray.innerHTML = empty;
     return;
   }
-  tray.innerHTML = groups
+  const html = groups
     .filter(([, items]) => items.length)
     .map(([type, items]) => `
       <div class="selected-signal-group">
@@ -2968,6 +3141,34 @@ function renderProfileSelectedTray() {
       </div>
     `)
     .join("");
+  if (tray) tray.innerHTML = html;
+  if (sheetTray) sheetTray.innerHTML = html;
+}
+
+function openSelectedSignalsSheet(trigger = null) {
+  profileUi.lastOverlayTrigger = trigger || document.activeElement;
+  profileUi.selectedSheetOpen = true;
+  closeTargetDomainCombobox();
+  setBodyScrollLocked(true);
+  renderSelectedSignalsSheet();
+  window.requestAnimationFrame(() => $("#closeSelectedSignalsSheet")?.focus());
+}
+
+function closeSelectedSignalsSheet() {
+  if (!profileUi.selectedSheetOpen) return;
+  profileUi.selectedSheetOpen = false;
+  renderSelectedSignalsSheet();
+  setBodyScrollLocked(profileUi.browseModalOpen);
+  const trigger = profileUi.lastOverlayTrigger;
+  if (trigger && typeof trigger.focus === "function") trigger.focus();
+}
+
+function renderSelectedSignalsSheet() {
+  const sheet = $("#selectedSignalsSheet");
+  if (!sheet) return;
+  sheet.classList.toggle("is-open", profileUi.selectedSheetOpen);
+  sheet.setAttribute("aria-hidden", profileUi.selectedSheetOpen ? "false" : "true");
+  renderProfileSelectedTray();
 }
 
 function addProfileLanguageFromForm() {
@@ -2983,11 +3184,7 @@ function addProfileLanguageFromForm() {
   capabilities.languages = normalizeLanguageRecords([...(capabilities.languages || []), { label, proficiency }]);
   state.studentProfile = normalizeStudentProfile({ ...state.studentProfile, capabilities });
   if (input) input.value = "";
-  renderStudentProfileControls();
-  renderStudentPortal();
-  renderOpportunityMarketplace();
-  renderEmployerProofView();
-  renderLandingStats();
+  refreshProfileSignalUi();
 }
 
 function addCustomProfileSignalFromForm() {
@@ -3029,11 +3226,7 @@ function addCustomProfileSignalFromForm() {
     const element = $(`#${id}`);
     if (element) element.value = "";
   });
-  renderStudentProfileControls();
-  renderStudentPortal();
-  renderOpportunityMarketplace();
-  renderEmployerProofView();
-  renderLandingStats();
+  refreshProfileSignalUi();
 }
 
 function addAchievementRecordFromForm() {
@@ -3059,11 +3252,7 @@ function addAchievementRecordFromForm() {
     const element = $(`#${id}`);
     if (element) element.value = "";
   });
-  renderStudentProfileControls();
-  renderStudentPortal();
-  renderOpportunityMarketplace();
-  renderEmployerProofView();
-  renderLandingStats();
+  refreshProfileSignalUi();
 }
 
 function bindStudentForm() {
@@ -3155,8 +3344,11 @@ function bindStudentForm() {
 
   const targetDomainSearch = $("#targetDomainSearch");
   if (targetDomainSearch) {
+    targetDomainSearch.addEventListener("focus", () => openTargetDomainCombobox());
     targetDomainSearch.addEventListener("input", () => {
       profileUi.domainSearchQuery = targetDomainSearch.value;
+      profileUi.domainActiveIndex = 0;
+      profileUi.domainComboboxOpen = true;
       renderTargetDomainSelector();
     });
     targetDomainSearch.addEventListener("keydown", handleTargetDomainSearchKeydown);
@@ -3177,9 +3369,14 @@ function bindStudentForm() {
   const globalSearch = $("#profileGlobalSearch");
   if (globalSearch) {
     globalSearch.addEventListener("input", () => {
-      profileUi.searchQuery = globalSearch.value;
-      profileUi.showAllSignals = Boolean(profileUi.searchQuery.trim());
-      renderProfileSignalSelector();
+      const nextVersion = profileUi.searchVersion + 1;
+      profileUi.searchVersion = nextVersion;
+      window.clearTimeout(profileUi.searchDebounceId);
+      profileUi.searchDebounceId = window.setTimeout(() => {
+        if (nextVersion !== profileUi.searchVersion) return;
+        profileUi.searchQuery = globalSearch.value;
+        renderProfileSignalSelector();
+      }, 170);
     });
     globalSearch.addEventListener("keydown", handleProfileGlobalSearchKeydown);
   }
@@ -3187,6 +3384,7 @@ function bindStudentForm() {
   $("#clearProfileSearch")?.addEventListener("click", () => {
     profileUi.searchQuery = "";
     profileUi.showAllSignals = false;
+    window.clearTimeout(profileUi.searchDebounceId);
     if ($("#profileGlobalSearch")) $("#profileGlobalSearch").value = "";
     renderProfileSignalSelector();
   });
@@ -3206,8 +3404,7 @@ function bindStudentForm() {
   });
 
   $("#profileBrowseAllButton")?.addEventListener("click", () => {
-    profileUi.showAllSignals = !profileUi.showAllSignals;
-    renderProfileSignalSelector();
+    openBrowseSignalsModal($("#profileBrowseAllButton"));
   });
 
   $("#profileSignalResults")?.addEventListener("click", (event) => {
@@ -3222,6 +3419,71 @@ function bindStudentForm() {
     removeProfileSignal(button.dataset.signalType, button.dataset.removeProfileSignal);
   });
 
+  $("#profileSelectedSheetTray")?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-remove-profile-signal]");
+    if (!button) return;
+    removeProfileSignal(button.dataset.signalType, button.dataset.removeProfileSignal);
+  });
+
+  $("#selectedSignalsMobileBar")?.addEventListener("click", () => openSelectedSignalsSheet($("#selectedSignalsMobileBar")));
+  $("#closeSelectedSignalsSheet")?.addEventListener("click", closeSelectedSignalsSheet);
+  $("#selectedSignalsSheet")?.addEventListener("click", (event) => {
+    if (event.target.closest("[data-close-selected-sheet]")) closeSelectedSignalsSheet();
+  });
+
+  $("#browseSignalsModal")?.addEventListener("click", (event) => {
+    if (event.target.closest("[data-close-browse-signals]")) closeBrowseSignalsModal();
+    const signalButton = event.target.closest("[data-browse-signal]");
+    if (signalButton) {
+      toggleProfileSignal(signalButton.dataset.signalType, signalButton.dataset.browseSignal, signalButton.dataset.signalDomain || "");
+    }
+  });
+  $("#closeBrowseSignals")?.addEventListener("click", closeBrowseSignalsModal);
+  $("#browseSignalsDone")?.addEventListener("click", closeBrowseSignalsModal);
+  $("#browseSignalsMore")?.addEventListener("click", () => {
+    profileUi.browseVisibleLimit += 48;
+    renderBrowseSignalsModal();
+  });
+  $("#browseSignalsSearch")?.addEventListener("input", (event) => {
+    profileUi.browseSearchQuery = event.target.value;
+    profileUi.browseVisibleLimit = 48;
+    renderBrowseSignalsModal();
+  });
+  $("#browseSignalsDomain")?.addEventListener("change", (event) => {
+    profileUi.browseDomainId = event.target.value;
+    profileUi.browseVisibleLimit = 48;
+    renderBrowseSignalsModal();
+  });
+  $("#browseSignalsType")?.addEventListener("change", (event) => {
+    profileUi.browseSignalType = event.target.value;
+    profileUi.browseVisibleLimit = 48;
+    renderBrowseSignalsModal();
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!profileUi.domainComboboxOpen) return;
+    if (event.target.closest(".profile-combobox-block")) return;
+    closeTargetDomainCombobox();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    if (profileUi.browseModalOpen) {
+      event.preventDefault();
+      closeBrowseSignalsModal();
+      return;
+    }
+    if (profileUi.selectedSheetOpen) {
+      event.preventDefault();
+      closeSelectedSignalsSheet();
+      return;
+    }
+    if (profileUi.domainComboboxOpen) {
+      event.preventDefault();
+      closeTargetDomainCombobox();
+    }
+  });
+
   $("#addProfileLanguage")?.addEventListener("click", addProfileLanguageFromForm);
   $("#addCustomProfileSignal")?.addEventListener("click", addCustomProfileSignalFromForm);
   $("#addAchievementRecord")?.addEventListener("click", addAchievementRecordFromForm);
@@ -3232,9 +3494,13 @@ function syncStudentProfileFromForm(options = {}) {
   state.studentProfile = readStudentProfile();
   clearGeneratedLivingCv();
   if (options.renderControls) renderStudentProfileControls();
-  renderStudentPortal();
-  renderOpportunityMarketplace();
-  renderEmployerProofView();
+  if (options.renderOutputs) {
+    renderStudentPortal();
+    renderOpportunityMarketplace();
+    renderEmployerProofView();
+  } else {
+    updateSkillCounts();
+  }
   renderLandingStats();
 }
 
