@@ -746,13 +746,6 @@
                   </div>
 
                   <aside class="selected-profile-signals" aria-live="polite" aria-label="Selected profile signals">
-                    <div class="selected-profile-summary-head">
-                      <div>
-                        <h3>Your profile signals</h3>
-                        <p class="panel-note">Compact summary. Review details only when needed.</p>
-                      </div>
-                      <span id="studentCredentialCount">0 credentials</span>
-                    </div>
                     <div id="profileSelectedTray"></div>
                   </aside>
                 </div>
@@ -826,6 +819,7 @@
                         </select>
                       </label>
                       <button class="secondary-action" id="browseAddCustomSignal" type="button">Add</button>
+                      <span class="browse-custom-message" id="browseCustomSignalMessage" role="status"></span>
                     </div>
                     <div class="browse-signals-meta">
                       <span id="browseSignalsCount">0 results</span>
@@ -834,6 +828,7 @@
                     <div class="browse-signals-results" id="browseSignalsResults" aria-live="polite"></div>
                     <div class="form-actions browse-signals-actions">
                       <button class="secondary-action" id="browseSignalsMore" type="button">Show more</button>
+                      <button class="secondary-action" data-close-browse-signals type="button">Close</button>
                       <button class="primary-action" id="browseSignalsDone" type="button">Done</button>
                     </div>
                   </section>
@@ -973,7 +968,7 @@
 
                 <div class="form-actions profile-stage-actions">
                   <button class="secondary-action" data-profile-back="direction" type="button">Back</button>
-                  <button class="primary-action" id="saveStudentProfile" type="button">Save and generate career view</button>
+                  <button class="primary-action" id="saveStudentProfile" type="button">Save and continue</button>
                   <button class="secondary-action" id="profileReturnToBasics" type="button">Review basics</button>
                 </div>
               </article>

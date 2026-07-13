@@ -6935,7 +6935,7 @@ body.is-public-landing .hero-description {
 
 .profile-selector-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(260px, 0.32fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   align-items: start;
 }
@@ -7002,7 +7002,7 @@ body.is-public-landing .hero-description {
 .profile-domain-sidebar,
 .profile-domain-list,
 .mobile-domain-picker {
-  display: none;
+  display: none !important;
 }
 
 .profile-signal-panel {
@@ -7271,6 +7271,19 @@ body.is-public-landing .hero-description {
   font-weight: 800;
 }
 
+.selected-review-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 5px;
+}
+
+.selected-review-meta span {
+  padding: 3px 7px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.78);
+}
+
 .selected-review-item select {
   min-height: 34px;
   max-width: 220px;
@@ -7391,6 +7404,22 @@ body.is-public-landing .hero-description {
   min-height: 42px;
 }
 
+.browse-custom-message {
+  grid-column: 1 / -1;
+  min-height: 18px;
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+  font-weight: 900;
+}
+
+.browse-custom-message[data-tone="error"] {
+  color: #9a3412;
+}
+
+.browse-custom-message[data-tone="success"] {
+  color: var(--color-success);
+}
+
 .browse-signals-meta {
   display: flex;
   align-items: center;
@@ -7502,7 +7531,7 @@ body.is-public-landing .hero-description {
   }
 
   .mobile-domain-picker {
-    display: grid;
+    display: none !important;
     margin-bottom: 10px;
   }
 
@@ -7525,22 +7554,7 @@ body.is-public-landing .hero-description {
   }
 
   .selected-mobile-bar {
-    position: sticky;
-    bottom: max(12px, env(safe-area-inset-bottom));
-    z-index: 20;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    width: 100%;
-    min-height: 48px;
-    padding: 0 14px;
-    border: 1px solid rgba(17, 94, 80, 0.24);
-    border-radius: var(--radius-pill);
-    background: var(--color-success-soft);
-    color: var(--color-success);
-    box-shadow: 0 16px 34px -26px rgba(15, 30, 58, 0.55);
-    font-weight: 900;
+    display: none;
   }
 
   .browse-signals-panel {

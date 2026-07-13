@@ -302,12 +302,7 @@ const profileSignalTypeTabs = [
 ];
 
 const commonProfileRecommendations = {
-  professionalSkills: [],
-  toolsAndPlatforms: ["Microsoft Excel"],
-  coreSkills: ["Problem solving", "Analytical thinking", "Communication", "Teamwork", "Adaptability"],
-  credentials: [],
-  achievements: ["Academic award"],
-  languages: ["English"]
+  coreSkills: ["Problem solving", "Analytical thinking", "Communication", "Teamwork", "Adaptability"]
 };
 
 const domainProfileRecommendationRules = {
@@ -350,6 +345,69 @@ const domainProfileRecommendationRules = {
     credentials: ["Relevant professional registration", "First aid / CPR"],
     achievements: ["Research poster competition"],
     languages: ["English"]
+  }
+};
+
+const profileIndustryDomainRules = [
+  { domainId: "technology-digital", match: /technology|software|digital|computer|information technology|\bit\b|cloud|cyber|developer|platform|web|app/i },
+  { domainId: "data-ai-analytics", match: /data|analytics|artificial intelligence|\bai\b|machine learning|business intelligence|statistics|insight/i },
+  { domainId: "finance-accounting-banking", match: /finance|accounting|banking|audit|tax|risk|fintech|investment|insurance/i },
+  { domainId: "sales-marketing-media", match: /marketing|sales|media|content|brand|campaign|communications|advertising|creative/i },
+  { domainId: "healthcare-life-sciences", match: /health|clinical|medical|life science|pharmacy|biotech|public health|laboratory/i },
+  { domainId: "business-consulting-operations", match: /business|consulting|operations|strategy|project|product/i },
+  { domainId: "human-resources-people", match: /human resources|\bhr\b|people|recruitment|talent|employee/i },
+  { domainId: "engineering-manufacturing", match: /engineering|manufacturing|mechanical|electrical|civil|chemical|quality|automation/i },
+  { domainId: "legal-compliance-risk", match: /legal|law|policy|compliance|regulatory|governance|risk/i },
+  { domainId: "education-research", match: /education|teaching|academic|research|instruction|curriculum|training/i },
+  { domainId: "creative-design-arts", match: /design|creative|ux|ui|visual|product design|graphic/i },
+  { domainId: "hospitality-tourism-retail-food", match: /hospitality|tourism|hotel|events|travel|guest|revenue management|customer service|retail|store|food/i },
+  { domainId: "energy-environment-agriculture", match: /environment|sustainability|climate|energy|esg|green|agriculture/i },
+  { domainId: "government-public-ngo", match: /public sector|government|social impact|ngo|non-profit|community|policy/i },
+  { domainId: "interdisciplinary-other", match: /startup|entrepreneur|venture|founder|innovation|business plan|sports|fitness|wellness|coaching|nutrition|physio/i },
+  { domainId: "supply-chain-logistics-transportation", match: /logistics|transport|supply chain|procurement|warehouse|shipping/i },
+  { domainId: "construction-architecture-property", match: /real estate|construction|built environment|property|quantity surveying|architecture/i },
+  { domainId: "skilled-trades-technical-services", match: /skilled trade|technical service|technician|maintenance|field service/i }
+];
+
+const careerStageProfileRecommendationRules = {
+  "still studying": {
+    toolsAndPlatforms: ["Microsoft Excel"],
+    coreSkills: ["Time management", "Research", "Communication"],
+    achievements: ["Academic award"]
+  },
+  "final-year student": {
+    toolsAndPlatforms: ["Microsoft Excel"],
+    coreSkills: ["Presentation", "Project management", "Attention to detail"],
+    achievements: ["Dean's List"]
+  },
+  "recent graduate": {
+    toolsAndPlatforms: ["Microsoft Excel"],
+    coreSkills: ["Communication", "Problem solving", "Adaptability"],
+    credentials: ["Google Project Management Certificate"]
+  },
+  "early-career professional": {
+    toolsAndPlatforms: ["Microsoft Excel"],
+    coreSkills: ["Stakeholder management", "Project management", "Decision making"],
+    credentials: ["Scrum Master"]
+  },
+  "experienced professional": {
+    coreSkills: ["Leadership", "Stakeholder management", "Negotiation"],
+    credentials: ["PMP"]
+  },
+  "career switcher": {
+    coreSkills: ["Adaptability", "Research", "Cross-cultural collaboration"],
+    credentials: ["Google Project Management Certificate"]
+  },
+  "returning to work": {
+    toolsAndPlatforms: ["Microsoft Excel"],
+    coreSkills: ["Time management", "Communication", "Adaptability"]
+  },
+  "freelancer / portfolio professional": {
+    toolsAndPlatforms: ["Notion", "Trello"],
+    coreSkills: ["Customer orientation", "Negotiation", "Project management"]
+  },
+  other: {
+    coreSkills: ["Communication", "Problem solving", "Adaptability"]
   }
 };
 
@@ -2023,6 +2081,7 @@ function getAllTaxonomySignals() {
     .filter((signal, index, list) => list.findIndex((candidate) => normalizeText(candidate.label) === normalizeText(signal.label) && candidate.type === signal.type) === index)
     .map((signal) => ({
       ...signal,
+      id: createProfileSignalId(signal.type, signal.label),
       searchText: normalizeText([signal.label, signal.domainLabel, profileSignalCategoryLabels[signal.type]].join(" "))
     }));
   return allTaxonomySignalCache;
@@ -2034,6 +2093,15 @@ function findSignalCategory(label) {
   if (signal) return signal.type;
   if (profileCoreSkills.some((item) => normalizeText(item) === normalized)) return "coreSkills";
   return "professionalSkills";
+}
+
+function createProfileSignalId(type, label) {
+  const encodedLabel = encodeURIComponent(normalizeText(label))
+    .toLowerCase()
+    .replace(/%/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+  return `${type}:${encodedLabel || slugify(label) || "signal"}`;
 }
 
 function getCredentialSignalLabels() {
@@ -2067,6 +2135,47 @@ function removeSignalLabel(items, label) {
   return uniqueStrings(items || []).filter((item) => normalizeText(item) !== normalizeText(label));
 }
 
+function normalizeProfileSignalType(type) {
+  const aliases = {
+    credential: "credentials",
+    achievement: "achievements",
+    language: "languages",
+    skill: "professionalSkills",
+    tool: "toolsAndPlatforms",
+    portfolio: "portfolioEvidence"
+  };
+  return aliases[type] || type;
+}
+
+function isSelectableProfileSignalType(type) {
+  return profileSignalTypeTabs.some((tab) => tab.id === normalizeProfileSignalType(type));
+}
+
+function isSupportedCustomProfileSignalType(type) {
+  const normalizedType = normalizeProfileSignalType(type);
+  return isSelectableProfileSignalType(normalizedType) || normalizedType === "portfolioEvidence";
+}
+
+function getCustomProfileSignalRecords(profile = state.studentProfile) {
+  return normalizeSignalRecords(profile.customProfileSignals || [], "custom");
+}
+
+function hasCustomProfileSignal(profile, type, label) {
+  const normalizedType = normalizeProfileSignalType(type);
+  const normalizedLabel = normalizeText(label);
+  return getCustomProfileSignalRecords(profile).some((item) => {
+    const itemType = normalizeProfileSignalType(item.category || item.type);
+    return itemType === normalizedType && normalizeText(item.label) === normalizedLabel;
+  });
+}
+
+function setBrowseCustomSignalMessage(message, tone = "neutral") {
+  const element = $("#browseCustomSignalMessage");
+  if (!element) return;
+  element.textContent = message;
+  element.dataset.tone = tone;
+}
+
 function createCredentialRecord(label, domainId = "", extra = {}) {
   return {
     id: `credential:${slugify(label)}:${slugify(domainId || "general")}`,
@@ -2093,6 +2202,50 @@ function createPortfolioEvidenceRecord(label, extra = {}) {
     type: "portfolioEvidence",
     ...extra
   };
+}
+
+function addCustomProfileSignalToState(type, label, extra = {}) {
+  const normalizedType = normalizeProfileSignalType(type);
+  const profile = state.studentProfile;
+  const capabilities = structuredClone(profile.capabilities || normalizeProfileCapabilities(profile));
+  let credentials = normalizeSignalRecords(profile.credentials || [], "credential");
+  let achievements = normalizeSignalRecords(profile.achievements || [], "achievement");
+  let portfolioEvidence = normalizeSignalRecords(profile.portfolioEvidence || [], "portfolioEvidence");
+  const customProfileSignals = getCustomProfileSignalRecords(profile);
+  const customRecord = normalizeSignalRecord({
+    label,
+    type: normalizedType,
+    category: normalizedType,
+    description: extra.description || "",
+    evidenceLink: extra.evidenceLink || "",
+    isCustom: true
+  }, normalizedType);
+
+  if (normalizedType === "professionalSkills" || normalizedType === "toolsAndPlatforms" || normalizedType === "coreSkills") {
+    capabilities[normalizedType] = addUniqueSignalLabel(capabilities[normalizedType] || [], label);
+  } else if (normalizedType === "credentials") {
+    credentials = normalizeSignalRecords([...credentials, createCredentialRecord(label, "", { ...extra, isCustom: true })], "credential");
+  } else if (normalizedType === "achievements") {
+    achievements = normalizeSignalRecords([...achievements, createAchievementRecord(label, { ...extra, isCustom: true })], "achievement");
+  } else if (normalizedType === "portfolioEvidence") {
+    portfolioEvidence = normalizeSignalRecords([...portfolioEvidence, createPortfolioEvidenceRecord(label, { ...extra, isCustom: true })], "portfolioEvidence");
+  } else if (normalizedType === "languages") {
+    capabilities.languages = normalizeLanguageRecords([...(capabilities.languages || []), {
+      label,
+      proficiency: extra.proficiency || "Professional working proficiency"
+    }]);
+  }
+
+  state.studentProfile = normalizeStudentProfile({
+    ...profile,
+    capabilities,
+    credentials,
+    achievements,
+    portfolioEvidence,
+    customProfileSignals: hasCustomProfileSignal(profile, normalizedType, label) || !customRecord
+      ? customProfileSignals
+      : [...customProfileSignals, customRecord]
+  });
 }
 
 function normalizeCareerPreferences(profile, targetIndustry) {
@@ -2752,7 +2905,6 @@ function getSelectedProfileSignalCount(profile = state.studentProfile) {
 function refreshProfileSignalUi() {
   renderProfileSignalSelector();
   renderBrowseSignalsModal();
-  renderLandingStats();
 }
 
 function populateCareerStageOptions() {
@@ -2913,11 +3065,12 @@ function removeTargetDomain(domainId) {
 }
 
 function isProfileSignalSelected(type, label) {
-  if (type === "credentials") return getProfileSignalLabels(state.studentProfile, "credentials").some((item) => normalizeText(item) === normalizeText(label));
-  if (type === "achievements") return getProfileSignalLabels(state.studentProfile, "achievements").some((item) => normalizeText(item) === normalizeText(label));
-  if (type === "portfolioEvidence") return getProfileSignalLabels(state.studentProfile, "portfolioEvidence").some((item) => normalizeText(item) === normalizeText(label));
-  if (type === "languages") return getProfileSignalLabels(state.studentProfile, "languages").some((item) => normalizeText(item) === normalizeText(label));
-  return getProfileSignalLabels(state.studentProfile, type).some((item) => normalizeText(item) === normalizeText(label));
+  const normalizedType = normalizeProfileSignalType(type);
+  if (normalizedType === "credentials") return getProfileSignalLabels(state.studentProfile, "credentials").some((item) => normalizeText(item) === normalizeText(label));
+  if (normalizedType === "achievements") return getProfileSignalLabels(state.studentProfile, "achievements").some((item) => normalizeText(item) === normalizeText(label));
+  if (normalizedType === "portfolioEvidence") return getProfileSignalLabels(state.studentProfile, "portfolioEvidence").some((item) => normalizeText(item) === normalizeText(label));
+  if (normalizedType === "languages") return getProfileSignalLabels(state.studentProfile, "languages").some((item) => normalizeText(item) === normalizeText(label));
+  return getProfileSignalLabels(state.studentProfile, normalizedType).some((item) => normalizeText(item) === normalizeText(label));
 }
 
 function getRecommendedSignalLimit(type) {
@@ -2937,6 +3090,46 @@ function groupProfileSignals(signals) {
 function getSignalByTypeAndLabel(type, label) {
   const normalized = normalizeText(label);
   return getAllTaxonomySignals().find((signal) => signal.type === type && normalizeText(signal.label) === normalized);
+}
+
+function getDomainRecommendationLabels(domainId) {
+  const directRules = domainProfileRecommendationRules[domainId];
+  if (directRules) return directRules;
+  const domain = profileTaxonomy.find((item) => item.id === domainId);
+  if (!domain) return {};
+  return {
+    professionalSkills: getTaxonomyItemsForDomain(domain, "professionalSkills").slice(0, 6),
+    toolsAndPlatforms: getTaxonomyItemsForDomain(domain, "toolsAndPlatforms").slice(0, 4),
+    credentials: getTaxonomyItemsForDomain(domain, "credentials").slice(0, 2),
+    achievements: getTaxonomyItemsForDomain(domain, "achievements").slice(0, 1),
+    coreSkills: ["Communication", "Problem solving"]
+  };
+}
+
+function getTargetIndustryRecommendationDomainIds(profile) {
+  const industryTexts = uniqueStrings([
+    profile.targetIndustry,
+    profile.customTargetIndustry,
+    getResolvedIndustry(profile),
+    ...(profile.careerPreferences?.targetIndustries || [])
+  ]).filter((item) => !["not sure yet", "explore multiple directions", "other / custom industry"].includes(normalizeText(item)));
+
+  return uniqueStrings(industryTexts.flatMap((text) => {
+    const normalized = normalizeText(text);
+    const directDomain = profileTaxonomy.find((domain) => {
+      const domainLabel = normalizeText(domain.label);
+      return domainLabel === normalized || domainLabel.includes(normalized) || normalized.includes(domainLabel);
+    });
+    if (directDomain) return [directDomain.id];
+    return profileIndustryDomainRules
+      .filter((rule) => rule.match.test(text))
+      .map((rule) => rule.domainId);
+  })).filter((domainId) => profileTaxonomy.some((domain) => domain.id === domainId));
+}
+
+function getCareerStageRecommendationLabels(profile) {
+  const stage = normalizeText(profile.careerStage || profile.careerPreferences?.careerStages?.[0] || "");
+  return careerStageProfileRecommendationRules[stage] || {};
 }
 
 function addRecommendationLabels(collection, labelsByType = {}, reason = "Recommended") {
@@ -2967,38 +3160,20 @@ function getSelectedProfileSignalRecords(profile = state.studentProfile) {
 }
 
 function getRecommendedProfileSignals(profile = state.studentProfile) {
-  const profileText = normalizeText([
+  const roleText = normalizeText([
     profile.targetRole,
-    ...(profile.careerPreferences?.targetRoles || []),
-    profile.targetIndustry,
-    ...(profile.careerPreferences?.targetIndustries || []),
-    profile.careerStage
+    ...(profile.careerPreferences?.targetRoles || [])
   ].join(" "));
   const targetDomains = getSelectedTargetDomains(profile).filter((domainId) => profileTaxonomy.some((domain) => domain.id === domainId));
+  const industryDomains = getTargetIndustryRecommendationDomainIds(profile).filter((domainId) => !targetDomains.includes(domainId));
   const recommendations = new Map();
-  const roleRule = roleProfileRecommendationRules.find((rule) => rule.match.test(profileText));
+  const roleRule = roleProfileRecommendationRules.find((rule) => rule.match.test(roleText));
 
   if (roleRule) addRecommendationLabels(recommendations, roleRule.signals, "Target-role match");
-  targetDomains.forEach((domainId) => addRecommendationLabels(recommendations, domainProfileRecommendationRules[domainId], "Career-domain match"));
-
-  if (!recommendations.size && targetDomains.length) {
-    targetDomains.forEach((domainId) => {
-      const domain = getDomainById(domainId);
-      addRecommendationLabels(recommendations, {
-        professionalSkills: getTaxonomyItemsForDomain(domain, "professionalSkills").slice(0, 6),
-        toolsAndPlatforms: getTaxonomyItemsForDomain(domain, "toolsAndPlatforms").slice(0, 4),
-        credentials: getTaxonomyItemsForDomain(domain, "credentials").slice(0, 2),
-        achievements: getTaxonomyItemsForDomain(domain, "achievements").slice(0, 1),
-        coreSkills: ["Communication", "Problem solving"]
-      }, "Career-domain match");
-    });
-  }
-
-  getSelectedProfileSignalRecords(profile).forEach((signal) => {
-    const key = `${signal.type}:${normalizeText(signal.label)}`;
-    if (!recommendations.has(key)) recommendations.set(key, { ...signal, reason: "Already selected" });
-  });
-  addRecommendationLabels(recommendations, commonProfileRecommendations, recommendations.size ? "Common support" : "Common fallback");
+  targetDomains.forEach((domainId) => addRecommendationLabels(recommendations, getDomainRecommendationLabels(domainId), "Career-domain match"));
+  industryDomains.forEach((domainId) => addRecommendationLabels(recommendations, getDomainRecommendationLabels(domainId), "Target-industry match"));
+  addRecommendationLabels(recommendations, getCareerStageRecommendationLabels(profile), "Career-stage match");
+  addRecommendationLabels(recommendations, commonProfileRecommendations, "Common core skills");
   return Array.from(recommendations.values());
 }
 
@@ -3218,6 +3393,7 @@ function openBrowseSignalsModal(trigger = null) {
   profileUi.lastOverlayTrigger = trigger || document.activeElement;
   profileUi.browseModalOpen = true;
   profileUi.browseVisibleLimit = 48;
+  setBrowseCustomSignalMessage("");
   closeTargetDomainCombobox();
   setBodyScrollLocked(true);
   renderBrowseSignalsModal();
@@ -3251,33 +3427,44 @@ function handleProfileGlobalSearchKeydown(event) {
 }
 
 function toggleProfileSignal(type, label, domainId = "") {
+  const normalizedType = normalizeProfileSignalType(type);
+  if (!normalizedType || !label) return;
   markStudentProfileEdited();
   const profile = state.studentProfile;
   const capabilities = structuredClone(profile.capabilities || normalizeProfileCapabilities(profile));
   let credentials = normalizeSignalRecords(profile.credentials || [], "credential");
   let achievements = normalizeSignalRecords(profile.achievements || [], "achievement");
   let portfolioEvidence = normalizeSignalRecords(profile.portfolioEvidence || [], "portfolioEvidence");
+  let customProfileSignals = getCustomProfileSignalRecords(profile);
+  const wasSelected = isProfileSignalSelected(normalizedType, label);
 
-  if (type === "professionalSkills" || type === "toolsAndPlatforms" || type === "coreSkills") {
-    capabilities[type] = isProfileSignalSelected(type, label)
-      ? removeSignalLabel(capabilities[type], label)
-      : addUniqueSignalLabel(capabilities[type], label);
-  } else if (type === "credentials") {
-    credentials = isProfileSignalSelected(type, label)
+  if (normalizedType === "professionalSkills" || normalizedType === "toolsAndPlatforms" || normalizedType === "coreSkills") {
+    capabilities[normalizedType] = wasSelected
+      ? removeSignalLabel(capabilities[normalizedType], label)
+      : addUniqueSignalLabel(capabilities[normalizedType], label);
+  } else if (normalizedType === "credentials") {
+    credentials = wasSelected
       ? credentials.filter((item) => normalizeText(item.label) !== normalizeText(label))
       : [...credentials, createCredentialRecord(label, domainId)];
-  } else if (type === "achievements") {
-    achievements = isProfileSignalSelected(type, label)
+  } else if (normalizedType === "achievements") {
+    achievements = wasSelected
       ? achievements.filter((item) => normalizeText(item.label) !== normalizeText(label))
       : [...achievements, createAchievementRecord(label, { domainId })];
-  } else if (type === "portfolioEvidence") {
-    portfolioEvidence = isProfileSignalSelected(type, label)
+  } else if (normalizedType === "portfolioEvidence") {
+    portfolioEvidence = wasSelected
       ? portfolioEvidence.filter((item) => normalizeText(item.label) !== normalizeText(label))
       : [...portfolioEvidence, createPortfolioEvidenceRecord(label, { domainId })];
-  } else if (type === "languages") {
-    capabilities.languages = isProfileSignalSelected(type, label)
+  } else if (normalizedType === "languages") {
+    capabilities.languages = wasSelected
       ? normalizeLanguageRecords(capabilities.languages).filter((item) => normalizeText(item.label) !== normalizeText(label))
       : normalizeLanguageRecords([...(capabilities.languages || []), { label, proficiency: "Professional working proficiency" }]);
+  }
+
+  if (wasSelected) {
+    customProfileSignals = customProfileSignals.filter((item) => {
+      const itemType = normalizeProfileSignalType(item.category || item.type);
+      return !(itemType === normalizedType && normalizeText(item.label) === normalizeText(label));
+    });
   }
 
   state.studentProfile = normalizeStudentProfile({
@@ -3285,7 +3472,8 @@ function toggleProfileSignal(type, label, domainId = "") {
     capabilities,
     credentials,
     achievements,
-    portfolioEvidence
+    portfolioEvidence,
+    customProfileSignals
   });
   refreshProfileSignalUi();
 }
@@ -3299,14 +3487,81 @@ function removeProfileSignal(type, label) {
 
 function addBrowseCustomSignal() {
   const labelInput = $("#browseCustomSignalLabel");
-  const type = $("#browseCustomSignalType")?.value || "professionalSkills";
+  const type = normalizeProfileSignalType($("#browseCustomSignalType")?.value || "");
   const label = labelInput?.value.trim();
-  if (!label) return;
-  if (!isProfileSignalSelected(type, label)) {
-    toggleProfileSignal(type, label);
+  setBrowseCustomSignalMessage("");
+  if (!label) {
+    setBrowseCustomSignalMessage("Add a label before adding a custom signal.", "error");
+    return;
   }
+  if (!isSelectableProfileSignalType(type)) {
+    setBrowseCustomSignalMessage("Choose a signal type before adding a custom signal.", "error");
+    return;
+  }
+  if (getSignalByTypeAndLabel(type, label)) {
+    setBrowseCustomSignalMessage("That signal already exists in Browse all. Select the existing item instead.", "error");
+    return;
+  }
+  if (isProfileSignalSelected(type, label) || hasCustomProfileSignal(state.studentProfile, type, label)) {
+    setBrowseCustomSignalMessage("That signal is already selected.", "error");
+    return;
+  }
+  addCustomProfileSignalToState(type, label);
+  markStudentProfileEdited();
   if (labelInput) labelInput.value = "";
-  renderBrowseSignalsModal();
+  setBrowseCustomSignalMessage("Custom signal added to your profile.", "success");
+  refreshProfileSignalUi();
+}
+
+function getSelectedSignalReviewGroups(profile = state.studentProfile) {
+  const toSimpleItems = (type, labels) => labels.map((label) => ({
+    label,
+    type,
+    typeLabel: profileSignalCategoryLabels[type] || type
+  }));
+  const credentials = normalizeSignalRecords(profile.credentials || [], "credential").map((item) => ({
+    ...item,
+    type: "credentials",
+    typeLabel: profileSignalCategoryLabels.credentials
+  }));
+  const achievements = normalizeSignalRecords(profile.achievements || [], "achievement").map((item) => ({
+    ...item,
+    type: "achievements",
+    typeLabel: profileSignalCategoryLabels.achievements
+  }));
+  const portfolioEvidence = normalizeSignalRecords(profile.portfolioEvidence || [], "portfolioEvidence").map((item) => ({
+    ...item,
+    type: "portfolioEvidence",
+    typeLabel: profileSignalCategoryLabels.portfolioEvidence
+  }));
+
+  return [
+    { type: "professionalSkills", label: "Professional skills", items: toSimpleItems("professionalSkills", getProfileSignalLabels(profile, "professionalSkills")) },
+    { type: "toolsAndPlatforms", label: "Tools and platforms", items: toSimpleItems("toolsAndPlatforms", getProfileSignalLabels(profile, "toolsAndPlatforms")) },
+    { type: "coreSkills", label: "Core skills", items: toSimpleItems("coreSkills", getProfileSignalLabels(profile, "coreSkills")) },
+    { type: "languages", label: "Languages", items: normalizeLanguageRecords(profile.capabilities?.languages || []).map((item) => ({
+      ...item,
+      type: "languages",
+      typeLabel: profileSignalCategoryLabels.languages
+    })) },
+    { type: "credentials", label: "Credentials", items: credentials },
+    { type: "achievements", label: "Achievements", items: [...achievements, ...portfolioEvidence] }
+  ];
+}
+
+function renderSelectedSignalMeta(item) {
+  const meta = uniqueStrings([
+    item.issuer ? `Issuer: ${item.issuer}` : "",
+    item.organiser ? `Organiser: ${item.organiser}` : "",
+    item.level ? `Level: ${item.level}` : "",
+    item.result ? `Result: ${item.result}` : "",
+    item.year ? `Year: ${item.year}` : "",
+    item.description,
+    item.evidenceLink ? "Evidence link saved" : ""
+  ]).slice(0, 4);
+  return meta.length
+    ? `<div class="selected-review-meta">${meta.map((value) => `<span>${escapeHtml(value)}</span>`).join("")}</div>`
+    : "";
 }
 
 function renderProfileSelectedTray() {
@@ -3314,16 +3569,18 @@ function renderProfileSelectedTray() {
   const sheetTray = $("#profileSelectedSheetTray");
   if (!tray && !sheetTray) return;
   const profile = state.studentProfile;
-  const groups = [
-    ["professionalSkills", getProfileSignalLabels(profile, "professionalSkills")],
-    ["toolsAndPlatforms", getProfileSignalLabels(profile, "toolsAndPlatforms")],
-    ["coreSkills", getProfileSignalLabels(profile, "coreSkills")],
-    ["languages", normalizeLanguageRecords(profile.capabilities?.languages || []).map((item) => `${item.label} - ${item.proficiency}`)],
-    ["credentials", getProfileSignalLabels(profile, "credentials")],
-    ["achievements", getProfileSignalLabels(profile, "achievements")],
-    ["portfolioEvidence", getProfileSignalLabels(profile, "portfolioEvidence")]
-  ];
-  const hasAny = groups.some(([, items]) => items.length);
+  const reviewGroups = getSelectedSignalReviewGroups(profile);
+  const summaryCounts = [
+    ["professionalSkills", getProfileSignalLabels(profile, "professionalSkills").length],
+    ["toolsAndPlatforms", getProfileSignalLabels(profile, "toolsAndPlatforms").length],
+    ["coreSkills", getProfileSignalLabels(profile, "coreSkills").length],
+    ["languages", getProfileSignalLabels(profile, "languages").length],
+    ["credentials", getProfileSignalLabels(profile, "credentials").length],
+    ["achievements", getProfileSignalLabels(profile, "achievements").length],
+    ["portfolioEvidence", getProfileSignalLabels(profile, "portfolioEvidence").length]
+  ].filter(([, count]) => count);
+  const allItems = reviewGroups.flatMap((group) => group.items);
+  const hasAny = allItems.length > 0;
   const selectedCount = getSelectedProfileSignalCount(profile);
   const mobileCount = $("#selectedSignalsMobileCount");
   if (mobileCount) mobileCount.textContent = `${selectedCount} signal${selectedCount === 1 ? "" : "s"} selected`;
@@ -3333,17 +3590,12 @@ function renderProfileSelectedTray() {
     if (sheetTray) sheetTray.innerHTML = empty;
     return;
   }
-  const countHtml = groups
-    .filter(([, items]) => items.length)
-    .map(([type, items]) => `<span>${items.length} ${escapeHtml(profileSignalCategoryLabels[type] || type)}</span>`)
+  const countHtml = summaryCounts
+    .map(([type, count]) => `<span>${count} ${escapeHtml(profileSignalCategoryLabels[type] || type)}</span>`)
     .join("");
-  const previewChips = groups
-    .flatMap(([type, items]) => items.map((item) => ({ type, item })))
+  const previewChips = allItems
     .slice(0, 5)
-    .map(({ type, item }) => {
-      const label = type === "languages" ? item.split(" - ")[0] : item;
-      return `<span class="selected-preview-chip">${escapeHtml(label)}</span>`;
-    })
+    .map((item) => `<span class="selected-preview-chip">${escapeHtml(item.label)}</span>`)
     .join("");
   const compactHtml = `
     <div class="selected-compact-summary">
@@ -3353,27 +3605,27 @@ function renderProfileSelectedTray() {
       <button class="secondary-action" data-open-selected-review type="button">Review all selected</button>
     </div>
   `;
-  const reviewHtml = groups
-    .filter(([, items]) => items.length)
-    .map(([type, items]) => `
+  const reviewHtml = reviewGroups
+    .filter((group) => group.items.length)
+    .map((group) => `
       <div class="selected-signal-group">
-        <span>${escapeHtml(profileSignalCategoryLabels[type] || type)}</span>
+        <span>${escapeHtml(group.label)}</span>
         <div class="selected-signal-list">
-          ${items.map((item) => {
-            const label = type === "languages" ? item.split(" - ")[0] : item;
-            const language = type === "languages" ? normalizeLanguageRecords(profile.capabilities?.languages || []).find((record) => normalizeText(record.label) === normalizeText(label)) : null;
+          ${group.items.map((item) => {
+            const language = item.type === "languages" ? item : null;
             return `
               <div class="selected-review-item">
                 <div>
-                  <strong>${escapeHtml(label)}</strong>
-                  <span>${escapeHtml(profileSignalCategoryLabels[type] || type)}</span>
+                  <strong>${escapeHtml(item.label)}</strong>
+                  <span>${escapeHtml(item.typeLabel || profileSignalCategoryLabels[item.type] || item.type)}</span>
+                  ${renderSelectedSignalMeta(item)}
                 </div>
                 ${language ? `
-                  <select data-language-proficiency="${escapeHtml(label)}" aria-label="Set ${escapeHtml(label)} proficiency">
+                  <select data-language-proficiency="${escapeHtml(item.label)}" aria-label="Set ${escapeHtml(item.label)} proficiency">
                     ${profileLanguageProficiencyOptions.map((level) => `<option value="${escapeHtml(level)}"${level === language.proficiency ? " selected" : ""}>${escapeHtml(level)}</option>`).join("")}
                   </select>
                 ` : ""}
-                <button data-remove-profile-signal="${escapeHtml(label)}" data-signal-type="${escapeHtml(type)}" type="button" aria-label="Remove ${escapeHtml(label)}">&times;</button>
+                <button data-remove-profile-signal="${escapeHtml(item.label)}" data-signal-type="${escapeHtml(item.type)}" type="button" aria-label="Remove ${escapeHtml(item.label)}">&times;</button>
               </div>
             `;
           }).join("")}
@@ -3438,7 +3690,7 @@ function addProfileLanguageFromForm() {
 }
 
 function addCustomProfileSignalFromForm() {
-  const category = $("#customSignalCategory")?.value || "professionalSkills";
+  const category = normalizeProfileSignalType($("#customSignalCategory")?.value || "professionalSkills");
   const label = $("#customSignalLabel")?.value.trim();
   const description = $("#customSignalDescription")?.value.trim();
   const evidenceLink = $("#customSignalEvidence")?.value.trim();
@@ -3446,36 +3698,25 @@ function addCustomProfileSignalFromForm() {
     showSaveMessage("studentSaveMessage", "Add a custom label first.");
     return;
   }
-  markStudentProfileEdited();
-  const capabilities = structuredClone(state.studentProfile.capabilities || normalizeProfileCapabilities(state.studentProfile));
-  let credentials = normalizeSignalRecords(state.studentProfile.credentials || [], "credential");
-  let achievements = normalizeSignalRecords(state.studentProfile.achievements || [], "achievement");
-  let portfolioEvidence = normalizeSignalRecords(state.studentProfile.portfolioEvidence || [], "portfolioEvidence");
-  const customProfileSignals = normalizeSignalRecords(state.studentProfile.customProfileSignals || [], "custom");
-  const customRecord = normalizeSignalRecord({ label, type: category, category, description, evidenceLink, isCustom: true }, category);
-
-  if (category === "professionalSkills" || category === "toolsAndPlatforms" || category === "coreSkills") {
-    capabilities[category] = addUniqueSignalLabel(capabilities[category] || [], label);
-  } else if (category === "credentials") {
-    credentials = [...credentials, createCredentialRecord(label, "", { description, evidenceLink, isCustom: true })];
-  } else if (category === "achievements") {
-    achievements = [...achievements, createAchievementRecord(label, { description, evidenceLink, isCustom: true })];
-  } else if (category === "portfolioEvidence") {
-    portfolioEvidence = [...portfolioEvidence, createPortfolioEvidenceRecord(label, { description, evidenceLink, isCustom: true })];
+  if (!isSupportedCustomProfileSignalType(category)) {
+    showSaveMessage("studentSaveMessage", "Choose a valid signal category first.");
+    return;
   }
-
-  state.studentProfile = normalizeStudentProfile({
-    ...state.studentProfile,
-    capabilities,
-    credentials,
-    achievements,
-    portfolioEvidence,
-    customProfileSignals: [...customProfileSignals, customRecord]
-  });
+  if (getSignalByTypeAndLabel(category, label)) {
+    showSaveMessage("studentSaveMessage", "That signal already exists in the selector or Browse all.");
+    return;
+  }
+  if (isProfileSignalSelected(category, label) || hasCustomProfileSignal(state.studentProfile, category, label)) {
+    showSaveMessage("studentSaveMessage", "That signal is already selected.");
+    return;
+  }
+  markStudentProfileEdited();
+  addCustomProfileSignalToState(category, label, { description, evidenceLink });
   ["customSignalLabel", "customSignalDescription", "customSignalEvidence"].forEach((id) => {
     const element = $(`#${id}`);
     if (element) element.value = "";
   });
+  showSaveMessage("studentSaveMessage", "Custom signal added.");
   refreshProfileSignalUi();
 }
 
