@@ -503,8 +503,37 @@
                   <h2>Guided career profile</h2>
                   <p class="panel-note">Build structured profile signals for matching, readiness, employer review, university planning, and your Living Portfolio.</p>
                 </div>
-                <span class="demo-badge" id="studentDemoBadge">Demo sample</span>
+                <span class="demo-badge is-hidden" id="studentDemoBadge">Sample profile loaded</span>
               </div>
+            </div>
+
+            <section class="profile-setup-bar" aria-labelledby="profileSetupTitle">
+              <div>
+                <span class="eyebrow" id="profileSetupTitle">Profile setup</span>
+                <p id="profileSetupStatus">Start blank, continue saved work, or load demonstration data.</p>
+              </div>
+              <div class="profile-setup-actions">
+                <button class="secondary-action" id="startBlankProfile" type="button">Start with a blank profile</button>
+                <button class="secondary-action" id="openSampleProfiles" type="button">Load a sample profile</button>
+                <button class="secondary-action is-hidden" id="continueSavedProfile" type="button">Continue my saved profile</button>
+                <button class="text-action is-hidden" id="resetSavedProfile" type="button">Reset profile</button>
+                <button class="text-action is-hidden" id="clearSampleProfile" type="button">Clear sample and start blank</button>
+              </div>
+            </section>
+
+            <div class="sample-profile-modal" id="sampleProfileModal" role="dialog" aria-modal="true" aria-labelledby="sampleProfileTitle" aria-hidden="true">
+              <div class="sample-profile-backdrop" data-close-sample-profiles></div>
+              <section class="sample-profile-panel">
+                <div class="sample-profile-header">
+                  <div>
+                    <p class="eyebrow">Demonstration data</p>
+                    <h3 id="sampleProfileTitle">Choose a sample profile</h3>
+                    <p class="panel-note">Samples replace the current form so you can explore a complete flow without using real personal information.</p>
+                  </div>
+                  <button class="icon-action" id="closeSampleProfiles" type="button" aria-label="Close sample profiles">&times;</button>
+                </div>
+                <div class="sample-profile-grid" id="sampleProfileOptions"></div>
+              </section>
             </div>
 
             <nav class="profile-progress" id="profileStageProgress" aria-label="Candidate profile progress">
@@ -598,7 +627,7 @@
 
                 <div class="form-actions profile-stage-actions">
                   <button class="primary-action" data-profile-next="direction" type="button">Save and continue</button>
-                  <button class="secondary-action" id="resetStudentProfile" type="button">Load demo sample</button>
+                  <button class="secondary-action" id="resetStudentProfile" type="button">Choose a sample</button>
                 </div>
               </article>
 
@@ -608,7 +637,7 @@
                     <h3>Education and career direction</h3>
                     <p class="panel-note">Choose a direction if you know it, or keep it exploratory. CareerOS can still generate guidance from broader signals.</p>
                   </div>
-                  <span id="studentInterestCount">0 direction signals</span>
+                  <span id="studentInterestCount">Optional</span>
                 </div>
 
                 <div class="form-grid compact-profile-grid">
@@ -635,6 +664,7 @@
                   <label>
                     Year of study or graduation year
                     <select id="studentYear">
+                      <option value="">Select year or graduation year</option>
                       <option>Year 1</option>
                       <option>Year 2</option>
                       <option>Year 3</option>
@@ -648,6 +678,7 @@
                   <label>
                     Work experience length
                     <select id="studentExperience">
+                      <option value="">Select experience length</option>
                       <option>0-6 months</option>
                       <option>6-12 months</option>
                       <option>1-2 years</option>
@@ -657,22 +688,28 @@
                   </label>
                 </div>
 
-                <div class="profile-combobox-block">
-                  <label for="targetDomainSearch">Target career domain</label>
-                  <div class="profile-search-shell">
-                    <input id="targetDomainSearch" type="search" role="combobox" aria-controls="targetDomainSuggestions" aria-expanded="false" aria-autocomplete="list" placeholder="Search domains, or choose Not sure yet / Explore multiple directions">
-                    <div class="profile-autocomplete-list" id="targetDomainSuggestions" role="listbox"></div>
+                <div class="career-area-block">
+                  <div class="career-area-heading">
+                    <div>
+                      <label>Target career area <span class="optional-mark">Optional</span></label>
+                      <p class="panel-note">Choose one or several broad areas, or leave this open while you explore.</p>
+                    </div>
                   </div>
+                  <div class="career-area-options" id="targetCareerAreaOptions" role="group" aria-label="Target career areas"></div>
                   <div class="selected-inline-tray" id="targetDomainChips" aria-live="polite"></div>
+                  <label class="career-area-other is-hidden" id="customCareerAreaField">
+                    Other career area
+                    <input id="customCareerAreaText" type="text" placeholder="Example: sports technology or social entrepreneurship">
+                  </label>
                 </div>
 
                 <div class="form-grid compact-profile-grid">
                   <label>
-                    Target role
-                    <input id="studentTargetRole" list="targetRoleOptions" type="text" placeholder="Not sure yet, Data Analyst Intern, Product Intern...">
+                    Target role <span class="optional-mark">Optional</span>
+                    <input id="studentTargetRole" list="targetRoleOptions" type="text" placeholder="Leave blank, type Not sure yet, or add a role">
                     <datalist id="targetRoleOptions"></datalist>
                   </label>
-                  <label>
+                  <label class="is-hidden">
                     Target industry / sector
                     <select id="studentSector" disabled>
                       <option value="">Select degree / major first</option>
@@ -703,51 +740,63 @@
                 <div class="section-title">
                   <div>
                     <h3>Skills, credentials and evidence</h3>
-                    <p class="panel-note">Start with role-relevant recommendations, then search or browse the full taxonomy only when needed.</p>
+                    <p class="panel-note">Browse a broad field, then select concrete skills, tools, certifications, competitions, awards, and languages.</p>
                   </div>
                   <span id="studentSkillCount">0 selected</span>
                 </div>
 
-                <section class="profile-career-context" aria-label="Recommended career context">
-                  <div>
-                    <span class="eyebrow">Recommended for your direction</span>
-                    <h4 id="profileContextRole">Target role not set</h4>
-                    <p id="profileContextDomains">Choose a target role and domain to improve recommendations.</p>
-                  </div>
-                  <div class="profile-context-meta">
-                    <span id="profileContextStage">Career stage not set</span>
-                    <button class="secondary-action" id="profileChangeDirectionButton" type="button">Change direction</button>
-                  </div>
-                </section>
-
                 <div class="profile-selector-layout">
+                  <aside class="profile-field-browser" aria-label="Browse by field">
+                    <div class="profile-field-heading">
+                      <span class="eyebrow">Browse by field</span>
+                      <p class="panel-note">This filters the list only. It does not change your career direction or selected signals.</p>
+                    </div>
+                    <div class="profile-field-list" id="profileFieldList"></div>
+                    <label class="profile-field-mobile">
+                      Browse field
+                      <select id="profileFieldSelect"></select>
+                    </label>
+                  </aside>
+
                   <div class="profile-signal-panel">
                     <div class="profile-signal-head">
                       <div>
-                        <span class="eyebrow" id="profileActiveDomainEyebrow">Recommended signals</span>
-                        <h4 id="profileActiveDomainTitle">Recommended for your target</h4>
-                        <p class="panel-note" id="profileActiveDomainDescription">Role-relevant signals are prioritised first. Search or Browse all when you need the complete taxonomy.</p>
+                        <span class="eyebrow" id="profileActiveDomainEyebrow">Browse by field</span>
+                        <h4 id="profileActiveDomainTitle">Computer &amp; Technology</h4>
+                        <p class="panel-note" id="profileActiveDomainDescription">Software, platforms, cloud, cybersecurity, and technical delivery.</p>
                       </div>
-                      <button class="secondary-action" id="profileBrowseAllButton" type="button">Browse all</button>
                     </div>
-
-                    <div class="profile-signal-tabs" id="profileSignalTabs" role="tablist" aria-label="Signal type"></div>
 
                     <div class="profile-search-shell global-profile-search">
-                      <label class="visually-hidden" for="profileGlobalSearch">Search skills, tools, credentials or achievements</label>
-                      <input id="profileGlobalSearch" type="search" placeholder="Search skills, tools, credentials or achievements" aria-label="Search skills, tools, credentials or achievements">
+                      <label class="visually-hidden" for="profileGlobalSearch">Search all profile signals</label>
+                      <input id="profileGlobalSearch" type="search" placeholder="Search all fields: Python, Excel, ACCA, iGEM..." aria-label="Search all profile signals">
                       <button class="secondary-action" id="clearProfileSearch" type="button">Clear</button>
                     </div>
+
+                    <section class="profile-suggestions" id="profileSuggestionsBlock" aria-label="Suggested from your profile">
+                      <div class="profile-suggestions-head">
+                        <div>
+                          <span class="eyebrow">Suggested from your profile</span>
+                          <p class="panel-note" id="profileSuggestionsContext">Add education or direction details for tailored suggestions.</p>
+                        </div>
+                        <div>
+                          <button class="text-action" id="addAllProfileSuggestions" type="button">Add all relevant</button>
+                          <button class="text-action" id="hideProfileSuggestions" type="button">Hide suggestions</button>
+                        </div>
+                      </div>
+                      <div class="profile-suggestion-list" id="profileSuggestionsList"></div>
+                    </section>
+
+                    <div class="profile-signal-tabs" id="profileSignalTabs" role="tablist" aria-label="Signal type"></div>
 
                     <div class="profile-signal-results" id="profileSignalResults" aria-live="polite"></div>
                     <div class="profile-signal-more-row">
                       <button class="secondary-action is-hidden" id="profileSignalShowMore" type="button">Show more</button>
                     </div>
+                    <aside class="selected-profile-signals" aria-live="polite" aria-label="Selected profile signals">
+                      <div id="profileSelectedTray"></div>
+                    </aside>
                   </div>
-
-                  <aside class="selected-profile-signals" aria-live="polite" aria-label="Selected profile signals">
-                    <div id="profileSelectedTray"></div>
-                  </aside>
                 </div>
 
                 <button class="selected-mobile-bar" id="selectedSignalsMobileBar" type="button" aria-haspopup="dialog" aria-controls="selectedSignalsSheet">
@@ -761,7 +810,7 @@
                     <div class="selected-profile-summary-head">
                       <div>
                         <h3 id="selectedSignalsSheetTitle">Selected profile signals</h3>
-                        <p class="panel-note">Remove signals or close to continue editing.</p>
+                        <p class="panel-note">Remove signals or edit details before continuing.</p>
                       </div>
                       <button class="icon-action" id="closeSelectedSignalsSheet" type="button" aria-label="Close selected signals">&times;</button>
                     </div>
@@ -892,36 +941,55 @@
                   </div>
                 </section>
 
-                <section class="other-credential-builder is-hidden" id="otherCredentialField">
+                <section class="other-credential-builder" id="otherCredentialField">
                   <div class="section-title">
                     <div>
-                      <h3>Other credential or licence</h3>
-                      <p class="panel-note">Add the credential name and issuing organisation if it is not in the recommended list.</p>
+                      <h3>Add certification or licence</h3>
+                       <p class="panel-note">Add a certification or licence with the details an employer can verify.</p>
                     </div>
                   </div>
                   <div class="form-grid compact-profile-grid">
                     <label>
-                      Credential name
+                      Certification or licence title
                       <input id="otherCredentialText" type="text" placeholder="Example: Safety training certificate">
                     </label>
                     <label>
-                      Issuing organisation <span class="optional-mark">Optional</span>
+                      Issuing organisation
                       <input id="otherCredentialIssuer" type="text" placeholder="Example: Board, company, training provider">
                     </label>
+                    <label>
+                      Issue year
+                      <input id="otherCredentialYear" type="number" min="1950" max="2100" placeholder="2026">
+                    </label>
+                    <label>
+                      Expiry year <span class="optional-mark">Optional</span>
+                      <input id="otherCredentialExpiryYear" type="number" min="1950" max="2100" placeholder="2029">
+                    </label>
+                    <label>
+                      Credential ID <span class="optional-mark">Optional</span>
+                      <input id="otherCredentialId" type="text" placeholder="Credential or licence number">
+                    </label>
+                    <label>
+                      Evidence link <span class="optional-mark">Optional</span>
+                      <input id="otherCredentialEvidence" type="url" placeholder="https://...">
+                    </label>
+                  </div>
+                  <div class="form-actions">
+                    <button class="secondary-action" id="addCredentialRecord" type="button">Add certification or licence</button>
                   </div>
                 </section>
 
                 <section class="achievement-builder">
                   <div class="section-title">
                     <div>
-                      <h3>Achievements and competitions</h3>
+                      <h3>Add competition or award</h3>
                       <p class="panel-note">Add structured achievement evidence. Result and level help CareerOS avoid treating every competition equally.</p>
                     </div>
                   </div>
                   <div class="form-grid compact-profile-grid">
                     <label>
-                      Achievement name
-                      <input id="achievementName" type="text" placeholder="Example: Hackathon finalist">
+                      Exact competition or award name
+                      <input id="achievementName" type="text" placeholder="Example: Talentbank Tech Hackathon 2026">
                     </label>
                     <label>
                       Organiser
@@ -931,7 +999,7 @@
                       Level
                       <select id="achievementLevel">
                         <option>University</option>
-                        <option>State</option>
+                        <option>Regional</option>
                         <option>National</option>
                         <option>International</option>
                         <option>Community / open</option>
@@ -942,9 +1010,10 @@
                       <select id="achievementResult">
                         <option>Participant</option>
                         <option>Finalist</option>
-                        <option>Winner</option>
                         <option>Merit</option>
-                        <option>Published / accepted</option>
+                        <option>Runner-up</option>
+                        <option>Winner</option>
+                        <option>Recipient</option>
                       </select>
                     </label>
                     <label>
@@ -954,6 +1023,10 @@
                     <label>
                       Evidence link <span class="optional-mark">Optional</span>
                       <input id="achievementEvidence" type="url" placeholder="https://...">
+                    </label>
+                    <label class="wide-field">
+                      Short description <span class="optional-mark">Optional</span>
+                      <textarea id="achievementDescription" placeholder="Add concise context about the event, work, or result."></textarea>
                     </label>
                   </div>
                   <div class="form-actions">

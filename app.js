@@ -283,22 +283,98 @@ const profileTargetRoleOptions = [
 ];
 
 const profileSignalCategoryLabels = {
-  professionalSkills: "Professional / technical skills",
-  toolsAndPlatforms: "Tools and platforms",
-  coreSkills: "Core / transferable skills",
+  professionalSkills: "Skills",
+  toolsAndPlatforms: "Tools",
+  coreSkills: "Skills",
   languages: "Languages",
-  credentials: "Credentials and professional licences",
-  achievements: "Achievements and competitions",
+  credentials: "Certifications and licences",
+  achievements: "Competitions and awards",
   portfolioEvidence: "Portfolio evidence"
 };
 
 const profileSignalTypeTabs = [
-  { id: "professionalSkills", label: "Skills" },
-  { id: "toolsAndPlatforms", label: "Tools" },
-  { id: "coreSkills", label: "Core skills" },
-  { id: "credentials", label: "Credentials" },
-  { id: "achievements", label: "Achievements" },
-  { id: "languages", label: "Languages" }
+  { id: "professionalSkills", label: "Skills", types: ["professionalSkills", "coreSkills"] },
+  { id: "toolsAndPlatforms", label: "Tools", types: ["toolsAndPlatforms"] },
+  { id: "credentials", label: "Certifications & licences", types: ["credentials"] },
+  { id: "achievements", label: "Competitions & awards", types: ["achievements"] },
+  { id: "languages", label: "Languages", types: ["languages"] }
+];
+
+const selectableProfileSignalTypes = ["professionalSkills", "toolsAndPlatforms", "coreSkills", "credentials", "achievements", "languages"];
+
+const broadCareerGroups = [
+  {
+    id: "computer-technology",
+    label: "Computer & Technology",
+    description: "Software, platforms, cloud, cybersecurity, and technical delivery.",
+    internalDomains: ["technology-digital"]
+  },
+  {
+    id: "data-mathematics-ai",
+    label: "Data, Mathematics & AI",
+    description: "Data analysis, mathematics, statistics, machine learning, and AI workflows.",
+    internalDomains: ["data-ai-analytics"]
+  },
+  {
+    id: "accounting-finance-business",
+    label: "Accounting, Finance & Business",
+    description: "Accounting, finance, banking, consulting, operations, and people-focused business work.",
+    internalDomains: ["finance-accounting-banking", "business-consulting-operations", "human-resources-people"]
+  },
+  {
+    id: "engineering-manufacturing",
+    label: "Engineering & Manufacturing",
+    description: "Engineering design, manufacturing systems, maintenance, and technical services.",
+    internalDomains: ["engineering-manufacturing", "skilled-trades-technical-services"]
+  },
+  {
+    id: "biology-healthcare-life-sciences",
+    label: "Biology, Healthcare & Life Sciences",
+    description: "Laboratory, clinical, biological, public-health, and life-science work.",
+    internalDomains: ["healthcare-life-sciences"]
+  },
+  {
+    id: "marketing-media-creative",
+    label: "Marketing, Media & Creative",
+    description: "Marketing, communications, media, design, content, and creative production.",
+    internalDomains: ["sales-marketing-media", "creative-design-arts"]
+  },
+  {
+    id: "law-government-social-sciences",
+    label: "Law, Government & Social Sciences",
+    description: "Law, policy, governance, compliance, public service, and social-impact work.",
+    internalDomains: ["legal-compliance-risk", "government-public-ngo"]
+  },
+  {
+    id: "education-research",
+    label: "Education & Research",
+    description: "Teaching, learning design, academic inquiry, and research practice.",
+    internalDomains: ["education-research"]
+  },
+  {
+    id: "construction-logistics-energy-environment",
+    label: "Construction, Logistics, Energy & Environment",
+    description: "Built environment, supply chains, transport, energy, sustainability, and agriculture.",
+    internalDomains: ["construction-architecture-property", "supply-chain-logistics-transportation", "energy-environment-agriculture"]
+  },
+  {
+    id: "hospitality-retail-services",
+    label: "Hospitality, Retail & Services",
+    description: "Hospitality, tourism, retail, food, events, and customer-service operations.",
+    internalDomains: ["hospitality-tourism-retail-food"]
+  },
+  {
+    id: "other-interdisciplinary",
+    label: "Other / Interdisciplinary",
+    description: "Cross-disciplinary, emerging, portfolio, or self-defined career directions.",
+    internalDomains: ["interdisciplinary-other"]
+  }
+];
+
+const careerAreaSpecialOptions = [
+  { id: "not-sure-yet", label: "Not sure yet" },
+  { id: "explore-multiple-areas", label: "Explore multiple areas" },
+  { id: "other-custom", label: "Other - type your own" }
 ];
 
 const commonProfileRecommendations = {
@@ -308,10 +384,10 @@ const commonProfileRecommendations = {
 const domainProfileRecommendationRules = {
   "technology-digital": {
     professionalSkills: ["JavaScript", "Python", "Java", "REST APIs", "SQL", "Software testing"],
-    toolsAndPlatforms: ["Git", "GitHub", "VS Code", "Postman"],
+    toolsAndPlatforms: ["Git", "GitHub", "Visual Studio Code", "Postman"],
     coreSkills: ["Problem solving", "Communication"],
     credentials: ["AWS Certified Cloud Practitioner"],
-    achievements: ["Hackathon participation"],
+    achievements: ["ICPC", "Google Solution Challenge"],
     languages: ["English"]
   },
   "data-ai-analytics": {
@@ -319,7 +395,7 @@ const domainProfileRecommendationRules = {
     toolsAndPlatforms: ["Microsoft Excel", "Power BI", "Tableau", "Google Sheets"],
     coreSkills: ["Analytical thinking", "Communication"],
     credentials: ["Google Data Analytics Certificate"],
-    achievements: ["Kaggle competition"],
+    achievements: ["Kaggle Competition", "MCM / ICM"],
     languages: ["English"]
   },
   "finance-accounting-banking": {
@@ -327,7 +403,7 @@ const domainProfileRecommendationRules = {
     toolsAndPlatforms: ["Microsoft Excel", "Power BI", "SAP"],
     coreSkills: ["Attention to detail", "Analytical thinking", "Communication"],
     credentials: ["ACCA", "CPA"],
-    achievements: ["Case competition"],
+    achievements: ["CFA Institute Research Challenge", "ICAEW 100"],
     languages: ["English"]
   },
   "sales-marketing-media": {
@@ -444,19 +520,19 @@ const profileTaxonomy = [
     id: "technology-digital",
     label: "Technology & Digital",
     description: "Software, platforms, cybersecurity, cloud, and digital product delivery.",
-    professionalSkills: ["C", "C++", "Java", "Python", "JavaScript", "TypeScript", "SQL", "HTML / CSS", "React", "Node.js", "REST APIs", "Software testing", "Cybersecurity", "Cloud computing", "Database design", "System design", "API documentation", "Responsive UI"],
-    toolsAndPlatforms: ["Git", "GitHub", "VS Code", "Jira", "Postman", "Docker", "AWS", "Microsoft Azure", "Google Cloud", "Firebase", "Linux", "Vercel"],
-    credentials: ["AWS Certified Cloud Practitioner", "Microsoft Azure Fundamentals", "Google Cybersecurity Certificate", "CompTIA A+", "CompTIA Network+", "CompTIA Security+", "Cisco CCNA", "Oracle Java Certification"],
-    achievements: ["Hackathon participation", "Hackathon finalist", "Hackathon winner", "ICPC", "Open-source contribution", "Published app or website"]
+    professionalSkills: ["C", "C++", "Java", "Python", "JavaScript", "TypeScript", "SQL", "HTML / CSS", "React", "Node.js", "REST APIs", "Database design", "Software testing", "System design", "Linux", "Cybersecurity", "Cloud computing", "API documentation", "Responsive UI"],
+    toolsAndPlatforms: ["Git", "GitHub", "Docker", "Postman", "Jira", "Visual Studio Code", "AWS", "Microsoft Azure", "Google Cloud", "Firebase"],
+    credentials: ["AWS Certified Cloud Practitioner", "Microsoft Azure Fundamentals AZ-900", "Cisco CCNA", "CompTIA A+", "CompTIA Security+", "Google Cybersecurity Certificate", "Oracle Java Certification"],
+    achievements: ["ICPC", "Google Solution Challenge", "Microsoft Imagine Cup", "Huawei ICT Competition", "Kaggle Competition", "National or university coding competition - add exact event name"]
   },
   {
     id: "data-ai-analytics",
     label: "Data, AI & Analytics",
     description: "Analytics, BI, machine learning, AI workflows, and evidence-backed insight work.",
-    professionalSkills: ["Python", "R", "SQL", "Statistics", "Data cleaning", "Data visualization", "Machine learning", "Model evaluation", "Prompt engineering", "AI workflow design", "Dashboard design", "Experiment design", "Data storytelling", "ETL", "A/B testing"],
-    toolsAndPlatforms: ["Microsoft Excel", "Power BI", "Tableau", "Google Sheets", "Python notebooks", "RStudio", "SPSS", "BigQuery", "Snowflake", "Looker Studio", "GitHub", "Kaggle"],
-    credentials: ["Google Data Analytics Certificate", "IBM Data Science Professional Certificate", "Microsoft Power BI PL-300", "Google Advanced Data Analytics Certificate", "AWS Certified Cloud Practitioner"],
-    achievements: ["Kaggle competition", "Datathon", "MCM / ICM", "Research poster competition", "Published paper", "Analytics case competition"]
+    professionalSkills: ["Statistics", "Probability", "Data visualization", "Machine learning", "Regression analysis", "Data cleaning", "Python", "R", "SQL", "Mathematical modelling", "Model evaluation", "Dashboard design", "Experiment design", "Data storytelling", "ETL", "A/B testing"],
+    toolsAndPlatforms: ["Microsoft Excel", "Power BI", "Tableau", "RStudio", "Jupyter Notebook", "SPSS", "MATLAB", "BigQuery", "Snowflake", "Looker Studio", "GitHub", "Kaggle"],
+    credentials: ["Google Data Analytics Certificate", "Microsoft Power BI Data Analyst PL-300", "IBM Data Science Professional Certificate", "Google Advanced Data Analytics Certificate", "AWS Certified Cloud Practitioner"],
+    achievements: ["MCM / ICM", "International Mathematical Olympiad", "Kaggle Competition", "Datathon", "Data Science Challenge", "Research poster award"]
   },
   {
     id: "finance-accounting-banking",
@@ -465,7 +541,7 @@ const profileTaxonomy = [
     professionalSkills: ["Financial accounting", "Management accounting", "Audit", "Taxation", "Financial modelling", "Financial reporting", "FP&A", "Valuation", "Risk analysis", "Corporate finance", "IFRS", "Budgeting", "Treasury", "Banking operations", "Credit analysis", "FinTech analysis"],
     toolsAndPlatforms: ["Microsoft Excel", "Power BI", "Tableau", "SAP", "Bloomberg Terminal", "SQL", "QuickBooks", "Xero", "Oracle NetSuite", "Google Sheets"],
     credentials: ["ACCA", "CPA", "CFA", "CIMA", "ICAEW", "FRM", "CFP", "Malaysian tax credential", "Bloomberg Market Concepts"],
-    achievements: ["Case competition", "Business plan competition", "Investment challenge", "Dean's List", "Scholarship", "Academic award"]
+    achievements: ["CFA Institute Research Challenge", "ICAEW 100", "Investment research competition", "Finance case competition - add exact event name", "Dean's List", "Accounting scholarship"]
   },
   {
     id: "business-consulting-operations",
@@ -480,19 +556,19 @@ const profileTaxonomy = [
     id: "engineering-manufacturing",
     label: "Engineering & Manufacturing",
     description: "Mechanical, electrical, civil, chemical, process, quality, and manufacturing systems.",
-    professionalSkills: ["CAD", "SolidWorks", "AutoCAD", "MATLAB", "PLC programming", "Process engineering", "Quality engineering", "Lean manufacturing", "Six Sigma", "Maintenance engineering", "Root cause analysis", "Engineering drawing", "Materials testing", "Automation", "Safety analysis"],
-    toolsAndPlatforms: ["AutoCAD", "SolidWorks", "MATLAB", "Simulink", "Ansys", "LabVIEW", "SAP", "Microsoft Excel", "Minitab", "Arduino", "PLC software"],
-    credentials: ["Board of Engineers registration", "Safety certification", "Technical trade licence", "Six Sigma Green Belt", "ISO 9001 training", "Occupational safety and health certificate"],
-    achievements: ["Engineering design competition", "Robotics competition", "Innovation competition", "Research poster competition", "Published paper", "Academic award"]
+    professionalSkills: ["CAD", "Mechanical design", "Circuit design", "PLC programming", "Process engineering", "Quality engineering", "Lean manufacturing", "Six Sigma", "Maintenance engineering", "Technical drawing", "Root cause analysis", "Materials testing", "Automation", "Safety analysis"],
+    toolsAndPlatforms: ["AutoCAD", "SolidWorks", "MATLAB", "Simulink", "ANSYS", "Arduino", "Siemens TIA Portal", "LabVIEW", "SAP", "Microsoft Excel", "Minitab"],
+    credentials: ["Autodesk Certified User", "Certified SolidWorks Associate", "Six Sigma Yellow Belt", "Six Sigma Green Belt", "NEBOSH", "Relevant professional engineering registration"],
+    achievements: ["Formula Student", "Shell Eco-marathon", "RoboCup", "Engineering Design Competition", "Robotics Competition - add exact event name", "Innovation award - add exact award name"]
   },
   {
     id: "healthcare-life-sciences",
     label: "Healthcare & Life Sciences",
     description: "Clinical, laboratory, public health, pharmacy, biotechnology, and health operations.",
-    professionalSkills: ["Patient care", "Clinical assessment", "Laboratory procedures", "Pharmacy operations", "Medical documentation", "Public health", "Clinical research", "Healthcare compliance", "Biostatistics", "Scientific writing", "Bioinformatics basics", "Quality assurance", "Health education"],
+    professionalSkills: ["Laboratory procedures", "PCR", "Microscopy", "Cell culture", "Biostatistics", "Clinical research", "Patient care", "Clinical assessment", "Medical documentation", "Scientific writing", "Public health", "Healthcare compliance", "Pharmacy operations", "Bioinformatics basics", "Quality assurance", "Health education"],
     toolsAndPlatforms: ["SPSS", "RStudio", "Microsoft Excel", "Laboratory information systems", "Electronic medical records", "PubMed", "Mendeley", "GraphPad Prism", "Power BI"],
-    credentials: ["Relevant professional registration", "First aid / CPR", "Clinical certification", "Laboratory certification", "Good Clinical Practice", "Healthcare compliance training"],
-    achievements: ["Published paper", "Research poster competition", "Volunteer recognition", "Scholarship", "Academic award", "Public health campaign"]
+    credentials: ["Good Clinical Practice", "First Aid / CPR", "Basic Life Support", "Relevant professional registration", "Laboratory safety certification", "Healthcare compliance training"],
+    achievements: ["iGEM", "International Biology Olympiad", "Research Poster Competition", "Science Innovation Competition", "Published research paper", "Laboratory research award"]
   },
   {
     id: "sales-marketing-media",
@@ -1630,7 +1706,8 @@ const state = {
   marketMode: "all",
   marketCurrentPage: 1,
   marketJobsLoadStarted: false,
-  isStudentDemoSample: !readJsonFromStorage(storageKeys.studentProfile),
+  hasSavedStudentProfile: Boolean(readJsonFromStorage(storageKeys.studentProfile)),
+  isStudentDemoSample: false,
   editedDemoFields: new Set(),
   selectedLivingEvidenceId: null,
   selectedOpportunityId: "role-1",
@@ -1638,9 +1715,12 @@ const state = {
   activePortal: readSavedPortalChoice()
 };
 
+state.isStudentDemoSample = state.studentProfile.profileMeta?.mode === "sample";
+
 const profileUi = {
   activeStage: "basics",
   activeDomainId: "technology-digital",
+  activeBroadGroupId: "computer-technology",
   activeSignalType: "professionalSkills",
   searchQuery: "",
   domainSearchQuery: "",
@@ -1658,6 +1738,8 @@ const profileUi = {
   browseSignalType: "",
   browseVisibleLimit: 48,
   selectedSheetOpen: false,
+  sampleModalOpen: false,
+  suggestionsHidden: false,
   lastOverlayTrigger: null
 };
 
@@ -1675,6 +1757,8 @@ function init() {
   }
   const roleModal = $("#roleModal");
   if (roleModal) document.body.appendChild(roleModal);
+  const sampleProfileModal = $("#sampleProfileModal");
+  if (sampleProfileModal) document.body.appendChild(sampleProfileModal);
   bindNavigation();
   bindPortalSelection();
   bindStudentForm();
@@ -1685,6 +1769,7 @@ function init() {
   bindMarketplaceFilters();
   bindMarketplaceModeControls();
   bindMarketplacePagination();
+  resetProfileUiForProfile(state.studentProfile);
   hydrateForms();
   const requestedView = normalizeViewName(new URLSearchParams(window.location.search).get("view") || "");
   let initialView = state.activePortal ? portalDefaultViews[state.activePortal] : "landing";
@@ -1705,73 +1790,125 @@ function init() {
 }
 
 function getDefaultStudentProfile() {
-  return structuredClone(students[0]);
+  return {
+    name: "",
+    email: "",
+    phone: "",
+    linkedinUrl: "",
+    githubUrl: "",
+    portfolioUrl: "",
+    university: "",
+    educationLevel: "",
+    degreeId: "",
+    degree: "",
+    customEducationMajor: "",
+    year: "",
+    targetSector: "",
+    targetIndustry: "",
+    customTargetIndustry: "",
+    careerStage: "",
+    workEligibility: "Not specified",
+    preferredLocation: "",
+    location: "",
+    targetRole: "",
+    workMode: "Not sure yet",
+    experienceLength: "",
+    careerPreferences: {
+      careerStages: [],
+      targetBroadAreas: [],
+      targetDomains: [],
+      targetIndustries: [],
+      targetRoles: [],
+      preferredLocations: [],
+      workPreferences: []
+    },
+    capabilities: {
+      professionalSkills: [],
+      toolsAndPlatforms: [],
+      coreSkills: [],
+      languages: []
+    },
+    credentials: [],
+    achievements: [],
+    portfolioEvidence: [],
+    customProfileSignals: [],
+    otherCareerInterestText: "",
+    otherCredentialText: "",
+    otherCredentialIssuer: "",
+    evidence: "",
+    summary: "",
+    profileMeta: { mode: "blank" }
+  };
+}
+
+function getSampleStudentProfiles() {
+  const sample = (id, label, description, values) => normalizeStudentProfile({
+    ...getDefaultStudentProfile(),
+    ...values,
+    profileMeta: { mode: "sample", sampleId: id, sampleLabel: label, isDemonstration: true }
+  });
+  return [
+    sample("computer-science-student", "Computer Science student", "Year 2 student exploring software and data roles with a small technical skill set.", {
+      educationLevel: "bachelors",
+      degreeId: "bachelors-computer-science",
+      degree: "Computer Science",
+      year: "Year 2",
+      careerStage: "Still studying",
+      experienceLength: "0-6 months",
+      careerPreferences: {
+        careerStages: ["Still studying"],
+        targetBroadAreas: ["computer-technology", "data-mathematics-ai"],
+        targetDomains: ["technology-digital", "data-ai-analytics"],
+        targetIndustries: [], targetRoles: [], preferredLocations: [], workPreferences: ["Not sure yet"]
+      },
+      capabilities: {
+        professionalSkills: ["Python", "Java", "SQL"],
+        toolsAndPlatforms: ["Git"], coreSkills: [], languages: []
+      },
+      achievements: [{ id: "achievement:icpc-demo", label: "ICPC example (demo)", type: "achievement", organiser: "ICPC", level: "University", result: "Participant", year: "2026", description: "Demonstration record only." }]
+    }),
+    sample("accounting-graduate", "Accounting graduate", "Recent graduate exploring audit and financial analysis with accounting fundamentals.", {
+      educationLevel: "bachelors",
+      degreeId: "bachelors-accounting-finance",
+      degree: "Accounting and Finance",
+      year: "Graduated 2026",
+      careerStage: "Recent graduate",
+      experienceLength: "0-6 months",
+      careerPreferences: {
+        careerStages: ["Recent graduate"], targetBroadAreas: ["accounting-finance-business"],
+        targetDomains: ["finance-accounting-banking", "business-consulting-operations"],
+        targetIndustries: [], targetRoles: [], preferredLocations: [], workPreferences: ["Not sure yet"]
+      },
+      capabilities: {
+        professionalSkills: ["Financial accounting", "IFRS"],
+        toolsAndPlatforms: ["Microsoft Excel"], coreSkills: [], languages: []
+      },
+      credentials: [{ id: "credential:acca-demo", label: "ACCA example (demo)", type: "credential", issuer: "ACCA", year: "2026", description: "Demonstration record only." }],
+      achievements: [{ id: "achievement:cfa-research-demo", label: "CFA Institute Research Challenge example (demo)", type: "achievement", organiser: "CFA Institute", level: "University", result: "Participant", year: "2026", description: "Demonstration record only." }]
+    }),
+    sample("biology-student", "Biology student", "Final-year student exploring laboratory and research roles with practical science signals.", {
+      educationLevel: "bachelors",
+      degreeId: "bachelors-biological-sciences",
+      degree: "Biological Sciences",
+      year: "Final year",
+      careerStage: "Final-year student",
+      experienceLength: "0-6 months",
+      careerPreferences: {
+        careerStages: ["Final-year student"], targetBroadAreas: ["biology-healthcare-life-sciences", "education-research"],
+        targetDomains: ["healthcare-life-sciences", "education-research"],
+        targetIndustries: [], targetRoles: [], preferredLocations: [], workPreferences: ["Not sure yet"]
+      },
+      capabilities: {
+        professionalSkills: ["PCR", "Microscopy", "Biostatistics"],
+        toolsAndPlatforms: [], coreSkills: [], languages: []
+      },
+      achievements: [{ id: "achievement:igem-demo", label: "iGEM example (demo)", type: "achievement", organiser: "iGEM Foundation", level: "International", result: "Participant", year: "2026", description: "Demonstration record only." }]
+    })
+  ];
 }
 
 function getExampleNavigatorProfile() {
-  return {
-    ...getDefaultStudentProfile(),
-    name: "Alya Tan",
-    email: "alya.tan@example.com",
-    phone: "",
-    linkedinUrl: "https://linkedin.com/in/alya-tan-placeholder",
-    githubUrl: "https://github.com/alya-placeholder",
-    portfolioUrl: "https://portfolio.example.com/alya",
-    university: "University of Nottingham Malaysia",
-    educationLevel: "bachelors",
-    degreeId: "bachelors-computer-science",
-    degree: "Computer Science",
-    customEducationMajor: "",
-    year: "Year 2",
-    targetSector: "Technology",
-    targetIndustry: "Technology",
-    customTargetIndustry: "",
-    skills: ["C", "Java", "Python", "React", "SQL", "Communication"],
-    selectedSkills: ["C", "Java", "Python", "React", "SQL", "Communication"],
-    certificates: ["Google Data Analytics Certificate", "AWS Cloud Practitioner"],
-    selectedCredentials: ["Google Data Analytics Certificate", "AWS Cloud Practitioner"],
-    otherCredentialText: "",
-    experienceLength: "0-6 months",
-    location: "Kuala Lumpur / Remote",
-    targetRole: "Software Engineering Intern",
-    workMode: "Hybrid",
-    careerStage: "Still studying",
-    workEligibility: "Student pass - internship eligible",
-    preferredLocation: "Kuala Lumpur / Remote",
-    careerPreferences: {
-      careerStages: ["Still studying"],
-      targetDomains: ["technology-digital", "data-ai-analytics"],
-      targetIndustries: ["Technology", "Data / AI"],
-      targetRoles: ["Software Engineering Intern", "AI Product Intern"],
-      preferredLocations: ["Kuala Lumpur / Remote"],
-      workPreferences: ["Hybrid"]
-    },
-    capabilities: {
-      professionalSkills: ["C", "Java", "Python", "React", "SQL", "REST APIs"],
-      toolsAndPlatforms: ["Git", "GitHub", "Power BI"],
-      coreSkills: ["Communication", "Problem solving", "Analytical thinking"],
-      languages: [
-        { label: "English", proficiency: "Fluent" },
-        { label: "Malay", proficiency: "Conversational" },
-        { label: "Mandarin Chinese", proficiency: "Native / bilingual" }
-      ]
-    },
-    credentials: [
-      { id: "credential:google-data-analytics", label: "Google Data Analytics Certificate", type: "credential", domainId: "data-ai-analytics", issuer: "Google" },
-      { id: "credential:aws-cloud-practitioner", label: "AWS Certified Cloud Practitioner", type: "credential", domainId: "technology-digital", issuer: "AWS" }
-    ],
-    achievements: [
-      { id: "achievement:hackathon-finalist-demo", label: "Hackathon finalist", type: "achievement", level: "University", result: "Finalist", year: "2026" }
-    ],
-    portfolioEvidence: [
-      { id: "portfolio:student-finance-dashboard-demo", label: "Student finance dashboard", type: "portfolioEvidence", evidenceLink: "https://portfolio.example.com/alya" }
-    ],
-    careerInterests: ["software", "data", "AI product", "fintech"],
-    selectedCareerInterests: ["frontend", "data", "AI product", "fintech"],
-    otherCareerInterestText: "",
-    evidence: "Built a React study planner, wrote Python data scripts, and documented SQL analysis for a coursework project.",
-    summary: "Computer Science student interested in product-facing software, data storytelling, and AI workflow tools."
-  };
+  return getSampleStudentProfiles()[0];
 }
 
 function loadSavedStudentProfile() {
@@ -1792,25 +1929,30 @@ function loadSavedStudentProfile() {
     summary: savedLivingProfile.summary,
     evidence: savedLivingProfile.summary
   }).filter(([, value]) => value));
-  const profile = saved ? { ...getDefaultStudentProfile(), ...migratedProfileFields, ...saved } : { ...getDefaultStudentProfile(), ...migratedProfileFields };
+  const hasMigratedProfile = Object.keys(migratedProfileFields).length > 0;
+  const profile = saved
+    ? { ...getDefaultStudentProfile(), ...migratedProfileFields, ...saved, profileMeta: saved.profileMeta || { mode: "user" } }
+    : hasMigratedProfile
+      ? { ...getDefaultStudentProfile(), ...migratedProfileFields, profileMeta: { mode: "user" } }
+      : getDefaultStudentProfile();
   return normalizeStudentProfile(profile);
 }
 
 function getDefaultLivingPortfolioProfile() {
   const profile = loadSavedStudentProfile();
   return {
-    fullName: profile.name || "Alya Tan",
+    fullName: profile.name || "",
     email: profile.email || "",
     phone: profile.phone || "",
     linkedinUrl: profile.linkedinUrl || "",
     githubUrl: profile.githubUrl || "",
     portfolioUrl: profile.portfolioUrl || "",
-    university: profile.university || "University of Nottingham Malaysia",
-    degree: profile.degree || "Computer Science",
+    university: profile.university || "",
+    degree: profile.degree || "",
     year: profile.year || "",
     location: profile.location || "",
     summary: profile.summary || profile.evidence || "",
-    targetRole: profile.targetRole || "Software Engineering Intern"
+    targetRole: profile.targetRole || ""
   };
 }
 
@@ -1941,7 +2083,7 @@ function normalizeLivingPortfolioProfile(profile) {
     year: profile?.year || "",
     location: profile?.location || "",
     summary: profile?.summary || "",
-    targetRole: profile?.targetRole || "Software Engineering Intern"
+    targetRole: profile?.targetRole || ""
   };
 }
 
@@ -2017,6 +2159,9 @@ function normalizeSignalRecord(item, fallbackType = "") {
     category: item.category || fallbackType,
     domainId: item.domainId || "",
     issuer: item.issuer || item.issuingOrganisation || "",
+    issueYear: item.issueYear || item.year || "",
+    expiryYear: item.expiryYear || "",
+    credentialId: item.credentialId || item.credentialID || "",
     organiser: item.organiser || item.organizer || "",
     level: item.level || "",
     result: item.result || "",
@@ -2053,6 +2198,30 @@ function getAllCareerDomainOptions() {
   return [...profileDomainSpecialOptions, ...profileTaxonomy.map(({ id, label, description }) => ({ id, label, description }))];
 }
 
+function getBroadCareerGroup(groupId) {
+  return broadCareerGroups.find((group) => group.id === groupId) || broadCareerGroups[0];
+}
+
+function getBroadGroupForDomain(domainId) {
+  return broadCareerGroups.find((group) => group.internalDomains.includes(domainId));
+}
+
+function getBroadGroupSignalTypes(tabId = profileUi.activeSignalType) {
+  return profileSignalTypeTabs.find((tab) => tab.id === tabId)?.types || [tabId];
+}
+
+function getSelectedTargetBroadAreas(profile = state.studentProfile) {
+  const existing = uniqueStrings(profile.careerPreferences?.targetBroadAreas || profile.targetBroadAreas || []);
+  const mapped = getSelectedTargetDomains(profile)
+    .map((domainId) => getBroadGroupForDomain(domainId)?.id)
+    .filter(Boolean);
+  return uniqueStrings([...existing, ...mapped]);
+}
+
+function getInternalDomainsForBroadAreas(areaIds) {
+  return uniqueStrings(areaIds.flatMap((areaId) => broadCareerGroups.find((group) => group.id === areaId)?.internalDomains || []));
+}
+
 function getDomainById(domainId) {
   return profileTaxonomy.find((domain) => domain.id === domainId) || profileTaxonomy[0];
 }
@@ -2077,13 +2246,26 @@ function getAllTaxonomySignals() {
     ...profileCoreSkills.map((label) => ({ label, type: "coreSkills", domainId: "core", domainLabel: "Core skills" })),
     ...profileLanguageOptions.map((label) => ({ label, type: "languages", domainId: "languages", domainLabel: "Languages" }))
   ];
-  allTaxonomySignalCache = [...domainSignals, ...globalSignals]
-    .filter((signal, index, list) => list.findIndex((candidate) => normalizeText(candidate.label) === normalizeText(signal.label) && candidate.type === signal.type) === index)
-    .map((signal) => ({
+  const combinedSignals = new Map();
+  [...domainSignals, ...globalSignals].forEach((signal) => {
+    const key = `${signal.type}:${normalizeText(signal.label)}`;
+    const existing = combinedSignals.get(key);
+    if (existing) {
+      existing.domainIds = uniqueStrings([...(existing.domainIds || []), signal.domainId]);
+      existing.domainLabels = uniqueStrings([...(existing.domainLabels || []), signal.domainLabel]);
+      return;
+    }
+    combinedSignals.set(key, {
       ...signal,
-      id: createProfileSignalId(signal.type, signal.label),
-      searchText: normalizeText([signal.label, signal.domainLabel, profileSignalCategoryLabels[signal.type]].join(" "))
-    }));
+      domainIds: [signal.domainId],
+      domainLabels: [signal.domainLabel]
+    });
+  });
+  allTaxonomySignalCache = Array.from(combinedSignals.values()).map((signal) => ({
+    ...signal,
+    id: createProfileSignalId(signal.type, signal.label),
+    searchText: normalizeText([signal.label, ...(signal.domainLabels || []), profileSignalCategoryLabels[signal.type]].join(" "))
+  }));
   return allTaxonomySignalCache;
 }
 
@@ -2148,7 +2330,7 @@ function normalizeProfileSignalType(type) {
 }
 
 function isSelectableProfileSignalType(type) {
-  return profileSignalTypeTabs.some((tab) => tab.id === normalizeProfileSignalType(type));
+  return selectableProfileSignalTypes.includes(normalizeProfileSignalType(type));
 }
 
 function isSupportedCustomProfileSignalType(type) {
@@ -2250,16 +2432,22 @@ function addCustomProfileSignalToState(type, label, extra = {}) {
 
 function normalizeCareerPreferences(profile, targetIndustry) {
   const existing = profile.careerPreferences || {};
-  const targetDomains = uniqueStrings([
+  const legacyTargetDomains = uniqueStrings([
     ...(existing.targetDomains || []),
     ...(profile.targetDomains || []),
     ...(Array.isArray(profile.selectedCareerInterests) ? profile.selectedCareerInterests.filter((item) => profileTaxonomy.some((domain) => domain.id === item)) : [])
   ]);
+  const mappedBroadAreas = legacyTargetDomains.map((domainId) => getBroadGroupForDomain(domainId)?.id).filter(Boolean);
+  const targetBroadAreas = uniqueStrings([...(existing.targetBroadAreas || []), ...(profile.targetBroadAreas || []), ...mappedBroadAreas]);
+  const hasExplicitBroadAreas = Array.isArray(existing.targetBroadAreas) || Array.isArray(profile.targetBroadAreas);
+  const targetDomains = hasExplicitBroadAreas ? getInternalDomainsForBroadAreas(targetBroadAreas) : legacyTargetDomains;
   return {
     careerStages: uniqueStrings(existing.careerStages || profile.careerStage || []),
+    targetBroadAreas,
     targetDomains,
-    targetIndustries: uniqueStrings([...(existing.targetIndustries || []), targetIndustry].filter(Boolean)),
-    targetRoles: uniqueStrings([...(existing.targetRoles || []), profile.targetRole].filter(Boolean)),
+    customBroadArea: existing.customBroadArea || profile.customCareerAreaText || "",
+    targetIndustries: targetIndustry ? [targetIndustry] : uniqueStrings(existing.targetIndustries || []),
+    targetRoles: profile.targetRole ? [profile.targetRole] : [],
     preferredLocations: uniqueStrings([...(existing.preferredLocations || []), profile.preferredLocation || profile.location].filter(Boolean)),
     workPreferences: uniqueStrings([...(existing.workPreferences || []), profile.workMode].filter(Boolean))
   };
@@ -2328,9 +2516,14 @@ function getFlatCredentials(credentials) {
 
 function getFlatCareerInterests(profile, careerPreferences) {
   const targetDomains = careerPreferences.targetDomains || [];
+  const broadAreas = (careerPreferences.targetBroadAreas || [])
+    .filter((areaId) => broadCareerGroups.some((group) => group.id === areaId))
+    .map(getTargetDomainLabel);
   return uniqueStrings([
     ...targetDomains,
     ...targetDomains.map(getTargetDomainLabel),
+    ...broadAreas,
+    careerPreferences.customBroadArea,
     ...(careerPreferences.targetIndustries || []),
     ...(Array.isArray(profile.selectedCareerInterests) ? profile.selectedCareerInterests : parseDelimitedList(profile.selectedCareerInterests)),
     ...(Array.isArray(profile.careerInterests) ? profile.careerInterests : parseDelimitedList(profile.careerInterests))
@@ -2350,9 +2543,13 @@ function normalizeStudentProfile(profile) {
   const selectedSkills = getFlatSelectedSkills(capabilities);
   const selectedCredentials = getFlatCredentials(credentials);
   const selectedCareerInterests = getFlatCareerInterests(profile, careerPreferences);
-  const preferredLocation = profile.preferredLocation || careerPreferences.preferredLocations[0] || profile.location || "Malaysia";
-  const careerStage = profile.careerStage || careerPreferences.careerStages[0] || "Still studying";
+  const preferredLocation = profile.preferredLocation || careerPreferences.preferredLocations[0] || profile.location || "";
+  const careerStage = profile.careerStage || careerPreferences.careerStages[0] || "";
   const workEligibility = profile.workEligibility || "Not specified";
+  const profileMeta = {
+    mode: profile.profileMeta?.mode || "user",
+    ...(profile.profileMeta || {})
+  };
 
   return {
     ...profile,
@@ -2362,12 +2559,12 @@ function normalizeStudentProfile(profile) {
     linkedinUrl: profile.linkedinUrl || "",
     githubUrl: profile.githubUrl || "",
     portfolioUrl: profile.portfolioUrl || "",
-    university: profile.university || "University not set",
+    university: profile.university || "",
     educationLevel,
     degreeId,
     degree: degree?.label || profile.degree || "",
     customEducationMajor: profile.customEducationMajor || "",
-    year: profile.year || "Year 1",
+    year: profile.year || "",
     targetIndustry,
     targetSector: targetIndustry,
     customTargetIndustry: profile.customTargetIndustry || "",
@@ -2378,10 +2575,10 @@ function normalizeStudentProfile(profile) {
       ...(profile.profileBasics || {}),
       fullName: profile.name || profile.profileBasics?.fullName || "",
       email: profile.email || profile.profileBasics?.email || "",
-      currentLocation: profile.location || profile.profileBasics?.currentLocation || "Malaysia",
+      currentLocation: profile.location || profile.profileBasics?.currentLocation || "",
       careerStage,
       workEligibility,
-      preferredWorkArrangement: profile.workMode || profile.profileBasics?.preferredWorkArrangement || "Hybrid",
+      preferredWorkArrangement: profile.workMode || profile.profileBasics?.preferredWorkArrangement || "Not sure yet",
       phone: profile.phone || profile.profileBasics?.phone || "",
       linkedinUrl: profile.linkedinUrl || profile.profileBasics?.linkedinUrl || "",
       githubUrl: profile.githubUrl || profile.profileBasics?.githubUrl || "",
@@ -2389,18 +2586,19 @@ function normalizeStudentProfile(profile) {
     },
     education: {
       ...(profile.education || {}),
-      university: profile.university || profile.education?.university || "University not set",
+      university: profile.university || profile.education?.university || "",
       educationLevel,
       degreeId,
       degree: degree?.label || profile.degree || profile.education?.degree || "",
-      year: profile.year || profile.education?.year || "Year 1",
-      experienceLength: profile.experienceLength || profile.education?.experienceLength || "0-6 months"
+      year: profile.year || profile.education?.year || "",
+      experienceLength: profile.experienceLength || profile.education?.experienceLength || ""
     },
     careerPreferences,
     capabilities,
     credentials,
     achievements,
     portfolioEvidence,
+    profileMeta,
     customProfileSignals: normalizeSignalRecords(profile.customProfileSignals || [], "custom"),
     selectedSkills,
     skills: selectedSkills,
@@ -2408,14 +2606,14 @@ function normalizeStudentProfile(profile) {
     certificates: selectedCredentials,
     otherCredentialText: profile.otherCredentialText || "",
     otherCredentialIssuer: profile.otherCredentialIssuer || "",
-    experienceLength: profile.experienceLength || "0-6 months",
+    experienceLength: profile.experienceLength || "",
     selectedCareerInterests,
     careerInterests: selectedCareerInterests,
     otherCareerInterestText: profile.otherCareerInterestText || "",
-    workMode: profile.workMode || "Hybrid",
-    location: profile.location || "Malaysia",
+    workMode: profile.workMode || "Not sure yet",
+    location: profile.location || "",
     preferredLocations: careerPreferences.preferredLocations,
-    targetRole: profile.targetRole || "Software Engineering Intern",
+    targetRole: profile.targetRole || "",
     evidence: profile.evidence || profile.summary || "",
     summary: profile.summary || profile.evidence || ""
   };
@@ -2888,6 +3086,121 @@ function closeProfileOverlays() {
   closeTargetDomainCombobox();
   closeBrowseSignalsModal();
   closeSelectedSignalsSheet();
+  closeSampleProfileModal();
+}
+
+function hasMeaningfulStudentProfile(profile = state.studentProfile) {
+  return Boolean(
+    profile.name
+    || profile.email
+    || profile.university
+    || profile.degree
+    || profile.targetRole
+    || profile.evidence
+    || getSelectedTargetBroadAreas(profile).length
+    || getSelectedProfileSignalCount(profile)
+  );
+}
+
+function renderProfileSetupControls() {
+  const mode = state.studentProfile.profileMeta?.mode || "user";
+  const status = $("#profileSetupStatus");
+  const sampleLabel = state.studentProfile.profileMeta?.sampleLabel || "Sample";
+  if (status) {
+    status.textContent = mode === "sample"
+      ? `${sampleLabel} loaded as demonstration data.`
+      : mode === "blank"
+        ? "Blank profile ready. Add only the information that belongs to you."
+        : "Your profile is ready to continue and save locally.";
+  }
+  $("#continueSavedProfile")?.classList.toggle("is-hidden", !state.hasSavedStudentProfile);
+  $("#resetSavedProfile")?.classList.toggle("is-hidden", !state.hasSavedStudentProfile && !hasMeaningfulStudentProfile());
+  $("#clearSampleProfile")?.classList.toggle("is-hidden", mode !== "sample");
+  $("#studentDemoBadge")?.classList.toggle("is-hidden", mode !== "sample");
+}
+
+function renderSampleProfileModal() {
+  const modal = $("#sampleProfileModal");
+  const options = $("#sampleProfileOptions");
+  if (!modal || !options) return;
+  modal.classList.toggle("is-open", profileUi.sampleModalOpen);
+  modal.setAttribute("aria-hidden", profileUi.sampleModalOpen ? "false" : "true");
+  if (!profileUi.sampleModalOpen) return;
+  options.innerHTML = getSampleStudentProfiles().map((profile) => `
+    <article class="sample-profile-card">
+      <span class="demo-badge">Demonstration data</span>
+      <h4>${escapeHtml(profile.profileMeta.sampleLabel)}</h4>
+      <p>${escapeHtml(profile.profileMeta.sampleId === "computer-science-student"
+        ? "Computer Science · Year 2 · exploring software and data roles"
+        : profile.profileMeta.sampleId === "accounting-graduate"
+          ? "Accounting and Finance · recent graduate · exploring audit and analysis"
+          : "Biological Sciences · final year · exploring laboratory and research roles")}</p>
+      <div class="sample-signal-preview">${getSelectedProfileSignalRecords(profile).slice(0, 5).map((signal) => `<span>${escapeHtml(signal.label)}</span>`).join("")}</div>
+      <button class="primary-action" data-load-sample-profile="${escapeHtml(profile.profileMeta.sampleId)}" type="button">Load sample</button>
+    </article>
+  `).join("");
+}
+
+function openSampleProfileModal(trigger = null) {
+  profileUi.lastOverlayTrigger = trigger || document.activeElement;
+  profileUi.sampleModalOpen = true;
+  setBodyScrollLocked(true);
+  renderSampleProfileModal();
+  window.requestAnimationFrame(() => $("#sampleProfileOptions [data-load-sample-profile]")?.focus());
+}
+
+function closeSampleProfileModal() {
+  if (!profileUi.sampleModalOpen) return;
+  profileUi.sampleModalOpen = false;
+  renderSampleProfileModal();
+  setBodyScrollLocked(profileUi.browseModalOpen || profileUi.selectedSheetOpen);
+  const trigger = profileUi.lastOverlayTrigger;
+  if (trigger && typeof trigger.focus === "function") trigger.focus();
+}
+
+function resetProfileUiForProfile(profile) {
+  const firstArea = getSelectedTargetBroadAreas(profile).find((areaId) => broadCareerGroups.some((group) => group.id === areaId));
+  profileUi.activeBroadGroupId = firstArea || "computer-technology";
+  profileUi.activeDomainId = getBroadCareerGroup(profileUi.activeBroadGroupId).internalDomains[0];
+  profileUi.activeSignalType = "professionalSkills";
+  profileUi.searchQuery = "";
+  profileUi.searchVisibleLimit = 36;
+  profileUi.recommendationVisibleLimit = 12;
+  profileUi.suggestionsHidden = false;
+  const search = $("#profileGlobalSearch");
+  if (search) search.value = "";
+}
+
+function applyCandidateProfile(profile, message) {
+  state.studentProfile = normalizeStudentProfile(profile);
+  state.isStudentDemoSample = state.studentProfile.profileMeta?.mode === "sample";
+  state.editedDemoFields = new Set();
+  resetProfileUiForProfile(state.studentProfile);
+  hydrateStudentForm();
+  clearGeneratedLivingCv();
+  renderStudentProfileControls();
+  renderStudentPortal();
+  renderOpportunityMarketplace();
+  renderEmployerProofView();
+  renderLandingStats();
+  if (message) showSaveMessage("studentSaveMessage", message);
+}
+
+function startBlankCandidateProfile({ removeSaved = false } = {}) {
+  if (hasMeaningfulStudentProfile() && !window.confirm("Replace the current profile form with a blank profile? Unsaved changes will be lost.")) return;
+  if (removeSaved) {
+    localStorage.removeItem(storageKeys.studentProfile);
+    state.hasSavedStudentProfile = false;
+  }
+  applyCandidateProfile(getDefaultStudentProfile(), "Blank profile ready.");
+}
+
+function loadCandidateSample(sampleId) {
+  if (hasMeaningfulStudentProfile() && !window.confirm("Load this demonstration profile? It will replace the current unsaved form data.")) return;
+  const sample = getSampleStudentProfiles().find((profile) => profile.profileMeta.sampleId === sampleId);
+  if (!sample) return;
+  closeSampleProfileModal();
+  applyCandidateProfile(sample, "Sample profile loaded. This is demonstration data.");
 }
 
 function getSelectedProfileSignalCount(profile = state.studentProfile) {
@@ -2931,7 +3244,7 @@ function populateProfileLanguageOptions() {
   const proficiencySelect = $("#profileLanguageProficiency");
   if (proficiencySelect) {
     proficiencySelect.innerHTML = profileLanguageProficiencyOptions.map((level) => `<option>${escapeHtml(level)}</option>`).join("");
-    if (!proficiencySelect.value) proficiencySelect.value = "Professional working proficiency";
+    proficiencySelect.value = "Professional working proficiency";
   }
 }
 
@@ -2940,52 +3253,34 @@ function getSelectedTargetDomains(profile = state.studentProfile) {
 }
 
 function getTargetDomainLabel(domainId) {
-  return getAllCareerDomainOptions().find((domain) => domain.id === domainId)?.label || domainId;
+  return broadCareerGroups.find((group) => group.id === domainId)?.label
+    || careerAreaSpecialOptions.find((option) => option.id === domainId)?.label
+    || getAllCareerDomainOptions().find((domain) => domain.id === domainId)?.label
+    || domainId;
 }
 
 function renderTargetDomainSelector() {
   const chips = $("#targetDomainChips");
-  const results = $("#targetDomainSuggestions");
-  const input = $("#targetDomainSearch");
-  if (!chips || !results) return;
-  const selected = getSelectedTargetDomains();
-  const query = normalizeText(profileUi.domainSearchQuery || input?.value || "");
-  const options = getAllCareerDomainOptions()
-    .filter((domain) => !query || normalizeText([domain.label, domain.description].join(" ")).includes(query))
-    .slice(0, query ? 8 : 7);
-  profileUi.domainActiveIndex = Math.max(0, Math.min(profileUi.domainActiveIndex, options.length - 1));
+  const optionsContainer = $("#targetCareerAreaOptions");
+  if (!chips || !optionsContainer) return;
+  const selected = getSelectedTargetBroadAreas();
+  const options = [...broadCareerGroups, ...careerAreaSpecialOptions];
 
-  if (input) {
-    input.setAttribute("aria-expanded", profileUi.domainComboboxOpen ? "true" : "false");
-  }
+  optionsContainer.innerHTML = options.map((option) => `
+    <button class="career-area-option${selected.includes(option.id) ? " is-active" : ""}" data-target-domain="${escapeHtml(option.id)}" type="button" aria-pressed="${selected.includes(option.id) ? "true" : "false"}">
+      ${escapeHtml(option.label)}
+    </button>
+  `).join("");
 
   chips.innerHTML = selected.length
-    ? selected.map((domainId) => `
-      <button class="selected-mini-chip" data-remove-target-domain="${escapeHtml(domainId)}" type="button" aria-label="Remove ${escapeHtml(getTargetDomainLabel(domainId))}">
-        ${escapeHtml(getTargetDomainLabel(domainId))}
+    ? selected.map((areaId) => `
+      <button class="selected-mini-chip" data-remove-target-domain="${escapeHtml(areaId)}" type="button" aria-label="Remove ${escapeHtml(getTargetDomainLabel(areaId))}">
+        ${escapeHtml(getTargetDomainLabel(areaId))}
         <span aria-hidden="true">&times;</span>
       </button>
     `).join("")
-    : `<span class="empty-inline-note">No target domain selected yet. "Not sure yet" is allowed.</span>`;
-
-  if (!profileUi.domainComboboxOpen) {
-    results.innerHTML = "";
-    return;
-  }
-
-  results.innerHTML = options.length
-    ? options.map((domain) => {
-        const index = options.findIndex((item) => item.id === domain.id);
-        const isSelected = selected.includes(domain.id);
-        const isActive = index === profileUi.domainActiveIndex;
-        return `
-          <button class="${isSelected ? "is-selected" : ""}${isActive ? " is-key-active" : ""}" data-target-domain="${escapeHtml(domain.id)}" role="option" aria-selected="${isSelected ? "true" : "false"}" type="button">
-            <strong>${highlightSearchMatch(domain.label, query)}</strong>
-            <span>${escapeHtml(domain.description || "Career direction option")}</span>
-          </button>
-        `;
-      }).join("")
-    : `<div class="profile-search-empty">No matching domain. Choose Other - type your own, then describe it in other interests.</div>`;
+    : `<span class="empty-inline-note">No career area selected. You can still browse every field in the next step.</span>`;
+  $("#customCareerAreaField")?.classList.toggle("is-hidden", !selected.includes("other-custom"));
 }
 
 function handleTargetDomainSearchKeydown(event) {
@@ -3015,53 +3310,48 @@ function handleTargetDomainSearchKeydown(event) {
 }
 
 function openTargetDomainCombobox() {
-  profileUi.domainComboboxOpen = true;
-  renderTargetDomainSelector();
+  profileUi.domainComboboxOpen = false;
 }
 
 function closeTargetDomainCombobox() {
-  if (!profileUi.domainComboboxOpen) return;
   profileUi.domainComboboxOpen = false;
-  renderTargetDomainSelector();
 }
 
-function toggleTargetDomain(domainId) {
+function toggleTargetDomain(areaId) {
   markStudentProfileEdited();
-  const selected = getSelectedTargetDomains();
-  const nextDomains = selected.includes(domainId)
-    ? selected.filter((item) => item !== domainId)
-    : uniqueStrings([...selected, domainId]);
-  state.studentProfile = normalizeStudentProfile({
-    ...state.studentProfile,
-    careerPreferences: {
-      ...(state.studentProfile.careerPreferences || {}),
-      targetDomains: nextDomains
-    }
-  });
-  if (profileTaxonomy.some((domain) => domain.id === domainId)) {
-    profileUi.activeDomainId = domainId;
+  const selected = getSelectedTargetBroadAreas();
+  let nextAreas = selected.includes(areaId)
+    ? selected.filter((item) => item !== areaId)
+    : uniqueStrings([...selected, areaId]);
+  if (areaId === "not-sure-yet" && !selected.includes(areaId)) nextAreas = ["not-sure-yet"];
+  if (!careerAreaSpecialOptions.some((option) => option.id === areaId)) {
+    nextAreas = nextAreas.filter((item) => item !== "not-sure-yet");
   }
-  const input = $("#targetDomainSearch");
-  if (input) input.value = "";
-  profileUi.domainSearchQuery = "";
-  profileUi.domainComboboxOpen = false;
-  renderTargetDomainSelector();
-  renderProfileSignalSelector();
-  renderLandingStats();
-}
-
-function removeTargetDomain(domainId) {
-  markStudentProfileEdited();
   state.studentProfile = normalizeStudentProfile({
     ...state.studentProfile,
     careerPreferences: {
       ...(state.studentProfile.careerPreferences || {}),
-      targetDomains: getSelectedTargetDomains().filter((item) => item !== domainId)
+      targetBroadAreas: nextAreas,
+      targetDomains: getInternalDomainsForBroadAreas(nextAreas)
     }
   });
   renderTargetDomainSelector();
   renderProfileSignalSelector();
-  renderLandingStats();
+}
+
+function removeTargetDomain(areaId) {
+  markStudentProfileEdited();
+  const nextAreas = getSelectedTargetBroadAreas().filter((item) => item !== areaId);
+  state.studentProfile = normalizeStudentProfile({
+    ...state.studentProfile,
+    careerPreferences: {
+      ...(state.studentProfile.careerPreferences || {}),
+      targetBroadAreas: nextAreas,
+      targetDomains: getInternalDomainsForBroadAreas(nextAreas)
+    }
+  });
+  renderTargetDomainSelector();
+  renderProfileSignalSelector();
 }
 
 function isProfileSignalSelected(type, label) {
@@ -3133,7 +3423,7 @@ function getCareerStageRecommendationLabels(profile) {
 }
 
 function addRecommendationLabels(collection, labelsByType = {}, reason = "Recommended") {
-  profileSignalTypeTabs.forEach(({ id: type }) => {
+  selectableProfileSignalTypes.forEach((type) => {
     (labelsByType[type] || []).forEach((label) => {
       const signal = getSignalByTypeAndLabel(type, label);
       if (!signal) return;
@@ -3145,7 +3435,7 @@ function addRecommendationLabels(collection, labelsByType = {}, reason = "Recomm
 
 function getSelectedProfileSignalRecords(profile = state.studentProfile) {
   const selected = [];
-  profileSignalTypeTabs.forEach(({ id: type }) => {
+  selectableProfileSignalTypes.forEach((type) => {
     getProfileSignalLabels(profile, type).forEach((label) => {
       selected.push(getSignalByTypeAndLabel(type, label) || {
         label,
@@ -3168,10 +3458,22 @@ function getRecommendedProfileSignals(profile = state.studentProfile) {
   const industryDomains = getTargetIndustryRecommendationDomainIds(profile).filter((domainId) => !targetDomains.includes(domainId));
   const recommendations = new Map();
   const roleRule = roleProfileRecommendationRules.find((rule) => rule.match.test(roleText));
+  const hasProfileContext = Boolean(
+    roleText
+    || targetDomains.length
+    || profile.degree
+    || profile.customEducationMajor
+    || profile.careerStage
+  );
 
+  if (!hasProfileContext) return [];
   if (roleRule) addRecommendationLabels(recommendations, roleRule.signals, "Target-role match");
-  targetDomains.forEach((domainId) => addRecommendationLabels(recommendations, getDomainRecommendationLabels(domainId), "Career-domain match"));
+  targetDomains.forEach((domainId) => addRecommendationLabels(recommendations, getDomainRecommendationLabels(domainId), "Career-area match"));
   industryDomains.forEach((domainId) => addRecommendationLabels(recommendations, getDomainRecommendationLabels(domainId), "Target-industry match"));
+  profileIndustryDomainRules
+    .filter((rule) => rule.match.test(`${profile.degree || ""} ${profile.customEducationMajor || ""}`))
+    .slice(0, 2)
+    .forEach((rule) => addRecommendationLabels(recommendations, getDomainRecommendationLabels(rule.domainId), "Degree match"));
   addRecommendationLabels(recommendations, getCareerStageRecommendationLabels(profile), "Career-stage match");
   addRecommendationLabels(recommendations, commonProfileRecommendations, "Common core skills");
   return Array.from(recommendations.values());
@@ -3180,52 +3482,94 @@ function getRecommendedProfileSignals(profile = state.studentProfile) {
 function getSearchProfileSignals() {
   const query = normalizeText(profileUi.searchQuery);
   if (!query) return [];
+  const allowedTypes = getBroadGroupSignalTypes();
   return getAllTaxonomySignals()
     .filter((signal) => signal.searchText.includes(query))
+    .filter((signal) => allowedTypes.includes(signal.type))
     .slice(0, Math.max(profileUi.searchVisibleLimit, 1));
 }
 
 function getSearchProfileSignalsTotalCount() {
   const query = normalizeText(profileUi.searchQuery);
-  return query ? getAllTaxonomySignals().filter((signal) => signal.searchText.includes(query)).length : 0;
+  const allowedTypes = getBroadGroupSignalTypes();
+  return query ? getAllTaxonomySignals().filter((signal) => signal.searchText.includes(query) && allowedTypes.includes(signal.type)).length : 0;
 }
 
 function getVisibleRecommendedSignals() {
   return getRecommendedProfileSignals()
-    .filter((signal) => signal.type === profileUi.activeSignalType)
-    .slice(0, Math.max(profileUi.recommendationVisibleLimit, 1));
+    .filter((signal) => getBroadGroupSignalTypes().includes(signal.type))
+    .slice(0, 8);
 }
 
 function renderProfileCareerContext() {
   const profile = state.studentProfile;
-  const role = profile.targetRole || profile.careerPreferences?.targetRoles?.[0] || "Target role not set";
-  const domains = getSelectedTargetDomains(profile)
-    .filter((domainId) => domainId !== "not-sure-yet" && domainId !== "other")
+  const context = $("#profileSuggestionsContext");
+  if (!context) return;
+  const areas = getSelectedTargetBroadAreas(profile)
+    .filter((areaId) => broadCareerGroups.some((group) => group.id === areaId))
     .map(getTargetDomainLabel);
-  const primaryDomain = domains[0] || profile.targetIndustry || "Career domain not set";
-  const secondaryDomain = domains[1] ? ` · ${domains[1]}` : "";
-  const roleElement = $("#profileContextRole");
-  const domainsElement = $("#profileContextDomains");
-  const stageElement = $("#profileContextStage");
-  if (roleElement) roleElement.textContent = role;
-  if (domainsElement) domainsElement.textContent = `${primaryDomain}${secondaryDomain}`;
-  if (stageElement) stageElement.textContent = profile.careerStage || "Career stage not set";
+  const parts = uniqueStrings([profile.targetRole, ...areas, profile.degree, profile.careerStage]);
+  context.textContent = parts.length
+    ? `Based on ${parts.slice(0, 3).join(", ")}. Suggestions never limit what you can browse.`
+    : "Browse any field or load a sample. No target role is assumed.";
 }
 
 function renderProfileSignalTabs() {
   const tabs = $("#profileSignalTabs");
   if (!tabs) return;
-  const recommended = getRecommendedProfileSignals();
-  tabs.innerHTML = profileSignalTypeTabs.map(({ id, label }) => {
-    const selectedCount = getProfileSignalLabels(state.studentProfile, id).length;
-    const recommendedCount = recommended.filter((signal) => signal.type === id).length;
+  tabs.innerHTML = profileSignalTypeTabs.map(({ id, label, types }) => {
+    const selectedCount = types.reduce((count, type) => count + getProfileSignalLabels(state.studentProfile, type).length, 0);
     return `
       <button class="${id === profileUi.activeSignalType ? "is-active" : ""}" data-profile-signal-tab="${escapeHtml(id)}" role="tab" aria-selected="${id === profileUi.activeSignalType ? "true" : "false"}" type="button">
         <span>${escapeHtml(label)}</span>
-        <strong>${selectedCount || recommendedCount}</strong>
+        ${selectedCount ? `<strong>${selectedCount}</strong>` : ""}
       </button>
     `;
   }).join("");
+}
+
+function renderProfileFieldBrowser() {
+  const list = $("#profileFieldList");
+  const select = $("#profileFieldSelect");
+  if (list) {
+    list.innerHTML = broadCareerGroups.map((group) => `
+      <button class="${group.id === profileUi.activeBroadGroupId ? "is-active" : ""}" data-profile-field="${escapeHtml(group.id)}" type="button">${escapeHtml(group.label)}</button>
+    `).join("");
+  }
+  if (select) {
+    if (!select.options.length) {
+      select.innerHTML = broadCareerGroups.map((group) => `<option value="${escapeHtml(group.id)}">${escapeHtml(group.label)}</option>`).join("");
+    }
+    select.value = profileUi.activeBroadGroupId;
+  }
+}
+
+function renderProfileSuggestions() {
+  const block = $("#profileSuggestionsBlock");
+  const list = $("#profileSuggestionsList");
+  if (!block || !list) return;
+  block.classList.toggle("is-collapsed", profileUi.suggestionsHidden);
+  const hideButton = $("#hideProfileSuggestions");
+  if (hideButton) hideButton.textContent = profileUi.suggestionsHidden ? "Show suggestions" : "Hide suggestions";
+  if (profileUi.suggestionsHidden) {
+    list.innerHTML = "";
+    $("#addAllProfileSuggestions")?.classList.add("is-hidden");
+    return;
+  }
+  const suggestions = getRecommendedProfileSignals().slice(0, 8);
+  list.innerHTML = suggestions.length
+    ? renderProfileSignalCards(suggestions)
+    : `<p class="profile-suggestions-empty">No tailored suggestions yet. Browse a field or load a sample profile.</p>`;
+  $("#addAllProfileSuggestions")?.classList.toggle("is-hidden", !suggestions.some((signal) => !isProfileSignalSelected(signal.type, signal.label)));
+}
+
+function getActiveBroadGroupSignals() {
+  const group = getBroadCareerGroup(profileUi.activeBroadGroupId);
+  const allowedTypes = getBroadGroupSignalTypes();
+  return getAllTaxonomySignals().filter((signal) => (
+    allowedTypes.includes(signal.type)
+    && ((signal.domainIds || [signal.domainId]).some((domainId) => group.internalDomains.includes(domainId)) || signal.domainId === "core" || signal.domainId === "languages")
+  ));
 }
 
 function renderProfileSignalCards(signals, query = "") {
@@ -3243,18 +3587,19 @@ function renderProfileSignalCards(signals, query = "") {
 
 function renderProfileSignalSelector() {
   renderProfileCareerContext();
+  renderProfileFieldBrowser();
+  renderProfileSuggestions();
   renderProfileSignalTabs();
   const title = $("#profileActiveDomainTitle");
   const description = $("#profileActiveDomainDescription");
   const eyebrow = $("#profileActiveDomainEyebrow");
-  const browseButton = $("#profileBrowseAllButton");
+  const activeGroup = getBroadCareerGroup(profileUi.activeBroadGroupId);
   const activeTabLabel = profileSignalTypeTabs.find((tab) => tab.id === profileUi.activeSignalType)?.label || "Signals";
-  if (title) title.textContent = profileUi.searchQuery ? "Search results" : "Recommended for your target";
+  if (title) title.textContent = profileUi.searchQuery ? "Search results across all fields" : activeGroup.label;
   if (description) description.textContent = profileUi.searchQuery
-    ? "Searching across every career domain, skill category, tool, credential, achievement, and language from the data model."
-    : `Showing ${activeTabLabel.toLowerCase()} first. Switch tabs, search, or Browse all for the full taxonomy.`;
-  if (eyebrow) eyebrow.textContent = profileUi.searchQuery ? "Optional search" : "Role-first recommendations";
-  if (browseButton) browseButton.textContent = "Browse all";
+    ? `Searching ${activeTabLabel.toLowerCase()} globally. Clear search to return to ${activeGroup.label}.`
+    : activeGroup.description;
+  if (eyebrow) eyebrow.textContent = profileUi.searchQuery ? "Global search" : "Browse by field";
 
   const container = $("#profileSignalResults");
   if (!container) return;
@@ -3285,22 +3630,22 @@ function renderProfileSignalSelector() {
     return;
   }
 
-  const recommended = getVisibleRecommendedSignals();
-  const totalRecommended = getRecommendedProfileSignals().filter((signal) => signal.type === profileUi.activeSignalType).length;
-  container.innerHTML = recommended.length
+  const fieldSignals = getActiveBroadGroupSignals();
+  const visibleSignals = fieldSignals.slice(0, Math.max(profileUi.recommendationVisibleLimit, 1));
+  container.innerHTML = visibleSignals.length
     ? `
       <section class="profile-signal-group" data-signal-group="${escapeHtml(profileUi.activeSignalType)}">
         <div class="profile-signal-group-head">
           <h5>${escapeHtml(activeTabLabel)}</h5>
-          <span>${recommended.length} of ${totalRecommended} recommended</span>
+          <span>${visibleSignals.length} of ${fieldSignals.length} shown</span>
         </div>
-        <div class="profile-signal-grid">${renderProfileSignalCards(recommended)}</div>
+        <div class="profile-signal-grid">${renderProfileSignalCards(visibleSignals)}</div>
       </section>
     `
-    : `<div class="empty-state">There is not enough role context for precise ${escapeHtml(activeTabLabel.toLowerCase())} recommendations yet. Use search, Browse all, or add a custom item.</div>`;
+    : `<div class="empty-state">No ${escapeHtml(activeTabLabel.toLowerCase())} are listed for this field yet. Use global search or add a specific custom item.</div>`;
   if (moreButton) {
-    moreButton.textContent = `Show more${totalRecommended > recommended.length ? ` (${totalRecommended - recommended.length} more)` : ""}`;
-    moreButton.classList.toggle("is-hidden", recommended.length >= totalRecommended);
+    moreButton.textContent = `Show more${fieldSignals.length > visibleSignals.length ? ` (${fieldSignals.length - visibleSignals.length} more)` : ""}`;
+    moreButton.classList.toggle("is-hidden", visibleSignals.length >= fieldSignals.length);
   }
 
   renderProfileSelectedTray();
@@ -3313,7 +3658,7 @@ function getBrowseSignalsResults() {
   const signalType = profileUi.browseSignalType;
   return getAllTaxonomySignals()
     .filter((signal) => !query || signal.searchText.includes(query))
-    .filter((signal) => !domainIds.length || domainIds.includes(signal.domainId) || signal.domainId === "core" || signal.domainId === "languages")
+    .filter((signal) => !domainIds.length || (signal.domainIds || [signal.domainId]).some((domainId) => domainIds.includes(domainId)) || signal.domainId === "core" || signal.domainId === "languages")
     .filter((signal) => !signalType || signal.type === signalType)
     .slice(0, Math.max(profileUi.browseVisibleLimit, 1));
 }
@@ -3324,7 +3669,7 @@ function getBrowseSignalsTotalCount() {
   const signalType = profileUi.browseSignalType;
   return getAllTaxonomySignals()
     .filter((signal) => !query || signal.searchText.includes(query))
-    .filter((signal) => !domainIds.length || domainIds.includes(signal.domainId) || signal.domainId === "core" || signal.domainId === "languages")
+    .filter((signal) => !domainIds.length || (signal.domainIds || [signal.domainId]).some((domainId) => domainIds.includes(domainId)) || signal.domainId === "core" || signal.domainId === "languages")
     .filter((signal) => !signalType || signal.type === signalType)
     .length;
 }
@@ -3429,6 +3774,12 @@ function handleProfileGlobalSearchKeydown(event) {
 function toggleProfileSignal(type, label, domainId = "") {
   const normalizedType = normalizeProfileSignalType(type);
   if (!normalizedType || !label) return;
+  if (normalizedType === "achievements" && requiresSpecificAchievementName(label)) {
+    setProfileStage("signals");
+    $("#achievementName")?.focus();
+    showSaveMessage("studentSaveMessage", "Enter the specific competition or award name before adding it.");
+    return;
+  }
   markStudentProfileEdited();
   const profile = state.studentProfile;
   const capabilities = structuredClone(profile.capabilities || normalizeProfileCapabilities(profile));
@@ -3536,22 +3887,31 @@ function getSelectedSignalReviewGroups(profile = state.studentProfile) {
   }));
 
   return [
-    { type: "professionalSkills", label: "Professional skills", items: toSimpleItems("professionalSkills", getProfileSignalLabels(profile, "professionalSkills")) },
-    { type: "toolsAndPlatforms", label: "Tools and platforms", items: toSimpleItems("toolsAndPlatforms", getProfileSignalLabels(profile, "toolsAndPlatforms")) },
-    { type: "coreSkills", label: "Core skills", items: toSimpleItems("coreSkills", getProfileSignalLabels(profile, "coreSkills")) },
+    {
+      type: "professionalSkills",
+      label: "Skills",
+      items: [
+        ...toSimpleItems("professionalSkills", getProfileSignalLabels(profile, "professionalSkills")),
+        ...toSimpleItems("coreSkills", getProfileSignalLabels(profile, "coreSkills"))
+      ]
+    },
+    { type: "toolsAndPlatforms", label: "Tools", items: toSimpleItems("toolsAndPlatforms", getProfileSignalLabels(profile, "toolsAndPlatforms")) },
+    { type: "credentials", label: "Certifications and licences", items: credentials },
+    { type: "achievements", label: "Competitions and awards", items: [...achievements, ...portfolioEvidence] },
     { type: "languages", label: "Languages", items: normalizeLanguageRecords(profile.capabilities?.languages || []).map((item) => ({
       ...item,
       type: "languages",
       typeLabel: profileSignalCategoryLabels.languages
-    })) },
-    { type: "credentials", label: "Credentials", items: credentials },
-    { type: "achievements", label: "Achievements", items: [...achievements, ...portfolioEvidence] }
+    })) }
   ];
 }
 
 function renderSelectedSignalMeta(item) {
   const meta = uniqueStrings([
     item.issuer ? `Issuer: ${item.issuer}` : "",
+    item.issueYear ? `Issued: ${item.issueYear}` : "",
+    item.expiryYear ? `Expires: ${item.expiryYear}` : "",
+    item.credentialId ? `ID: ${item.credentialId}` : "",
     item.organiser ? `Organiser: ${item.organiser}` : "",
     item.level ? `Level: ${item.level}` : "",
     item.result ? `Result: ${item.result}` : "",
@@ -3564,6 +3924,34 @@ function renderSelectedSignalMeta(item) {
     : "";
 }
 
+function renderSelectedRecordEditor(item) {
+  if (item.type !== "credentials" && item.type !== "achievements") return "";
+  const isCredential = item.type === "credentials";
+  const field = (name, label, value = "", inputType = "text") => `
+    <label>${escapeHtml(label)}<input data-profile-record-field="${escapeHtml(name)}" type="${escapeHtml(inputType)}" value="${escapeHtml(value)}"></label>
+  `;
+  return `
+    <details class="selected-record-editor" data-profile-record-type="${escapeHtml(item.type)}" data-profile-record-id="${escapeHtml(item.id)}">
+      <summary>Edit details</summary>
+      <div class="selected-record-grid">
+        ${field("label", isCredential ? "Title" : "Exact event or award name", item.label)}
+        ${isCredential
+          ? field("issuer", "Issuing organisation", item.issuer)
+          : field("organiser", "Organiser", item.organiser)}
+        ${isCredential
+          ? `${field("issueYear", "Issue year", item.issueYear || item.year, "number")}${field("expiryYear", "Expiry year", item.expiryYear, "number")}${field("credentialId", "Credential ID", item.credentialId)}`
+          : `
+            <label>Level<select data-profile-record-field="level">${["University", "Regional", "National", "International"].map((value) => `<option${value === item.level ? " selected" : ""}>${value}</option>`).join("")}</select></label>
+            <label>Result<select data-profile-record-field="result">${["Participant", "Finalist", "Merit", "Runner-up", "Winner", "Recipient"].map((value) => `<option${value === item.result ? " selected" : ""}>${value}</option>`).join("")}</select></label>
+            ${field("year", "Year", item.year, "number")}
+          `}
+        ${field("evidenceLink", "Evidence link", item.evidenceLink, "url")}
+        ${!isCredential ? field("description", "Short description", item.description) : ""}
+      </div>
+    </details>
+  `;
+}
+
 function renderProfileSelectedTray() {
   const tray = $("#profileSelectedTray");
   const sheetTray = $("#profileSelectedSheetTray");
@@ -3571,13 +3959,11 @@ function renderProfileSelectedTray() {
   const profile = state.studentProfile;
   const reviewGroups = getSelectedSignalReviewGroups(profile);
   const summaryCounts = [
-    ["professionalSkills", getProfileSignalLabels(profile, "professionalSkills").length],
-    ["toolsAndPlatforms", getProfileSignalLabels(profile, "toolsAndPlatforms").length],
-    ["coreSkills", getProfileSignalLabels(profile, "coreSkills").length],
-    ["languages", getProfileSignalLabels(profile, "languages").length],
-    ["credentials", getProfileSignalLabels(profile, "credentials").length],
-    ["achievements", getProfileSignalLabels(profile, "achievements").length],
-    ["portfolioEvidence", getProfileSignalLabels(profile, "portfolioEvidence").length]
+    ["Skills", getProfileSignalLabels(profile, "professionalSkills").length + getProfileSignalLabels(profile, "coreSkills").length],
+    ["Tools", getProfileSignalLabels(profile, "toolsAndPlatforms").length],
+    ["Certifications", getProfileSignalLabels(profile, "credentials").length],
+    ["Competitions and awards", getProfileSignalLabels(profile, "achievements").length + getProfileSignalLabels(profile, "portfolioEvidence").length],
+    ["Languages", getProfileSignalLabels(profile, "languages").length]
   ].filter(([, count]) => count);
   const allItems = reviewGroups.flatMap((group) => group.items);
   const hasAny = allItems.length > 0;
@@ -3591,7 +3977,7 @@ function renderProfileSelectedTray() {
     return;
   }
   const countHtml = summaryCounts
-    .map(([type, count]) => `<span>${count} ${escapeHtml(profileSignalCategoryLabels[type] || type)}</span>`)
+    .map(([label, count]) => `<span>${count} ${escapeHtml(label)}</span>`)
     .join("");
   const previewChips = allItems
     .slice(0, 5)
@@ -3599,10 +3985,10 @@ function renderProfileSelectedTray() {
     .join("");
   const compactHtml = `
     <div class="selected-compact-summary">
-      <strong>${selectedCount} selected</strong>
+      <strong>${selectedCount} profile signal${selectedCount === 1 ? "" : "s"} selected</strong>
       <div class="selected-count-breakdown">${countHtml}</div>
       <div class="selected-preview-list">${previewChips}</div>
-      <button class="secondary-action" data-open-selected-review type="button">Review all selected</button>
+      <button class="secondary-action" data-open-selected-review type="button">Review selected</button>
     </div>
   `;
   const reviewHtml = reviewGroups
@@ -3619,6 +4005,7 @@ function renderProfileSelectedTray() {
                   <strong>${escapeHtml(item.label)}</strong>
                   <span>${escapeHtml(item.typeLabel || profileSignalCategoryLabels[item.type] || item.type)}</span>
                   ${renderSelectedSignalMeta(item)}
+                  ${renderSelectedRecordEditor(item)}
                 </div>
                 ${language ? `
                   <select data-language-proficiency="${escapeHtml(item.label)}" aria-label="Set ${escapeHtml(item.label)} proficiency">
@@ -3673,6 +4060,32 @@ function updateProfileLanguageProficiency(label, proficiency) {
   refreshProfileSignalUi();
 }
 
+function updateSelectedProfileRecord(type, recordId, field, value) {
+  if (!type || !recordId || !field) return;
+  const key = type === "credentials" ? "credentials" : type === "achievements" ? "achievements" : "";
+  if (!key) return;
+  const records = normalizeSignalRecords(state.studentProfile[key] || [], type === "credentials" ? "credential" : "achievement");
+  const target = records.find((item) => item.id === recordId);
+  if (!target) return;
+  const nextValue = String(value || "").trim();
+  if (field === "label" && (!nextValue || (type === "achievements" && requiresSpecificAchievementName(nextValue)))) {
+    showSaveMessage("studentSaveMessage", "Use a specific, recognisable title for this record.");
+    renderSelectedSignalsSheet();
+    return;
+  }
+  const updated = records.map((item) => item.id === recordId ? { ...item, [field]: nextValue } : item);
+  const customProfileSignals = getCustomProfileSignalRecords(state.studentProfile).map((item) => {
+    const itemType = normalizeProfileSignalType(item.category || item.type);
+    return itemType === type && normalizeText(item.label) === normalizeText(target.label)
+      ? { ...item, [field]: nextValue }
+      : item;
+  });
+  state.studentProfile = normalizeStudentProfile({ ...state.studentProfile, [key]: updated, customProfileSignals });
+  markStudentProfileEdited();
+  if (field === "label") refreshProfileSignalUi();
+  else updateSkillCounts();
+}
+
 function addProfileLanguageFromForm() {
   const input = $("#profileLanguageSearch");
   const proficiency = $("#profileLanguageProficiency")?.value || "Professional working proficiency";
@@ -3720,10 +4133,50 @@ function addCustomProfileSignalFromForm() {
   refreshProfileSignalUi();
 }
 
+function addCredentialRecordFromForm() {
+  const label = $("#otherCredentialText")?.value.trim();
+  const issuer = $("#otherCredentialIssuer")?.value.trim();
+  if (!label || !issuer) {
+    showSaveMessage("studentSaveMessage", "Add the certification title and issuing organisation first.");
+    return;
+  }
+  if (isProfileSignalSelected("credentials", label)) {
+    showSaveMessage("studentSaveMessage", "That certification or licence is already selected.");
+    return;
+  }
+  markStudentProfileEdited();
+  const credential = createCredentialRecord(label, "", {
+    issuer,
+    issueYear: $("#otherCredentialYear")?.value.trim() || "",
+    expiryYear: $("#otherCredentialExpiryYear")?.value.trim() || "",
+    credentialId: $("#otherCredentialId")?.value.trim() || "",
+    evidenceLink: $("#otherCredentialEvidence")?.value.trim() || "",
+    isCustom: true
+  });
+  state.studentProfile = normalizeStudentProfile({
+    ...state.studentProfile,
+    credentials: [...normalizeSignalRecords(state.studentProfile.credentials || [], "credential"), credential],
+    otherCredentialText: "",
+    otherCredentialIssuer: ""
+  });
+  ["otherCredentialText", "otherCredentialIssuer", "otherCredentialYear", "otherCredentialExpiryYear", "otherCredentialId", "otherCredentialEvidence"].forEach((id) => {
+    const element = $(`#${id}`);
+    if (element) element.value = "";
+  });
+  showSaveMessage("studentSaveMessage", "Certification or licence added.");
+  refreshProfileSignalUi();
+}
+
+function requiresSpecificAchievementName(label) {
+  const normalized = normalizeText(label);
+  return /add exact (event|award) name/.test(normalized)
+    || /^(hackathon|competition|award|case competition|business case competition|finance case competition|coding competition|robotics competition|innovation award|academic award|scholarship|dean'?s list|hackathon participation|hackathon finalist|hackathon winner)$/.test(normalized);
+}
+
 function addAchievementRecordFromForm() {
   const label = $("#achievementName")?.value.trim();
-  if (!label) {
-    showSaveMessage("studentSaveMessage", "Add an achievement name first.");
+  if (!label || requiresSpecificAchievementName(label)) {
+    showSaveMessage("studentSaveMessage", "Enter the exact competition or award name, not a generic category.");
     return;
   }
   markStudentProfileEdited();
@@ -3733,13 +4186,14 @@ function addAchievementRecordFromForm() {
     result: $("#achievementResult")?.value || "",
     year: $("#achievementYear")?.value.trim() || "",
     evidenceLink: $("#achievementEvidence")?.value.trim() || "",
+    description: $("#achievementDescription")?.value.trim() || "",
     isCustom: true
   });
   state.studentProfile = normalizeStudentProfile({
     ...state.studentProfile,
     achievements: [...normalizeSignalRecords(state.studentProfile.achievements || [], "achievement"), achievement]
   });
-  ["achievementName", "achievementOrganiser", "achievementYear", "achievementEvidence"].forEach((id) => {
+  ["achievementName", "achievementOrganiser", "achievementYear", "achievementEvidence", "achievementDescription"].forEach((id) => {
     const element = $(`#${id}`);
     if (element) element.value = "";
   });
@@ -3820,6 +4274,7 @@ function bindStudentForm() {
     "customTargetIndustry",
     "otherCredentialText",
     "otherCredentialIssuer",
+    "customCareerAreaText",
     "otherCareerInterestText",
     "studentEvidence"
   ].forEach((id) => {
@@ -3846,6 +4301,12 @@ function bindStudentForm() {
   }
 
   $("#targetDomainSuggestions")?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-target-domain]");
+    if (!button) return;
+    toggleTargetDomain(button.dataset.targetDomain);
+  });
+
+  $("#targetCareerAreaOptions")?.addEventListener("click", (event) => {
     const button = event.target.closest("[data-target-domain]");
     if (!button) return;
     toggleTargetDomain(button.dataset.targetDomain);
@@ -3894,6 +4355,38 @@ function bindStudentForm() {
     renderProfileSignalSelector();
   });
 
+  $("#profileFieldList")?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-profile-field]");
+    if (!button) return;
+    profileUi.activeBroadGroupId = button.dataset.profileField;
+    profileUi.recommendationVisibleLimit = 12;
+    profileUi.searchQuery = "";
+    if ($("#profileGlobalSearch")) $("#profileGlobalSearch").value = "";
+    renderProfileSignalSelector();
+  });
+  $("#profileFieldSelect")?.addEventListener("change", (event) => {
+    profileUi.activeBroadGroupId = event.target.value;
+    profileUi.recommendationVisibleLimit = 12;
+    profileUi.searchQuery = "";
+    if ($("#profileGlobalSearch")) $("#profileGlobalSearch").value = "";
+    renderProfileSignalSelector();
+  });
+
+  $("#profileSuggestionsList")?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-profile-signal]");
+    if (!button) return;
+    toggleProfileSignal(button.dataset.signalType, button.dataset.profileSignal, button.dataset.signalDomain || "");
+  });
+  $("#addAllProfileSuggestions")?.addEventListener("click", () => {
+    getRecommendedProfileSignals().slice(0, 8).forEach((signal) => {
+      if (!isProfileSignalSelected(signal.type, signal.label)) toggleProfileSignal(signal.type, signal.label, signal.domainId || "");
+    });
+  });
+  $("#hideProfileSuggestions")?.addEventListener("click", () => {
+    profileUi.suggestionsHidden = !profileUi.suggestionsHidden;
+    renderProfileSuggestions();
+  });
+
   $("#profileSignalShowMore")?.addEventListener("click", () => {
     if (profileUi.searchQuery) profileUi.searchVisibleLimit += 24;
     else profileUi.recommendationVisibleLimit += 12;
@@ -3927,8 +4420,14 @@ function bindStudentForm() {
   });
   $("#profileSelectedSheetTray")?.addEventListener("change", (event) => {
     const select = event.target.closest("[data-language-proficiency]");
-    if (!select) return;
-    updateProfileLanguageProficiency(select.dataset.languageProficiency, select.value);
+    if (select) {
+      updateProfileLanguageProficiency(select.dataset.languageProficiency, select.value);
+      return;
+    }
+    const field = event.target.closest("[data-profile-record-field]");
+    const editor = field?.closest("[data-profile-record-id]");
+    if (!field || !editor) return;
+    updateSelectedProfileRecord(editor.dataset.profileRecordType, editor.dataset.profileRecordId, field.dataset.profileRecordField, field.value);
   });
 
   $("#selectedSignalsMobileBar")?.addEventListener("click", () => openSelectedSignalsSheet($("#selectedSignalsMobileBar")));
@@ -3981,6 +4480,11 @@ function bindStudentForm() {
 
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
+    if (profileUi.sampleModalOpen) {
+      event.preventDefault();
+      closeSampleProfileModal();
+      return;
+    }
     if (profileUi.browseModalOpen) {
       event.preventDefault();
       closeBrowseSignalsModal();
@@ -3999,8 +4503,26 @@ function bindStudentForm() {
 
   $("#addProfileLanguage")?.addEventListener("click", addProfileLanguageFromForm);
   $("#addCustomProfileSignal")?.addEventListener("click", addCustomProfileSignalFromForm);
+  $("#addCredentialRecord")?.addEventListener("click", addCredentialRecordFromForm);
   $("#addAchievementRecord")?.addEventListener("click", addAchievementRecordFromForm);
   $("#profileReturnToBasics")?.addEventListener("click", () => setProfileStage("basics"));
+
+  $("#startBlankProfile")?.addEventListener("click", () => startBlankCandidateProfile());
+  $("#openSampleProfiles")?.addEventListener("click", () => openSampleProfileModal($("#openSampleProfiles")));
+  $("#continueSavedProfile")?.addEventListener("click", () => {
+    const saved = readJsonFromStorage(storageKeys.studentProfile);
+    if (!saved) return;
+    if (hasMeaningfulStudentProfile() && !window.confirm("Replace the current unsaved form with your saved profile?")) return;
+    applyCandidateProfile({ ...saved, profileMeta: saved.profileMeta || { mode: "user" } }, "Saved profile restored.");
+  });
+  $("#resetSavedProfile")?.addEventListener("click", () => startBlankCandidateProfile({ removeSaved: true }));
+  $("#clearSampleProfile")?.addEventListener("click", () => startBlankCandidateProfile());
+  $("#closeSampleProfiles")?.addEventListener("click", closeSampleProfileModal);
+  $("#sampleProfileModal")?.addEventListener("click", (event) => {
+    if (event.target.closest("[data-close-sample-profiles]")) closeSampleProfileModal();
+    const button = event.target.closest("[data-load-sample-profile]");
+    if (button) loadCandidateSample(button.dataset.loadSampleProfile);
+  });
 }
 
 function syncStudentProfileFromForm(options = {}) {
@@ -4022,6 +4544,7 @@ function bindPersistenceActions() {
     markStudentProfileEdited();
     state.studentProfile = readStudentProfile();
     localStorage.setItem(storageKeys.studentProfile, JSON.stringify(getPersistableStudentProfile(state.studentProfile)));
+    state.hasSavedStudentProfile = true;
     renderStudentProfileControls();
     renderStudentPortal();
     renderOpportunityMarketplace();
@@ -4032,42 +4555,18 @@ function bindPersistenceActions() {
   });
 
   $("#resetStudentProfile").addEventListener("click", () => {
-    localStorage.removeItem(storageKeys.studentProfile);
-    state.studentProfile = normalizeStudentProfile(getExampleNavigatorProfile());
-    profileUi.activeDomainId = getSelectedTargetDomains(state.studentProfile).find((domainId) => profileTaxonomy.some((domain) => domain.id === domainId)) || profileTaxonomy[0].id;
-    state.isStudentDemoSample = true;
-    state.editedDemoFields = new Set();
-    hydrateStudentForm();
-    clearGeneratedLivingCv();
-    renderStudentProfileControls();
-    renderStudentPortal();
-    renderOpportunityMarketplace();
-    renderEmployerProofView();
-    renderLandingStats();
-    showSaveMessage("studentSaveMessage", "Example student loaded. Review the career view below, then add experience records or explore sample opportunities.");
-    scrollToTarget("careerPathNavigator");
+    openSampleProfileModal($("#resetStudentProfile"));
   });
 
   $("#useNavigatorExample").addEventListener("click", () => {
-    state.studentProfile = normalizeStudentProfile(getExampleNavigatorProfile());
-    profileUi.activeDomainId = getSelectedTargetDomains(state.studentProfile).find((domainId) => profileTaxonomy.some((domain) => domain.id === domainId)) || profileTaxonomy[0].id;
-    state.isStudentDemoSample = true;
-    state.editedDemoFields = new Set();
-    hydrateStudentForm();
-    clearGeneratedLivingCv();
-    renderStudentProfileControls();
-    renderStudentPortal();
-    renderOpportunityMarketplace();
-    renderEmployerProofView();
-    renderLandingStats();
-    showSaveMessage("navigatorSaveMessage", "Example student loaded. Review the career view below, then add experience records or explore sample opportunities.");
-    scrollToTarget("careerPathNavigator");
+    openSampleProfileModal($("#useNavigatorExample"));
   });
 
   $("#saveNavigatorProfile").addEventListener("click", () => {
     markStudentProfileEdited();
     state.studentProfile = readStudentProfile();
     localStorage.setItem(storageKeys.studentProfile, JSON.stringify(getPersistableStudentProfile(state.studentProfile)));
+    state.hasSavedStudentProfile = true;
     renderStudentProfileControls();
     renderStudentPortal();
     renderOpportunityMarketplace();
@@ -4078,20 +4577,7 @@ function bindPersistenceActions() {
   });
 
   $("#resetNavigatorDemo").addEventListener("click", () => {
-    localStorage.removeItem(storageKeys.studentProfile);
-    state.studentProfile = normalizeStudentProfile(getExampleNavigatorProfile());
-    profileUi.activeDomainId = getSelectedTargetDomains(state.studentProfile).find((domainId) => profileTaxonomy.some((domain) => domain.id === domainId)) || profileTaxonomy[0].id;
-    state.isStudentDemoSample = true;
-    state.editedDemoFields = new Set();
-    hydrateStudentForm();
-    clearGeneratedLivingCv();
-    renderStudentProfileControls();
-    renderStudentPortal();
-    renderOpportunityMarketplace();
-    renderEmployerProofView();
-    renderLandingStats();
-    showSaveMessage("navigatorSaveMessage", "Example student loaded. Review the career view below, then add experience records or explore sample opportunities.");
-    scrollToTarget("careerPathNavigator");
+    openSampleProfileModal($("#resetNavigatorDemo"));
   });
 }
 
@@ -4108,7 +4594,6 @@ function bindLivingPortfolio() {
     if (!window.confirm("Load example records? This will replace saved experience records with sample data.")) {
       return;
     }
-    applyDemoProfileDetails();
     state.livingPortfolioEvidence = getDemoLivingPortfolioEvidence();
     state.selectedLivingEvidenceId = null;
     clearGeneratedLivingCv();
@@ -4117,7 +4602,6 @@ function bindLivingPortfolio() {
     state.livingPortfolioProfile = readLivingPortfolioProfile();
     resetLivingEvidenceForm();
     saveLivingPortfolio();
-    localStorage.setItem(storageKeys.studentProfile, JSON.stringify(getPersistableStudentProfile(state.studentProfile)));
     renderLivingPortfolio();
     showSaveMessage("lpSaveMessage", "Example records loaded. You can edit, delete, or add your own records.");
   });
@@ -4152,26 +4636,8 @@ function readLivingPortfolioProfile() {
     year: profile.year || "",
     location: profile.location || "",
     summary: profile.summary || profile.evidence || "",
-    targetRole: profile.targetRole || "Software Engineering Intern"
+    targetRole: profile.targetRole || ""
   };
-}
-
-function applyDemoProfileDetails() {
-  state.studentProfile = normalizeStudentProfile({
-    ...state.studentProfile,
-    name: state.studentProfile.name && state.studentProfile.name !== "Unnamed student" ? state.studentProfile.name : "Alya Tan",
-    email: state.studentProfile.email || "alya.tan@example.com",
-    linkedinUrl: state.studentProfile.linkedinUrl || "https://linkedin.com/in/alya-tan-placeholder",
-    githubUrl: state.studentProfile.githubUrl || "https://github.com/alya-placeholder",
-    portfolioUrl: state.studentProfile.portfolioUrl || "https://portfolio.example.com/alya",
-    university: state.studentProfile.university && state.studentProfile.university !== "University not set" ? state.studentProfile.university : "University of Nottingham Malaysia",
-    degree: state.studentProfile.degree || "Computer Science",
-    year: state.studentProfile.year || "Year 2",
-    location: state.studentProfile.location && state.studentProfile.location !== "Malaysia" ? state.studentProfile.location : "Kuala Lumpur, Malaysia",
-    targetRole: state.studentProfile.targetRole || "Software Engineering Intern",
-    summary: state.studentProfile.summary || "Computer Science student interested in product-facing software, data storytelling, and AI workflow tools.",
-    evidence: state.studentProfile.evidence || "Built a React dashboard, wrote SQL analysis, and documented product decisions for coursework projects."
-  });
 }
 
 function readLivingEvidenceForm() {
@@ -5036,6 +5502,7 @@ function hydrateStudentForm() {
   $("#studentExperience").value = state.studentProfile.experienceLength;
   $("#otherCredentialText").value = state.studentProfile.otherCredentialText;
   $("#otherCredentialIssuer").value = state.studentProfile.otherCredentialIssuer;
+  $("#customCareerAreaText").value = state.studentProfile.careerPreferences?.customBroadArea || "";
   $("#otherCareerInterestText").value = state.studentProfile.otherCareerInterestText;
   $("#studentEvidence").value = state.studentProfile.evidence;
   hydrateTargetIndustryControls();
@@ -5051,17 +5518,21 @@ function readStudentProfile() {
   const achievements = state.studentProfile.achievements || [];
   const portfolioEvidence = state.studentProfile.portfolioEvidence || [];
   const customProfileSignals = state.studentProfile.customProfileSignals || [];
-  const careerStage = $("#studentCareerStage").value || "Still studying";
+  const careerStage = $("#studentCareerStage").value;
   const workEligibility = $("#studentWorkEligibility").value || "Not specified";
-  const preferredLocation = $("#studentPreferredLocation").value.trim() || $("#studentLocation").value.trim() || "Malaysia";
+  const preferredLocation = $("#studentPreferredLocation").value.trim() || $("#studentLocation").value.trim();
+  const targetRole = $("#studentTargetRole").value.trim();
+  const targetBroadAreas = getSelectedTargetBroadAreas(state.studentProfile);
   const careerPreferences = {
     ...(state.studentProfile.careerPreferences || {}),
-    careerStages: [careerStage],
-    targetDomains: state.studentProfile.careerPreferences?.targetDomains || [],
-    targetIndustries: uniqueStrings([targetIndustry, ...(state.studentProfile.careerPreferences?.targetIndustries || [])].filter(Boolean)),
-    targetRoles: uniqueStrings([$("#studentTargetRole").value.trim(), ...(state.studentProfile.careerPreferences?.targetRoles || [])].filter(Boolean)),
-    preferredLocations: [preferredLocation],
-    workPreferences: [$("#studentWorkMode").value]
+    careerStages: careerStage ? [careerStage] : [],
+    targetBroadAreas,
+    targetDomains: getInternalDomainsForBroadAreas(targetBroadAreas),
+    customBroadArea: $("#customCareerAreaText").value.trim(),
+    targetIndustries: targetIndustry ? [targetIndustry] : [],
+    targetRoles: targetRole ? [targetRole] : [],
+    preferredLocations: preferredLocation ? [preferredLocation] : [],
+    workPreferences: $("#studentWorkMode").value ? [$("#studentWorkMode").value] : []
   };
   const selectedSkills = getFlatSelectedSkills(capabilities);
   const selectedCredentials = getFlatCredentials(credentials);
@@ -5069,7 +5540,7 @@ function readStudentProfile() {
 
   return normalizeStudentProfile({
     ...state.studentProfile,
-    name: $("#studentName").value.trim() || "Unnamed student",
+    name: $("#studentName").value.trim(),
     email: $("#studentEmail").value.trim(),
     careerStage,
     workEligibility,
@@ -5077,7 +5548,7 @@ function readStudentProfile() {
     linkedinUrl: $("#studentLinkedinUrl").value.trim(),
     githubUrl: $("#studentGithubUrl").value.trim(),
     portfolioUrl: $("#studentPortfolioUrl").value.trim(),
-    university: $("#studentUniversity").value.trim() || "University not set",
+    university: $("#studentUniversity").value.trim(),
     educationLevel,
     degreeId: degree?.id || "",
     degree: degree?.label || "",
@@ -5087,9 +5558,9 @@ function readStudentProfile() {
     targetSector: targetIndustry,
     customTargetIndustry: $("#customTargetIndustry").value.trim(),
     workMode: $("#studentWorkMode").value,
-    location: $("#studentLocation").value.trim() || "Malaysia",
+    location: $("#studentLocation").value.trim(),
     preferredLocation,
-    targetRole: $("#studentTargetRole").value.trim() || "Not sure yet",
+    targetRole,
     careerPreferences,
     capabilities,
     credentials,
@@ -5435,6 +5906,7 @@ function renderLandingStats() {
 }
 
 function renderStudentProfileControls() {
+  renderProfileSetupControls();
   renderTargetDomainSelector();
   renderProfileSignalSelector();
   updateDemoValueStyles();
@@ -5617,19 +6089,23 @@ function toggleArrayValue(items, value) {
 function markStudentProfileEdited(fieldId) {
   if (fieldId) {
     state.editedDemoFields.add(fieldId);
-  } else {
-    state.isStudentDemoSample = false;
   }
+  const meta = state.studentProfile.profileMeta || { mode: "user" };
+  state.studentProfile.profileMeta = meta.mode === "sample"
+    ? { ...meta, editedFromSample: true }
+    : { ...meta, mode: "user" };
+  state.isStudentDemoSample = state.studentProfile.profileMeta.mode === "sample";
   updateDemoValueStyles();
+  renderProfileSetupControls();
 }
 
 function updateDemoValueStyles() {
   const fields = ["studentName", "studentEmail", "studentCareerStage", "studentWorkEligibility", "studentPhone", "studentLinkedinUrl", "studentGithubUrl", "studentPortfolioUrl", "studentUniversity", "studentEducationLevel", "studentDegree", "customEducationMajor", "studentYear", "studentLocation", "studentPreferredLocation", "studentSector", "studentTargetRole", "customTargetIndustry", "studentWorkMode", "studentExperience", "otherCredentialText", "otherCredentialIssuer", "otherCareerInterestText", "studentEvidence"];
   fields.forEach((id) => {
     const element = $(`#${id}`);
-    if (element) element.classList.toggle("is-demo-value", state.isStudentDemoSample && !state.editedDemoFields.has(id));
+    if (element) element.classList.toggle("is-demo-value", state.studentProfile.profileMeta?.mode === "sample" && !state.editedDemoFields.has(id));
   });
-  $("#studentDemoBadge")?.classList.toggle("is-hidden", !state.isStudentDemoSample);
+  $("#studentDemoBadge")?.classList.toggle("is-hidden", state.studentProfile.profileMeta?.mode !== "sample");
 }
 
 function updateSkillCounts() {
@@ -5643,14 +6119,20 @@ function updateSkillCounts() {
   const credentialCount = getProfileSignalLabels(profile, "credentials").length;
   const achievementCount = getProfileSignalLabels(profile, "achievements").length;
   const portfolioCount = getProfileSignalLabels(profile, "portfolioEvidence").length;
-  const directionCount = getSelectedTargetDomains(profile).length + uniqueStrings([profile.targetRole, profile.targetIndustry, profile.preferredLocation].filter(Boolean)).length;
+  const selectedAreas = getSelectedTargetBroadAreas(profile);
+  const concreteAreaCount = selectedAreas.filter((areaId) => broadCareerGroups.some((group) => group.id === areaId)).length;
   const skillCount = $("#studentSkillCount");
   const credentialCounter = $("#studentCredentialCount");
   const interestCount = $("#studentInterestCount");
-  if (skillCount) skillCount.textContent = `${capabilityCount + credentialCount + achievementCount + portfolioCount} selected`;
+  if (skillCount) skillCount.textContent = `${capabilityCount + credentialCount + achievementCount + portfolioCount} profile signals selected`;
   if (credentialCounter) credentialCounter.textContent = `${credentialCount} credential${credentialCount === 1 ? "" : "s"} / ${achievementCount} achievement${achievementCount === 1 ? "" : "s"}`;
-  if (interestCount) interestCount.textContent = `${directionCount} direction signal${directionCount === 1 ? "" : "s"}`;
-  $("#otherCredentialField")?.classList.toggle("is-hidden", !getProfileSignalLabels(profile, "credentials").some((label) => normalizeText(label) === "other credential or licence"));
+  if (interestCount) {
+    interestCount.textContent = selectedAreas.includes("explore-multiple-areas")
+      ? "Exploring multiple areas"
+      : concreteAreaCount
+        ? `${concreteAreaCount} area${concreteAreaCount === 1 ? "" : "s"} selected`
+        : "Optional";
+  }
 }
 
 function showSaveMessage(elementId, message) {

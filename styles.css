@@ -6632,6 +6632,155 @@ body.is-public-landing .hero-description {
   gap: 20px;
 }
 
+.profile-setup-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 15px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-card);
+  background: var(--color-card-soft);
+}
+
+.profile-setup-bar p {
+  margin: 3px 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.84rem;
+}
+
+.profile-setup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.profile-setup-actions .secondary-action {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 0.78rem;
+}
+
+.text-action {
+  min-height: 32px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  color: var(--color-accent-strong);
+  font-weight: 900;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.text-action:hover,
+.text-action:focus-visible {
+  color: var(--color-primary);
+}
+
+.sample-profile-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 75;
+  display: none;
+}
+
+.sample-profile-modal.is-open {
+  display: block;
+}
+
+.sample-profile-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 30, 58, 0.34);
+}
+
+.sample-profile-panel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  gap: 18px;
+  width: min(900px, calc(100vw - 40px));
+  max-height: min(82vh, 720px);
+  padding: 22px;
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: var(--shadow-float);
+  transform: translate(-50%, -50%);
+}
+
+.sample-profile-header,
+.profile-suggestions-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sample-profile-header h3 {
+  margin: 3px 0 6px;
+  color: var(--color-primary);
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 500;
+}
+
+.sample-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sample-profile-card {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-card-soft);
+}
+
+.sample-profile-card h4,
+.sample-profile-card p {
+  margin: 0;
+}
+
+.sample-profile-card h4 {
+  color: var(--color-primary);
+  font-size: 1.05rem;
+}
+
+.sample-profile-card p {
+  color: var(--color-text-muted);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.sample-signal-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sample-signal-preview span {
+  padding: 4px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--color-card);
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.sample-profile-card .primary-action {
+  align-self: end;
+  margin-top: auto;
+}
+
 .profile-progress {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -6783,6 +6932,7 @@ body.is-public-landing .hero-description {
 }
 
 .profile-combobox-block,
+.career-area-block,
 .language-selector-block,
 .custom-profile-signal-block,
 .achievement-builder,
@@ -6794,6 +6944,46 @@ body.is-public-landing .hero-description {
   border: 1px solid var(--color-border-soft);
   border-radius: var(--radius-card);
   background: var(--color-card-soft);
+}
+
+.career-area-block {
+  display: grid;
+  gap: 12px;
+}
+
+.career-area-heading label {
+  color: var(--color-primary);
+  font-weight: 900;
+}
+
+.career-area-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.career-area-option {
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  color: var(--color-text-muted);
+  text-align: left;
+  font-size: 0.8rem;
+  font-weight: 900;
+}
+
+.career-area-option:hover,
+.career-area-option:focus-visible,
+.career-area-option.is-active {
+  border-color: rgba(17, 94, 80, 0.34);
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.career-area-other {
+  max-width: 520px;
 }
 
 .profile-career-context {
@@ -6935,9 +7125,53 @@ body.is-public-landing .hero-description {
 
 .profile-selector-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(190px, 230px) minmax(0, 1fr);
   gap: 16px;
   align-items: start;
+}
+
+.profile-field-browser {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+}
+
+.profile-field-heading {
+  display: grid;
+  gap: 5px;
+}
+
+.profile-field-list {
+  display: grid;
+  gap: 5px;
+}
+
+.profile-field-list button {
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-text-muted);
+  text-align: left;
+  font-size: 0.8rem;
+  font-weight: 900;
+}
+
+.profile-field-list button:hover,
+.profile-field-list button:focus-visible,
+.profile-field-list button.is-active {
+  border-color: rgba(138, 112, 56, 0.26);
+  background: var(--color-accent-soft);
+  color: var(--color-primary);
+}
+
+.profile-field-mobile {
+  display: none;
 }
 
 .profile-domain-sidebar,
@@ -6946,6 +7180,40 @@ body.is-public-landing .hero-description {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
   background: var(--color-card);
+}
+
+.profile-suggestions {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid rgba(184, 154, 94, 0.26);
+  border-radius: var(--radius-control);
+  background: var(--color-accent-soft);
+}
+
+.profile-suggestions-head > div:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.profile-suggestion-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.profile-suggestion-list .profile-signal-option {
+  min-height: 54px;
+  padding: 9px;
+  background: var(--color-card);
+}
+
+.profile-suggestions-empty {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.84rem;
 }
 
 .profile-domain-sidebar {
@@ -7300,6 +7568,45 @@ body.is-public-landing .hero-description {
   font-weight: 900;
 }
 
+.selected-record-editor {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--color-border-soft);
+}
+
+.selected-record-editor summary {
+  width: fit-content;
+  color: var(--color-accent-strong);
+  font-size: 0.78rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.selected-record-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px !important;
+  margin-top: 9px;
+}
+
+.selected-record-grid label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.selected-record-grid input,
+.selected-record-grid select {
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 7px 8px;
+  font-size: 0.78rem;
+}
+
 .selected-mobile-bar {
   display: none;
 }
@@ -7525,6 +7832,21 @@ body.is-public-landing .hero-description {
     grid-template-columns: 1fr;
   }
 
+  .profile-field-list,
+  .profile-field-heading {
+    display: none;
+  }
+
+  .profile-field-mobile {
+    display: grid;
+    gap: 7px;
+  }
+
+  .sample-profile-grid,
+  .profile-suggestion-list {
+    grid-template-columns: 1fr;
+  }
+
   .profile-domain-sidebar {
     position: static;
     max-height: none;
@@ -7577,6 +7899,29 @@ body.is-public-landing .hero-description {
     gap: 16px;
   }
 
+  .profile-setup-bar,
+  .sample-profile-header,
+  .profile-suggestions-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .profile-setup-actions,
+  .profile-suggestions-head > div:last-child {
+    justify-content: flex-start;
+  }
+
+  .career-area-options {
+    grid-template-columns: 1fr;
+  }
+
+  .sample-profile-panel {
+    inset: auto 10px 10px;
+    width: auto;
+    max-height: calc(100vh - 20px);
+    transform: none;
+  }
+
   .profile-progress {
     grid-template-columns: 1fr;
   }
@@ -7617,6 +7962,10 @@ body.is-public-landing .hero-description {
   .selected-review-item select {
     grid-column: 1 / -1;
     max-width: none;
+  }
+
+  .selected-record-grid {
+    grid-template-columns: 1fr;
   }
 
   .global-profile-search {
