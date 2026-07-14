@@ -7980,3 +7980,80 @@ body.is-public-landing .hero-description {
     min-height: 58px;
   }
 }
+
+/* Custom Print and Signal Card Styles */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  #cvPreviewContainer, #cvPreviewContainer * {
+    visibility: visible !important;
+  }
+  #cvPreviewContainer {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+  @page {
+    size: A4;
+    margin: 20mm;
+  }
+  #cvPreviewContainer a {
+    word-break: break-all !important;
+    overflow-wrap: break-word !important;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+  }
+  .cv-experience-item {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+}
+
+.check-icon {
+  color: var(--primary-color, #2563eb);
+  font-weight: bold;
+  margin-right: 6px;
+}
+
+.language-card-proficiency {
+  display: block;
+  margin-top: 8px;
+  width: 100%;
+}
+
+.language-prof-select {
+  width: 100%;
+  padding: 4px 8px;
+  font-size: 0.85em;
+  border-radius: 4px;
+  border: 1px solid var(--border-color, #cbd5e1);
+  background: #ffffff;
+  color: var(--text-dark, #1e293b);
+}
+
+.profile-signal-option.is-active {
+  border-color: var(--primary-color, #2563eb) !important;
+  background-color: var(--primary-light, #eff6ff) !important;
+}
+
+div.profile-signal-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+}
+
+div.profile-signal-option select {
+  cursor: default;
+}

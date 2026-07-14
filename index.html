@@ -279,6 +279,7 @@
                 <span>Learning Wallet</span>
               </div>
                   <button class="primary-action" data-role-select="university" type="button">Enter university portal</button>
+
             </article>
           </div>
             </section>
@@ -294,206 +295,6 @@
             </div>
             <button class="secondary-action" data-view-jump="marketplace">View sample opportunities</button>
           </header>
-
-          <section class="panel living-portfolio-panel is-hidden" id="livingPortfolioPanel">
-            <div class="section-title">
-              <div>
-                <p class="eyebrow">Experience Records</p>
-                <h2>My Experience Records</h2>
-                <p class="panel-note">Add real work you have done. This can include projects, coursework, internships, research, competitions, certificates, part-time work, or volunteer work.</p>
-              </div>
-              <span class="demo-badge" id="livingPortfolioStatus">Saved locally</span>
-            </div>
-
-            <section class="living-section living-draft-section">
-              <div class="section-title">
-                <div>
-                  <p class="eyebrow">Current experience record</p>
-                  <h3 id="lpActiveEntryTitle">Experience Record 1</h3>
-                  <p class="panel-note">Add one project, internship, coursework, certificate, award, research, part-time job, or volunteer activity at a time.</p>
-                </div>
-                <span><span class="required-mark">*</span> Required fields</span>
-              </div>
-              <form class="evidence-form" id="livingEvidenceForm">
-                <input id="lpEvidenceId" type="hidden">
-                <div class="form-grid">
-                  <label>
-                    Type <span class="required-mark">*</span>
-                    <select id="lpEvidenceType">
-                      <option>Academic project</option>
-                      <option>Personal project</option>
-                      <option>Coursework</option>
-                      <option>Research assistant / professor project</option>
-                      <option>Research internship</option>
-                      <option>Industrial internship</option>
-                      <option>Full-time work</option>
-                      <option>Part-time work</option>
-                      <option>Freelance / client work</option>
-                      <option>Startup / founder project</option>
-                      <option>Hackathon</option>
-                      <option>Competition</option>
-                      <option>Certificate</option>
-                      <option>Award</option>
-                      <option>Club / society leadership</option>
-                      <option>Volunteering</option>
-                      <option>Open-source contribution</option>
-                      <option>Teaching assistant / tutoring</option>
-                      <option>Publication / presentation</option>
-                      <option>Other</option>
-                    </select>
-                  </label>
-                  <label>
-                    Title <span class="required-mark">*</span>
-                    <input id="lpTitle" type="text" placeholder="Student Finance Dashboard">
-                  </label>
-                  <label>
-                    Organisation / course / company
-                    <input id="lpOrganisation" type="text" placeholder="Course, club, company, or project source">
-                  </label>
-                  <label>
-                    Industry / field
-                    <select id="lpIndustry">
-                      <option value="">Not specified</option>
-                      <option>Software Engineering</option>
-                      <option>Data / AI</option>
-                      <option>Cybersecurity</option>
-                      <option>Cloud / DevOps</option>
-                      <option>Product / SaaS</option>
-                      <option>FinTech / Banking</option>
-                      <option>Accounting / Audit</option>
-                      <option>Consulting</option>
-                      <option>Business / Operations</option>
-                      <option>Marketing / Growth</option>
-                      <option>Design / UX</option>
-                      <option>HR / People</option>
-                      <option>Education</option>
-                      <option>Healthcare / HealthTech</option>
-                      <option>Legal / Compliance</option>
-                      <option>Engineering / Manufacturing</option>
-                      <option>Research / Academia</option>
-                      <option>Public sector / NGO</option>
-                      <option>Media / Creative</option>
-                      <option>Other</option>
-                    </select>
-                  </label>
-                  <label>
-                    Start / period
-                    <input id="lpStart" type="text" placeholder="Jan 2026">
-                  </label>
-                  <label>
-                    End / period
-                    <input id="lpEnd" type="text" placeholder="Mar 2026 or Present">
-                  </label>
-                  <label>
-                    Role
-                    <input id="lpRole" type="text" placeholder="Frontend/product builder">
-                  </label>
-                  <label>
-                    Activity type
-                    <select id="lpActivityType">
-                      <option>Not applicable</option>
-                      <option>Internship</option>
-                      <option>Research internship</option>
-                      <option>Full-time</option>
-                      <option>Part-time</option>
-                      <option>Freelance</option>
-                      <option>Contract</option>
-                      <option>Volunteer</option>
-                      <option>Academic</option>
-                      <option>Club / society</option>
-                      <option>Self-initiated project</option>
-                    </select>
-                  </label>
-                  <label class="wide-field">
-                    What did you do? <span class="required-mark">*</span>
-                    <textarea id="lpDescription" placeholder="Describe the real work you completed."></textarea>
-                  </label>
-                  <label class="wide-field">
-                    Responsibilities
-                    <textarea id="lpResponsibilities" placeholder="What were you responsible for?"></textarea>
-                  </label>
-                  <label class="wide-field">
-                    Key decisions
-                    <textarea id="lpDecisions" placeholder="Which design, technical, product, or team decisions did you make?"></textarea>
-                  </label>
-                  <label>
-                    Tools
-                    <input id="lpTools" type="text" placeholder="React, JavaScript, Git">
-                  </label>
-                  <label>
-                    Skills demonstrated
-                    <input id="lpSkills" type="text" placeholder="Frontend development, product thinking">
-                  </label>
-                  <label class="wide-field">
-                    Outcome / impact
-                    <textarea id="lpOutcome" placeholder="What changed, shipped, improved, or was learned?"></textarea>
-                  </label>
-                  <label class="wide-field">
-                    Proof link or proof note
-                    <input id="lpProof" type="text" placeholder="Paste a GitHub link, demo link, certificate link, report link, or write a short proof note.">
-                  </label>
-                </div>
-              </form>
-
-              <div class="form-actions living-actions">
-                <button class="primary-action" id="lpAddEvidence" type="button">Save this record</button>
-                <button class="secondary-action" id="lpAddAnotherExperience" type="button">Add another record</button>
-                <button class="secondary-action" id="lpLoadDemo" type="button">Load example records</button>
-                <button class="secondary-action danger-action" id="lpClearPortfolio" type="button">Clear all records</button>
-                <button class="secondary-action is-hidden" id="lpCancelEdit" type="button">Cancel editing</button>
-              </div>
-              <p class="save-message" id="lpSaveMessage" role="status"></p>
-            </section>
-
-            <section class="living-section">
-              <div class="section-title">
-                <div>
-                  <p class="eyebrow">Saved records</p>
-                  <h3>Saved Experience Records</h3>
-                  <p class="panel-note">Saved records appear here in the order you add them.</p>
-                </div>
-                <span id="lpEvidenceCount">0 saved records</span>
-              </div>
-              <div class="evidence-timeline" id="lpEvidenceTimeline"></div>
-              <p class="save-message entry-saved-prompt is-hidden" id="lpEntrySavedPrompt" role="status">Record saved. You can add another record, update your resume draft, or explore sample opportunities.</p>
-            </section>
-
-            <section class="living-section">
-              <div class="section-title">
-                <div>
-                  <h3>Skills Collected from Your Experience Records</h3>
-                  <p class="panel-note">Skills are collected from the records you add.</p>
-                </div>
-              </div>
-              <div class="skill-proof-grid" id="lpSkillProofMap"></div>
-              <div class="claims-proof-panel">
-                <h3>Optional Proof Links Checklist</h3>
-                <p class="panel-note">Add GitHub, portfolio, certificate, report, demo links, or proof notes when available.</p>
-                <div class="claims-list" id="lpClaimsNeedingProof"></div>
-              </div>
-            </section>
-
-            <section class="living-section cv-workspace">
-              <div class="section-title">
-                <div>
-                  <h3>Resume Preview</h3>
-                  <p class="panel-note">Automatically assembled from your basic information and saved experience records.</p>
-                  <p class="helper-text">Your resume draft can be created from basic information first. It becomes stronger as you add more experience records.</p>
-                </div>
-                <button class="primary-action" id="lpGenerateCv" type="button">Update resume draft</button>
-              </div>
-              <article class="cv-preview" id="lpCvPreview">
-                <p class="empty-state">Add your basic information to generate a basic resume draft. Add experience records to make it stronger.</p>
-              </article>
-              <div class="form-actions cv-actions">
-                <button class="secondary-action" id="lpCopyCv" type="button">Copy resume text</button>
-                <button class="secondary-action" id="lpPrintCv" type="button">Print / save as PDF</button>
-                <button class="secondary-action" id="lpDownloadDoc" type="button">Download resume .doc</button>
-                <button class="secondary-action" id="lpDownloadTxt" type="button">Download resume .txt</button>
-              </div>
-              <p class="save-message" id="lpCvMessage" role="status"></p>
-            </section>
-          </section>
 
           <section class="panel student-profile-panel profile-onboarding-panel" id="careerNavigatorProfilePanel">
             <div class="panel-heading">
@@ -548,6 +349,14 @@
               <button data-profile-stage="signals" type="button">
                 <span>03</span>
                 <strong>Skills & evidence</strong>
+              </button>
+              <button data-profile-stage="experience" type="button">
+                <span>04</span>
+                <strong>Experience records</strong>
+              </button>
+              <button data-profile-stage="preview" type="button">
+                <span>05</span>
+                <strong>Profile & CV preview</strong>
               </button>
             </nav>
 
@@ -1041,8 +850,184 @@
 
                 <div class="form-actions profile-stage-actions">
                   <button class="secondary-action" data-profile-back="direction" type="button">Back</button>
-                  <button class="primary-action" id="saveStudentProfile" type="button">Save and continue</button>
+                  <button class="primary-action" id="saveStudentProfile" data-profile-next="experience" type="button">Save and continue</button>
                   <button class="secondary-action" id="profileReturnToBasics" type="button">Review basics</button>
+                </div>
+              </article>
+
+              <article class="profile-stage-card" data-profile-stage-panel="experience" id="livingPortfolioPanel">
+                <div class="section-title">
+                  <div>
+                    <h3>Experience records</h3>
+                    <p class="panel-note">Add the work, projects and activities that demonstrate your capabilities. Academic projects, volunteering, research and competitions also count.</p>
+                  </div>
+                  <span><span class="required-mark">*</span> Required fields</span>
+                </div>
+
+                <form class="evidence-form" id="livingEvidenceForm">
+                  <input id="lpEvidenceId" type="hidden">
+                  <div class="form-grid">
+                    <label>
+                      Type <span class="required-mark">*</span>
+                      <select id="lpEvidenceType">
+                        <option>Internship</option>
+                        <option>Full-time work</option>
+                        <option>Part-time work</option>
+                        <option>Freelance work</option>
+                        <option>Academic project</option>
+                        <option>Personal project</option>
+                        <option>Research</option>
+                        <option>Volunteering</option>
+                        <option>Leadership / society</option>
+                        <option>Competition project</option>
+                        <option>Other</option>
+                      </select>
+                    </label>
+                    <label>
+                      Title <span class="required-mark">*</span>
+                      <input id="lpTitle" type="text" placeholder="Student Finance Dashboard">
+                    </label>
+                    <label>
+                      Organisation / project name <span class="optional-mark">Optional</span>
+                      <input id="lpOrganisation" type="text" placeholder="Course, club, company, or project source">
+                    </label>
+                    <label>
+                      Location / remote <span class="optional-mark">Optional</span>
+                      <input id="lpLocation" type="text" placeholder="e.g. Kuala Lumpur, Malaysia or Remote">
+                    </label>
+                    <label>
+                      Industry / field <span class="optional-mark">Optional</span>
+                      <select id="lpIndustry">
+                        <option value="">Not specified</option>
+                        <option>Software Engineering</option>
+                        <option>Data / AI</option>
+                        <option>Cybersecurity</option>
+                        <option>Cloud / DevOps</option>
+                        <option>Product / SaaS</option>
+                        <option>FinTech / Banking</option>
+                        <option>Accounting / Audit</option>
+                        <option>Consulting</option>
+                        <option>Business / Operations</option>
+                        <option>Marketing / Growth</option>
+                        <option>Design / UX</option>
+                        <option>HR / People</option>
+                        <option>Education</option>
+                        <option>Healthcare / HealthTech</option>
+                        <option>Legal / Compliance</option>
+                        <option>Engineering / Manufacturing</option>
+                        <option>Research / Academia</option>
+                        <option>Public sector / NGO</option>
+                        <option>Media / Creative</option>
+                        <option>Other</option>
+                      </select>
+                    </label>
+                    <label>
+                      Start date <span class="optional-mark">Optional</span>
+                      <input id="lpStart" type="text" placeholder="Jan 2026">
+                    </label>
+                    <label>
+                      End date or Present <span class="optional-mark">Optional</span>
+                      <input id="lpEnd" type="text" placeholder="Mar 2026 or Present">
+                    </label>
+                    <label>
+                      Role / title <span class="optional-mark">Optional</span>
+                      <input id="lpRole" type="text" placeholder="Frontend/product builder">
+                    </label>
+                    <label>
+                      Activity type <span class="optional-mark">Optional</span>
+                      <select id="lpActivityType">
+                        <option>Not applicable</option>
+                        <option>Internship</option>
+                        <option>Research internship</option>
+                        <option>Full-time</option>
+                        <option>Part-time</option>
+                        <option>Freelance</option>
+                        <option>Contract</option>
+                        <option>Volunteer</option>
+                        <option>Academic</option>
+                        <option>Club / society</option>
+                        <option>Self-initiated project</option>
+                      </select>
+                    </label>
+                    <label class="wide-field">
+                      Concise description <span class="required-mark">*</span>
+                      <textarea id="lpDescription" placeholder="Describe the real work you completed."></textarea>
+                    </label>
+                    <label class="wide-field">
+                      Responsibilities or contribution <span class="optional-mark">Optional</span>
+                      <textarea id="lpResponsibilities" placeholder="What were you responsible for?"></textarea>
+                    </label>
+                    <label class="wide-field">
+                      Key decisions <span class="optional-mark">Optional</span>
+                      <textarea id="lpDecisions" placeholder="Which design, technical, product, or team decisions did you make?"></textarea>
+                    </label>
+                    <label>
+                      Tools used <span class="optional-mark">Optional</span>
+                      <input id="lpTools" type="text" placeholder="React, JavaScript, Git">
+                    </label>
+                    <label>
+                      Skills demonstrated <span class="optional-mark">Optional</span>
+                      <input id="lpSkills" type="text" placeholder="Frontend development, product thinking">
+                    </label>
+                    <label class="wide-field">
+                      Optional result or impact <span class="optional-mark">Optional</span>
+                      <textarea id="lpOutcome" placeholder="What changed, shipped, improved, or was learned?"></textarea>
+                    </label>
+                    <label class="wide-field">
+                      Optional evidence link <span class="optional-mark">Optional</span>
+                      <input id="lpProof" type="text" placeholder="Paste a GitHub link, demo link, certificate link, report link, or write a short proof note.">
+                    </label>
+                  </div>
+                </form>
+
+                <div class="form-actions living-actions" style="margin-top: 16px;">
+                  <button class="primary-action" id="lpAddEvidence" type="button">Save this record</button>
+                  <button class="secondary-action" id="lpAddAnotherExperience" type="button">Add another record</button>
+                  <button class="secondary-action" id="lpLoadDemo" type="button">Load example records</button>
+                  <button class="secondary-action danger-action" id="lpClearPortfolio" type="button">Clear all records</button>
+                  <button class="secondary-action is-hidden" id="lpCancelEdit" type="button">Cancel editing</button>
+                </div>
+                <p class="save-message" id="lpSaveMessage" role="status"></p>
+
+                <section class="living-section" style="margin-top: 24px;">
+                  <div class="section-title">
+                    <div>
+                      <h3>Saved Experience Records</h3>
+                      <p class="panel-note">Saved records appear here in the order you add them.</p>
+                    </div>
+                    <span id="lpEvidenceCount">0 saved records</span>
+                  </div>
+                  <div class="evidence-timeline" id="lpEvidenceTimeline"></div>
+                </section>
+
+                <div class="form-actions profile-stage-actions" style="margin-top: 24px; border-top: 1px solid var(--border-color, #e2e8f0); padding-top: 16px;">
+                  <button class="secondary-action" data-profile-back="signals" type="button">Back</button>
+                  <button class="primary-action" data-profile-next="preview" type="button">Save and continue</button>
+                </div>
+              </article>
+
+              <article class="profile-stage-card" data-profile-stage-panel="preview">
+                <div class="section-title" style="margin-bottom: 20px;">
+                  <div>
+                    <h3>Profile &amp; CV preview</h3>
+                    <p class="panel-note">Review your generated recruiter-friendly CV before printing or exporting.</p>
+                  </div>
+                </div>
+
+                <div class="form-actions cv-actions" style="margin-bottom: 20px; display: flex; gap: 12px; justify-content: flex-start;">
+                  <button class="primary-action" id="cvPrintButton" type="button">Print / Save as PDF</button>
+                  <button class="secondary-action" id="cvDocxButton" type="button">Export DOCX</button>
+                </div>
+                <p class="save-message" id="cvStageMessage" role="status"></p>
+
+                <div class="cv-preview-outer-container" style="background: var(--bg-light, #f8fafc); padding: 24px; border-radius: 8px; border: 1px solid var(--border-color, #e2e8f0); max-width: 800px; margin: 0 auto;">
+                  <div class="cv-preview-container" id="cvPreviewContainer" style="background: #ffffff; padding: 40px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1); border-radius: 4px; color: #1e293b; font-family: 'Inter', sans-serif; font-size: 14px; line-height: 1.5;">
+                    <!-- CV content injected here -->
+                  </div>
+                </div>
+
+                <div class="form-actions profile-stage-actions" style="margin-top: 24px; border-top: 1px solid var(--border-color, #e2e8f0); padding-top: 16px;">
+                  <button class="secondary-action" data-profile-back="experience" type="button">Back</button>
                 </div>
               </article>
             </div>

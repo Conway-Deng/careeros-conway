@@ -293,11 +293,11 @@ const profileSignalCategoryLabels = {
 };
 
 const profileSignalTypeTabs = [
+  { id: "languages", label: "Languages", types: ["languages"] },
   { id: "professionalSkills", label: "Skills", types: ["professionalSkills", "coreSkills"] },
   { id: "toolsAndPlatforms", label: "Tools", types: ["toolsAndPlatforms"] },
   { id: "credentials", label: "Certifications & licences", types: ["credentials"] },
-  { id: "achievements", label: "Competitions & awards", types: ["achievements"] },
-  { id: "languages", label: "Languages", types: ["languages"] }
+  { id: "achievements", label: "Competitions & awards", types: ["achievements"] }
 ];
 
 const selectableProfileSignalTypes = ["professionalSkills", "toolsAndPlatforms", "coreSkills", "credentials", "achievements", "languages"];
@@ -1721,7 +1721,7 @@ const profileUi = {
   activeStage: "basics",
   activeDomainId: "technology-digital",
   activeBroadGroupId: "computer-technology",
-  activeSignalType: "professionalSkills",
+  activeSignalType: "languages",
   searchQuery: "",
   domainSearchQuery: "",
   showAllSignals: false,
@@ -1963,7 +1963,12 @@ function loadSavedLivingPortfolioProfile() {
 
 function loadSavedLivingPortfolioEvidence() {
   const saved = readJsonFromStorage(storageKeys.livingPortfolioEvidence);
-  return Array.isArray(saved) ? saved.map(normalizeLivingEvidenceItem) : [];
+  if (Array.isArray(saved)) return saved.map(normalizeLivingEvidenceItem);
+  const savedProfile = readJsonFromStorage(storageKeys.studentProfile);
+  if (savedProfile && Array.isArray(savedProfile.experience)) {
+    return savedProfile.experience.map(normalizeLivingEvidenceItem);
+  }
+  return [];
 }
 
 function loadSavedLivingPortfolioGeneratedCv() {
@@ -2454,11 +2459,21 @@ function normalizeCareerPreferences(profile, targetIndustry) {
 }
 
 function normalizeProfileCapabilities(profile) {
-  const existing = profile.capabilities || {};
-  const professionalSkills = uniqueStrings(existing.professionalSkills || []);
-  const toolsAndPlatforms = uniqueStrings(existing.toolsAndPlatforms || []);
-  const coreSkills = uniqueStrings(existing.coreSkills || []);
-  const languages = normalizeLanguageRecords(existing.languages || profile.languages || []);
+  const existing = profile.capabilities || null;
+  if (existing) {
+    return {
+      professionalSkills: uniqueStrings(existing.professionalSkills || []),
+      toolsAndPlatforms: uniqueStrings(existing.toolsAndPlatforms || []),
+      coreSkills: uniqueStrings(existing.coreSkills || []),
+      languages: normalizeLanguageRecords(existing.languages || [])
+    };
+  }
+
+  const professionalSkills = [];
+  const toolsAndPlatforms = [];
+  const coreSkills = [];
+  const languages = normalizeLanguageRecords(profile.languages || []);
+
   const legacySkills = uniqueStrings([
     ...(Array.isArray(profile.selectedSkills) ? profile.selectedSkills : parseDelimitedList(profile.selectedSkills)),
     ...(Array.isArray(profile.skills) ? profile.skills : parseDelimitedList(profile.skills))
@@ -2481,25 +2496,29 @@ function normalizeProfileCapabilities(profile) {
 }
 
 function normalizeProfileCredentials(profile) {
-  const existing = normalizeSignalRecords(profile.credentials || [], "credential");
+  if (profile.credentials) {
+    return normalizeSignalRecords(profile.credentials, "credential");
+  }
   const legacyCredentials = uniqueStrings([
     ...(Array.isArray(profile.selectedCredentials) ? profile.selectedCredentials : parseDelimitedList(profile.selectedCredentials)),
     ...(Array.isArray(profile.certificates) ? profile.certificates : parseDelimitedList(profile.certificates))
   ])
     .filter((label) => !isAchievementLabel(label))
     .map((label) => createCredentialRecord(label));
-  return normalizeSignalRecords([...existing, ...legacyCredentials], "credential");
+  return normalizeSignalRecords(legacyCredentials, "credential");
 }
 
 function normalizeProfileAchievements(profile) {
-  const existing = normalizeSignalRecords(profile.achievements || [], "achievement");
+  if (profile.achievements) {
+    return normalizeSignalRecords(profile.achievements, "achievement");
+  }
   const legacyAchievements = uniqueStrings([
     ...(Array.isArray(profile.selectedCredentials) ? profile.selectedCredentials : parseDelimitedList(profile.selectedCredentials)),
     ...(Array.isArray(profile.certificates) ? profile.certificates : parseDelimitedList(profile.certificates))
   ])
     .filter(isAchievementLabel)
     .map((label) => createAchievementRecord(label));
-  return normalizeSignalRecords([...existing, ...legacyAchievements], "achievement");
+  return normalizeSignalRecords(legacyAchievements, "achievement");
 }
 
 function getFlatSelectedSkills(capabilities) {
@@ -2598,6 +2617,7 @@ function normalizeStudentProfile(profile) {
     credentials,
     achievements,
     portfolioEvidence,
+    experience: Array.isArray(profile.experience) ? profile.experience.map(normalizeLivingEvidenceItem) : [],
     profileMeta,
     customProfileSignals: normalizeSignalRecords(profile.customProfileSignals || [], "custom"),
     selectedSkills,
@@ -2820,6 +2840,10 @@ function bindPortalSelection() {
 
 function jumpToView(view, scrollTargetId) {
   view = normalizeViewName(view);
+  if (scrollTargetId === "livingPortfolioPanel") {
+    setProfileStage("experience");
+    scrollTargetId = "careerNavigatorProfilePanel";
+  }
   state.activeNavTarget = scrollTargetId || "";
   if (view !== "landing" && !state.activePortal) {
     const inferredPortal = getPortalForView(view);
@@ -2835,11 +2859,13 @@ function jumpToView(view, scrollTargetId) {
 }
 
 function scrollToTarget(targetId) {
-  const target = $(`#${targetId}`);
-  if (!target) return;
+  let finalTargetId = targetId;
   if (targetId === "livingPortfolioPanel") {
-    target.classList.remove("is-hidden");
+    setProfileStage("experience");
+    finalTargetId = "careerNavigatorProfilePanel";
   }
+  const target = $(`#${finalTargetId}`);
+  if (!target) return;
   target.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
@@ -3046,10 +3072,11 @@ function bindProfileStageControls() {
     if (!button) return;
     setProfileStage(button.dataset.profileStage);
   });
-
   $all("[data-profile-next]").forEach((button) => {
     button.addEventListener("click", () => {
       syncStudentProfileFromForm({ renderControls: true });
+      localStorage.setItem(storageKeys.studentProfile, JSON.stringify(getPersistableStudentProfile(state.studentProfile)));
+      state.hasSavedStudentProfile = true;
       setProfileStage(button.dataset.profileNext);
     });
   });
@@ -3057,13 +3084,15 @@ function bindProfileStageControls() {
   $all("[data-profile-back]").forEach((button) => {
     button.addEventListener("click", () => {
       syncStudentProfileFromForm({ renderControls: true });
+      localStorage.setItem(storageKeys.studentProfile, JSON.stringify(getPersistableStudentProfile(state.studentProfile)));
+      state.hasSavedStudentProfile = true;
       setProfileStage(button.dataset.profileBack);
     });
   });
 }
 
 function setProfileStage(stage) {
-  const allowedStages = ["basics", "direction", "signals"];
+  const allowedStages = ["basics", "direction", "signals", "experience", "preview"];
   profileUi.activeStage = allowedStages.includes(stage) ? stage : "basics";
   $all("[data-profile-stage]").forEach((button) => {
     button.classList.toggle("is-active", button.dataset.profileStage === profileUi.activeStage);
@@ -3073,6 +3102,12 @@ function setProfileStage(stage) {
   });
   if (profileUi.activeStage === "signals") {
     renderProfileSignalSelector();
+  }
+  if (profileUi.activeStage === "experience") {
+    renderLivingPortfolio();
+  }
+  if (profileUi.activeStage === "preview") {
+    renderCvPreviewStage();
   }
   $("#careerNavigatorProfilePanel")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -3162,7 +3197,7 @@ function resetProfileUiForProfile(profile) {
   const firstArea = getSelectedTargetBroadAreas(profile).find((areaId) => broadCareerGroups.some((group) => group.id === areaId));
   profileUi.activeBroadGroupId = firstArea || "computer-technology";
   profileUi.activeDomainId = getBroadCareerGroup(profileUi.activeBroadGroupId).internalDomains[0];
-  profileUi.activeSignalType = "professionalSkills";
+  profileUi.activeSignalType = "languages";
   profileUi.searchQuery = "";
   profileUi.searchVisibleLimit = 36;
   profileUi.recommendationVisibleLimit = 12;
@@ -3572,16 +3607,40 @@ function getActiveBroadGroupSignals() {
   ));
 }
 
+function renderSignalCardMarkup(signal, selected, query, isBrowse = false) {
+  const typeLabel = profileSignalCategoryLabels[signal.type] || signal.type;
+  const attributeName = isBrowse ? "data-browse-signal" : "data-profile-signal";
+
+  if (signal.type === "languages") {
+    const record = normalizeLanguageRecords(state.studentProfile.capabilities?.languages || []).find((item) => normalizeText(item.label) === normalizeText(signal.label));
+    const proficiency = record ? record.proficiency : "Professional working proficiency";
+    return `
+      <div class="profile-signal-option language-option-card${selected ? " is-active" : ""}" ${attributeName}="${escapeHtml(signal.label)}" data-signal-type="languages" data-signal-domain="${escapeHtml(signal.domainId || "")}">
+        <div class="language-card-clickable" style="cursor: pointer; display: flex; flex-direction: column; width: 100%; flex-grow: 1;">
+          <strong>${highlightSearchMatch(signal.label, query)}</strong>
+          <span>${escapeHtml(typeLabel)}${selected ? " · selected" : ""}</span>
+        </div>
+        ${selected ? `
+          <select class="language-proficiency-inline-select" style="margin-top: 8px; width: 100%; font-size: 12px; padding: 4px; border-radius: 4px; border: 1px solid var(--border-color, #cbd5e1); background: #fff;" data-inline-language="${escapeHtml(signal.label)}">
+            ${profileLanguageProficiencyOptions.map((level) => `<option value="${escapeHtml(level)}"${level === proficiency ? " selected" : ""}>${escapeHtml(level)}</option>`).join("")}
+          </select>
+        ` : ""}
+      </div>
+    `;
+  }
+
+  return `
+    <button class="profile-signal-option${selected ? " is-active" : ""}" ${attributeName}="${escapeHtml(signal.label)}" data-signal-type="${escapeHtml(signal.type)}" data-signal-domain="${escapeHtml(signal.domainId || "")}" type="button" aria-pressed="${selected ? "true" : "false"}">
+      <strong>${highlightSearchMatch(signal.label, query)}</strong>
+      <span>${escapeHtml(typeLabel)}${selected ? " · selected" : ""}</span>
+    </button>
+  `;
+}
+
 function renderProfileSignalCards(signals, query = "") {
   return signals.map((signal) => {
     const selected = isProfileSignalSelected(signal.type, signal.label);
-    const typeLabel = profileSignalCategoryLabels[signal.type] || signal.type;
-    return `
-      <button class="profile-signal-option${selected ? " is-active" : ""}" data-profile-signal="${escapeHtml(signal.label)}" data-signal-type="${escapeHtml(signal.type)}" data-signal-domain="${escapeHtml(signal.domainId || "")}" type="button" aria-pressed="${selected ? "true" : "false"}">
-        <strong>${highlightSearchMatch(signal.label, query)}</strong>
-        <span>${escapeHtml(typeLabel)}${selected ? " · selected" : ""}</span>
-      </button>
-    `;
+    return renderSignalCardMarkup(signal, selected, query, false);
   }).join("");
 }
 
@@ -3713,12 +3772,7 @@ function renderBrowseSignalsModal() {
             <div class="browse-result-grid">
               ${items.map((signal) => {
                 const selected = isProfileSignalSelected(signal.type, signal.label);
-                return `
-                  <button class="browse-result-option${selected ? " is-active" : ""}" data-browse-signal="${escapeHtml(signal.label)}" data-signal-type="${escapeHtml(signal.type)}" data-signal-domain="${escapeHtml(signal.domainId || "")}" aria-pressed="${selected ? "true" : "false"}" type="button">
-                    <strong>${highlightSearchMatch(signal.label, normalizeText(profileUi.browseSearchQuery))}</strong>
-                    <span>${escapeHtml(profileSignalCategoryLabels[signal.type] || "Profile signal")}${selected ? " - selected" : ""}</span>
-                  </button>
-                `;
+                return renderSignalCardMarkup(signal, selected, normalizeText(profileUi.browseSearchQuery), true);
               }).join("")}
             </div>
           </section>
@@ -4373,9 +4427,22 @@ function bindStudentForm() {
   });
 
   $("#profileSuggestionsList")?.addEventListener("click", (event) => {
+    if (event.target.tagName === "SELECT") return;
+    const clickable = event.target.closest(".language-card-clickable");
+    if (clickable) {
+      const card = clickable.closest("[data-profile-signal]");
+      toggleProfileSignal(card.dataset.signalType, card.dataset.profileSignal, card.dataset.signalDomain || "");
+      return;
+    }
     const button = event.target.closest("[data-profile-signal]");
     if (!button) return;
     toggleProfileSignal(button.dataset.signalType, button.dataset.profileSignal, button.dataset.signalDomain || "");
+  });
+  $("#profileSuggestionsList")?.addEventListener("change", (event) => {
+    const select = event.target.closest(".language-proficiency-inline-select");
+    if (select) {
+      updateProfileLanguageProficiency(select.dataset.inlineLanguage, select.value);
+    }
   });
   $("#addAllProfileSuggestions")?.addEventListener("click", () => {
     getRecommendedProfileSignals().slice(0, 8).forEach((signal) => {
@@ -4398,9 +4465,22 @@ function bindStudentForm() {
   });
 
   $("#profileSignalResults")?.addEventListener("click", (event) => {
+    if (event.target.tagName === "SELECT") return;
+    const clickable = event.target.closest(".language-card-clickable");
+    if (clickable) {
+      const card = clickable.closest("[data-profile-signal]");
+      toggleProfileSignal(card.dataset.signalType, card.dataset.profileSignal, card.dataset.signalDomain || "");
+      return;
+    }
     const button = event.target.closest("[data-profile-signal]");
     if (!button) return;
     toggleProfileSignal(button.dataset.signalType, button.dataset.profileSignal, button.dataset.signalDomain || "");
+  });
+  $("#profileSignalResults")?.addEventListener("change", (event) => {
+    const select = event.target.closest(".language-proficiency-inline-select");
+    if (select) {
+      updateProfileLanguageProficiency(select.dataset.inlineLanguage, select.value);
+    }
   });
 
   $("#profileSelectedTray")?.addEventListener("click", (event) => {
@@ -4437,10 +4517,26 @@ function bindStudentForm() {
   });
 
   $("#browseSignalsModal")?.addEventListener("click", (event) => {
-    if (event.target.closest("[data-close-browse-signals]")) closeBrowseSignalsModal();
+    if (event.target.closest("[data-close-browse-signals]")) {
+      closeBrowseSignalsModal();
+      return;
+    }
+    if (event.target.tagName === "SELECT") return;
+    const clickable = event.target.closest(".language-card-clickable");
+    if (clickable) {
+      const card = clickable.closest("[data-browse-signal]");
+      toggleProfileSignal(card.dataset.signalType, card.dataset.browseSignal, card.dataset.signalDomain || "");
+      return;
+    }
     const signalButton = event.target.closest("[data-browse-signal]");
     if (signalButton) {
       toggleProfileSignal(signalButton.dataset.signalType, signalButton.dataset.browseSignal, signalButton.dataset.signalDomain || "");
+    }
+  });
+  $("#browseSignalsModal")?.addEventListener("change", (event) => {
+    const select = event.target.closest(".language-proficiency-inline-select");
+    if (select) {
+      updateProfileLanguageProficiency(select.dataset.inlineLanguage, select.value);
     }
   });
   $("#closeBrowseSignals")?.addEventListener("click", closeBrowseSignalsModal);
@@ -4522,6 +4618,12 @@ function bindStudentForm() {
     if (event.target.closest("[data-close-sample-profiles]")) closeSampleProfileModal();
     const button = event.target.closest("[data-load-sample-profile]");
     if (button) loadCandidateSample(button.dataset.loadSampleProfile);
+  });
+  $("#cvPrintButton")?.addEventListener("click", () => {
+    window.print();
+  });
+  $("#cvDocxButton")?.addEventListener("click", () => {
+    exportDocxViaLib();
   });
 }
 
@@ -4606,11 +4708,6 @@ function bindLivingPortfolio() {
     showSaveMessage("lpSaveMessage", "Example records loaded. You can edit, delete, or add your own records.");
   });
   $("#lpClearPortfolio").addEventListener("click", clearLivingPortfolio);
-  $("#lpGenerateCv").addEventListener("click", generateCvPreview);
-  $("#lpCopyCv").addEventListener("click", copyCvText);
-  $("#lpPrintCv").addEventListener("click", printCv);
-  $("#lpDownloadDoc").addEventListener("click", downloadCvAsDoc);
-  $("#lpDownloadTxt").addEventListener("click", downloadCvAsTxt);
 }
 
 function hydrateLivingPortfolioForm() {
@@ -4703,6 +4800,8 @@ function resetLivingEvidenceForm() {
 }
 
 function saveLivingPortfolio() {
+  state.studentProfile.experience = state.livingPortfolioEvidence;
+  localStorage.setItem(storageKeys.studentProfile, JSON.stringify(getPersistableStudentProfile(state.studentProfile)));
   localStorage.setItem(storageKeys.livingPortfolioProfile, JSON.stringify(state.livingPortfolioProfile));
   localStorage.setItem(storageKeys.livingPortfolioEvidence, JSON.stringify(state.livingPortfolioEvidence));
   localStorage.setItem(storageKeys.livingPortfolioGeneratedCv, state.generatedCvText || "");
@@ -4881,17 +4980,11 @@ function renderLivingPortfolio() {
   if (!panel) return;
   state.livingPortfolioProfile = readLivingPortfolioProfile();
   panel.classList.remove("is-hidden");
-  $("#livingPortfolioStatus").textContent = `${state.livingPortfolioEvidence.length} saved record${state.livingPortfolioEvidence.length === 1 ? "" : "s"}`;
   $("#lpCancelEdit").classList.toggle("is-hidden", !state.selectedLivingEvidenceId);
-  const editingIndex = state.livingPortfolioEvidence.findIndex((item) => item.id === state.selectedLivingEvidenceId);
-  $("#lpActiveEntryTitle").textContent = editingIndex >= 0 ? `Editing Experience Record ${editingIndex + 1}` : `Experience Record ${state.livingPortfolioEvidence.length + 1}`;
   $("#lpAddEvidence").textContent = "Save this record";
-  $("#lpEntrySavedPrompt").classList.toggle("is-hidden", !state.livingPortfolioEvidence.length);
   $("#lpEvidenceCount").textContent = `${state.livingPortfolioEvidence.length} saved record${state.livingPortfolioEvidence.length === 1 ? "" : "s"}`;
   renderLivingEvidenceTimeline();
-  renderSkillProofMap();
-  renderClaimsNeedingProof();
-  renderCvPreview();
+  renderCvPreviewStage();
   renderCareerTrajectoryCoach();
 }
 
@@ -5403,6 +5496,394 @@ function renderCvPreview() {
     return;
   }
   preview.innerHTML = `<pre class="cv-text">${escapeHtml(state.generatedCvText)}</pre>`;
+}
+
+function loadScript(url) {
+  return new Promise((resolve, reject) => {
+    if (window.docx) {
+      resolve();
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = url;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error(`Failed to load script: ${url}`));
+    document.head.appendChild(script);
+  });
+}
+
+function renderCvPreviewStage() {
+  const container = $("#cvPreviewContainer");
+  if (!container) return;
+
+  const profile = readLivingPortfolioProfile();
+  const records = state.livingPortfolioEvidence;
+  const student = state.studentProfile || {};
+
+  const entries = sortResumeRecordsByRelevance(records.map(normalizeLivingEvidenceItem), student, profile);
+  const profileSkills = student.selectedSkills || student.skills || [];
+  const recordSkills = [
+    ...new Set(
+      entries
+        .flatMap((entry) => [...parseDelimitedList(entry.skills), ...parseDelimitedList(entry.tools)])
+        .map((skill) => skill.trim())
+        .filter(Boolean)
+    )
+  ];
+  const topSkills = [...new Set([...profileSkills, ...recordSkills])].slice(0, 16);
+  const credentials = student.selectedCredentials || student.certificates || [];
+  const interests = [...(student.selectedCareerInterests || student.careerInterests || []), student.otherCareerInterestText].filter(Boolean);
+  const links = [
+    profile.linkedinUrl ? `<a href="${escapeHtml(profile.linkedinUrl)}" target="_blank">LinkedIn</a>` : "",
+    profile.githubUrl ? `<a href="${escapeHtml(profile.githubUrl)}" target="_blank">GitHub</a>` : "",
+    profile.portfolioUrl ? `<a href="${escapeHtml(profile.portfolioUrl)}" target="_blank">Portfolio</a>` : ""
+  ].filter(Boolean);
+
+  const contactLine = [
+    profile.location ? `<span>${escapeHtml(profile.location)}</span>` : "",
+    profile.email ? `<a href="mailto:${escapeHtml(profile.email)}">${escapeHtml(profile.email)}</a>` : "",
+    profile.phone ? `<span>${escapeHtml(profile.phone)}</span>` : "",
+    ...links
+  ].filter(Boolean).join(" &bull; ");
+
+  const groupedSections = getCvEntrySections(entries);
+
+  let html = `
+    <header class="cv-header" style="text-align: center; border-bottom: 2px solid #334155; padding-bottom: 16px; margin-bottom: 20px;">
+      <h1 style="margin: 0 0 8px 0; font-size: 28px; color: #0f172a; font-weight: 700;">${escapeHtml(profile.fullName || "Unnamed Student")}</h1>
+      <p style="margin: 0 0 8px 0; font-size: 16px; color: #475569; font-weight: 600;">Target: ${escapeHtml(profile.targetRole || getResolvedIndustry(student) || "Early-career Role")}</p>
+      <div style="font-size: 13px; color: #64748b;">${contactLine}</div>
+    </header>
+
+    <section class="cv-section" style="margin-bottom: 20px;">
+      <h2 style="font-size: 16px; color: #1e293b; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin: 0 0 8px 0; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">Professional Summary</h2>
+      <p style="margin: 0; text-align: justify; line-height: 1.6; color: #334155;">${escapeHtml(profile.summary || buildAutoResumeSummary(profile, student, topSkills, interests))}</p>
+    </section>
+
+    <section class="cv-section" style="margin-bottom: 20px;">
+      <h2 style="font-size: 16px; color: #1e293b; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin: 0 0 8px 0; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">Education</h2>
+      <div style="margin-bottom: 6px;">
+        <strong style="color: #0f172a;">${escapeHtml(profile.university || "University not set")}</strong>
+        <span style="float: right; color: #475569; font-weight: 500;">${escapeHtml(profile.year || "")}</span>
+      </div>
+      <div style="margin-bottom: 4px; color: #334155;">${escapeHtml(profile.degree || "Degree path not added")}</div>
+      ${student.educationLevel ? `<div style="font-size: 13px; color: #64748b; margin-bottom: 4px;">Education level: ${escapeHtml(getEducationLevelLabel(student.educationLevel))}</div>` : ""}
+      ${credentials.length ? `<div style="font-size: 13px; color: #334155; margin-top: 4px;"><strong>Certifications:</strong> ${escapeHtml(credentials.join(", "))}</div>` : ""}
+    </section>
+
+    <section class="cv-section" style="margin-bottom: 20px;">
+      <h2 style="font-size: 16px; color: #1e293b; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin: 0 0 8px 0; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">Skills &amp; Interests</h2>
+      <p style="margin: 0 0 6px 0; color: #334155;"><strong>Role Skills:</strong> ${escapeHtml(topSkills.join(", ") || "None selected")}</p>
+      ${interests.length ? `<p style="margin: 0; color: #334155;"><strong>Interests:</strong> ${escapeHtml(interests.join(", "))}</p>` : ""}
+    </section>
+  `;
+
+  let hasExperience = false;
+  groupedSections.forEach((section) => {
+    if (!section.items.length) return;
+    hasExperience = true;
+    html += `
+      <section class="cv-section" style="margin-bottom: 20px;">
+        <h2 style="font-size: 16px; color: #1e293b; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin: 0 0 12px 0; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">${escapeHtml(section.heading)}</h2>
+    `;
+
+    section.items.forEach((item) => {
+      const heading = formatCvEvidenceHeading(item);
+      const bullets = buildResumeEntryBullets(item);
+      html += `
+        <div class="cv-experience-item" style="margin-bottom: 12px;">
+          <div style="font-weight: 700; color: #0f172a; margin-bottom: 4px;">${escapeHtml(heading)}</div>
+          <ul style="margin: 0; padding-left: 20px; color: #334155; line-height: 1.5;">
+            ${bullets.map((bullet) => `<li style="margin-bottom: 3px;">${escapeHtml(bullet)}</li>`).join("")}
+          </ul>
+        </div>
+      `;
+    });
+
+    html += `</section>`;
+  });
+
+  if (!hasExperience) {
+    html += `
+      <section class="cv-section" style="margin-bottom: 20px;">
+        <h2 style="font-size: 16px; color: #1e293b; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin: 0 0 8px 0; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">Experience &amp; Projects</h2>
+        <p style="margin: 0; color: #64748b; font-style: italic;">No experience records added yet. Add records in Stage 04 to show evidence of your skills.</p>
+      </section>
+    `;
+  }
+
+  container.innerHTML = html;
+}
+
+async function exportDocxViaLib() {
+  const messageEl = $("#cvStageMessage");
+  if (messageEl) {
+    messageEl.textContent = "Generating DOCX file...";
+    messageEl.dataset.tone = "neutral";
+  }
+
+  try {
+    await loadScript("https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.iife.js");
+
+    const { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType } = window.docx;
+
+    const profile = readLivingPortfolioProfile();
+    const records = state.livingPortfolioEvidence;
+    const student = state.studentProfile || {};
+
+    const entries = sortResumeRecordsByRelevance(records.map(normalizeLivingEvidenceItem), student, profile);
+    const profileSkills = student.selectedSkills || student.skills || [];
+    const recordSkills = [
+      ...new Set(
+        entries
+          .flatMap((entry) => [...parseDelimitedList(entry.skills), ...parseDelimitedList(entry.tools)])
+          .map((skill) => skill.trim())
+          .filter(Boolean)
+      )
+    ];
+    const topSkills = [...new Set([...profileSkills, ...recordSkills])].slice(0, 16);
+    const credentials = student.selectedCredentials || student.certificates || [];
+    const interests = [...(student.selectedCareerInterests || student.careerInterests || []), student.otherCareerInterestText].filter(Boolean);
+
+    const docChildren = [];
+
+    docChildren.push(
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        children: [
+          new TextRun({
+            text: profile.fullName || "Unnamed Student",
+            bold: true,
+            size: 32,
+            font: "Arial"
+          })
+        ]
+      })
+    );
+
+    docChildren.push(
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        children: [
+          new TextRun({
+            text: `Target: ${profile.targetRole || getResolvedIndustry(student) || "Early-career Role"}`,
+            size: 24,
+            bold: true,
+            color: "555555",
+            font: "Arial"
+          })
+        ]
+      })
+    );
+
+    const links = [profile.linkedinUrl, profile.githubUrl, profile.portfolioUrl].filter(Boolean);
+    const contactText = [profile.location, profile.email, profile.phone, ...links].filter(Boolean).join(" | ");
+    docChildren.push(
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { after: 200 },
+        children: [
+          new TextRun({
+            text: contactText,
+            size: 18,
+            color: "777777",
+            font: "Arial"
+          })
+        ]
+      })
+    );
+
+    const addSectionHeader = (title) => {
+      docChildren.push(
+        new Paragraph({
+          heading: HeadingLevel.HEADING_2,
+          spacing: { before: 240, after: 120 },
+          children: [
+            new TextRun({
+              text: title.toUpperCase(),
+              bold: true,
+              size: 22,
+              color: "1E293B",
+              font: "Arial"
+            })
+          ]
+        })
+      );
+    };
+
+    addSectionHeader("Professional Summary");
+    docChildren.push(
+      new Paragraph({
+        spacing: { after: 120 },
+        children: [
+          new TextRun({
+            text: profile.summary || buildAutoResumeSummary(profile, student, topSkills, interests),
+            size: 20,
+            font: "Arial"
+          })
+        ]
+      })
+    );
+
+    addSectionHeader("Education");
+    docChildren.push(
+      new Paragraph({
+        children: [
+          new TextRun({
+            text: profile.university || "University not set",
+            bold: true,
+            size: 20,
+            font: "Arial"
+          }),
+          new TextRun({
+            text: `\t${profile.year || ""}`,
+            bold: true,
+            size: 20,
+            font: "Arial"
+          })
+        ],
+        tabStops: [
+          {
+            type: "right",
+            position: 9000
+          }
+        ]
+      })
+    );
+    docChildren.push(
+      new Paragraph({
+        spacing: { after: 120 },
+        children: [
+          new TextRun({
+            text: profile.degree || "Degree path not added",
+            size: 20,
+            font: "Arial"
+          }),
+          ...(student.educationLevel ? [
+            new TextRun({
+              text: ` (Level: ${getEducationLevelLabel(student.educationLevel)})`,
+              size: 20,
+              font: "Arial",
+              color: "666666"
+            })
+          ] : []),
+          ...(credentials.length ? [
+            new TextRun({
+              text: `\nCertifications: ${credentials.join(", ")}`,
+              size: 20,
+              bold: true,
+              font: "Arial"
+            })
+          ] : [])
+        ]
+      })
+    );
+
+    addSectionHeader("Skills & Interests");
+    docChildren.push(
+      new Paragraph({
+        spacing: { after: 120 },
+        children: [
+          new TextRun({
+            text: `Role Skills: ${topSkills.join(", ") || "None selected"}\n`,
+            size: 20,
+            font: "Arial"
+          }),
+          ...(interests.length ? [
+            new TextRun({
+              text: `Interests: ${interests.join(", ")}`,
+              size: 20,
+              font: "Arial"
+            })
+          ] : [])
+        ]
+      })
+    );
+
+    const groupedSections = getCvEntrySections(entries);
+    let hasExperience = false;
+
+    groupedSections.forEach((section) => {
+      if (!section.items.length) return;
+      hasExperience = true;
+      addSectionHeader(section.heading);
+
+      section.items.forEach((item) => {
+        const heading = formatCvEvidenceHeading(item);
+        const bullets = buildResumeEntryBullets(item);
+
+        docChildren.push(
+          new Paragraph({
+            spacing: { before: 120, after: 60 },
+            children: [
+              new TextRun({
+                text: heading,
+                bold: true,
+                size: 20,
+                font: "Arial"
+              })
+            ]
+          })
+        );
+
+        bullets.forEach((bullet) => {
+          docChildren.push(
+            new Paragraph({
+              bullet: { level: 0 },
+              spacing: { after: 40 },
+              children: [
+                new TextRun({
+                  text: bullet,
+                  size: 20,
+                  font: "Arial"
+                })
+              ]
+            })
+          );
+        });
+      });
+    });
+
+    if (!hasExperience) {
+      addSectionHeader("Experience & Projects");
+      docChildren.push(
+        new Paragraph({
+          children: [
+            new TextRun({
+              text: "No experience records added yet. Add records in Stage 04 to show evidence of your skills.",
+              italics: true,
+              size: 20,
+              font: "Arial",
+              color: "666666"
+            })
+          ]
+        })
+      );
+    }
+
+    const doc = new Document({
+      sections: [
+        {
+          properties: {},
+          children: docChildren
+        }
+      ]
+    });
+
+    const blob = await Packer.toBlob(doc);
+    downloadBlob("careeros-portfolio-resume.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", blob);
+
+    if (messageEl) {
+      messageEl.textContent = "DOCX exported successfully!";
+      messageEl.dataset.tone = "success";
+    }
+  } catch (error) {
+    console.error(error);
+    if (messageEl) {
+      messageEl.textContent = `Export failed: ${error.message}`;
+      messageEl.dataset.tone = "error";
+    }
+  }
 }
 
 async function copyCvText() {
