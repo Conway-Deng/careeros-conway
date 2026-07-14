@@ -7145,6 +7145,20 @@ body.is-public-landing .hero-description {
   gap: 5px;
 }
 
+.profile-field-browser .eyebrow {
+  color: var(--color-accent-strong);
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+  mix-blend-mode: normal;
+}
+
+.profile-field-browser .panel-note {
+  color: var(--color-primary);
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+  mix-blend-mode: normal;
+}
+
 .profile-field-list {
   display: grid;
   gap: 5px;
@@ -7156,7 +7170,10 @@ body.is-public-landing .hero-description {
   border: 1px solid transparent;
   border-radius: var(--radius-control);
   background: transparent;
-  color: var(--color-text-muted);
+  color: var(--color-primary);
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+  mix-blend-mode: normal;
   text-align: left;
   font-size: 0.8rem;
   font-weight: 900;
@@ -7172,6 +7189,14 @@ body.is-public-landing .hero-description {
 
 .profile-field-mobile {
   display: none;
+}
+
+.profile-field-mobile select {
+  border-color: var(--color-border);
+  background: var(--color-card);
+  color: var(--color-primary);
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
 }
 
 .profile-domain-sidebar,
@@ -7212,7 +7237,8 @@ body.is-public-landing .hero-description {
 
 .profile-suggestions-empty {
   margin: 0;
-  color: var(--color-text-muted);
+  color: var(--color-primary);
+  opacity: 1;
   font-size: 0.84rem;
 }
 
@@ -7299,7 +7325,10 @@ body.is-public-landing .hero-description {
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
   background: transparent;
-  color: var(--color-text-muted);
+  color: var(--color-primary);
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+  mix-blend-mode: normal;
   font-weight: 900;
   transition: background 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
 }
@@ -7320,6 +7349,15 @@ body.is-public-landing .hero-description {
   background: var(--color-accent-soft);
   color: var(--color-accent-strong);
   font-size: 0.72rem;
+}
+
+.profile-signal-panel .empty-state,
+.profile-signal-panel .panel-note,
+.selected-profile-signals .panel-note {
+  color: var(--color-primary);
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+  mix-blend-mode: normal;
 }
 
 .profile-signal-head {

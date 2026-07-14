@@ -293,7 +293,6 @@ const profileSignalCategoryLabels = {
 };
 
 const profileSignalTypeTabs = [
-  { id: "languages", label: "Languages", types: ["languages"] },
   { id: "professionalSkills", label: "Skills", types: ["professionalSkills", "coreSkills"] },
   { id: "toolsAndPlatforms", label: "Tools", types: ["toolsAndPlatforms"] },
   { id: "credentials", label: "Certifications & licences", types: ["credentials"] },
@@ -301,6 +300,7 @@ const profileSignalTypeTabs = [
 ];
 
 const selectableProfileSignalTypes = ["professionalSkills", "toolsAndPlatforms", "coreSkills", "credentials", "achievements", "languages"];
+const profileLanguagesBrowserId = "languages";
 
 const broadCareerGroups = [
   {
@@ -1721,7 +1721,8 @@ const profileUi = {
   activeStage: "basics",
   activeDomainId: "technology-digital",
   activeBroadGroupId: "computer-technology",
-  activeSignalType: "languages",
+  activeBrowserView: "field",
+  activeSignalType: "professionalSkills",
   searchQuery: "",
   domainSearchQuery: "",
   showAllSignals: false,
@@ -2215,6 +2216,30 @@ function getBroadGroupSignalTypes(tabId = profileUi.activeSignalType) {
   return profileSignalTypeTabs.find((tab) => tab.id === tabId)?.types || [tabId];
 }
 
+function isLanguagesBrowserView() {
+  return profileUi.activeBrowserView === profileLanguagesBrowserId;
+}
+
+function getProfileFieldBrowserItems() {
+  return [
+    { id: profileLanguagesBrowserId, label: "Languages", view: profileLanguagesBrowserId },
+    ...broadCareerGroups.map((group) => ({ id: group.id, label: group.label, view: "field" }))
+  ];
+}
+
+function setProfileFieldBrowserView(itemId) {
+  profileUi.activeBrowserView = itemId === profileLanguagesBrowserId ? profileLanguagesBrowserId : "field";
+  if (profileUi.activeBrowserView === "field") {
+    const group = getBroadCareerGroup(itemId);
+    profileUi.activeBroadGroupId = group.id;
+    profileUi.activeDomainId = group.internalDomains[0];
+  }
+  profileUi.recommendationVisibleLimit = 12;
+  profileUi.searchQuery = "";
+  if ($("#profileGlobalSearch")) $("#profileGlobalSearch").value = "";
+  renderProfileSignalSelector();
+}
+
 function getSelectedTargetBroadAreas(profile = state.studentProfile) {
   const existing = uniqueStrings(profile.careerPreferences?.targetBroadAreas || profile.targetBroadAreas || []);
   const mapped = getSelectedTargetDomains(profile)
@@ -2459,20 +2484,11 @@ function normalizeCareerPreferences(profile, targetIndustry) {
 }
 
 function normalizeProfileCapabilities(profile) {
-  const existing = profile.capabilities || null;
-  if (existing) {
-    return {
-      professionalSkills: uniqueStrings(existing.professionalSkills || []),
-      toolsAndPlatforms: uniqueStrings(existing.toolsAndPlatforms || []),
-      coreSkills: uniqueStrings(existing.coreSkills || []),
-      languages: normalizeLanguageRecords(existing.languages || [])
-    };
-  }
-
-  const professionalSkills = [];
-  const toolsAndPlatforms = [];
-  const coreSkills = [];
-  const languages = normalizeLanguageRecords(profile.languages || []);
+  const existing = profile.capabilities || {};
+  const professionalSkills = uniqueStrings(existing.professionalSkills || []);
+  const toolsAndPlatforms = uniqueStrings(existing.toolsAndPlatforms || []);
+  const coreSkills = uniqueStrings(existing.coreSkills || []);
+  const languages = normalizeLanguageRecords([...(existing.languages || []), ...(profile.languages || [])]);
 
   const legacySkills = uniqueStrings([
     ...(Array.isArray(profile.selectedSkills) ? profile.selectedSkills : parseDelimitedList(profile.selectedSkills)),
@@ -3197,7 +3213,8 @@ function resetProfileUiForProfile(profile) {
   const firstArea = getSelectedTargetBroadAreas(profile).find((areaId) => broadCareerGroups.some((group) => group.id === areaId));
   profileUi.activeBroadGroupId = firstArea || "computer-technology";
   profileUi.activeDomainId = getBroadCareerGroup(profileUi.activeBroadGroupId).internalDomains[0];
-  profileUi.activeSignalType = "languages";
+  profileUi.activeBrowserView = "field";
+  profileUi.activeSignalType = "professionalSkills";
   profileUi.searchQuery = "";
   profileUi.searchVisibleLimit = 36;
   profileUi.recommendationVisibleLimit = 12;
@@ -3517,7 +3534,7 @@ function getRecommendedProfileSignals(profile = state.studentProfile) {
 function getSearchProfileSignals() {
   const query = normalizeText(profileUi.searchQuery);
   if (!query) return [];
-  const allowedTypes = getBroadGroupSignalTypes();
+  const allowedTypes = isLanguagesBrowserView() ? ["languages"] : getBroadGroupSignalTypes();
   return getAllTaxonomySignals()
     .filter((signal) => signal.searchText.includes(query))
     .filter((signal) => allowedTypes.includes(signal.type))
@@ -3526,11 +3543,12 @@ function getSearchProfileSignals() {
 
 function getSearchProfileSignalsTotalCount() {
   const query = normalizeText(profileUi.searchQuery);
-  const allowedTypes = getBroadGroupSignalTypes();
+  const allowedTypes = isLanguagesBrowserView() ? ["languages"] : getBroadGroupSignalTypes();
   return query ? getAllTaxonomySignals().filter((signal) => signal.searchText.includes(query) && allowedTypes.includes(signal.type)).length : 0;
 }
 
 function getVisibleRecommendedSignals() {
+  if (isLanguagesBrowserView()) return [];
   return getRecommendedProfileSignals()
     .filter((signal) => getBroadGroupSignalTypes().includes(signal.type))
     .slice(0, 8);
@@ -3552,6 +3570,13 @@ function renderProfileCareerContext() {
 function renderProfileSignalTabs() {
   const tabs = $("#profileSignalTabs");
   if (!tabs) return;
+  const languagesView = isLanguagesBrowserView();
+  tabs.classList.toggle("is-hidden", languagesView);
+  tabs.setAttribute("aria-hidden", languagesView ? "true" : "false");
+  if (languagesView) {
+    tabs.innerHTML = "";
+    return;
+  }
   tabs.innerHTML = profileSignalTypeTabs.map(({ id, label, types }) => {
     const selectedCount = types.reduce((count, type) => count + getProfileSignalLabels(state.studentProfile, type).length, 0);
     return `
@@ -3566,16 +3591,16 @@ function renderProfileSignalTabs() {
 function renderProfileFieldBrowser() {
   const list = $("#profileFieldList");
   const select = $("#profileFieldSelect");
+  const items = getProfileFieldBrowserItems();
+  const selectedId = isLanguagesBrowserView() ? profileLanguagesBrowserId : profileUi.activeBroadGroupId;
   if (list) {
-    list.innerHTML = broadCareerGroups.map((group) => `
-      <button class="${group.id === profileUi.activeBroadGroupId ? "is-active" : ""}" data-profile-field="${escapeHtml(group.id)}" type="button">${escapeHtml(group.label)}</button>
+    list.innerHTML = items.map((item) => `
+      <button class="${item.id === selectedId ? "is-active" : ""}" data-profile-browser-view="${escapeHtml(item.id)}" type="button">${escapeHtml(item.label)}</button>
     `).join("");
   }
   if (select) {
-    if (!select.options.length) {
-      select.innerHTML = broadCareerGroups.map((group) => `<option value="${escapeHtml(group.id)}">${escapeHtml(group.label)}</option>`).join("");
-    }
-    select.value = profileUi.activeBroadGroupId;
+    select.innerHTML = items.map((item) => `<option value="${escapeHtml(item.id)}">${escapeHtml(item.label)}</option>`).join("");
+    select.value = selectedId;
   }
 }
 
@@ -3583,6 +3608,11 @@ function renderProfileSuggestions() {
   const block = $("#profileSuggestionsBlock");
   const list = $("#profileSuggestionsList");
   if (!block || !list) return;
+  if (isLanguagesBrowserView()) {
+    block.classList.add("is-hidden");
+    return;
+  }
+  block.classList.remove("is-hidden");
   block.classList.toggle("is-collapsed", profileUi.suggestionsHidden);
   const hideButton = $("#hideProfileSuggestions");
   if (hideButton) hideButton.textContent = profileUi.suggestionsHidden ? "Show suggestions" : "Hide suggestions";
@@ -3599,11 +3629,14 @@ function renderProfileSuggestions() {
 }
 
 function getActiveBroadGroupSignals() {
+  if (isLanguagesBrowserView()) {
+    return getAllTaxonomySignals().filter((signal) => signal.type === "languages");
+  }
   const group = getBroadCareerGroup(profileUi.activeBroadGroupId);
   const allowedTypes = getBroadGroupSignalTypes();
   return getAllTaxonomySignals().filter((signal) => (
     allowedTypes.includes(signal.type)
-    && ((signal.domainIds || [signal.domainId]).some((domainId) => group.internalDomains.includes(domainId)) || signal.domainId === "core" || signal.domainId === "languages")
+    && ((signal.domainIds || [signal.domainId]).some((domainId) => group.internalDomains.includes(domainId)) || signal.domainId === "core")
   ));
 }
 
@@ -3652,13 +3685,19 @@ function renderProfileSignalSelector() {
   const title = $("#profileActiveDomainTitle");
   const description = $("#profileActiveDomainDescription");
   const eyebrow = $("#profileActiveDomainEyebrow");
+  const search = $("#profileGlobalSearch");
+  const languagesView = isLanguagesBrowserView();
   const activeGroup = getBroadCareerGroup(profileUi.activeBroadGroupId);
   const activeTabLabel = profileSignalTypeTabs.find((tab) => tab.id === profileUi.activeSignalType)?.label || "Signals";
-  if (title) title.textContent = profileUi.searchQuery ? "Search results across all fields" : activeGroup.label;
+  if (search) {
+    search.placeholder = languagesView ? "Search languages" : "Search this field: Python, Excel, ACCA, iGEM...";
+    search.setAttribute("aria-label", languagesView ? "Search languages" : "Search profile signals in this field");
+  }
+  if (title) title.textContent = profileUi.searchQuery ? (languagesView ? "Language search results" : "Search results in this field") : (languagesView ? "Languages" : activeGroup.label);
   if (description) description.textContent = profileUi.searchQuery
-    ? `Searching ${activeTabLabel.toLowerCase()} globally. Clear search to return to ${activeGroup.label}.`
-    : activeGroup.description;
-  if (eyebrow) eyebrow.textContent = profileUi.searchQuery ? "Global search" : "Browse by field";
+    ? (languagesView ? "Search the language options available for your profile." : `Searching ${activeTabLabel.toLowerCase()} in ${activeGroup.label}. Clear search to return to this field.`)
+    : (languagesView ? "Add the languages you can use and record your proficiency." : activeGroup.description);
+  if (eyebrow) eyebrow.textContent = profileUi.searchQuery ? "Search" : (languagesView ? "Global profile category" : "Browse by field");
 
   const container = $("#profileSignalResults");
   if (!container) return;
@@ -3690,18 +3729,19 @@ function renderProfileSignalSelector() {
   }
 
   const fieldSignals = getActiveBroadGroupSignals();
+  const fieldLabel = languagesView ? "Languages" : activeTabLabel;
   const visibleSignals = fieldSignals.slice(0, Math.max(profileUi.recommendationVisibleLimit, 1));
   container.innerHTML = visibleSignals.length
     ? `
-      <section class="profile-signal-group" data-signal-group="${escapeHtml(profileUi.activeSignalType)}">
+      <section class="profile-signal-group" data-signal-group="${escapeHtml(languagesView ? "languages" : profileUi.activeSignalType)}">
         <div class="profile-signal-group-head">
-          <h5>${escapeHtml(activeTabLabel)}</h5>
+          <h5>${escapeHtml(fieldLabel)}</h5>
           <span>${visibleSignals.length} of ${fieldSignals.length} shown</span>
         </div>
         <div class="profile-signal-grid">${renderProfileSignalCards(visibleSignals)}</div>
       </section>
     `
-    : `<div class="empty-state">No ${escapeHtml(activeTabLabel.toLowerCase())} are listed for this field yet. Use global search or add a specific custom item.</div>`;
+    : `<div class="empty-state">No ${escapeHtml(fieldLabel.toLowerCase())} are listed here yet. Use search or add a specific custom item.</div>`;
   if (moreButton) {
     moreButton.textContent = `Show more${fieldSignals.length > visibleSignals.length ? ` (${fieldSignals.length - visibleSignals.length} more)` : ""}`;
     moreButton.classList.toggle("is-hidden", visibleSignals.length >= fieldSignals.length);
@@ -4410,20 +4450,12 @@ function bindStudentForm() {
   });
 
   $("#profileFieldList")?.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-profile-field]");
+    const button = event.target.closest("[data-profile-browser-view]");
     if (!button) return;
-    profileUi.activeBroadGroupId = button.dataset.profileField;
-    profileUi.recommendationVisibleLimit = 12;
-    profileUi.searchQuery = "";
-    if ($("#profileGlobalSearch")) $("#profileGlobalSearch").value = "";
-    renderProfileSignalSelector();
+    setProfileFieldBrowserView(button.dataset.profileBrowserView);
   });
   $("#profileFieldSelect")?.addEventListener("change", (event) => {
-    profileUi.activeBroadGroupId = event.target.value;
-    profileUi.recommendationVisibleLimit = 12;
-    profileUi.searchQuery = "";
-    if ($("#profileGlobalSearch")) $("#profileGlobalSearch").value = "";
-    renderProfileSignalSelector();
+    setProfileFieldBrowserView(event.target.value);
   });
 
   $("#profileSuggestionsList")?.addEventListener("click", (event) => {
@@ -5512,6 +5544,10 @@ function loadScript(url) {
   });
 }
 
+function getCvLanguageEntries(student) {
+  return normalizeLanguageRecords(student?.capabilities?.languages || student?.languages || []);
+}
+
 function renderCvPreviewStage() {
   const container = $("#cvPreviewContainer");
   if (!container) return;
@@ -5533,6 +5569,7 @@ function renderCvPreviewStage() {
   const topSkills = [...new Set([...profileSkills, ...recordSkills])].slice(0, 16);
   const credentials = student.selectedCredentials || student.certificates || [];
   const interests = [...(student.selectedCareerInterests || student.careerInterests || []), student.otherCareerInterestText].filter(Boolean);
+  const languages = getCvLanguageEntries(student);
   const links = [
     profile.linkedinUrl ? `<a href="${escapeHtml(profile.linkedinUrl)}" target="_blank">LinkedIn</a>` : "",
     profile.githubUrl ? `<a href="${escapeHtml(profile.githubUrl)}" target="_blank">GitHub</a>` : "",
@@ -5575,6 +5612,7 @@ function renderCvPreviewStage() {
       <h2 style="font-size: 16px; color: #1e293b; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin: 0 0 8px 0; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">Skills &amp; Interests</h2>
       <p style="margin: 0 0 6px 0; color: #334155;"><strong>Role Skills:</strong> ${escapeHtml(topSkills.join(", ") || "None selected")}</p>
       ${interests.length ? `<p style="margin: 0; color: #334155;"><strong>Interests:</strong> ${escapeHtml(interests.join(", "))}</p>` : ""}
+      ${languages.length ? `<p style="margin: ${interests.length ? "6px" : "0"} 0 0; color: #334155;"><strong>Languages:</strong> ${escapeHtml(languages.map((item) => `${item.label} (${item.proficiency})`).join(", "))}</p>` : ""}
     </section>
   `;
 
@@ -5644,6 +5682,7 @@ async function exportDocxViaLib() {
     const topSkills = [...new Set([...profileSkills, ...recordSkills])].slice(0, 16);
     const credentials = student.selectedCredentials || student.certificates || [];
     const interests = [...(student.selectedCareerInterests || student.careerInterests || []), student.otherCareerInterestText].filter(Boolean);
+    const languages = getCvLanguageEntries(student);
 
     const docChildren = [];
 
@@ -5792,6 +5831,13 @@ async function exportDocxViaLib() {
           ...(interests.length ? [
             new TextRun({
               text: `Interests: ${interests.join(", ")}`,
+              size: 20,
+              font: "Arial"
+            })
+          ] : []),
+          ...(languages.length ? [
+            new TextRun({
+              text: `${interests.length ? "\n" : ""}Languages: ${languages.map((item) => `${item.label} (${item.proficiency})`).join(", ")}`,
               size: 20,
               font: "Arial"
             })
