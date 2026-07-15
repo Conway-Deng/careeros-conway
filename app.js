@@ -7985,6 +7985,47 @@ function getSelectedUniversityProgramme() {
   return $("#universityProgramme")?.value || "";
 }
 
+function getUniversityProgrammeCoverage(programme) {
+  if (!programme) return "programme-only";
+  if (["complete", "partial", "programme-only"].includes(programme.curriculumCoverage)) {
+    return programme.curriculumCoverage;
+  }
+  return programme.years?.some((year) => year.modules?.length) ? "complete" : "programme-only";
+}
+
+function getSelectedUniversityProgrammeRecord(catalog = getSelectedUniversityCatalog()) {
+  const selectedProgramme = getSelectedUniversityProgramme();
+  return (catalog?.programmes || []).find((programme) => programme.officialName === selectedProgramme) || null;
+}
+
+function getUniversityProgrammeConfirmedYears(programme) {
+  const years = programme?.confirmedYears?.length
+    ? programme.confirmedYears
+    : (programme?.years || []).filter((year) => year.modules?.length).map((year) => year.year);
+  return [...new Set(years)].sort((a, b) => a - b);
+}
+
+function getUniversityModuleEmptyState(programme, year) {
+  const coverage = getUniversityProgrammeCoverage(programme);
+  const confirmedYears = getUniversityProgrammeConfirmedYears(programme);
+  if (coverage === "partial") {
+    return {
+      title: "Official module information is partially available for this programme.",
+      detail: `${confirmedYears.length ? `Confirmed years: ${confirmedYears.map((value) => `Year ${value}`).join(", ")}. ` : ""}No verified official modules were found for the selected year (Year ${year}).`,
+    };
+  }
+  if (coverage === "programme-only") {
+    return {
+      title: "The programme is officially confirmed, but its year-by-year module structure could not be verified from the currently published official sources.",
+      detail: `No verified official modules were found for the selected year (Year ${year}).`,
+    };
+  }
+  return {
+    title: "No verified official modules were found for the selected year.",
+    detail: "The selected year is outside the verified module structure currently stored for this programme.",
+  };
+}
+
 function loadUniversitySelectionState() {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKeys.universitySelection) || "{}");
@@ -8229,36 +8270,52 @@ function renderUniversityDbSummary() {
   if (!container) return;
 
   const catalog = getSelectedUniversityCatalog();
-  const courseCount = universityCourseCatalogs.reduce((total, item) => total + item.courses.length, 0);
-  const programmeCount = universityCourseCatalogs.reduce((total, item) => total + item.programmes.length, 0);
-  const completeProgrammes = universityCourseCatalogs.reduce((total, item) => total + item.programmes.filter((programme) => programme.years?.some((year) => year.modules?.length)).length, 0);
-  const selectedProgrammes = getAvailableUniversityProgrammes(catalog, getSelectedUniversityYear()).length;
+  const programmes = catalog.programmes || [];
+  const selectedProgramme = getSelectedUniversityProgrammeRecord(catalog);
+  const selectedProgrammeModules = selectedProgramme
+    ? catalog.courses.filter((course) => course.programmeId === selectedProgramme.programmeId).length
+    : 0;
+  const completeProgrammes = programmes.filter((programme) => getUniversityProgrammeCoverage(programme) === "complete").length;
+  const partialProgrammes = programmes.filter((programme) => getUniversityProgrammeCoverage(programme) === "partial").length;
+  const programmeOnlyRecords = programmes.filter((programme) => getUniversityProgrammeCoverage(programme) === "programme-only").length;
 
   container.innerHTML = `
     <article class="university-stat-card">
-      <span>Malaysia universities</span>
-      <strong>${escapeHtml(String(universityCourseCatalogs.length))}</strong>
-      <p>Malaysia universities and local international branch campuses loaded into this offline planner.</p>
+      <span>Selected school</span>
+      <strong>${escapeHtml(catalog.shortName)}</strong>
+      <p>${escapeHtml(catalog.campusLocation)}. Counts below belong to this school only.</p>
     </article>
     <article class="university-stat-card">
-      <span>Verified programmes</span>
-      <strong>${escapeHtml(String(programmeCount))}</strong>
-      <p>Programme names retained only where an official university source confirmed them.</p>
+      <span>Official programmes</span>
+      <strong>${escapeHtml(String(programmes.length))}</strong>
+      <p>Programme names confirmed for this university and Malaysia campus.</p>
     </article>
     <article class="university-stat-card">
-      <span>Verified modules</span>
-      <strong>${escapeHtml(String(courseCount))}</strong>
+      <span>Complete curricula</span>
+      <strong>${escapeHtml(String(completeProgrammes))}</strong>
+      <p>All published years are represented without unnamed open module choices.</p>
+    </article>
+    <article class="university-stat-card">
+      <span>Partial curricula</span>
+      <strong>${escapeHtml(String(partialProgrammes))}</strong>
+      <p>Some modules, years, or open choices are not fully enumerated by current official sources.</p>
+    </article>
+    <article class="university-stat-card">
+      <span>Programme-only records</span>
+      <strong>${escapeHtml(String(programmeOnlyRecords))}</strong>
+      <p>Official programmes without a verified year-by-year module structure.</p>
+    </article>
+    <article class="university-stat-card">
+      <span>Verified modules for selected school</span>
+      <strong>${escapeHtml(String(catalog.courses.length))}</strong>
       <p>No generated or template fallback modules are included.</p>
     </article>
     <article class="university-stat-card">
-      <span>Complete module lists</span>
-      <strong>${escapeHtml(String(completeProgrammes))}</strong>
-      <p>${escapeHtml(String(selectedProgrammes))} source-confirmed programmes are selectable for the chosen school.</p>
-    </article>
-    <article class="university-stat-card">
-      <span>Selected school</span>
-      <strong>${escapeHtml(catalog.shortName)}</strong>
-      <p>${escapeHtml(catalog.campusLocation)}. ${escapeHtml(catalog.sourceStatus)}.</p>
+      <span>Verified modules for selected programme</span>
+      <strong>${escapeHtml(String(selectedProgrammeModules))}</strong>
+      <p>${selectedProgramme
+        ? `${escapeHtml(getUniversityProgrammeCoverage(selectedProgramme))} - ${escapeHtml(selectedProgramme.sourceStatus || catalog.sourceStatus)}`
+        : "Select a programme to see its own source status."}</p>
     </article>
   `;
 }
@@ -8363,6 +8420,7 @@ function renderCurriculumGapMap() {
   const catalog = getSelectedUniversityCatalog();
   const track = getSelectedUniversityCareerTrack();
   const programme = getSelectedUniversityProgramme();
+  const programmeRecord = getSelectedUniversityProgrammeRecord(catalog);
   const year = getSelectedUniversityYear();
 
   if (!programme || !track) {
@@ -8372,10 +8430,11 @@ function renderCurriculumGapMap() {
 
   const coursesToReview = getRecommendedUniversityCourses().slice(0, 4);
   if (!coursesToReview.length) {
+    const emptyState = getUniversityModuleEmptyState(programmeRecord, year);
     container.innerHTML = `
       <div class="empty-state">
-        Official module information was not available from the university sources currently published.
-        The programme is confirmed, but its Year ${escapeHtml(String(year))} module structure could not be verified.
+        <strong>${escapeHtml(emptyState.title)}</strong>
+        ${escapeHtml(emptyState.detail)}
       </div>
     `;
     return;
@@ -8420,6 +8479,7 @@ function renderCoursePlanner() {
   const selectedTrack = getSelectedUniversityCareerTrack();
   const selectedYear = getSelectedUniversityYear();
   const selectedProgramme = getSelectedUniversityProgramme();
+  const selectedProgrammeRecord = getSelectedUniversityProgrammeRecord(catalog);
   const recommended = getRecommendedUniversityCourses().slice(0, 4);
 
   if (!selectedField) {
@@ -8464,20 +8524,21 @@ function renderCoursePlanner() {
   }
 
   if (!recommended.length) {
+    const emptyState = getUniversityModuleEmptyState(selectedProgrammeRecord, selectedYear);
     if (summary) summary.innerHTML = `
       <article class="university-planner-brief">
         <div>
           <span class="muted">${escapeHtml(catalog.university)} - Year ${escapeHtml(String(selectedYear))} - ${escapeHtml(selectedProgramme)}</span>
           <h3>Insufficient verified module data to calculate course fit.</h3>
-          <p>The programme is confirmed, but no official Year ${escapeHtml(String(selectedYear))} module list is available in the current source manifest.</p>
+          <p>${escapeHtml(emptyState.title)} ${escapeHtml(emptyState.detail)}</p>
         </div>
         <span class="score-pill">No score</span>
       </article>
     `;
     container.innerHTML = `
       <div class="empty-state">
-        Official module information was not available from the university sources currently published.
-        The programme is confirmed, but its year-by-year module structure could not be verified.
+        <strong>${escapeHtml(emptyState.title)}</strong>
+        ${escapeHtml(emptyState.detail)}
       </div>
     `;
     if (roadmap) roadmap.innerHTML = `
@@ -8493,12 +8554,16 @@ function renderCoursePlanner() {
   }
 
   const topScore = recommended[0].score;
+  const programmeCoverage = getUniversityProgrammeCoverage(selectedProgrammeRecord);
+  const confirmedYears = getUniversityProgrammeConfirmedYears(selectedProgrammeRecord);
   if (summary) summary.innerHTML = `
     <article class="university-planner-brief">
       <div>
         <span class="muted">${escapeHtml(catalog.university)} - Year ${escapeHtml(String(selectedYear))} - ${escapeHtml(selectedProgramme)}</span>
         <h3>${escapeHtml(selectedTrack.label)} module relevance</h3>
-        <p>Estimated from verified official module titles for the selected programme and year.</p>
+        <p>${programmeCoverage === "partial"
+          ? `Official module information is partially available for this programme. Confirmed years: ${escapeHtml(confirmedYears.map((year) => `Year ${year}`).join(", "))}. The estimate uses only the verified modules shown.`
+          : "Estimated from verified official module titles for the selected programme and year."}</p>
       </div>
       <span class="score-pill ${getFitScoreClass(topScore)}">Estimated course fit ${escapeHtml(String(topScore))}/100</span>
     </article>
@@ -8521,10 +8586,10 @@ function renderCoursePlanner() {
             ? `The verified module title matches: ${escapeHtml(relevanceTerms.join(", "))}.`
             : `No direct career-track keyword match was found; the module remains listed because it is verified for this programme and year.`}</p>
         </div>
-        ${course.moduleType || course.credits || course.semester ? `
+        ${course.moduleType || course.credits || course.semester || course.level ? `
           <div class="path-section">
             <span>Official module details</span>
-            <p>${course.moduleType ? escapeHtml(course.moduleType) : ""}${course.credits ? `${course.moduleType ? " - " : ""}${escapeHtml(String(course.credits))} credits` : ""}${course.semester ? `${course.moduleType || course.credits ? " - " : ""}${escapeHtml(course.semester)}` : ""}</p>
+            <p>${course.moduleType ? escapeHtml(course.moduleType) : ""}${course.credits ? `${course.moduleType ? " - " : ""}${escapeHtml(String(course.credits))} credits` : ""}${course.semester ? `${course.moduleType || course.credits ? " - " : ""}${escapeHtml(course.semester)}` : ""}${course.level ? `${course.moduleType || course.credits || course.semester ? " - " : ""}Level ${escapeHtml(String(course.level))}` : ""}</p>
           </div>
         ` : ""}
         ${renderCourseSourceNote(course)}

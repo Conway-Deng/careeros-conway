@@ -48,8 +48,10 @@
       years: [yearRecord.year],
       semester: module.semester || "",
       moduleType: module.type || "",
-      credits: module.credits || "",
+      credits: module.credits ?? "",
+      level: module.level ?? "",
       programmes: [programme.officialName],
+      curriculumCoverage: programme.curriculumCoverage || "",
       sourceStatus: module.sourceStatus || programme.sourceStatus || source.moduleCoverage,
       sourceUrl: module.sourceUrl || programme.sourceUrl || source.sourceUrl || "",
       sourceTitle: module.sourceTitle || programme.sourceTitle || source.sourceTitle || "",
@@ -64,7 +66,7 @@
       sourceUrl: item.sourceUrl || source.sourceUrl || "",
       sourceTitle: item.sourceTitle || source.sourceTitle || "",
       curriculumVersion: item.curriculumVersion || source.curriculumVersion || "",
-      verifiedAt: source.verifiedAt,
+      verifiedAt: item.verifiedAt || source.verifiedAt,
     }));
     const courses = programmes.flatMap((item) => (item.years || []).flatMap((yearRecord) =>
       (yearRecord.modules || []).map((module) => buildCourse(source, item, yearRecord, module))
@@ -86,7 +88,9 @@
       sourceUrl: source.sourceUrl,
       sourceStatus: source.moduleCoverage === "complete-for-recorded-programme"
         ? "Verified official module catalogue"
-        : "Verified official programme source",
+        : source.moduleCoverage === "mixed"
+          ? "Complete, partial, and programme-only official records"
+          : "Verified official programme source",
       curriculumVersion: source.curriculumVersion,
       verifiedAt: source.verifiedAt,
       moduleCoverage: source.moduleCoverage,
@@ -95,7 +99,7 @@
   });
 
   window.CAREEROS_UNIVERSITY_CATALOGS_META = {
-    generatedAt: "2026-07-15",
+    generatedAt: "2026-07-16",
     source: "data/university-source-manifest.js",
     universities: window.CAREEROS_UNIVERSITY_CATALOGS.length,
     programmes: window.CAREEROS_UNIVERSITY_CATALOGS.reduce((count, item) => count + item.programmes.length, 0),

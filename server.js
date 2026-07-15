@@ -26,6 +26,9 @@ function resolveStaticPath(pathname) {
   if (pathname === "/data/university-courses.js") {
     return { filePath: path.join(DATA_DIR, "university-courses.js"), root: DATA_DIR };
   }
+  if (pathname === "/data/nottingham-malaysia-curricula.js") {
+    return { filePath: path.join(DATA_DIR, "nottingham-malaysia-curricula.js"), root: DATA_DIR };
+  }
   if (pathname === "/data/university-source-manifest.js") {
     return { filePath: path.join(DATA_DIR, "university-source-manifest.js"), root: DATA_DIR };
   }

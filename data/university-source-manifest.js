@@ -11,7 +11,9 @@
     sourceTitle,
     sourceUrl,
     curriculumVersion = "Current page reviewed 2026-07-15",
+    sourceVerifiedAt = verifiedAt,
     confirms,
+    moduleCoverage = "",
     programmes = [],
   }) => ({
     universityId,
@@ -23,10 +25,10 @@
     sourceUrl,
     curriculumVersion,
     confirms,
-    moduleCoverage: programmes.some((programme) => programme.years?.some((year) => year.modules?.length))
+    moduleCoverage: moduleCoverage || (programmes.some((programme) => programme.years?.some((year) => year.modules?.length))
       ? "complete-for-recorded-programme"
-      : "unavailable",
-    verifiedAt,
+      : "unavailable"),
+    verifiedAt: sourceVerifiedAt,
     programmes,
   });
 
@@ -39,6 +41,10 @@
     years: [],
     ...extra,
   });
+
+  const nottinghamProgrammes = Array.isArray(window.CAREEROS_NOTTINGHAM_MALAYSIA_PROGRAMMES)
+    ? window.CAREEROS_NOTTINGHAM_MALAYSIA_PROGRAMMES
+    : [];
 
   const ucsiSourceUrl = "https://www.ucsiuniversity.edu.my/programmes/bachelor-computer-science-honours";
   const ucsiModules = {
@@ -258,10 +264,13 @@
     }),
     sourceOnly({
       universityId: "nottingham-malaysia", university: "University of Nottingham Malaysia", campusLocation: "Semenyih", legacyExposedProgrammeCount: 56,
-      sourceTitle: "Computer Science BSc (Hons)",
-      sourceUrl: "https://www.nottingham.edu.my/ugstudy/course/computer-science-bsc-hons",
-      confirms: "Official current programme page; module descriptions visible in summaries were not treated as a complete year list.",
-      programmes: [programme("nottingham-computer-science-bsc-hons", "Computer Science BSc (Hons)", ["Computer Science"])],
+      sourceTitle: "Find Undergraduate Degree Courses 2026 and Malaysia Curriculum Catalogue",
+      sourceUrl: "https://www.nottingham.edu.my/Study/Undergraduate-courses/Find-an-undergraduate-course/Find-a-course.aspx",
+      curriculumVersion: "2026 Academic Year",
+      sourceVerifiedAt: "2026-07-16",
+      confirms: "Official finder confirms 36 current undergraduate degrees. The Foundation Programme is retained separately. Programme structures use the public 2026 Malaysia Curriculum Catalogue, with current UNM course pages used only for explicitly labelled partial module evidence where catalogue years were unavailable.",
+      moduleCoverage: "mixed",
+      programmes: nottinghamProgrammes,
     }),
     sourceOnly({
       universityId: "reading-malaysia", university: "University of Reading Malaysia", campusLocation: "Iskandar Puteri", legacyExposedProgrammeCount: 46,
@@ -327,12 +336,19 @@
     }),
   ];
 
+  const activeProgrammes = window.CAREEROS_UNIVERSITY_SOURCE_MANIFEST.flatMap((entry) => entry.programmes);
+  const verifiedModules = activeProgrammes.flatMap((entry) => entry.years?.flatMap((year) => year.modules || []) || []);
+
   window.CAREEROS_UNIVERSITY_SOURCE_MANIFEST_META = {
-    verifiedAt,
+    verifiedAt: "2026-07-16",
     universitiesInspected: 30,
     legacyProgrammeStringsAudited: 1552,
-    activeVerifiedProgrammes: window.CAREEROS_UNIVERSITY_SOURCE_MANIFEST.reduce((count, entry) => count + entry.programmes.length, 0),
-    fullyVerifiedProgrammes: 1,
+    activeVerifiedProgrammes: activeProgrammes.length,
+    fullyVerifiedProgrammes: activeProgrammes.filter((entry) => entry.curriculumCoverage === "complete"
+      || (!entry.curriculumCoverage && entry.years?.some((year) => year.modules?.length))).length,
+    partialVerifiedProgrammes: activeProgrammes.filter((entry) => entry.curriculumCoverage === "partial").length,
+    programmeOnlyRecords: activeProgrammes.filter((entry) => !entry.years?.some((year) => year.modules?.length)).length,
+    verifiedModules: verifiedModules.length,
     methodology: "Official university domains only; unavailable fields remain empty and unverified legacy labels are excluded.",
   };
 }());
