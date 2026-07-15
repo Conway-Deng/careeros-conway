@@ -1062,131 +1062,12 @@ const universityInternshipPartners = [
   }
 ];
 
-const malaysiaProgrammeTemplates = {
-  "Computer Science / IT": [
-    { code: "IT101", title: "Programming Fundamentals", years: [1], directions: ["Software Engineering"], interests: ["Software engineering"], skills: ["Python", "Java", "Problem solving"], evidence: "Build a small command-line or web app and explain setup, inputs, and output.", gapLevel: "Low", programmes: ["Computer Science", "Software Engineering", "Information Technology"] },
-    { code: "IT122", title: "Web and Mobile Application Development", years: [1, 2], directions: ["Software Engineering", "Product Management"], interests: ["Software engineering", "Product design"], skills: ["HTML", "CSS", "JavaScript", "Responsive UI"], evidence: "Publish a responsive student-facing feature with screenshots and accessibility notes.", gapLevel: "Low", programmes: ["Computer Science", "Software Engineering", "Mobile Computing"] },
-    { code: "IT210", title: "Database Systems and SQL", years: [2], directions: ["Software Engineering", "Data Analytics"], interests: ["Data analytics", "Software engineering"], skills: ["SQL", "Data modeling", "Data cleaning"], evidence: "Turn a messy dataset into a schema, queries, and a short insight note.", gapLevel: "Low", programmes: ["Computer Science", "Information Systems", "Business Information Systems"] },
-    { code: "IT232", title: "Software Engineering Project", years: [2, 3], directions: ["Software Engineering", "Product Management"], interests: ["Software engineering", "Product design"], skills: ["Git", "Testing", "Documentation", "Team delivery"], evidence: "Show issue tracking, feature delivery, tests, and your personal contribution.", gapLevel: "Low", programmes: ["Software Engineering", "Computer Science"] },
-    { code: "IT330", title: "Cloud, API and DevOps Practice", years: [3, 4], directions: ["Software Engineering", "Cybersecurity"], interests: ["Software engineering", "Cybersecurity"], skills: ["REST API", "Cloud basics", "CI/CD", "Monitoring"], evidence: "Deploy a small API and record validation, logs, and failure handling.", gapLevel: "Medium", programmes: ["Computer Science", "Cloud Computing", "Information Technology"] },
-    { code: "IT401", title: "Final Year Computing Capstone", years: [4], directions: ["Software Engineering", "AI Product", "Product Management"], interests: ["Software engineering", "AI product", "Startup"], skills: ["Product scoping", "Implementation", "Evaluation"], evidence: "Convert the final-year project into a portfolio case study with user problem, build, result, and reflection.", gapLevel: "Medium", programmes: ["Computer Science", "Software Engineering", "Information Systems"] }
-  ],
-  "Data / AI": [
-    { code: "DA110", title: "Statistics and Data Thinking", years: [1], directions: ["Data Analytics", "Finance / Banking"], interests: ["Data analytics", "Finance / Banking"], skills: ["Statistics", "Data interpretation", "Excel"], evidence: "Explain one dataset with charts, assumptions, and caveats.", gapLevel: "Low", programmes: ["Data Science", "Business Analytics", "Statistics"] },
-    { code: "DA205", title: "Data Visualisation and Storytelling", years: [2], directions: ["Data Analytics", "Consulting"], interests: ["Data analytics", "Consulting"], skills: ["Dashboard design", "Power BI", "Storytelling"], evidence: "Build a dashboard and write three stakeholder-ready insights.", gapLevel: "Low", programmes: ["Data Science", "Business Analytics", "Information Systems"] },
-    { code: "DA260", title: "Machine Learning Foundations", years: [2, 3], directions: ["AI Product", "Data Analytics"], interests: ["AI product", "Research", "Data analytics"], skills: ["Machine learning", "Model evaluation", "Python"], evidence: "Compare models and create a model card with limitations.", gapLevel: "Medium", programmes: ["Artificial Intelligence", "Data Science", "Computer Science"] },
-    { code: "DA320", title: "AI Workflow and Responsible AI", years: [3, 4], directions: ["AI Product", "Product Management"], interests: ["AI product", "Product design"], skills: ["AI workflow design", "Evaluation", "Responsible AI"], evidence: "Prototype an AI workflow and document user value, risks, and evaluation metrics.", gapLevel: "High", programmes: ["Artificial Intelligence", "AI Product", "Data Science"] },
-    { code: "DA340", title: "Data Engineering and Analytics Pipelines", years: [3, 4], directions: ["Data Analytics", "Software Engineering"], interests: ["Data analytics", "Software engineering"], skills: ["ETL", "APIs", "Data quality"], evidence: "Create a small data pipeline with validation and monitoring notes.", gapLevel: "Medium", programmes: ["Data Science", "Computer Science", "Information Systems"] }
-  ],
-  "Cybersecurity": [
-    { code: "CY120", title: "Computer Networks and Operating Systems", years: [1, 2], directions: ["Cybersecurity", "Software Engineering"], interests: ["Cybersecurity", "Software engineering"], skills: ["Networking", "Linux", "Systems thinking"], evidence: "Write a network lab report with commands, observations, and risk notes.", gapLevel: "Low", programmes: ["Cybersecurity", "Computer Science", "Networking"] },
-    { code: "CY230", title: "Secure Coding and Application Security", years: [2, 3], directions: ["Cybersecurity", "Software Engineering"], interests: ["Cybersecurity"], skills: ["OWASP", "Input validation", "Threat modeling"], evidence: "Review one app feature and record vulnerabilities, fixes, and tests.", gapLevel: "Medium", programmes: ["Cybersecurity", "Software Engineering"] },
-    { code: "CY310", title: "Cloud Security and Governance", years: [3, 4], directions: ["Cybersecurity"], interests: ["Cybersecurity"], skills: ["Cloud controls", "IAM", "Risk documentation"], evidence: "Create a cloud security checklist for a student-built app.", gapLevel: "Medium", programmes: ["Cybersecurity", "Cloud Computing"] },
-    { code: "CY360", title: "Digital Forensics and Incident Response", years: [3, 4], directions: ["Cybersecurity", "Consulting"], interests: ["Cybersecurity", "Consulting"], skills: ["Incident response", "Evidence handling", "Reporting"], evidence: "Write a simulated incident response report with timeline and recommendations.", gapLevel: "High", programmes: ["Cybersecurity", "Digital Forensics"] }
-  ],
-  "Business / Management": [
-    { code: "BM101", title: "Principles of Management", years: [1], directions: ["Product Management", "Consulting"], interests: ["Consulting", "Startup"], skills: ["Management", "Organisation", "Communication"], evidence: "Create a short management case reflection tied to a real organisation.", gapLevel: "Low", programmes: ["Business Administration", "Management", "International Business"] },
-    { code: "BM205", title: "Marketing and Customer Insights", years: [2], directions: ["Product Management", "Consulting"], interests: ["Product design", "Consulting"], skills: ["Customer research", "Segmentation", "Positioning"], evidence: "Interview users and write a segment hypothesis with evidence.", gapLevel: "Low", programmes: ["Marketing", "Business", "Entrepreneurship"] },
-    { code: "BM260", title: "Entrepreneurship and Innovation", years: [2, 3], directions: ["Product Management"], interests: ["Startup", "Product design"], skills: ["Business model", "Pitching", "Validation"], evidence: "Create a venture brief with problem, customer, solution, and test plan.", gapLevel: "Medium", programmes: ["Entrepreneurship", "Business", "Innovation"] },
-    { code: "BM330", title: "Product and Operations Strategy", years: [3, 4], directions: ["Product Management", "Consulting"], interests: ["Product design", "Consulting"], skills: ["Roadmapping", "Operations", "Metrics"], evidence: "Write a product requirements memo with success metrics and trade-offs.", gapLevel: "Medium", programmes: ["Business Analytics", "Management", "Operations"] }
-  ],
-  "Finance / Banking": [
-    { code: "FB110", title: "Financial Accounting and Reporting", years: [1], directions: ["Finance / Banking"], interests: ["Finance / Banking"], skills: ["Accounting", "Reporting", "Excel"], evidence: "Build a simple financial statement analysis with assumptions.", gapLevel: "Low", programmes: ["Accounting", "Finance", "Business"] },
-    { code: "FB220", title: "Corporate Finance and Valuation", years: [2], directions: ["Finance / Banking", "Consulting"], interests: ["Finance / Banking", "Consulting"], skills: ["Valuation", "Financial modeling", "Risk"], evidence: "Create a valuation model and explain key sensitivities.", gapLevel: "Medium", programmes: ["Finance", "Banking", "Economics"] },
-    { code: "FB280", title: "FinTech and Digital Banking", years: [2, 3], directions: ["Finance / Banking", "AI Product", "Data Analytics"], interests: ["Finance / Banking", "AI product", "Data analytics"], skills: ["Fintech", "Payments", "Digital products"], evidence: "Map one banking workflow and propose a digital improvement.", gapLevel: "Medium", programmes: ["Finance", "FinTech", "Business Analytics"] },
-    { code: "FB340", title: "Risk Analytics and Compliance", years: [3, 4], directions: ["Finance / Banking", "Data Analytics"], interests: ["Finance / Banking", "Data analytics"], skills: ["Risk analytics", "Compliance", "Dashboard reporting"], evidence: "Build a risk dashboard and explain policy implications.", gapLevel: "Medium", programmes: ["Banking", "Risk Management", "Actuarial Science"] }
-  ],
-  Engineering: [
-    { code: "EN101", title: "Engineering Mathematics and Design Thinking", years: [1], directions: ["Software Engineering", "Consulting"], interests: ["Software engineering", "Consulting"], skills: ["Engineering math", "Design thinking", "Problem solving"], evidence: "Document a design problem, constraints, and calculation approach.", gapLevel: "Low", programmes: ["Engineering", "Mechanical Engineering", "Electrical Engineering"] },
-    { code: "EN210", title: "Electrical, Electronic and Embedded Systems", years: [2], directions: ["Software Engineering", "Cybersecurity"], interests: ["Software engineering", "Cybersecurity"], skills: ["Circuits", "Embedded systems", "Testing"], evidence: "Build or simulate a small embedded system and record test results.", gapLevel: "Medium", programmes: ["Electrical Engineering", "Mechatronics", "Computer Engineering"] },
-    { code: "EN260", title: "Mechanical, Civil and Sustainable Systems", years: [2, 3], directions: ["Consulting"], interests: ["Consulting"], skills: ["Systems design", "Sustainability", "Project planning"], evidence: "Prepare an engineering design note with sustainability trade-offs.", gapLevel: "Medium", programmes: ["Mechanical Engineering", "Civil Engineering", "Chemical Engineering"] },
-    { code: "EN360", title: "Robotics, Automation and Industry 4.0", years: [3, 4], directions: ["AI Product", "Software Engineering"], interests: ["AI product", "Software engineering"], skills: ["Automation", "Sensors", "Data collection"], evidence: "Create an automation prototype or simulation with measurement notes.", gapLevel: "High", programmes: ["Mechatronics", "Robotics", "Electrical Engineering"] }
-  ],
-  "Hospitality / Tourism": [
-    { code: "HT101", title: "Hospitality Operations", years: [1], directions: ["Product Management", "Consulting"], interests: ["Consulting", "Product design"], skills: ["Service operations", "Customer experience", "Quality control"], evidence: "Map a service journey and identify one measurable improvement.", gapLevel: "Low", programmes: ["Hospitality Management", "Tourism", "Events"] },
-    { code: "HT220", title: "Tourism, Events and Experience Design", years: [2], directions: ["Product Management"], interests: ["Product design", "Startup"], skills: ["Event planning", "Experience design", "Stakeholder coordination"], evidence: "Design an event or travel experience with user personas and budget.", gapLevel: "Medium", programmes: ["Tourism", "Events", "Hospitality"] },
-    { code: "HT330", title: "Revenue Management and Digital Hospitality", years: [3, 4], directions: ["Data Analytics", "Product Management"], interests: ["Data analytics", "Product design"], skills: ["Revenue analytics", "Digital platforms", "Pricing"], evidence: "Create a pricing or occupancy analysis with recommendations.", gapLevel: "Medium", programmes: ["Hospitality Management", "Tourism Analytics"] }
-  ],
-  "Communication / Media": [
-    { code: "CM101", title: "Media Writing and Communication", years: [1], directions: ["Product Management", "Consulting"], interests: ["Product design", "Consulting"], skills: ["Writing", "Audience analysis", "Presentation"], evidence: "Produce a campaign brief or product communication sample.", gapLevel: "Low", programmes: ["Mass Communication", "Media Studies", "Public Relations"] },
-    { code: "CM220", title: "Digital Content and Social Analytics", years: [2, 3], directions: ["Data Analytics", "Product Management"], interests: ["Data analytics", "Product design"], skills: ["Content strategy", "Analytics", "Digital campaigns"], evidence: "Analyse a campaign and recommend an evidence-backed content change.", gapLevel: "Medium", programmes: ["Digital Media", "Marketing Communication"] },
-    { code: "CM320", title: "Public Relations and Stakeholder Strategy", years: [3, 4], directions: ["Consulting"], interests: ["Consulting"], skills: ["Stakeholder mapping", "Crisis communication", "Research"], evidence: "Write a stakeholder brief with risks and response plan.", gapLevel: "Medium", programmes: ["Public Relations", "Strategic Communication"] }
-  ],
-  "Design / Built Environment": [
-    { code: "DB110", title: "Design Studio and Visual Communication", years: [1], directions: ["Product Management"], interests: ["Product design"], skills: ["Design critique", "Visual communication", "Prototyping"], evidence: "Create a design case study with before/after iteration.", gapLevel: "Low", programmes: ["Design", "Architecture", "Interior Architecture"] },
-    { code: "DB220", title: "Human-Centred and UX Design", years: [2, 3], directions: ["Product Management", "AI Product"], interests: ["Product design", "AI product"], skills: ["User research", "Wireframing", "Usability testing"], evidence: "Run a small usability test and document design changes.", gapLevel: "Low", programmes: ["UX Design", "Design", "Human-Computer Interaction"] },
-    { code: "DB330", title: "Sustainable Built Environment and Project Delivery", years: [3, 4], directions: ["Consulting"], interests: ["Consulting"], skills: ["Sustainability", "Project planning", "Stakeholder coordination"], evidence: "Prepare a project delivery note with sustainability indicators.", gapLevel: "Medium", programmes: ["Architecture", "Quantity Surveying", "Construction Management"] }
-  ],
-  "Health / Life Sciences": [
-    { code: "HL101", title: "Biology, Chemistry and Health Foundations", years: [1], directions: ["Data Analytics", "Consulting"], interests: ["Research", "Data analytics"], skills: ["Lab basics", "Scientific method", "Reporting"], evidence: "Write a lab or evidence summary with results and limitations.", gapLevel: "Low", programmes: ["Biomedical Science", "Biotechnology", "Medicine"] },
-    { code: "HL220", title: "Public Health, Healthcare Systems and Data", years: [2, 3], directions: ["Data Analytics", "Consulting"], interests: ["Data analytics", "Consulting"], skills: ["Public health", "Healthcare data", "Policy thinking"], evidence: "Analyse a health dataset or policy issue with clear caveats.", gapLevel: "Medium", programmes: ["Public Health", "Biomedical Science", "Pharmacy"] },
-    { code: "HL330", title: "Clinical Communication and Health Innovation", years: [3, 4], directions: ["Product Management", "AI Product"], interests: ["AI product", "Product design"], skills: ["Clinical communication", "Ethics", "Health innovation"], evidence: "Map a health workflow and propose a safe digital improvement.", gapLevel: "Medium", programmes: ["Medicine", "Pharmacy", "Health Sciences"] }
-  ],
-  "Law / Social Sciences": [
-    { code: "LS110", title: "Malaysian Legal System and Public Institutions", years: [1], directions: ["Consulting"], interests: ["Consulting"], skills: ["Legal reasoning", "Policy awareness", "Writing"], evidence: "Write a short legal or policy briefing note.", gapLevel: "Low", programmes: ["Law", "Political Science", "Public Policy"] },
-    { code: "LS230", title: "Business Law, Ethics and Governance", years: [2, 3], directions: ["Finance / Banking", "Consulting"], interests: ["Finance / Banking", "Consulting"], skills: ["Governance", "Compliance", "Ethics"], evidence: "Create a governance risk memo for a business scenario.", gapLevel: "Medium", programmes: ["Law", "Business Law", "Governance"] },
-    { code: "LS310", title: "Social Research and Policy Evaluation", years: [3, 4], directions: ["Consulting", "Data Analytics"], interests: ["Research", "Consulting"], skills: ["Research methods", "Policy evaluation", "Survey analysis"], evidence: "Design a survey or policy evaluation with findings and limitations.", gapLevel: "Medium", programmes: ["Psychology", "Sociology", "Public Policy"] }
-  ],
-  Education: [
-    { code: "ED110", title: "Learning Design and Student Development", years: [1, 2], directions: ["Product Management", "Consulting"], interests: ["Product design", "Consulting"], skills: ["Learning design", "Communication", "Student support"], evidence: "Design a short learning activity and explain learner outcomes.", gapLevel: "Low", programmes: ["Education", "TESL", "Early Childhood Education"] },
-    { code: "ED260", title: "Assessment, EdTech and Learning Analytics", years: [2, 3], directions: ["Data Analytics", "AI Product"], interests: ["Data analytics", "AI product"], skills: ["Assessment", "EdTech", "Learning analytics"], evidence: "Prototype an education tool or analyse learning progress data.", gapLevel: "Medium", programmes: ["Education", "Instructional Design", "TESL"] }
-  ]
-};
 
-const malaysiaUniversitySeeds = [
-  { id: "um", university: "Universiti Malaya", shortName: "Universiti Malaya", aliases: ["UM", "University of Malaya"], campusLocation: "Kuala Lumpur", campusType: "Malaysian public university", codePrefix: "UM", programmeFamilies: ["Computer Science / IT", "Data / AI", "Business / Management", "Finance / Banking", "Engineering", "Health / Life Sciences", "Law / Social Sciences", "Design / Built Environment", "Communication / Media", "Education"], coopStatus: "Programme-specific", coopModel: "Industrial training, faculty internships, research projects, and career centre placements vary by faculty.", coopFocus: ["Digital banking", "AI applications", "Healthcare innovation", "Policy and consulting"], partnerExamples: ["Maybank", "CIMB", "Axiata", "Petronas", "Deloitte"] },
-  { id: "ukm", university: "Universiti Kebangsaan Malaysia", shortName: "Universiti Kebangsaan Malaysia", aliases: ["UKM", "National University of Malaysia"], campusLocation: "Bangi / Kuala Lumpur", campusType: "Malaysian public university", codePrefix: "UKM", programmeFamilies: ["Computer Science / IT", "Data / AI", "Cybersecurity", "Business / Management", "Engineering", "Health / Life Sciences", "Law / Social Sciences", "Education"], coopStatus: "Programme-specific", coopModel: "Faculty practicum, research attachment, internship and industry-linked final-year projects vary by school.", coopFocus: ["Public sector digitalisation", "Cybersecurity", "Health data", "Engineering systems"], partnerExamples: ["MDEC", "CyberSecurity Malaysia", "MOH partners", "Deloitte", "Telekom Malaysia"] },
-  { id: "upm", university: "Universiti Putra Malaysia", shortName: "Universiti Putra Malaysia", aliases: ["UPM"], campusLocation: "Serdang", campusType: "Malaysian public university", codePrefix: "UPM", programmeFamilies: ["Computer Science / IT", "Data / AI", "Business / Management", "Engineering", "Health / Life Sciences", "Education", "Communication / Media"], coopStatus: "Programme-specific", coopModel: "Industrial training, agriculture/biotech attachments, research placements and entrepreneurship projects vary by faculty.", coopFocus: ["AgriTech", "Data analytics", "Biotech", "Sustainable engineering"], partnerExamples: ["Sime Darby", "MARDI", "Petronas", "Maybank", "Top Glove"] },
-  { id: "usm", university: "Universiti Sains Malaysia", shortName: "Universiti Sains Malaysia", aliases: ["USM"], campusLocation: "Penang / Kelantan / Nibong Tebal", campusType: "Malaysian public university", codePrefix: "USM", programmeFamilies: ["Computer Science / IT", "Data / AI", "Business / Management", "Engineering", "Health / Life Sciences", "Design / Built Environment", "Communication / Media", "Education"], coopStatus: "Programme-specific", coopModel: "Industrial training and community/research projects vary by school; health and engineering routes have structured placement components.", coopFocus: ["Semiconductor ecosystem", "Healthcare", "Sustainability", "Creative media"], partnerExamples: ["Intel", "Keysight", "Penang tech manufacturers", "MOH partners", "Deloitte"] },
-  { id: "utm", university: "Universiti Teknologi Malaysia", shortName: "Universiti Teknologi Malaysia", aliases: ["UTM"], campusLocation: "Johor Bahru / Kuala Lumpur", campusType: "Malaysian public university", codePrefix: "UTM", programmeFamilies: ["Computer Science / IT", "Data / AI", "Cybersecurity", "Engineering", "Design / Built Environment", "Business / Management"], coopStatus: "Programme-specific", coopModel: "Engineering industrial training, capstone, research and industry project routes vary by faculty.", coopFocus: ["Engineering design", "Software systems", "Smart cities", "Cyber-physical systems"], partnerExamples: ["Petronas", "Intel", "TM", "Deloitte", "Johor industry partners"] },
-  { id: "utp", university: "Universiti Teknologi PETRONAS", shortName: "Universiti Teknologi PETRONAS", aliases: ["UTP", "Petronas University"], campusLocation: "Seri Iskandar", campusType: "Malaysian private university", codePrefix: "UTP", programmeFamilies: ["Computer Science / IT", "Data / AI", "Cybersecurity", "Engineering", "Business / Management", "Finance / Banking"], coopStatus: "Structured internship route", coopModel: "Industry internship and energy-sector project exposure are central to many UTP programmes.", coopFocus: ["Energy systems", "Petroleum engineering", "Data/AI in operations", "Cybersecurity"], partnerExamples: ["Petronas", "Schlumberger", "Shell", "Accenture", "Deloitte"] },
-  { id: "taylors", university: "Taylor's University", shortName: "Taylor's University", aliases: ["Taylor's", "Taylors"], campusLocation: "Subang Jaya", campusType: "Malaysian private university", codePrefix: "TAY", programmeFamilies: ["Computer Science / IT", "Data / AI", "Business / Management", "Finance / Banking", "Hospitality / Tourism", "Communication / Media", "Design / Built Environment", "Law / Social Sciences", "Health / Life Sciences", "Education"], coopStatus: "Programme-specific", coopModel: "Internship and industry project routes vary by school, especially hospitality, business, computing and design.", coopFocus: ["Hospitality", "Digital business", "Software/product", "Creative media"], partnerExamples: ["Hilton", "Accor", "Maybank", "Deloitte", "Grab"] },
-  { id: "ucsi", university: "UCSI University", shortName: "UCSI University", aliases: ["UCSI"], campusLocation: "Kuala Lumpur / Springhill / Kuching", campusType: "Malaysian private university", codePrefix: "UCSI", programmeFamilies: ["Computer Science / IT", "Data / AI", "Business / Management", "Finance / Banking", "Engineering", "Health / Life Sciences", "Hospitality / Tourism", "Communication / Media", "Design / Built Environment"], coopStatus: "Programme-specific", coopModel: "Co-operative placement / internship style routes vary by faculty and programme.", coopFocus: ["Health sciences", "Hospitality", "Engineering", "Digital business"], partnerExamples: ["Healthcare providers", "Hospitality groups", "Deloitte", "Maybank", "Tech SMEs"] },
-  { id: "sunway", university: "Sunway University", shortName: "Sunway University", aliases: ["Sunway"], campusLocation: "Bandar Sunway", campusType: "Malaysian private university", codePrefix: "SUN", programmeFamilies: ["Computer Science / IT", "Data / AI", "Business / Management", "Finance / Banking", "Communication / Media", "Hospitality / Tourism", "Design / Built Environment", "Law / Social Sciences", "Health / Life Sciences"], coopStatus: "Programme-specific", coopModel: "Internship, industry projects and employer-linked learning vary by school.", coopFocus: ["Digital business", "Data analytics", "Hospitality", "Sustainable cities"], partnerExamples: ["Sunway Group", "Maybank", "Deloitte", "Grab", "Healthcare partners"] },
-  { id: "uum", university: "Universiti Utara Malaysia", shortName: "Universiti Utara Malaysia", aliases: ["UUM"], campusLocation: "Sintok", campusType: "Malaysian public university", codePrefix: "UUM", programmeFamilies: ["Business / Management", "Finance / Banking", "Data / AI", "Computer Science / IT", "Communication / Media", "Law / Social Sciences", "Education"], coopStatus: "Programme-specific", coopModel: "Practicum, internship and industry-linked business projects vary by college.", coopFocus: ["Business analytics", "Banking", "Public management", "Consulting"], partnerExamples: ["Bank Negara ecosystem", "Maybank", "CIMB", "Deloitte", "Public sector agencies"] },
-  { id: "uitm", university: "Universiti Teknologi MARA", shortName: "Universiti Teknologi MARA", aliases: ["UiTM"], campusLocation: "Shah Alam and multi-campus Malaysia", campusType: "Malaysian public university", codePrefix: "UITM", programmeFamilies: ["Computer Science / IT", "Data / AI", "Cybersecurity", "Business / Management", "Finance / Banking", "Engineering", "Design / Built Environment", "Communication / Media", "Hospitality / Tourism", "Health / Life Sciences", "Law / Social Sciences", "Education"], coopStatus: "Programme-specific", coopModel: "Industrial training and professional practicum vary widely across UiTM faculties and campuses.", coopFocus: ["Accounting", "Creative media", "Engineering", "Computing", "Hospitality"], partnerExamples: ["Maybank", "CIMB", "TM", "Media Prima", "Deloitte"] },
-  { id: "iium", university: "International Islamic University Malaysia", shortName: "International Islamic University Malaysia", aliases: ["IIUM", "UIAM"], campusLocation: "Gombak / Kuantan / Pagoh", campusType: "Malaysian public university", codePrefix: "IIUM", programmeFamilies: ["Computer Science / IT", "Data / AI", "Business / Management", "Finance / Banking", "Engineering", "Health / Life Sciences", "Law / Social Sciences", "Education", "Communication / Media"], coopStatus: "Programme-specific", coopModel: "Internship, practicum and clinical/professional attachments depend on faculty and programme.", coopFocus: ["Islamic finance", "Law", "Health sciences", "ICT", "Policy"], partnerExamples: ["Islamic finance institutions", "Legal firms", "MOH partners", "MDEC", "Deloitte"] },
-  { id: "uniten", university: "Universiti Tenaga Nasional", shortName: "Universiti Tenaga Nasional", aliases: ["UNITEN"], campusLocation: "Putrajaya / Muadzam Shah", campusType: "Malaysian private university", codePrefix: "UNITEN", programmeFamilies: ["Computer Science / IT", "Data / AI", "Cybersecurity", "Engineering", "Business / Management", "Finance / Banking"], coopStatus: "Programme-specific", coopModel: "Engineering and computing industrial training commonly align with energy, utilities and digital systems.", coopFocus: ["Energy tech", "Cybersecurity", "Software systems", "Business analytics"], partnerExamples: ["TNB", "Petronas", "TM", "Deloitte", "Energy-sector vendors"] },
-  { id: "mmu", university: "Multimedia University", shortName: "Multimedia University", aliases: ["MMU"], campusLocation: "Cyberjaya / Melaka", campusType: "Malaysian private university", codePrefix: "MMU", programmeFamilies: ["Computer Science / IT", "Data / AI", "Cybersecurity", "Business / Management", "Finance / Banking", "Communication / Media", "Design / Built Environment"], coopStatus: "Programme-specific", coopModel: "Internship and industry project routes are common across computing, creative multimedia and business programmes.", coopFocus: ["Cyberjaya tech", "Software", "Creative multimedia", "Fintech"], partnerExamples: ["MDEC", "Axiata", "TM", "Deloitte", "Cyberjaya tech firms"] },
-  { id: "utar", university: "Universiti Tunku Abdul Rahman", shortName: "Universiti Tunku Abdul Rahman", aliases: ["UTAR"], campusLocation: "Kampar / Sungai Long", campusType: "Malaysian private university", codePrefix: "UTAR", programmeFamilies: ["Computer Science / IT", "Data / AI", "Cybersecurity", "Business / Management", "Finance / Banking", "Engineering", "Communication / Media", "Design / Built Environment", "Health / Life Sciences", "Law / Social Sciences", "Education"], coopStatus: "Programme-specific", coopModel: "Industrial training and final-year project routes vary by faculty.", coopFocus: ["Engineering", "Accounting", "Computing", "Healthcare", "Creative media"], partnerExamples: ["Maybank", "Deloitte", "Manufacturing SMEs", "Healthcare partners", "Tech firms"] },
-  { id: "msu", university: "Management and Science University", shortName: "Management and Science University", aliases: ["MSU"], campusLocation: "Shah Alam", campusType: "Malaysian private university", codePrefix: "MSU", programmeFamilies: ["Business / Management", "Finance / Banking", "Computer Science / IT", "Data / AI", "Health / Life Sciences", "Hospitality / Tourism", "Communication / Media", "Education"], coopStatus: "Programme-specific", coopModel: "Industry placement and practical learning routes vary by faculty; co-op availability should be confirmed by programme.", coopFocus: ["Health sciences", "Hospitality", "Business", "Digital media"], partnerExamples: ["Healthcare providers", "Hospitality groups", "Retail groups", "Deloitte", "Local SMEs"] },
-  { id: "inti", university: "INTI International University", shortName: "INTI International University", aliases: ["INTI"], campusLocation: "Nilai / Subang / Penang / Sabah", campusType: "Malaysian private university", codePrefix: "INTI", programmeFamilies: ["Computer Science / IT", "Data / AI", "Business / Management", "Finance / Banking", "Engineering", "Communication / Media", "Design / Built Environment", "Health / Life Sciences"], coopStatus: "Programme-specific", coopModel: "Industry projects, internships and employer-linked learning vary by school and campus.", coopFocus: ["Business", "Computing", "Engineering", "Design"], partnerExamples: ["IBM ecosystem", "Deloitte", "Maybank", "Tech SMEs", "Manufacturing partners"] },
-  { id: "segi", university: "SEGi University", shortName: "SEGi University", aliases: ["SEGi", "SEGi University and Colleges"], campusLocation: "Kota Damansara / multi-campus Malaysia", campusType: "Malaysian private university", codePrefix: "SEGI", programmeFamilies: ["Computer Science / IT", "Data / AI", "Cybersecurity", "Business / Management", "Finance / Banking", "Engineering", "Communication / Media", "Design / Built Environment", "Health / Life Sciences", "Law / Social Sciences", "Education"], coopStatus: "Programme-specific", coopModel: "Internship, clinical/professional practice and industry project routes vary by faculty; confirm formal co-op availability by programme.", coopFocus: ["Medicine and health sciences", "Business", "Computing", "Creative media"], partnerExamples: ["Healthcare providers", "Deloitte", "Maybank", "Tech SMEs", "Media and creative firms"] },
-  { id: "umpsa", university: "Universiti Malaysia Pahang Al-Sultan Abdullah", shortName: "Universiti Malaysia Pahang Al-Sultan Abdullah", aliases: ["UMPSA", "UMP"], campusLocation: "Pahang", campusType: "Malaysian public university", codePrefix: "UMPSA", programmeFamilies: ["Engineering", "Computer Science / IT", "Data / AI", "Cybersecurity", "Business / Management"], coopStatus: "Programme-specific", coopModel: "Engineering industrial training and applied technical projects vary by faculty.", coopFocus: ["Automotive", "Manufacturing", "Engineering systems", "Software"], partnerExamples: ["DRB-HICOM ecosystem", "Petronas", "Manufacturing firms", "Deloitte", "Local SMEs"] },
-  { id: "unimap", university: "Universiti Malaysia Perlis", shortName: "Universiti Malaysia Perlis", aliases: ["UniMAP"], campusLocation: "Perlis", campusType: "Malaysian public university", codePrefix: "UNIMAP", programmeFamilies: ["Engineering", "Computer Science / IT", "Data / AI", "Cybersecurity", "Business / Management"], coopStatus: "Programme-specific", coopModel: "Engineering industrial training and technical industry attachments vary by programme.", coopFocus: ["Electronics", "Manufacturing", "Embedded systems", "Cyber-physical systems"], partnerExamples: ["Northern corridor manufacturers", "Intel ecosystem", "Keysight ecosystem", "SMEs", "Deloitte"] },
-  { id: "upsi", university: "Universiti Pendidikan Sultan Idris", shortName: "Universiti Pendidikan Sultan Idris", aliases: ["UPSI"], campusLocation: "Tanjong Malim", campusType: "Malaysian public university", codePrefix: "UPSI", programmeFamilies: ["Education", "Computer Science / IT", "Data / AI", "Business / Management", "Communication / Media", "Design / Built Environment", "Law / Social Sciences"], coopStatus: "Programme-specific", coopModel: "Teaching practicum and education-sector placements are central; co-op style employer routes vary by programme.", coopFocus: ["Teacher training", "EdTech", "Learning analytics", "Creative education"], partnerExamples: ["Schools", "MOE ecosystem", "EdTech SMEs", "Public sector agencies", "Deloitte"] },
-  { id: "monash-malaysia", university: "Monash University Malaysia", shortName: "Monash University Malaysia", aliases: ["Monash Malaysia"], campusLocation: "Bandar Sunway", campusType: "Malaysia campus of international university", codePrefix: "MON", programmeFamilies: ["Computer Science / IT", "Data / AI", "Business / Management", "Finance / Banking", "Engineering", "Health / Life Sciences", "Law / Social Sciences"], coopStatus: "Programme-specific", coopModel: "Work-integrated learning, internships and industry projects vary by school; confirm exact co-op route by programme.", coopFocus: ["Data/AI", "Health sciences", "Engineering", "Business analytics"], partnerExamples: ["Sunway ecosystem", "Deloitte", "Maybank", "Healthcare partners", "Tech firms"] },
-  { id: "nottingham-malaysia", university: "University of Nottingham Malaysia", shortName: "University of Nottingham Malaysia", aliases: ["Nottingham Malaysia", "UNM"], campusLocation: "Semenyih", campusType: "Malaysia campus of international university", codePrefix: "UNM", programmeFamilies: ["Computer Science / IT", "Data / AI", "Business / Management", "Finance / Banking", "Engineering", "Communication / Media", "Education", "Health / Life Sciences"], coopStatus: "Programme-specific", coopModel: "Internships, placements and industry projects vary by school; some programmes use dissertation or project routes instead of formal co-op.", coopFocus: ["Engineering", "Business analytics", "Software", "Research"], partnerExamples: ["Deloitte", "Maybank", "Petronas", "Engineering firms", "Tech SMEs"] },
-  { id: "reading-malaysia", university: "University of Reading Malaysia", shortName: "University of Reading Malaysia", aliases: ["Reading Malaysia", "UoRM"], campusLocation: "Iskandar Puteri", campusType: "Malaysia campus of international university", codePrefix: "READ", programmeFamilies: ["Business / Management", "Finance / Banking", "Law / Social Sciences", "Education", "Communication / Media", "Data / AI", "Design / Built Environment"], coopStatus: "Awaiting school confirmation", coopModel: "No single campus-wide co-op is assumed in this prototype; show programme-level internship or placement availability after school confirmation.", coopFocus: ["Business", "Finance", "Law", "Psychology", "Real estate"], partnerExamples: ["Johor business community", "Banks", "Legal firms", "Property firms", "Deloitte"] },
-  { id: "heriot-watt-malaysia", university: "Heriot-Watt University Malaysia", shortName: "Heriot-Watt University Malaysia", aliases: ["Heriot-Watt Malaysia", "HWUM"], campusLocation: "Putrajaya", campusType: "Malaysia campus of international university", codePrefix: "HW", programmeFamilies: ["Data / AI", "Computer Science / IT", "Business / Management", "Finance / Banking", "Engineering", "Design / Built Environment"], coopStatus: "Programme-specific", coopModel: "Work placement and industry project availability varies by programme; confirm co-op route with school.", coopFocus: ["Actuarial science", "Data science", "Engineering", "Business analytics"], partnerExamples: ["Takaful/insurance firms", "Banks", "Engineering firms", "Deloitte", "Tech SMEs"] },
-  { id: "southampton-malaysia", university: "University of Southampton Malaysia", shortName: "University of Southampton Malaysia", aliases: ["Southampton Malaysia", "UoSM"], campusLocation: "Iskandar Puteri", campusType: "Malaysia campus of international university", codePrefix: "SOTON", programmeFamilies: ["Engineering", "Computer Science / IT", "Data / AI", "Cybersecurity", "Business / Management"], coopStatus: "Programme-specific", coopModel: "Engineering industry exposure, projects and internship availability vary by programme; formal co-op should be confirmed by school.", coopFocus: ["Electrical engineering", "Mechanical engineering", "Software", "AI systems"], partnerExamples: ["Johor manufacturers", "Engineering firms", "Tech SMEs", "Deloitte", "Energy-sector partners"] },
-  { id: "newcastle-malaysia", university: "Newcastle University Medicine Malaysia", shortName: "Newcastle University Medicine Malaysia", aliases: ["NUMed Malaysia", "Newcastle Malaysia"], campusLocation: "Iskandar Puteri", campusType: "Malaysia campus of international university", codePrefix: "NUMED", programmeFamilies: ["Health / Life Sciences", "Data / AI", "Law / Social Sciences"], coopStatus: "Clinical placement route", coopModel: "Health programmes use clinical and professional placement structures rather than a generic co-op model.", coopFocus: ["Medicine", "Biomedical science", "Healthcare innovation"], partnerExamples: ["Clinical training partners", "Healthcare providers", "MOH ecosystem", "HealthTech SMEs"] },
-  { id: "curtin-malaysia", university: "Curtin University Malaysia", shortName: "Curtin University Malaysia", aliases: ["Curtin Malaysia"], campusLocation: "Miri", campusType: "Malaysia campus of international university", codePrefix: "CUR", programmeFamilies: ["Engineering", "Computer Science / IT", "Data / AI", "Business / Management", "Finance / Banking", "Communication / Media", "Design / Built Environment"], coopStatus: "Programme-specific", coopModel: "Internship and industry-linked learning vary by school; Sarawak energy and engineering routes are especially relevant.", coopFocus: ["Energy", "Engineering", "Business", "Digital media"], partnerExamples: ["Sarawak Energy", "Shell", "Petronas", "Engineering firms", "Deloitte"] },
-  { id: "swinburne-sarawak", university: "Swinburne University of Technology Sarawak", shortName: "Swinburne Sarawak", aliases: ["Swinburne Malaysia", "Swinburne Sarawak"], campusLocation: "Kuching", campusType: "Malaysia campus of international university", codePrefix: "SWIN", programmeFamilies: ["Computer Science / IT", "Data / AI", "Cybersecurity", "Engineering", "Business / Management", "Design / Built Environment", "Communication / Media"], coopStatus: "Programme-specific", coopModel: "Industry-based learning, internships and projects vary by programme; confirm formal co-op availability by school.", coopFocus: ["Software", "Design", "Engineering", "Sarawak digital economy"], partnerExamples: ["Sarawak Digital Economy Corporation ecosystem", "Tech SMEs", "Engineering firms", "Deloitte"] },
-  { id: "xiamen-malaysia", university: "Xiamen University Malaysia", shortName: "Xiamen University Malaysia", aliases: ["XMUM", "Xiamen Malaysia"], campusLocation: "Sepang", campusType: "Malaysia campus of international university", codePrefix: "XMUM", programmeFamilies: ["Computer Science / IT", "Data / AI", "Cybersecurity", "Business / Management", "Finance / Banking", "Engineering", "Communication / Media", "Health / Life Sciences"], coopStatus: "Programme-specific", coopModel: "Internship and industry project routes vary by school; confirm co-op availability by programme.", coopFocus: ["China-ASEAN business", "AI/data", "Engineering", "Digital media"], partnerExamples: ["China-ASEAN business networks", "Deloitte", "Maybank", "Tech SMEs", "Manufacturing partners"] }
-];
 
-function buildMalaysiaCourses(seed) {
-  return seed.programmeFamilies.flatMap((family) => {
-    const template = malaysiaProgrammeTemplates[family] || [];
-    return template.map((course, index) => ({
-      ...course,
-      code: `${seed.codePrefix}${String(index + 1).padStart(2, "0")}-${course.code}`,
-      sourceFamily: family
-    }));
-  });
-}
 
-function buildMalaysiaCourseCatalog(seed) {
-  return {
-    ...seed,
-    country: "Malaysia",
-    courses: buildMalaysiaCourses(seed)
-  };
-}
-
-const scrapedUniversityCourseCatalogs = Array.isArray(window.CAREEROS_UNIVERSITY_CATALOGS) ? window.CAREEROS_UNIVERSITY_CATALOGS : [];
-const universityCourseCatalogs = scrapedUniversityCourseCatalogs.length ? scrapedUniversityCourseCatalogs : malaysiaUniversitySeeds.map(buildMalaysiaCourseCatalog);
+const universityCourseCatalogs = Array.isArray(window.CAREEROS_UNIVERSITY_CATALOGS)
+  ? window.CAREEROS_UNIVERSITY_CATALOGS
+  : [];
 
 const candidatePotentialSignals = {
   profile: {
@@ -1553,6 +1434,7 @@ const storageKeys = {
   livingPortfolioProfile: "careeros.demo.livingPortfolioProfile",
   livingPortfolioEvidence: "careeros.demo.livingPortfolioEvidence",
   livingPortfolioGeneratedCv: "careeros.demo.livingPortfolioGeneratedCv",
+  universitySelection: "careeros.university.selection",
   activePortal: "careeros.activePortal"
 };
 
@@ -1799,7 +1681,10 @@ function init() {
   state.currentView = ["landing", "student", "marketplace", "employer", "university"].includes(initialView) ? initialView : "landing";
   renderAll();
   setView(state.currentView);
-  window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" }));
+  window.requestAnimationFrame(() => {
+    restoreUniversitySelectionState();
+    window.scrollTo({ top: 0, behavior: "auto" });
+  });
 }
 
 function getDefaultStudentProfile() {
@@ -2922,6 +2807,7 @@ function bindUniversityDemo() {
   if (careerTrack) careerTrack.addEventListener("change", () => {
     universityTrackWarning = "";
     renderUniversityDemo();
+    saveUniversitySelectionState();
   });
 
   const customCareerTrack = $("#universityCustomCareerTrack");
@@ -2929,7 +2815,10 @@ function bindUniversityDemo() {
 
   ["#universityDataset", "#universityStudentYear", "#universityLearningGoal"].forEach((selector) => {
     const control = $(selector);
-    if (control) control.addEventListener("change", renderUniversityDemo);
+    if (control) control.addEventListener("change", () => {
+      renderUniversityDemo();
+      saveUniversitySelectionState();
+    });
   });
 
   const programme = $("#universityProgramme");
@@ -8085,6 +7974,7 @@ function selectUniversityCatalog(catalogId) {
   syncUniversityComboboxValue(true);
   closeUniversityCombobox();
   renderUniversityDemo();
+  saveUniversitySelectionState();
 }
 
 function getSelectedUniversityYear() {
@@ -8093,6 +7983,47 @@ function getSelectedUniversityYear() {
 
 function getSelectedUniversityProgramme() {
   return $("#universityProgramme")?.value || "";
+}
+
+function loadUniversitySelectionState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKeys.universitySelection) || "{}");
+    return saved && typeof saved === "object" ? saved : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveUniversitySelectionState() {
+  const selection = {
+    universityId: $("#universityDataset")?.value || "",
+    year: $("#universityStudentYear")?.value || "",
+    programme: getSelectedUniversityProgramme(),
+    careerFieldId: $("#universityCareerField")?.value || "",
+    careerTrackId: $("#universityCareerTrack")?.value || "",
+    learningGoal: $("#universityLearningGoal")?.value || "",
+  };
+  localStorage.setItem(storageKeys.universitySelection, JSON.stringify(selection));
+}
+
+function restoreUniversitySelectionState() {
+  const saved = loadUniversitySelectionState();
+  const universitySelect = $("#universityDataset");
+  const yearSelect = $("#universityStudentYear");
+  const learningGoalSelect = $("#universityLearningGoal");
+  if (universitySelect && universityCourseCatalogs.some((catalog) => catalog.id === saved.universityId)) universitySelect.value = saved.universityId;
+  if (yearSelect && ["1", "2", "3", "4"].includes(String(saved.year))) yearSelect.value = String(saved.year);
+  if (learningGoalSelect && [...learningGoalSelect.options].some((option) => option.value === saved.learningGoal)) learningGoalSelect.value = saved.learningGoal;
+
+  renderUniversityCatalogControls();
+  const catalog = getSelectedUniversityCatalog();
+  const programmeSelect = $("#universityProgramme");
+  if (programmeSelect) programmeSelect.value = migrateUniversityProgrammeSelection(catalog, saved.programme);
+
+  const fieldSelect = $("#universityCareerField");
+  if (fieldSelect && universityCareerFields.some((field) => field.id === saved.careerFieldId)) fieldSelect.value = saved.careerFieldId;
+  renderUniversityCareerControls({ preserveTrackId: saved.careerTrackId || "" });
+  renderUniversityDemo();
 }
 
 function getSelectedUniversityCareerField() {
@@ -8128,10 +8059,20 @@ function getSelectedUniversityInterests() {
 }
 
 function getAvailableUniversityProgrammes(catalog, year) {
-  const programmes = (catalog?.courses || [])
-    .filter((course) => !year || course.years?.includes(year))
-    .flatMap((course) => course.programmes || []);
-  return [...new Set(programmes)].filter(Boolean).sort((a, b) => a.localeCompare(b));
+  return (catalog?.programmes || [])
+    .map((programme) => programme.officialName)
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b));
+}
+
+function migrateUniversityProgrammeSelection(catalog, value) {
+  const normalizedValue = normalizeText(value);
+  if (!normalizedValue) return "";
+  const match = (catalog?.programmes || []).find((programme) =>
+    [programme.officialName, ...(programme.aliases || [])]
+      .some((candidate) => normalizeText(candidate) === normalizedValue)
+  );
+  return match?.officialName || "";
 }
 
 function findUniversityCareerTrack(trackId) {
@@ -8147,6 +8088,7 @@ function getProgrammeCareerSuggestions(programme) {
 
 function handleUniversityProgrammeChange() {
   renderUniversityDemo();
+  saveUniversitySelectionState();
 }
 
 function renderUniversityCareerControls({ preserveTrackId = "", requireNewTrack = false } = {}) {
@@ -8233,6 +8175,7 @@ function handleUniversityCareerFieldChange() {
     : "";
   renderUniversityCareerControls({ preserveTrackId: previousTrack?.id || "", requireNewTrack: Boolean(needsNewTrack) });
   renderUniversityPlannerViews();
+  saveUniversitySelectionState();
 }
 
 function getCleanCourseCreditInfo(course) {
@@ -8244,12 +8187,12 @@ function getCleanCourseCreditInfo(course) {
 }
 
 function renderCourseSourceNote(course) {
-  const isOfficial = course.scrapeStatus === "official-page-extracted";
-  const sourceLabel = isOfficial ? "Official page extracted" : "Local template fallback after official scan";
+  const sourceLabel = course.sourceStatus || "Verified official module catalogue";
   return `
     <div class="path-section">
       <span>Source status</span>
       <p>${escapeHtml(sourceLabel)}</p>
+      ${course.sourceTitle ? `<p>${escapeHtml(course.sourceTitle)}${course.verifiedAt ? ` - verified ${escapeHtml(course.verifiedAt)}` : ""}</p>` : ""}
       ${course.sourceUrl ? `<a class="subtle-inline-link" href="${escapeHtml(course.sourceUrl)}" target="_blank" rel="noopener">Open official source</a>` : ""}
     </div>
   `;
@@ -8274,7 +8217,7 @@ function renderUniversityCatalogControls() {
       <option value="" disabled hidden>Select a programme / major</option>
       ${programmes.map((programme) => `<option value="${escapeHtml(programme)}">${escapeHtml(programme)}</option>`).join("")}
     `;
-    programmeSelect.value = programmes.includes(previousProgramme) ? previousProgramme : "";
+    programmeSelect.value = migrateUniversityProgrammeSelection(catalog, previousProgramme);
   }
 
   renderUniversityCareerControls();
@@ -8287,9 +8230,8 @@ function renderUniversityDbSummary() {
 
   const catalog = getSelectedUniversityCatalog();
   const courseCount = universityCourseCatalogs.reduce((total, item) => total + item.courses.length, 0);
-  const officialRecords = universityCourseCatalogs.reduce((total, item) => total + item.courses.filter((course) => course.scrapeStatus === "official-page-extracted").length, 0);
-  const fallbackRecords = universityCourseCatalogs.reduce((total, item) => total + item.courses.filter((course) => course.scrapeStatus !== "official-page-extracted").length, 0);
-  const programmeFamilies = new Set(universityCourseCatalogs.flatMap((item) => item.programmeFamilies)).size;
+  const programmeCount = universityCourseCatalogs.reduce((total, item) => total + item.programmes.length, 0);
+  const completeProgrammes = universityCourseCatalogs.reduce((total, item) => total + item.programmes.filter((programme) => programme.years?.some((year) => year.modules?.length)).length, 0);
   const selectedProgrammes = getAvailableUniversityProgrammes(catalog, getSelectedUniversityYear()).length;
 
   container.innerHTML = `
@@ -8299,33 +8241,32 @@ function renderUniversityDbSummary() {
       <p>Malaysia universities and local international branch campuses loaded into this offline planner.</p>
     </article>
     <article class="university-stat-card">
-      <span>Official records</span>
-      <strong>${escapeHtml(String(officialRecords))}</strong>
-      <p>Records extracted from accessible public university pages and kept with source links.</p>
+      <span>Verified programmes</span>
+      <strong>${escapeHtml(String(programmeCount))}</strong>
+      <p>Programme names retained only where an official university source confirmed them.</p>
     </article>
     <article class="university-stat-card">
-      <span>Local course records</span>
+      <span>Verified modules</span>
       <strong>${escapeHtml(String(courseCount))}</strong>
-      <p>${escapeHtml(String(fallbackRecords))} fallback records keep the demo complete when official pages are blocked, dynamic, or too sparse.</p>
+      <p>No generated or template fallback modules are included.</p>
     </article>
     <article class="university-stat-card">
-      <span>Programme families</span>
-      <strong>${escapeHtml(String(programmeFamilies))}</strong>
-      <p>${escapeHtml(String(selectedProgrammes))} selectable programmes are available for the chosen school and year.</p>
+      <span>Complete module lists</span>
+      <strong>${escapeHtml(String(completeProgrammes))}</strong>
+      <p>${escapeHtml(String(selectedProgrammes))} source-confirmed programmes are selectable for the chosen school.</p>
     </article>
     <article class="university-stat-card">
       <span>Selected school</span>
       <strong>${escapeHtml(catalog.shortName)}</strong>
-      <p>${escapeHtml(catalog.campusLocation)}. ${escapeHtml(catalog.coopStatus)} co-op / internship pathway.</p>
+      <p>${escapeHtml(catalog.campusLocation)}. ${escapeHtml(catalog.sourceStatus)}.</p>
     </article>
   `;
 }
 
 function getLearningGoalBoost(course, learningGoal) {
-  if (learningGoal === "foundation") return course.years.includes(1) || course.skills.some((skill) => /programming|statistics|problem/i.test(skill)) ? 10 : 0;
-  if (learningGoal === "coop-ready") return /internship|team|dashboard|feature|capstone|proof/i.test(course.evidence) ? 10 : 0;
-  if (learningGoal === "industry-specialist") return course.years.some((year) => year >= 3) || course.skills.some((skill) => /security|machine|model|architecture/i.test(skill)) ? 10 : 0;
-  return /publish|ship|write|create|build|document/i.test(course.evidence) ? 10 : 0;
+  if (learningGoal === "foundation") return course.years.includes(1) ? 6 : 0;
+  if (learningGoal === "industry-specialist") return course.years.some((year) => year >= 3) ? 6 : 0;
+  return 0;
 }
 
 const universityCareerFieldTerms = {
@@ -8348,20 +8289,17 @@ const universityCareerFieldTerms = {
 function getUniversityCourseText(course) {
   return [
     course.title,
-    course.sourceFamily,
-    ...(course.directions || []),
-    ...(course.interests || []),
-    ...(course.skills || []),
-    course.evidence
+    course.code,
+    course.moduleType
   ].join(" ").toLowerCase();
 }
 
 function getUniversityTrackMatch(course, track) {
   const courseText = getUniversityCourseText(course);
-  const direct = (course.directions || []).some((direction) => track.aliases.some((alias) => normalizeText(alias) === normalizeText(direction)));
+  const direct = track.aliases.some((alias) => courseText.includes(normalizeText(alias)));
   const capabilityHits = track.capabilityFocus.filter((capability) => courseText.includes(normalizeText(capability)));
   const areaHits = track.recommendedCourseAreas.filter((area) => courseText.includes(normalizeText(area)));
-  return { direct, capabilityHits, areaHits, strength: (direct ? 34 : 0) + Math.min(28, capabilityHits.length * 8 + areaHits.length * 4) };
+  return { direct, capabilityHits, areaHits, strength: (direct ? 24 : 0) + Math.min(24, capabilityHits.length * 6 + areaHits.length * 4) };
 }
 
 function getUniversityFieldMatch(course, field) {
@@ -8370,21 +8308,26 @@ function getUniversityFieldMatch(course, field) {
   return { hits, strength: Math.min(14, hits.length * 5) };
 }
 
+function getUniversityRelevanceTerms(trackMatch, fieldMatch) {
+  const seen = new Set();
+  return [...trackMatch.capabilityHits, ...trackMatch.areaHits, ...fieldMatch.hits]
+    .filter((term) => {
+      const key = normalizeText(term);
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, 4);
+}
+
 function scoreUniversityCourse(course, field, track, year, interests, learningGoal, profileSkills) {
-  const normalizedInterests = interests.map((item) => item.toLowerCase());
-  const normalizedProfileSkills = profileSkills.map((item) => item.toLowerCase());
-  const interestHits = course.interests.filter((interest) => normalizedInterests.some((item) => interest.toLowerCase().includes(item) || item.includes(interest.toLowerCase()))).length;
-  const skillHits = course.skills.filter((skill) => normalizedProfileSkills.some((item) => skill.toLowerCase().includes(item) || item.includes(skill.toLowerCase()))).length;
   const trackMatch = getUniversityTrackMatch(course, track);
   const fieldMatch = getUniversityFieldMatch(course, field);
-  let score = 12;
-  if (course.years.includes(year)) score += 26;
+  let score = 30;
+  if (course.years.includes(year)) score += 20;
   score += trackMatch.strength;
   score += fieldMatch.strength;
-  score += Math.min(10, interestHits * 5);
-  score += Math.min(8, skillHits * 4);
   score += getLearningGoalBoost(course, learningGoal);
-  if (year >= 3 && course.years.some((item) => item >= 3)) score += 6;
   return { score: Math.min(100, score), trackMatch, fieldMatch };
 }
 
@@ -8394,30 +8337,19 @@ function getRecommendedUniversityCourses() {
   const track = getSelectedUniversityCareerTrack();
   const year = getSelectedUniversityYear();
   const programme = getSelectedUniversityProgramme();
-  const interests = getSelectedUniversityInterests();
   const learningGoal = getSelectedLearningGoal();
-  const signal = getStudentCareerSignal();
-  const profileSkills = signal.topSkills;
   if (!programme || !track) return [];
 
-  const programmeCourses = catalog.courses.filter((course) => (course.programmes || []).includes(programme));
-  const exactCourseCodes = new Set(programmeCourses.map((course) => course.code));
-  const relatedFamilies = new Set(programmeCourses.map((course) => course.sourceFamily).filter(Boolean));
-  const relatedDirections = new Set(programmeCourses.flatMap((course) => course.directions || []));
-  const relatedCourses = catalog.courses.filter((course) => {
-    if (exactCourseCodes.has(course.code)) return false;
-    const familyHit = course.sourceFamily && relatedFamilies.has(course.sourceFamily);
-    const directionHit = (course.directions || []).some((item) => relatedDirections.has(item));
-    return familyHit || directionHit;
-  });
-  const targetCourses = [...programmeCourses, ...relatedCourses];
+  const targetCourses = catalog.courses.filter((course) =>
+    (course.programmes || []).includes(programme) && course.years.includes(year)
+  );
 
   return targetCourses
     .map((course) => {
-      const result = scoreUniversityCourse(course, field, track, year, interests, learningGoal, profileSkills);
+      const result = scoreUniversityCourse(course, field, track, year, [], learningGoal, []);
       return {
         course,
-        score: Math.min(100, result.score + (exactCourseCodes.has(course.code) ? 8 : 0)),
+        score: result.score,
         trackMatch: result.trackMatch,
         fieldMatch: result.fieldMatch
       };
@@ -8429,51 +8361,49 @@ function renderCurriculumGapMap() {
   const container = $("#curriculumGapMap");
   if (!container) return;
   const catalog = getSelectedUniversityCatalog();
-  const field = getSelectedUniversityCareerField();
   const track = getSelectedUniversityCareerTrack();
   const programme = getSelectedUniversityProgramme();
+  const year = getSelectedUniversityYear();
 
   if (!programme || !track) {
-    container.innerHTML = `<div class="empty-state">Choose a school, year, programme, and career track first. CareerOS will then show course gaps for that specific pathway.</div>`;
+    container.innerHTML = `<div class="empty-state">Choose a school, year, programme, and career track first. CareerOS will then compare verified modules with that pathway.</div>`;
     return;
   }
 
-  const coursesToReview = getRecommendedUniversityCourses()
-    .filter((entry) => entry.trackMatch.direct || entry.fieldMatch.hits.length || entry.course.gapLevel !== "Low")
-    .slice(0, 4);
-
+  const coursesToReview = getRecommendedUniversityCourses().slice(0, 4);
   if (!coursesToReview.length) {
-    container.innerHTML = `<div class="empty-state">No course gap records were found for ${escapeHtml(programme)} in this year. Try another year or direction.</div>`;
+    container.innerHTML = `
+      <div class="empty-state">
+        Official module information was not available from the university sources currently published.
+        The programme is confirmed, but its Year ${escapeHtml(String(year))} module structure could not be verified.
+      </div>
+    `;
     return;
   }
 
   container.innerHTML = coursesToReview
-    .map((course) => {
-      const item = course.course || course;
-      const gapClass = item.gapLevel.toLowerCase();
+    .map(({ course, trackMatch, fieldMatch }) => {
+      const relevanceTerms = getUniversityRelevanceTerms(trackMatch, fieldMatch);
       return `
         <article class="university-mini-card">
           <div class="card-head">
             <div>
-              <span class="muted">${escapeHtml(catalog.shortName)} - ${escapeHtml(item.code)}</span>
-              <h3>${escapeHtml(item.title)}</h3>
+              <span class="muted">${escapeHtml(catalog.shortName)}${course.code ? ` - ${escapeHtml(course.code)}` : ""}</span>
+              <h3>${escapeHtml(course.title)}</h3>
             </div>
-            <span class="gap-badge is-${escapeHtml(gapClass)}">Refresh need: ${escapeHtml(item.gapLevel)}</span>
-          </div>
-          <p class="panel-note">Review this course against ${escapeHtml(track.label)} capability needs within ${escapeHtml(field.label)} and student portfolio evidence.</p>
-          <div class="path-section">
-            <span>Where the course is strong</span>
-            <div class="tag-row">${renderSafeTags(item.skills, "Skill")}</div>
+            <span class="gap-badge is-low">Verified module</span>
           </div>
           <div class="path-section">
-            <span>Career directions supported</span>
-            <div class="tag-row">${renderSafeTags(item.directions, "Direction")}</div>
+            <span>Published structure</span>
+            <p>Year ${escapeHtml(String(course.years[0]))}${course.semester ? ` - ${escapeHtml(course.semester)}` : ""}${course.moduleType ? ` - ${escapeHtml(course.moduleType)}` : ""}${course.credits ? ` - ${escapeHtml(String(course.credits))} credits` : ""}</p>
           </div>
           <div class="path-section">
-            <span>Suggested course update</span>
-            <p>${escapeHtml(item.evidence)}</p>
+            <span>Career relevance</span>
+            <p>${relevanceTerms.length
+              ? `The official module title matches these ${escapeHtml(track.label)} signals: ${escapeHtml(relevanceTerms.join(", "))}.`
+              : `No direct ${escapeHtml(track.label)} keyword match was found in the official module title.`}</p>
           </div>
-          ${renderCourseSourceNote(item)}
+          ${renderCourseSourceNote(course)}
         </article>
       `;
     })
@@ -8485,215 +8415,151 @@ function renderCoursePlanner() {
   if (!container) return;
   const summary = $("#coursePlannerSummary");
   const roadmap = $("#courseRoadmapOutput");
-
   const catalog = getSelectedUniversityCatalog();
   const selectedField = getSelectedUniversityCareerField();
   const selectedTrack = getSelectedUniversityCareerTrack();
   const selectedYear = getSelectedUniversityYear();
   const selectedProgramme = getSelectedUniversityProgramme();
-  const selectedInterests = getSelectedUniversityInterests();
-  const learningGoal = getSelectedLearningGoal();
   const recommended = getRecommendedUniversityCourses().slice(0, 4);
 
   if (!selectedField) {
-    if (summary) {
-      summary.innerHTML = `
-        <article class="university-planner-brief">
-          <div>
-            <span class="muted">${escapeHtml(catalog.university)}${selectedProgramme ? ` - ${escapeHtml(selectedProgramme)}` : ""}</span>
-            <h3>Choose a career field to refine this plan</h3>
-            <p>Pick a broad field before choosing a specific career track.</p>
-          </div>
-          <span class="score-pill">Field needed</span>
-        </article>
-      `;
-    }
-    container.innerHTML = `<div class="empty-state">Choose a career field before selecting a career track. CareerOS will not choose one automatically.</div>`;
+    if (summary) summary.innerHTML = `
+      <article class="university-planner-brief">
+        <div><span class="muted">${escapeHtml(catalog.university)}</span><h3>Choose a career field to refine this plan</h3><p>Pick a broad field before choosing a specific career track.</p></div>
+        <span class="score-pill">Field needed</span>
+      </article>
+    `;
+    container.innerHTML = `<div class="empty-state">Choose a career field before selecting a career track.</div>`;
     if (roadmap) roadmap.innerHTML = "";
     return;
   }
 
   if (!selectedTrack) {
-    if (summary) {
-      summary.innerHTML = `
-        <article class="university-planner-brief">
-          <div>
-            <span class="muted">${escapeHtml(catalog.university)}${selectedProgramme ? ` - ${escapeHtml(selectedProgramme)}` : ""}</span>
-            <h3>Choose a career track to refine this plan</h3>
-            <p>${escapeHtml(selectedField.label)} is selected. Pick a specific track so course fit and capability guidance can be tailored.</p>
-          </div>
-          <span class="score-pill">Track needed</span>
-        </article>
-      `;
-    }
-    container.innerHTML = `<div class="empty-state">Choose a career track within ${escapeHtml(selectedField.label)}. CareerOS will not silently replace a previous track from another field.</div>`;
+    if (summary) summary.innerHTML = `
+      <article class="university-planner-brief">
+        <div><span class="muted">${escapeHtml(selectedField.label)}</span><h3>Choose a career track to refine this plan</h3><p>Course relevance is calculated only after a track is selected.</p></div>
+        <span class="score-pill">Track needed</span>
+      </article>
+    `;
+    container.innerHTML = `<div class="empty-state">Choose a career track within ${escapeHtml(selectedField.label)}.</div>`;
     if (roadmap) roadmap.innerHTML = "";
     return;
   }
 
   if (!selectedProgramme) {
-    if (summary) {
-      summary.innerHTML = `
-        <article class="university-planner-brief">
-          <div>
-            <span class="muted">${escapeHtml(selectedField.label)} - Career exploration</span>
-            <h3>${escapeHtml(selectedTrack.label)} capability guidance</h3>
-            <p>${escapeHtml(selectedTrack.reason)}</p>
-            <div class="tag-row">${renderSafeTags(selectedTrack.recommendedCourseAreas, "Recommended area")}</div>
-          </div>
-          <span class="score-pill">Programme needed</span>
-        </article>
-      `;
-    }
-    container.innerHTML = `<div class="empty-state">Select a programme to calculate programme-specific course fit. You can continue exploring ${escapeHtml(selectedTrack.label)} capabilities above.</div>`;
-    if (roadmap) roadmap.innerHTML = "";
-    return;
-  }
-
-  if (summary) {
-    const topScore = recommended[0]?.score || 0;
-    summary.innerHTML = `
+    if (summary) summary.innerHTML = `
       <article class="university-planner-brief">
         <div>
-          <span class="muted">${escapeHtml(catalog.university)} - Year ${escapeHtml(String(selectedYear))} - ${escapeHtml(selectedProgramme)}</span>
-          <h3>${escapeHtml(selectedTrack.label)} course plan</h3>
+          <span class="muted">${escapeHtml(selectedField.label)} - Career exploration</span>
+          <h3>${escapeHtml(selectedTrack.label)} capability guidance</h3>
           <p>${escapeHtml(selectedTrack.reason)}</p>
-          <div class="tag-row">${renderSafeTags(selectedTrack.recommendedCourseAreas, "Recommended area")}</div>
+          <div class="tag-row">${renderSafeTags(selectedTrack.recommendedCourseAreas, "Career-track skill")}</div>
         </div>
-        <span class="score-pill ${getFitScoreClass(topScore)}">Estimated course fit ${escapeHtml(String(topScore))}/100</span>
+        <span class="score-pill">Programme needed</span>
       </article>
     `;
+    container.innerHTML = `<div class="empty-state">Select a verified programme before calculating programme-specific course fit.</div>`;
+    if (roadmap) roadmap.innerHTML = "";
+    return;
   }
 
   if (!recommended.length) {
-    container.innerHTML = `<div class="empty-state">No course records were found for ${escapeHtml(selectedProgramme)} in Year ${escapeHtml(String(selectedYear))}. Try another year or direction.</div>`;
-    if (roadmap) roadmap.innerHTML = "";
+    if (summary) summary.innerHTML = `
+      <article class="university-planner-brief">
+        <div>
+          <span class="muted">${escapeHtml(catalog.university)} - Year ${escapeHtml(String(selectedYear))} - ${escapeHtml(selectedProgramme)}</span>
+          <h3>Insufficient verified module data to calculate course fit.</h3>
+          <p>The programme is confirmed, but no official Year ${escapeHtml(String(selectedYear))} module list is available in the current source manifest.</p>
+        </div>
+        <span class="score-pill">No score</span>
+      </article>
+    `;
+    container.innerHTML = `
+      <div class="empty-state">
+        Official module information was not available from the university sources currently published.
+        The programme is confirmed, but its year-by-year module structure could not be verified.
+      </div>
+    `;
+    if (roadmap) roadmap.innerHTML = `
+      <article class="university-roadmap-step">
+        <span>01</span>
+        <div>
+          <strong>Career-track skills to develop</strong>
+          <p>${escapeHtml(selectedTrack.recommendedCourseAreas.join(", "))}. These are career guidance, not university modules.</p>
+        </div>
+      </article>
+    `;
     return;
   }
 
-  container.innerHTML = `
-    ${recommended.map(({ course, score, trackMatch }) => `
+  const topScore = recommended[0].score;
+  if (summary) summary.innerHTML = `
+    <article class="university-planner-brief">
+      <div>
+        <span class="muted">${escapeHtml(catalog.university)} - Year ${escapeHtml(String(selectedYear))} - ${escapeHtml(selectedProgramme)}</span>
+        <h3>${escapeHtml(selectedTrack.label)} module relevance</h3>
+        <p>Estimated from verified official module titles for the selected programme and year.</p>
+      </div>
+      <span class="score-pill ${getFitScoreClass(topScore)}">Estimated course fit ${escapeHtml(String(topScore))}/100</span>
+    </article>
+  `;
+
+  container.innerHTML = recommended.map(({ course, score, trackMatch, fieldMatch }) => {
+    const relevanceTerms = getUniversityRelevanceTerms(trackMatch, fieldMatch);
+    return `
       <article class="university-mini-card">
         <div class="card-head">
           <div>
-            <span class="muted">${escapeHtml(course.code)} - Year ${escapeHtml(course.years.join("/"))}</span>
+            <span class="muted">Year ${escapeHtml(String(course.years[0]))}${course.code ? ` - ${escapeHtml(course.code)}` : ""}</span>
             <h3>${escapeHtml(course.title)}</h3>
           </div>
           <span class="score-pill ${getFitScoreClass(score)}">${escapeHtml(String(score))}/100</span>
         </div>
         <div class="path-section">
           <span>Why this fits</span>
-          <p>${escapeHtml(trackMatch.direct ? `Directly supports ${selectedTrack.label}.` : `Useful adjacent course for ${selectedTrack.label}.`)} ${trackMatch.capabilityHits.length || trackMatch.areaHits.length ? `Relevant areas: ${[...trackMatch.capabilityHits, ...trackMatch.areaHits].slice(0, 3).join(", ")}.` : "Availability of a dedicated track module is not confirmed; treat this as supporting capability development."} Interests matched: ${escapeHtml(course.interests.filter((interest) => selectedInterests.includes(interest)).join(", ") || "general readiness")}.</p>
+          <p>${relevanceTerms.length
+            ? `The verified module title matches: ${escapeHtml(relevanceTerms.join(", "))}.`
+            : `No direct career-track keyword match was found; the module remains listed because it is verified for this programme and year.`}</p>
         </div>
-        <div class="path-section">
-          <span>Skills and proof to build</span>
-          <div class="tag-row">${renderSafeTags(course.skills, "Skill")}</div>
-          <p>${escapeHtml(course.evidence)}</p>
-        </div>
-        ${getCleanCourseCreditInfo(course) ? `
+        ${course.moduleType || course.credits || course.semester ? `
           <div class="path-section">
-            <span>Credit / structure note</span>
-            <p>${escapeHtml(getCleanCourseCreditInfo(course))}</p>
-          </div>
-        ` : ""}
-        ${course.courseStructure?.length ? `
-          <div class="path-section">
-            <span>Official course notes</span>
-            <div class="tag-row">${renderSafeTags(course.courseStructure.slice(0, 3), "Note")}</div>
+            <span>Official module details</span>
+            <p>${course.moduleType ? escapeHtml(course.moduleType) : ""}${course.credits ? `${course.moduleType ? " - " : ""}${escapeHtml(String(course.credits))} credits` : ""}${course.semester ? `${course.moduleType || course.credits ? " - " : ""}${escapeHtml(course.semester)}` : ""}</p>
           </div>
         ` : ""}
         ${renderCourseSourceNote(course)}
       </article>
-    `).join("")}
-  `;
+    `;
+  }).join("");
 
-  if (roadmap) {
-    const stages = [
-      { label: "This semester", text: `Use ${recommended[0]?.course.title || "an available related course"} to build one proof artifact.` },
-      { label: "Next semester", text: `Pair it with ${recommended[1]?.course.title || "another relevant course area"} to strengthen ${selectedTrack.label} readiness.` },
-      { label: "Before co-op", text: selectedTrack.suggestedActivities.slice(0, 2).join(" Then ") + "." },
-      { label: "Portfolio proof", text: `Turn coursework into a short evidence card: problem, tools, output, reflection, and link.` }
-    ];
-    roadmap.innerHTML = stages.map((stage, index) => `
-      <article class="university-roadmap-step">
-        <span>${escapeHtml(String(index + 1).padStart(2, "0"))}</span>
-        <div>
-          <strong>${escapeHtml(stage.label)}</strong>
-          <p>${escapeHtml(stage.text)}</p>
-        </div>
-      </article>
-    `).join("");
-  }
+  if (roadmap) roadmap.innerHTML = `
+    <article class="university-roadmap-step">
+      <span>01</span>
+      <div>
+        <strong>Career-track skills to develop</strong>
+        <p>${escapeHtml(selectedTrack.recommendedCourseAreas.join(", "))}. This guidance is separate from the verified university module list.</p>
+      </div>
+    </article>
+  `;
 }
 
 function renderInternshipPartnershipPlanner() {
   const container = $("#internshipPartnershipPlanner");
   if (!container) return;
-  const catalog = getSelectedUniversityCatalog();
   const track = getSelectedUniversityCareerTrack();
-  const interests = getSelectedUniversityInterests();
-  const year = getSelectedUniversityYear();
   const programme = getSelectedUniversityProgramme();
 
   if (!programme || !track) {
-    container.innerHTML = `<div class="empty-state">Choose a programme and career track first. If this school or programme does not publish a co-op pathway, CareerOS will show a pending school-partnership status instead of inventing one.</div>`;
+    container.innerHTML = `<div class="empty-state">Choose a programme and career track first. Partnership guidance remains separate from verified university modules.</div>`;
     return;
   }
 
-  const partnerCards = universityInternshipPartners
-    .map((partner) => {
-      const partnerText = [partner.track, ...partner.interestSignals, ...partner.courseSignals].join(" ").toLowerCase();
-      const directionHit = track.aliases.some((alias) => partnerText.includes(normalizeText(alias)));
-      const interestHits = partner.interestSignals.filter((signal) => interests.some((interest) => signal.toLowerCase().includes(interest.toLowerCase()) || interest.toLowerCase().includes(signal.toLowerCase()))).length;
-      return { partner, score: 45 + (directionHit ? 25 : 0) + Math.min(20, interestHits * 10) + (year >= 2 ? 10 : 0) };
-    })
-    .sort((a, b) => b.score - a.score);
-
-  container.innerHTML = partnerCards
-    .map(({ partner, score }) => {
-      const readinessClass = partner.placementReadiness.toLowerCase();
-      return `
-        <article class="university-mini-card">
-          <div class="card-head">
-            <div>
-              <span class="muted">${escapeHtml(catalog.shortName)} - ${escapeHtml(programme)} - ${escapeHtml(partner.seats)}</span>
-              <h3>${escapeHtml(partner.track)}</h3>
-            </div>
-            <span class="readiness-badge is-${escapeHtml(readinessClass)}">Co-op fit ${escapeHtml(String(Math.min(100, score)))}/100</span>
-          </div>
-          <p class="panel-note">${escapeHtml(catalog.coopModel)} could point students toward ${escapeHtml(catalog.coopFocus.join(", "))}. Example partner set: ${escapeHtml(catalog.partnerExamples.slice(0, 4).join(", "))}.</p>
-          <div class="path-section">
-            <span>Courses that support this match</span>
-            <div class="tag-row">${renderSafeTags(partner.courseSignals, "Course")}</div>
-          </div>
-          <div class="path-section">
-            <span>Student interests that fit</span>
-            <div class="tag-row">${renderSafeTags(partner.interestSignals, "Interest")}</div>
-          </div>
-          <div class="path-section">
-            <span>Sample students to consider</span>
-            <div class="tag-row">
-              ${partner.suggestedStudents.map((student) => `<span class="tag">${escapeHtml(student.name)}: ${escapeHtml(student.year)}</span>`).join("")}
-            </div>
-          </div>
-          <div class="path-section">
-            <span>Why these students may fit</span>
-            ${partner.suggestedStudents.map((student) => `
-              <p>${escapeHtml(student.name)} has taken ${escapeHtml(student.courses.join(", "))} and is interested in ${escapeHtml(student.interests.join(", "))}.</p>
-            `).join("")}
-          </div>
-          <div class="path-section">
-            <span>School partnership status</span>
-            <p>${escapeHtml(catalog.coopStatus === "Developing" ? `Waiting for ${catalog.shortName} to publish or confirm programme-specific co-op partners for ${programme}.` : `${catalog.coopStatus} pathway: ${catalog.coopModel}`)}</p>
-          </div>
-          <div class="path-section">
-            <span>Suggested university action</span>
-            <p>${escapeHtml(partner.suggestedAction)}</p>
-          </div>
-        </article>
-      `;
-    })
-    .join("");
+  container.innerHTML = `
+    <div class="empty-state">
+      Official programme-specific internship partnership information was not verified in the current university sources.
+      Career-track skills to develop: ${escapeHtml(track.recommendedCourseAreas.join(", "))}.
+    </div>
+  `;
 }
 
 function renderSignalItem(label, value) {
