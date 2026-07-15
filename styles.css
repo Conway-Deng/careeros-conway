@@ -1611,6 +1611,19 @@ select {
   color: rgba(99, 112, 131, 0.82);
 }
 
+#universityProgramme,
+#universityCareerField,
+#universityCareerTrack,
+#universityCareerTrack:disabled {
+  background: #fff;
+  border-color: var(--color-border);
+  opacity: 1;
+}
+
+#universityCareerTrack:disabled {
+  cursor: not-allowed;
+}
+
 textarea {
   min-height: 120px;
   padding: 12px;

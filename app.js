@@ -8146,7 +8146,6 @@ function getProgrammeCareerSuggestions(programme) {
 }
 
 function handleUniversityProgrammeChange() {
-  if (!getSelectedUniversityProgramme()) universityTrackWarning = "";
   renderUniversityDemo();
 }
 
@@ -8155,7 +8154,6 @@ function renderUniversityCareerControls({ preserveTrackId = "", requireNewTrack 
   const trackSelect = $("#universityCareerTrack");
   if (!fieldSelect || !trackSelect) return;
 
-  const hasProgramme = Boolean(getSelectedUniversityProgramme());
   const previousFieldId = fieldSelect.value;
   if (!fieldSelect.options.length || fieldSelect.options[0]?.value !== "") {
     fieldSelect.innerHTML = `
@@ -8165,28 +8163,8 @@ function renderUniversityCareerControls({ preserveTrackId = "", requireNewTrack 
       .join("")}
     `;
   }
-  fieldSelect.disabled = !hasProgramme;
-  fieldSelect.value = hasProgramme
-    ? (universityCareerFields.some((field) => field.id === previousFieldId) ? previousFieldId : "")
-    : "";
-
-  if (!hasProgramme) {
-    trackSelect.innerHTML = `<option value="" disabled hidden>Select a career track</option>`;
-    trackSelect.value = "";
-    trackSelect.disabled = true;
-    universityTrackWarning = "";
-
-    const customField = $("#universityCustomTrackField");
-    if (customField) customField.classList.add("is-hidden");
-    const customTrack = $("#universityCustomCareerTrack");
-    if (customTrack) customTrack.value = "";
-
-    const guidance = $("#universityTrackGuidance");
-    if (guidance) guidance.textContent = "Select a programme / major before choosing a career field.";
-    const suggestionContainer = $("#universityProgrammeSuggestions");
-    if (suggestionContainer) suggestionContainer.innerHTML = "";
-    return;
-  }
+  fieldSelect.disabled = false;
+  fieldSelect.value = universityCareerFields.some((field) => field.id === previousFieldId) ? previousFieldId : "";
 
   const field = getSelectedUniversityCareerField();
   if (!field) {
@@ -8517,30 +8495,12 @@ function renderCoursePlanner() {
   const learningGoal = getSelectedLearningGoal();
   const recommended = getRecommendedUniversityCourses().slice(0, 4);
 
-  if (!selectedProgramme) {
-    if (summary) {
-      summary.innerHTML = `
-        <article class="university-planner-brief">
-          <div>
-            <span class="muted">${escapeHtml(catalog.university)} - Year ${escapeHtml(String(selectedYear))}</span>
-            <h3>Select a programme to start course planning</h3>
-            <p>Students first choose their school and year, then pick a programme so recommendations stay relevant to their degree path.</p>
-          </div>
-          <span class="score-pill">Waiting for programme</span>
-        </article>
-      `;
-    }
-    container.innerHTML = `<div class="empty-state">Choose a programme / major after selecting the school and year. Course matches, gap review, and co-op planning will update automatically.</div>`;
-    if (roadmap) roadmap.innerHTML = "";
-    return;
-  }
-
   if (!selectedField) {
     if (summary) {
       summary.innerHTML = `
         <article class="university-planner-brief">
           <div>
-            <span class="muted">${escapeHtml(catalog.university)} - ${escapeHtml(selectedProgramme)}</span>
+            <span class="muted">${escapeHtml(catalog.university)}${selectedProgramme ? ` - ${escapeHtml(selectedProgramme)}` : ""}</span>
             <h3>Choose a career field to refine this plan</h3>
             <p>Pick a broad field before choosing a specific career track.</p>
           </div>
@@ -8558,7 +8518,7 @@ function renderCoursePlanner() {
       summary.innerHTML = `
         <article class="university-planner-brief">
           <div>
-            <span class="muted">${escapeHtml(catalog.university)} - ${escapeHtml(selectedProgramme)}</span>
+            <span class="muted">${escapeHtml(catalog.university)}${selectedProgramme ? ` - ${escapeHtml(selectedProgramme)}` : ""}</span>
             <h3>Choose a career track to refine this plan</h3>
             <p>${escapeHtml(selectedField.label)} is selected. Pick a specific track so course fit and capability guidance can be tailored.</p>
           </div>
@@ -8567,6 +8527,25 @@ function renderCoursePlanner() {
       `;
     }
     container.innerHTML = `<div class="empty-state">Choose a career track within ${escapeHtml(selectedField.label)}. CareerOS will not silently replace a previous track from another field.</div>`;
+    if (roadmap) roadmap.innerHTML = "";
+    return;
+  }
+
+  if (!selectedProgramme) {
+    if (summary) {
+      summary.innerHTML = `
+        <article class="university-planner-brief">
+          <div>
+            <span class="muted">${escapeHtml(selectedField.label)} - Career exploration</span>
+            <h3>${escapeHtml(selectedTrack.label)} capability guidance</h3>
+            <p>${escapeHtml(selectedTrack.reason)}</p>
+            <div class="tag-row">${renderSafeTags(selectedTrack.recommendedCourseAreas, "Recommended area")}</div>
+          </div>
+          <span class="score-pill">Programme needed</span>
+        </article>
+      `;
+    }
+    container.innerHTML = `<div class="empty-state">Select a programme to calculate programme-specific course fit. You can continue exploring ${escapeHtml(selectedTrack.label)} capabilities above.</div>`;
     if (roadmap) roadmap.innerHTML = "";
     return;
   }
