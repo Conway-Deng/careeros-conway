@@ -2927,10 +2927,13 @@ function bindUniversityDemo() {
   const customCareerTrack = $("#universityCustomCareerTrack");
   if (customCareerTrack) customCareerTrack.addEventListener("input", renderUniversityPlannerViews);
 
-  ["#universityDataset", "#universityStudentYear", "#universityProgramme", "#universityLearningGoal"].forEach((selector) => {
+  ["#universityDataset", "#universityStudentYear", "#universityLearningGoal"].forEach((selector) => {
     const control = $(selector);
     if (control) control.addEventListener("change", renderUniversityDemo);
   });
+
+  const programme = $("#universityProgramme");
+  if (programme) programme.addEventListener("change", handleUniversityProgrammeChange);
 
   const universitySearch = $("#universitySearch");
   if (universitySearch) {
@@ -8141,20 +8144,48 @@ function getProgrammeCareerSuggestions(programme) {
   return universityProgrammeCareerSuggestions.find((suggestion) => suggestion.pattern.test(programme)) || null;
 }
 
+function handleUniversityProgrammeChange() {
+  if (!getSelectedUniversityProgramme()) universityTrackWarning = "";
+  renderUniversityDemo();
+}
+
 function renderUniversityCareerControls({ preserveTrackId = "", requireNewTrack = false } = {}) {
   const fieldSelect = $("#universityCareerField");
   const trackSelect = $("#universityCareerTrack");
   if (!fieldSelect || !trackSelect) return;
 
+  const hasProgramme = Boolean(getSelectedUniversityProgramme());
   const previousFieldId = fieldSelect.value;
-  if (!fieldSelect.options.length) {
-    fieldSelect.innerHTML = universityCareerFields
+  if (!fieldSelect.options.length || fieldSelect.options[0]?.value !== "") {
+    fieldSelect.innerHTML = `
+      <option value="" disabled>Choose a career field</option>
+      ${universityCareerFields
       .map((field) => `<option value="${escapeHtml(field.id)}">${escapeHtml(field.label)}</option>`)
-      .join("");
+      .join("")}
+    `;
   }
-  fieldSelect.value = universityCareerFields.some((field) => field.id === previousFieldId)
-    ? previousFieldId
-    : universityCareerFields[0].id;
+  fieldSelect.disabled = !hasProgramme;
+  fieldSelect.value = hasProgramme
+    ? (universityCareerFields.some((field) => field.id === previousFieldId) ? previousFieldId : universityCareerFields[0].id)
+    : "";
+
+  if (!hasProgramme) {
+    trackSelect.innerHTML = `<option value="" disabled>Select a programme / major first</option>`;
+    trackSelect.value = "";
+    trackSelect.disabled = true;
+    universityTrackWarning = "";
+
+    const customField = $("#universityCustomTrackField");
+    if (customField) customField.classList.add("is-hidden");
+    const customTrack = $("#universityCustomCareerTrack");
+    if (customTrack) customTrack.value = "";
+
+    const guidance = $("#universityTrackGuidance");
+    if (guidance) guidance.textContent = "Select a programme / major before choosing a career field.";
+    const suggestionContainer = $("#universityProgrammeSuggestions");
+    if (suggestionContainer) suggestionContainer.innerHTML = "";
+    return;
+  }
 
   const field = getSelectedUniversityCareerField();
   const priorTrackId = preserveTrackId || trackSelect.value;
@@ -8163,6 +8194,7 @@ function renderUniversityCareerControls({ preserveTrackId = "", requireNewTrack 
     <option value="">Choose a career track</option>
     ${field.tracks.map((track) => `<option value="${escapeHtml(track.id)}">${escapeHtml(track.label)}</option>`).join("")}
   `;
+  trackSelect.disabled = false;
   trackSelect.value = isTrackInField ? priorTrackId : (requireNewTrack ? "" : field.tracks[0]?.id || "");
 
   const selectedTrack = getSelectedUniversityCareerTrack();
@@ -8245,7 +8277,7 @@ function renderUniversityCatalogControls() {
     const programmes = getAvailableUniversityProgrammes(catalog, selectedYear);
     const previousProgramme = programmeSelect.value;
     programmeSelect.innerHTML = `
-      <option value="">Choose programme after school and year</option>
+      <option value="" disabled>Select a programme / major</option>
       ${programmes.map((programme) => `<option value="${escapeHtml(programme)}">${escapeHtml(programme)}</option>`).join("")}
     `;
     programmeSelect.value = programmes.includes(previousProgramme) ? previousProgramme : "";
