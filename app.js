@@ -8096,8 +8096,8 @@ function getSelectedUniversityProgramme() {
 }
 
 function getSelectedUniversityCareerField() {
-  const selectedId = $("#universityCareerField")?.value || universityCareerFields[0]?.id;
-  return universityCareerFields.find((field) => field.id === selectedId) || universityCareerFields[0];
+  const selectedId = $("#universityCareerField")?.value || "";
+  return universityCareerFields.find((field) => field.id === selectedId) || null;
 }
 
 function getUniversityCareerTrack(fieldId, trackId) {
@@ -8107,6 +8107,7 @@ function getUniversityCareerTrack(fieldId, trackId) {
 
 function getSelectedUniversityCareerTrack() {
   const field = getSelectedUniversityCareerField();
+  if (!field) return null;
   const selectedId = $("#universityCareerTrack")?.value || "";
   const track = getUniversityCareerTrack(field.id, selectedId);
   if (!track) return null;
@@ -8158,7 +8159,7 @@ function renderUniversityCareerControls({ preserveTrackId = "", requireNewTrack 
   const previousFieldId = fieldSelect.value;
   if (!fieldSelect.options.length || fieldSelect.options[0]?.value !== "") {
     fieldSelect.innerHTML = `
-      <option value="" disabled>Choose a career field</option>
+      <option value="" disabled hidden>Select a career field</option>
       ${universityCareerFields
       .map((field) => `<option value="${escapeHtml(field.id)}">${escapeHtml(field.label)}</option>`)
       .join("")}
@@ -8166,11 +8167,11 @@ function renderUniversityCareerControls({ preserveTrackId = "", requireNewTrack 
   }
   fieldSelect.disabled = !hasProgramme;
   fieldSelect.value = hasProgramme
-    ? (universityCareerFields.some((field) => field.id === previousFieldId) ? previousFieldId : universityCareerFields[0].id)
+    ? (universityCareerFields.some((field) => field.id === previousFieldId) ? previousFieldId : "")
     : "";
 
   if (!hasProgramme) {
-    trackSelect.innerHTML = `<option value="" disabled>Select a programme / major first</option>`;
+    trackSelect.innerHTML = `<option value="" disabled hidden>Select a career track</option>`;
     trackSelect.value = "";
     trackSelect.disabled = true;
     universityTrackWarning = "";
@@ -8188,14 +8189,29 @@ function renderUniversityCareerControls({ preserveTrackId = "", requireNewTrack 
   }
 
   const field = getSelectedUniversityCareerField();
+  if (!field) {
+    trackSelect.innerHTML = `<option value="" disabled hidden>Select a career track</option>`;
+    trackSelect.value = "";
+    trackSelect.disabled = true;
+    universityTrackWarning = "";
+
+    const customField = $("#universityCustomTrackField");
+    if (customField) customField.classList.add("is-hidden");
+    const customTrack = $("#universityCustomCareerTrack");
+    if (customTrack) customTrack.value = "";
+
+    const guidance = $("#universityTrackGuidance");
+    if (guidance) guidance.textContent = "Select a career field before choosing a career track.";
+    return;
+  }
   const priorTrackId = preserveTrackId || trackSelect.value;
   const isTrackInField = field.tracks.some((track) => track.id === priorTrackId);
   trackSelect.innerHTML = `
-    <option value="">Choose a career track</option>
+    <option value="" disabled hidden>Select a career track</option>
     ${field.tracks.map((track) => `<option value="${escapeHtml(track.id)}">${escapeHtml(track.label)}</option>`).join("")}
   `;
   trackSelect.disabled = false;
-  trackSelect.value = isTrackInField ? priorTrackId : (requireNewTrack ? "" : field.tracks[0]?.id || "");
+  trackSelect.value = isTrackInField ? priorTrackId : "";
 
   const selectedTrack = getSelectedUniversityCareerTrack();
   const customField = $("#universityCustomTrackField");
@@ -8233,7 +8249,7 @@ function renderUniversityCareerControls({ preserveTrackId = "", requireNewTrack 
 function handleUniversityCareerFieldChange() {
   const field = getSelectedUniversityCareerField();
   const previousTrack = findUniversityCareerTrack($("#universityCareerTrack")?.value || "");
-  const needsNewTrack = previousTrack && !field.tracks.some((track) => track.id === previousTrack.id);
+  const needsNewTrack = previousTrack && field && !field.tracks.some((track) => track.id === previousTrack.id);
   universityTrackWarning = needsNewTrack
     ? `${previousTrack.label} belongs to a different career field. Choose a career track within ${field.label}; your field was changed without replacing the track automatically.`
     : "";
@@ -8277,7 +8293,7 @@ function renderUniversityCatalogControls() {
     const programmes = getAvailableUniversityProgrammes(catalog, selectedYear);
     const previousProgramme = programmeSelect.value;
     programmeSelect.innerHTML = `
-      <option value="" disabled>Select a programme / major</option>
+      <option value="" disabled hidden>Select a programme / major</option>
       ${programmes.map((programme) => `<option value="${escapeHtml(programme)}">${escapeHtml(programme)}</option>`).join("")}
     `;
     programmeSelect.value = programmes.includes(previousProgramme) ? previousProgramme : "";
@@ -8515,6 +8531,24 @@ function renderCoursePlanner() {
       `;
     }
     container.innerHTML = `<div class="empty-state">Choose a programme / major after selecting the school and year. Course matches, gap review, and co-op planning will update automatically.</div>`;
+    if (roadmap) roadmap.innerHTML = "";
+    return;
+  }
+
+  if (!selectedField) {
+    if (summary) {
+      summary.innerHTML = `
+        <article class="university-planner-brief">
+          <div>
+            <span class="muted">${escapeHtml(catalog.university)} - ${escapeHtml(selectedProgramme)}</span>
+            <h3>Choose a career field to refine this plan</h3>
+            <p>Pick a broad field before choosing a specific career track.</p>
+          </div>
+          <span class="score-pill">Field needed</span>
+        </article>
+      `;
+    }
+    container.innerHTML = `<div class="empty-state">Choose a career field before selecting a career track. CareerOS will not choose one automatically.</div>`;
     if (roadmap) roadmap.innerHTML = "";
     return;
   }

@@ -1605,6 +1605,12 @@ select {
   padding: 0 12px;
 }
 
+#universityProgramme:invalid,
+#universityCareerField:invalid,
+#universityCareerTrack:invalid {
+  color: rgba(99, 112, 131, 0.82);
+}
+
 textarea {
   min-height: 120px;
   padding: 12px;
