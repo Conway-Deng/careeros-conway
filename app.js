@@ -1932,7 +1932,13 @@ function loadSavedStudentProfile() {
   }).filter(([, value]) => value));
   const hasMigratedProfile = Object.keys(migratedProfileFields).length > 0;
   const profile = saved
-    ? { ...getDefaultStudentProfile(), ...migratedProfileFields, ...saved, profileMeta: saved.profileMeta || { mode: "user" } }
+    ? {
+      ...getDefaultStudentProfile(),
+      ...migratedProfileFields,
+      ...saved,
+      ...(Object.hasOwn(saved, "capabilities") ? {} : { capabilities: undefined }),
+      profileMeta: saved.profileMeta || { mode: "user" }
+    }
     : hasMigratedProfile
       ? { ...getDefaultStudentProfile(), ...migratedProfileFields, profileMeta: { mode: "user" } }
       : getDefaultStudentProfile();
@@ -2138,6 +2144,11 @@ function readJsonFromStorage(key) {
 
 function getPersistableStudentProfile(profile) {
   return profile;
+}
+
+function persistStudentProfile() {
+  localStorage.setItem(storageKeys.studentProfile, JSON.stringify(getPersistableStudentProfile(state.studentProfile)));
+  state.hasSavedStudentProfile = true;
 }
 
 function uniqueStrings(values) {
@@ -2485,10 +2496,14 @@ function normalizeCareerPreferences(profile, targetIndustry) {
 
 function normalizeProfileCapabilities(profile) {
   const existing = profile.capabilities || {};
+  const hasStructuredProfessionalSkills = Object.hasOwn(existing, "professionalSkills");
+  const hasStructuredTools = Object.hasOwn(existing, "toolsAndPlatforms");
+  const hasStructuredCoreSkills = Object.hasOwn(existing, "coreSkills");
+  const hasStructuredLanguages = Object.hasOwn(existing, "languages");
   const professionalSkills = uniqueStrings(existing.professionalSkills || []);
   const toolsAndPlatforms = uniqueStrings(existing.toolsAndPlatforms || []);
   const coreSkills = uniqueStrings(existing.coreSkills || []);
-  const languages = normalizeLanguageRecords([...(existing.languages || []), ...(profile.languages || [])]);
+  const languages = normalizeLanguageRecords(existing.languages || []);
 
   const legacySkills = uniqueStrings([
     ...(Array.isArray(profile.selectedSkills) ? profile.selectedSkills : parseDelimitedList(profile.selectedSkills)),
@@ -2497,11 +2512,13 @@ function normalizeProfileCapabilities(profile) {
 
   legacySkills.forEach((skill) => {
     const category = findSignalCategory(skill);
-    if (category === "toolsAndPlatforms") toolsAndPlatforms.push(skill);
-    else if (category === "coreSkills") coreSkills.push(skill);
-    else if (category === "languages") languages.push({ label: skill, proficiency: "Professional working proficiency" });
-    else professionalSkills.push(skill);
+    if (category === "toolsAndPlatforms" && !hasStructuredTools) toolsAndPlatforms.push(skill);
+    else if (category === "coreSkills" && !hasStructuredCoreSkills) coreSkills.push(skill);
+    else if (category === "languages" && !hasStructuredLanguages) languages.push({ label: skill, proficiency: "Professional working proficiency" });
+    else if (category === "professionalSkills" && !hasStructuredProfessionalSkills) professionalSkills.push(skill);
   });
+
+  if (!hasStructuredLanguages) languages.push(...normalizeLanguageRecords(profile.languages || []));
 
   return {
     professionalSkills: uniqueStrings(professionalSkills),
@@ -3648,7 +3665,7 @@ function renderSignalCardMarkup(signal, selected, query, isBrowse = false) {
     const record = normalizeLanguageRecords(state.studentProfile.capabilities?.languages || []).find((item) => normalizeText(item.label) === normalizeText(signal.label));
     const proficiency = record ? record.proficiency : "Professional working proficiency";
     return `
-      <div class="profile-signal-option language-option-card${selected ? " is-active" : ""}" ${attributeName}="${escapeHtml(signal.label)}" data-signal-type="languages" data-signal-domain="${escapeHtml(signal.domainId || "")}">
+      <div class="profile-signal-option language-option-card${selected ? " is-active" : ""}" ${attributeName}="${escapeHtml(signal.label)}" data-signal-type="languages" data-signal-domain="${escapeHtml(signal.domainId || "")}" aria-pressed="${selected ? "true" : "false"}">
         <div class="language-card-clickable" style="cursor: pointer; display: flex; flex-direction: column; width: 100%; flex-grow: 1;">
           <strong>${highlightSearchMatch(signal.label, query)}</strong>
           <span>${escapeHtml(typeLabel)}${selected ? " · selected" : ""}</span>
@@ -3920,6 +3937,7 @@ function toggleProfileSignal(type, label, domainId = "") {
     portfolioEvidence,
     customProfileSignals
   });
+  persistStudentProfile();
   refreshProfileSignalUi();
 }
 
@@ -4151,6 +4169,7 @@ function updateProfileLanguageProficiency(label, proficiency) {
   ));
   state.studentProfile = normalizeStudentProfile({ ...state.studentProfile, capabilities });
   markStudentProfileEdited();
+  persistStudentProfile();
   refreshProfileSignalUi();
 }
 
@@ -4193,6 +4212,7 @@ function addProfileLanguageFromForm() {
   capabilities.languages = normalizeLanguageRecords([...(capabilities.languages || []), { label, proficiency }]);
   state.studentProfile = normalizeStudentProfile({ ...state.studentProfile, capabilities });
   if (input) input.value = "";
+  persistStudentProfile();
   refreshProfileSignalUi();
 }
 
