@@ -1385,7 +1385,7 @@
             <section class="panel university-card full-span">
               <div class="panel-heading">
                   <p class="eyebrow">Student Course Planner</p>
-                  <h2>Choose school, year, programme, and target direction</h2>
+                  <h2>Choose school, year, programme, career field, and track</h2>
                 </div>
               <div class="university-control-grid">
                 <label class="university-combo-label">
@@ -1413,16 +1413,12 @@
                   </select>
                 </label>
                 <label>
-                  Target direction
-                  <select id="universityTargetDirection">
-                    <option>Software Engineering</option>
-                    <option>Data Analytics</option>
-                    <option>AI Product</option>
-                    <option>Cybersecurity</option>
-                    <option>Product Management</option>
-                    <option>Finance / Banking</option>
-                    <option>Consulting</option>
-                  </select>
+                  Career field
+                  <select id="universityCareerField"></select>
+                </label>
+                <label>
+                  Career track
+                  <select id="universityCareerTrack"></select>
                 </label>
                 <label>
                   Learning goal
@@ -1434,7 +1430,12 @@
                   </select>
                 </label>
               </div>
-              <div class="university-interest-picker" id="universityInterestPicker" aria-label="Student interests"></div>
+              <p class="university-track-guidance" id="universityTrackGuidance" aria-live="polite"></p>
+              <label class="university-custom-track is-hidden" id="universityCustomTrackField">
+                Specific custom career track
+                <input id="universityCustomCareerTrack" type="text" placeholder="Example: Health technology policy">
+              </label>
+              <div class="university-programme-suggestions" id="universityProgrammeSuggestions" aria-live="polite"></div>
               <div class="university-planner-summary" id="coursePlannerSummary"></div>
               <div class="university-planner-output" id="coursePlannerOutput"></div>
               <div class="university-roadmap-output" id="courseRoadmapOutput"></div>

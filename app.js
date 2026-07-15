@@ -990,114 +990,6 @@ const universityCourses = [
   }
 ];
 
-const coursePlannerTracks = {
-  "AI Product": {
-    recommendedCourses: [
-      "Artificial Intelligence",
-      "Human-Computer Interaction",
-      "Software Engineering Project",
-      "Business Analytics"
-    ],
-    suggestedActivities: [
-      "Build one AI workflow prototype",
-      "Write a short product memo",
-      "Test the workflow with 2-3 users",
-      "Document limitations and ethical risks"
-    ],
-    reason: "AI Product needs enough technical understanding to work with AI systems, plus user research, product thinking, and communication evidence."
-  },
-  "Data Analytics": {
-    recommendedCourses: [
-      "Database Systems",
-      "Statistics",
-      "Business Analytics",
-      "Data Visualization"
-    ],
-    suggestedActivities: [
-      "Create a dashboard from a messy dataset",
-      "Explain three insights and caveats",
-      "Add SQL snippets or notebook evidence",
-      "Practice stakeholder-style reporting"
-    ],
-    reason: "Data Analytics needs SQL, data cleaning, dashboard communication, and business interpretation."
-  },
-  "Software Engineering": {
-    recommendedCourses: [
-      "Programming",
-      "Software Engineering",
-      "Database Systems",
-      "Web Development"
-    ],
-    suggestedActivities: [
-      "Ship one small full-stack feature",
-      "Write a README and setup guide",
-      "Add tests or validation",
-      "Deploy a small demo"
-    ],
-    reason: "Software Engineering needs code evidence, API or database understanding, testing, and clear documentation."
-  },
-  Cybersecurity: {
-    recommendedCourses: [
-      "Network Security",
-      "Operating Systems",
-      "Database Systems",
-      "Cloud Fundamentals"
-    ],
-    suggestedActivities: [
-      "Write one security lab report",
-      "Map risks and controls for a simple system",
-      "Document a basic incident response checklist",
-      "Build a small cloud security evidence note"
-    ],
-    reason: "Cybersecurity needs technical foundations, risk awareness, documentation habits, and evidence that students can explain trade-offs clearly."
-  },
-  "Product Management": {
-    recommendedCourses: [
-      "Human-Computer Interaction",
-      "Business Analytics",
-      "Software Engineering Project",
-      "Entrepreneurship"
-    ],
-    suggestedActivities: [
-      "Write a product requirements memo",
-      "Interview 2-3 target users",
-      "Sketch a prototype and explain decisions",
-      "Track one product metric or experiment"
-    ],
-    reason: "Product Management needs user understanding, structured communication, technical awareness, and evidence of product decisions."
-  },
-  "Finance / Banking": {
-    recommendedCourses: [
-      "Business Analytics",
-      "Statistics",
-      "Database Systems",
-      "Financial Technology"
-    ],
-    suggestedActivities: [
-      "Build a simple financial model",
-      "Create a banking or fintech market brief",
-      "Use SQL or Excel to explain a trend",
-      "Prepare a short risk or compliance note"
-    ],
-    reason: "Finance and banking paths need analytical discipline, business communication, and proof that students can connect data to decisions."
-  },
-  Consulting: {
-    recommendedCourses: [
-      "Business Analytics",
-      "Strategy",
-      "Statistics",
-      "Communication"
-    ],
-    suggestedActivities: [
-      "Complete one case competition-style analysis",
-      "Create a structured recommendation deck",
-      "Summarise research with assumptions and caveats",
-      "Practice stakeholder-style presentation"
-    ],
-    reason: "Consulting needs structured problem solving, research judgement, quantitative comfort, and clear recommendation writing."
-  }
-};
-
 const universityInternshipPartners = [
   {
     partner: "Maybank Digital Lab",
@@ -1168,18 +1060,6 @@ const universityInternshipPartners = [
     placementReadiness: "Exploratory",
     suggestedAction: "Use this as an early pilot group and ask students to add an AI workflow project or product memo before placement."
   }
-];
-
-const universityInterestOptions = [
-  "AI product",
-  "Software engineering",
-  "Data analytics",
-  "Cybersecurity",
-  "Product design",
-  "Finance / Banking",
-  "Consulting",
-  "Research",
-  "Startup"
 ];
 
 const malaysiaProgrammeTemplates = {
@@ -1714,6 +1594,138 @@ const state = {
   activeNavTarget: "",
   activePortal: readSavedPortalChoice()
 };
+
+function createUniversityCareerTrack(id, label, capabilityFocus, options = {}) {
+  const focus = capabilityFocus.length ? capabilityFocus : [label, "Applied problem solving", "Communication"];
+  return {
+    id,
+    label,
+    aliases: [label, ...(options.aliases || [])],
+    capabilityFocus: focus,
+    isCustom: Boolean(options.isCustom),
+    recommendedCourseAreas: options.recommendedCourseAreas || focus,
+    suggestedActivities: options.suggestedActivities || [
+      `Apply ${label} concepts in one scoped project or case study`,
+      `Explain the methods, assumptions, and trade-offs you used`,
+      "Turn the work into concise portfolio evidence"
+    ],
+    reason: options.reason || `${label} needs practical strength in ${focus.slice(0, 3).join(", ").toLowerCase()}.`
+  };
+}
+
+function createUniversityCareerField(id, label, defaultFocus, tracks) {
+  return {
+    id,
+    label,
+    tracks: tracks.map(([trackId, trackLabel, capabilityFocus = defaultFocus, options = {}]) => (
+      createUniversityCareerTrack(trackId, trackLabel, capabilityFocus, options)
+    ))
+  };
+}
+
+const universityCareerFields = [
+  createUniversityCareerField("computing-information-technology", "Computing & Information Technology", ["Programming", "Systems thinking", "Technical communication"], [
+    ["software-engineering", "Software Engineering", ["Programming", "Software design", "Testing", "Documentation"], { aliases: ["Software"] }],
+    ["web-mobile-development", "Web & Mobile Development", ["Frontend development", "APIs", "Responsive design", "User experience"]],
+    ["cloud-engineering-devops", "Cloud Engineering & DevOps", ["Cloud infrastructure", "Automation", "Deployment", "Reliability"]],
+    ["cybersecurity", "Cybersecurity", ["Network security", "Threat modelling", "Security controls", "Incident response"]],
+    ["it-infrastructure-systems", "IT Infrastructure & Systems", ["Networks", "Systems administration", "Service management", "Troubleshooting"]],
+    ["product-management", "Product Management", ["User research", "Product strategy", "Metrics", "Stakeholder communication"]],
+    ["ui-ux-human-computer-interaction", "UI/UX & Human-Computer Interaction", ["User research", "Interaction design", "Usability testing", "Prototyping"]],
+    ["quality-assurance-software-testing", "Quality Assurance & Software Testing", ["Test design", "Automation", "Quality analysis", "Defect communication"]],
+    ["games-interactive-technology", "Games & Interactive Technology", ["Interactive programming", "Game systems", "User experience", "Performance"]]
+  ]),
+  createUniversityCareerField("data-ai-mathematics", "Data, AI & Mathematics", ["Quantitative reasoning", "Programming", "Data communication"], [
+    ["data-analytics", "Data Analytics", ["SQL", "Data cleaning", "Dashboard reporting", "Insight storytelling"]],
+    ["data-science", "Data Science", ["Statistics", "Data modelling", "Programming", "Experimentation"]],
+    ["machine-learning-ai-engineering", "Machine Learning & AI Engineering", ["Machine learning", "Model evaluation", "Data pipelines", "Responsible AI"]],
+    ["data-engineering", "Data Engineering", ["Data pipelines", "Databases", "Cloud data tools", "Data quality"]],
+    ["business-intelligence", "Business Intelligence", ["Reporting", "Dashboards", "Data modelling", "Stakeholder communication"]],
+    ["quantitative-analysis", "Quantitative Analysis", ["Probability", "Statistics", "Modelling", "Programming"]],
+    ["statistics-applied-mathematics", "Statistics & Applied Mathematics", ["Statistical inference", "Mathematical modelling", "Probability", "Research methods"]],
+    ["operations-research", "Operations Research", ["Optimisation", "Decision modelling", "Simulation", "Quantitative reasoning"]],
+    ["ai-product", "AI Product", ["AI workflow design", "User research", "Product thinking", "Responsible AI"]]
+  ]),
+  createUniversityCareerField("finance-economics", "Finance & Economics", ["Financial analysis", "Economics", "Communication"], [
+    ["investment-banking", "Investment Banking (IBD)", ["Corporate finance", "Valuation", "Financial modelling", "Financial accounting"], {
+      aliases: ["IBD", "Investment Banking"],
+      recommendedCourseAreas: ["Corporate finance", "Financial accounting", "Valuation", "Financial modelling", "Economics", "Excel", "Presentation and communication"],
+      suggestedActivities: ["Build a valuation or corporate finance case", "Prepare a concise deal or company-analysis deck", "Explain assumptions, risks, and recommendations"],
+      reason: "Investment Banking (IBD) needs corporate finance, accounting, valuation, financial modelling, and concise deal communication."
+    }],
+    ["sales-trading", "Sales & Trading (S&T)", ["Markets", "Derivatives", "Probability", "Macroeconomics", "Programming"], {
+      aliases: ["S&T", "Sales and Trading"],
+      recommendedCourseAreas: ["Financial markets", "Derivatives", "Probability", "Statistics", "Macroeconomics", "Programming"],
+      suggestedActivities: ["Analyse a market move with clear assumptions", "Build a small derivatives or risk exercise", "Practice concise, time-sensitive quantitative reasoning"],
+      reason: "Sales & Trading (S&T) needs market awareness, derivatives, probability, macroeconomics, and fast quantitative reasoning."
+    }],
+    ["asset-management", "Asset Management (AM)", ["Portfolio theory", "Investment analysis", "Equity research", "Risk analysis"], {
+      aliases: ["AM", "Asset Management"],
+      recommendedCourseAreas: ["Portfolio theory", "Investment analysis", "Equity research", "Fixed income", "Economics", "Risk and performance analysis"],
+      suggestedActivities: ["Write an investment thesis with downside risks", "Compare portfolio or fund performance", "Document research sources and assumptions"],
+      reason: "Asset Management (AM) needs portfolio theory, investment analysis, equity or fixed-income research, and risk-aware performance analysis."
+    }],
+    ["private-banking-wealth-management", "Private Banking & Wealth Management (PB/WM)", ["Investment products", "Portfolio construction", "Client advisory", "Financial planning"], {
+      aliases: ["PB", "WM", "Private Banking", "Wealth Management"],
+      recommendedCourseAreas: ["Investment products", "Portfolio construction", "Client advisory", "Taxation awareness", "Financial planning"],
+      suggestedActivities: ["Prepare a client-friendly investment allocation brief", "Explain product suitability and risk", "Practice advisory communication with clear caveats"],
+      reason: "Private Banking & Wealth Management (PB/WM) needs investment-product knowledge, portfolio construction, client advisory, and financial-planning judgement."
+    }],
+    ["equity-research", "Equity Research", ["Financial statement analysis", "Valuation", "Industry research", "Writing"]],
+    ["corporate-banking", "Corporate Banking", ["Credit analysis", "Corporate finance", "Relationship management", "Risk"]],
+    ["commercial-banking", "Commercial Banking", ["Credit assessment", "Financial analysis", "Client service", "Risk"]],
+    ["risk-management", "Risk Management", ["Risk frameworks", "Quantitative analysis", "Controls", "Reporting"]],
+    ["quantitative-finance", "Quantitative Finance", ["Probability", "Statistics", "Programming", "Financial modelling"]],
+    ["fintech", "FinTech", ["Financial systems", "Data analysis", "Product design", "Risk and regulation"]],
+    ["economic-research", "Economic Research", ["Macroeconomics", "Econometrics", "Research methods", "Writing"]],
+    ["treasury", "Treasury", ["Liquidity", "Markets", "Risk management", "Financial modelling"]]
+  ]),
+  createUniversityCareerField("accounting-professional-services", "Accounting & Professional Services", ["Financial reporting", "Professional judgement", "Communication"], [
+    ["audit-assurance", "Audit & Assurance"], ["taxation", "Taxation"], ["financial-accounting", "Financial Accounting"], ["management-accounting", "Management Accounting"], ["corporate-finance-advisory", "Corporate Finance Advisory"], ["transaction-services", "Transaction Services"], ["forensic-accounting", "Forensic Accounting"], ["internal-audit", "Internal Audit"], ["compliance", "Compliance"], ["actuarial-services", "Actuarial Services"]
+  ]),
+  createUniversityCareerField("management-marketing-entrepreneurship", "Management, Marketing & Entrepreneurship", ["Strategy", "Communication", "Execution"], [
+    ["management-consulting", "Management Consulting", ["Structured problem solving", "Research", "Quantitative analysis", "Recommendation writing"]], ["corporate-strategy", "Corporate Strategy"], ["operations-management", "Operations Management"], ["supply-chain-logistics", "Supply Chain & Logistics"], ["marketing-brand-management", "Marketing & Brand Management"], ["digital-marketing-growth", "Digital Marketing & Growth"], ["human-resources", "Human Resources"], ["business-development", "Business Development"], ["entrepreneurship-startups", "Entrepreneurship & Startups"], ["project-management", "Project Management"], ["product-marketing", "Product Marketing"]
+  ]),
+  createUniversityCareerField("engineering-manufacturing", "Engineering & Manufacturing", ["Engineering fundamentals", "Systems design", "Problem solving"], [
+    ["mechanical-engineering", "Mechanical Engineering"], ["electrical-electronic-engineering", "Electrical & Electronic Engineering"], ["civil-structural-engineering", "Civil & Structural Engineering"], ["chemical-engineering", "Chemical Engineering"], ["computer-engineering", "Computer Engineering"], ["robotics-automation", "Robotics & Automation"], ["manufacturing-engineering", "Manufacturing Engineering"], ["automotive-engineering", "Automotive Engineering"], ["aerospace-engineering", "Aerospace Engineering"], ["quality-process-engineering", "Quality & Process Engineering"]
+  ]),
+  createUniversityCareerField("biology-chemistry-life-sciences", "Biology, Chemistry & Life Sciences", ["Scientific methods", "Laboratory practice", "Research communication"], [
+    ["molecular-biology", "Molecular Biology"], ["biotechnology", "Biotechnology", ["Biology", "Laboratory methods", "Process development", "Data analysis"]], ["bioinformatics", "Bioinformatics", ["Biology", "Programming", "Genomics data", "Statistics"]], ["biochemistry", "Biochemistry"], ["pharmaceutical-science", "Pharmaceutical Science"], ["laboratory-research", "Laboratory Research"], ["clinical-research", "Clinical Research"], ["genetics-genomics", "Genetics & Genomics"], ["microbiology", "Microbiology"], ["food-science", "Food Science"], ["environmental-biology", "Environmental Biology"]
+  ]),
+  createUniversityCareerField("healthcare-medicine", "Healthcare & Medicine", ["Clinical foundations", "Patient care", "Evidence-based practice"], [
+    ["medicine", "Medicine"], ["nursing", "Nursing"], ["pharmacy", "Pharmacy"], ["public-health", "Public Health"], ["allied-health", "Allied Health"], ["healthcare-administration", "Healthcare Administration"], ["clinical-data-health-informatics", "Clinical Data & Health Informatics"], ["medical-research", "Medical Research"], ["health-policy", "Health Policy"], ["rehabilitation-sciences", "Rehabilitation Sciences"]
+  ]),
+  createUniversityCareerField("psychology-behavioural-sciences", "Psychology & Behavioural Sciences", ["Research methods", "Ethics", "Behavioural analysis"], [
+    ["clinical-psychology", "Clinical Psychology", ["Psychological assessment", "Ethics", "Evidence-based practice", "Communication"]], ["counselling-psychology", "Counselling Psychology"], ["organisational-psychology", "Organisational Psychology", ["Behavioural analysis", "Workplace research", "People data", "Communication"]], ["educational-psychology", "Educational Psychology"], ["cognitive-psychology-neuroscience", "Cognitive Psychology & Neuroscience"], ["behavioural-science", "Behavioural Science"], ["human-factors", "Human Factors"], ["psychology-research", "Psychology Research"], ["consumer-behaviour", "Consumer Behaviour"], ["people-analytics", "People Analytics"]
+  ]),
+  createUniversityCareerField("law-government-social-sciences", "Law, Government & Social Sciences", ["Research", "Policy analysis", "Professional writing"], [
+    ["corporate-commercial-law", "Corporate & Commercial Law"], ["criminal-law", "Criminal Law"], ["international-law", "International Law"], ["public-policy", "Public Policy"], ["government-civil-service", "Government & Civil Service"], ["international-relations", "International Relations"], ["political-research", "Political Research"], ["sociology", "Sociology"], ["social-policy", "Social Policy"], ["non-profit-development", "Non-profit & Development"]
+  ]),
+  createUniversityCareerField("education-research", "Education & Research", ["Learning design", "Research methods", "Communication"], [
+    ["teaching", "Teaching"], ["higher-education", "Higher Education"], ["curriculum-design", "Curriculum Design"], ["education-technology", "Education Technology"], ["academic-research", "Academic Research"], ["research-administration", "Research Administration"], ["learning-development", "Learning & Development"], ["education-policy", "Education Policy"], ["student-services", "Student Services"]
+  ]),
+  createUniversityCareerField("design-media-communications", "Design, Media & Communications", ["Creative practice", "Audience understanding", "Communication"], [
+    ["graphic-visual-design", "Graphic & Visual Design"], ["ui-ux-design", "UI/UX Design"], ["media-production", "Media Production"], ["journalism", "Journalism"], ["public-relations", "Public Relations"], ["corporate-communications", "Corporate Communications"], ["advertising", "Advertising"], ["content-strategy", "Content Strategy"], ["film-animation", "Film & Animation"], ["creative-technology", "Creative Technology"]
+  ]),
+  createUniversityCareerField("environment-energy-sustainability", "Environment, Energy & Sustainability", ["Systems thinking", "Environmental analysis", "Stakeholder communication"], [
+    ["renewable-energy", "Renewable Energy"], ["environmental-science", "Environmental Science"], ["sustainability-consulting", "Sustainability Consulting"], ["environmental-engineering", "Environmental Engineering"], ["energy-management", "Energy Management"], ["climate-policy", "Climate Policy"], ["esg-sustainable-finance", "ESG & Sustainable Finance"], ["conservation", "Conservation"], ["urban-planning", "Urban Planning"]
+  ]),
+  createUniversityCareerField("other-interdisciplinary", "Other / Interdisciplinary", ["Research", "Systems thinking", "Communication"], [
+    ["interdisciplinary-research", "Interdisciplinary Research"], ["social-entrepreneurship", "Social Entrepreneurship"], ["technology-consulting", "Technology Consulting"], ["scientific-communication", "Scientific Communication"], ["public-interest-technology", "Public Interest Technology"], ["custom-career-track", "Custom career track", ["Applied learning", "Research", "Communication"], { isCustom: true, reason: "Use a specific custom track when your pathway combines disciplines not represented above." }]
+  ])
+];
+
+const universityProgrammeCareerSuggestions = [
+  { pattern: /computer engineering/i, fields: ["computing-information-technology", "engineering-manufacturing", "data-ai-mathematics"], tracks: ["computer-engineering", "software-engineering", "robotics-automation", "data-engineering"] },
+  { pattern: /computer science|information technology|software/i, fields: ["computing-information-technology", "data-ai-mathematics"], tracks: ["software-engineering", "web-mobile-development", "data-analytics", "cybersecurity"] },
+  { pattern: /accounting|actuarial/i, fields: ["accounting-professional-services", "finance-economics"], tracks: ["audit-assurance", "financial-accounting", "taxation", "risk-management", "investment-banking"] },
+  { pattern: /finance|economics|banking/i, fields: ["finance-economics", "accounting-professional-services"], tracks: ["investment-banking", "equity-research", "risk-management", "quantitative-finance", "fintech"] },
+  { pattern: /biology|biomedical|biochemistry|life science/i, fields: ["biology-chemistry-life-sciences", "healthcare-medicine", "environment-energy-sustainability"], tracks: ["biotechnology", "bioinformatics", "clinical-research", "medical-research", "environmental-biology"] },
+  { pattern: /psychology/i, fields: ["psychology-behavioural-sciences", "management-marketing-entrepreneurship", "education-research"], tracks: ["clinical-psychology", "organisational-psychology", "consumer-behaviour", "educational-psychology"] },
+  { pattern: /marketing|business|management/i, fields: ["management-marketing-entrepreneurship", "finance-economics"], tracks: ["marketing-brand-management", "digital-marketing-growth", "management-consulting", "business-development"] }
+];
+
+let universityTrackWarning = "";
 
 state.isStudentDemoSample = state.studentProfile.profileMeta?.mode === "sample";
 
@@ -2903,8 +2915,17 @@ function scrollToTarget(targetId) {
 }
 
 function bindUniversityDemo() {
-  const targetDirection = $("#universityTargetDirection");
-  if (targetDirection) targetDirection.addEventListener("change", renderUniversityDemo);
+  const careerField = $("#universityCareerField");
+  if (careerField) careerField.addEventListener("change", handleUniversityCareerFieldChange);
+
+  const careerTrack = $("#universityCareerTrack");
+  if (careerTrack) careerTrack.addEventListener("change", () => {
+    universityTrackWarning = "";
+    renderUniversityDemo();
+  });
+
+  const customCareerTrack = $("#universityCustomCareerTrack");
+  if (customCareerTrack) customCareerTrack.addEventListener("input", renderUniversityPlannerViews);
 
   ["#universityDataset", "#universityStudentYear", "#universityProgramme", "#universityLearningGoal"].forEach((selector) => {
     const control = $(selector);
@@ -2955,9 +2976,6 @@ function bindUniversityDemo() {
     });
     searchResults.addEventListener("keydown", handleUniversityResultsKeydown);
   }
-
-  const interestPicker = $("#universityInterestPicker");
-  if (interestPicker) interestPicker.addEventListener("change", renderUniversityDemo);
 
   document.addEventListener("click", (event) => {
     const combo = $("#universityCombobox");
@@ -7900,6 +7918,10 @@ function renderOpportunityMarketplace() {
 function renderUniversityDemo() {
   renderUniversityCatalogControls();
   renderUniversityDbSummary();
+  renderUniversityPlannerViews();
+}
+
+function renderUniversityPlannerViews() {
   renderCurriculumGapMap();
   renderCoursePlanner();
   renderInternshipPartnershipPlanner();
@@ -8070,8 +8092,26 @@ function getSelectedUniversityProgramme() {
   return $("#universityProgramme")?.value || "";
 }
 
-function getSelectedUniversityDirection() {
-  return $("#universityTargetDirection")?.value || "Software Engineering";
+function getSelectedUniversityCareerField() {
+  const selectedId = $("#universityCareerField")?.value || universityCareerFields[0]?.id;
+  return universityCareerFields.find((field) => field.id === selectedId) || universityCareerFields[0];
+}
+
+function getUniversityCareerTrack(fieldId, trackId) {
+  const field = universityCareerFields.find((item) => item.id === fieldId);
+  return field?.tracks.find((track) => track.id === trackId) || null;
+}
+
+function getSelectedUniversityCareerTrack() {
+  const field = getSelectedUniversityCareerField();
+  const selectedId = $("#universityCareerTrack")?.value || "";
+  const track = getUniversityCareerTrack(field.id, selectedId);
+  if (!track) return null;
+  if (track?.isCustom) {
+    const customLabel = $("#universityCustomCareerTrack")?.value.trim();
+    return customLabel ? { ...track, label: customLabel, aliases: [customLabel, ...track.aliases] } : track;
+  }
+  return track;
 }
 
 function getSelectedLearningGoal() {
@@ -8079,10 +8119,8 @@ function getSelectedLearningGoal() {
 }
 
 function getSelectedUniversityInterests() {
-  const selected = $all("#universityInterestPicker input:checked").map((input) => input.value);
-  if (selected.length) return selected;
   const signal = getStudentCareerSignal();
-  return signal.careerInterests.length ? signal.careerInterests.slice(0, 3) : ["Software engineering", "AI product"];
+  return signal.careerInterests.length ? signal.careerInterests.slice(0, 3) : [];
 }
 
 function getAvailableUniversityProgrammes(catalog, year) {
@@ -8090,6 +8128,85 @@ function getAvailableUniversityProgrammes(catalog, year) {
     .filter((course) => !year || course.years?.includes(year))
     .flatMap((course) => course.programmes || []);
   return [...new Set(programmes)].filter(Boolean).sort((a, b) => a.localeCompare(b));
+}
+
+function findUniversityCareerTrack(trackId) {
+  return universityCareerFields
+    .flatMap((field) => field.tracks)
+    .find((track) => track.id === trackId) || null;
+}
+
+function getProgrammeCareerSuggestions(programme) {
+  if (!programme) return null;
+  return universityProgrammeCareerSuggestions.find((suggestion) => suggestion.pattern.test(programme)) || null;
+}
+
+function renderUniversityCareerControls({ preserveTrackId = "", requireNewTrack = false } = {}) {
+  const fieldSelect = $("#universityCareerField");
+  const trackSelect = $("#universityCareerTrack");
+  if (!fieldSelect || !trackSelect) return;
+
+  const previousFieldId = fieldSelect.value;
+  if (!fieldSelect.options.length) {
+    fieldSelect.innerHTML = universityCareerFields
+      .map((field) => `<option value="${escapeHtml(field.id)}">${escapeHtml(field.label)}</option>`)
+      .join("");
+  }
+  fieldSelect.value = universityCareerFields.some((field) => field.id === previousFieldId)
+    ? previousFieldId
+    : universityCareerFields[0].id;
+
+  const field = getSelectedUniversityCareerField();
+  const priorTrackId = preserveTrackId || trackSelect.value;
+  const isTrackInField = field.tracks.some((track) => track.id === priorTrackId);
+  trackSelect.innerHTML = `
+    <option value="">Choose a career track</option>
+    ${field.tracks.map((track) => `<option value="${escapeHtml(track.id)}">${escapeHtml(track.label)}</option>`).join("")}
+  `;
+  trackSelect.value = isTrackInField ? priorTrackId : (requireNewTrack ? "" : field.tracks[0]?.id || "");
+
+  const selectedTrack = getSelectedUniversityCareerTrack();
+  const customField = $("#universityCustomTrackField");
+  if (customField) customField.classList.toggle("is-hidden", !selectedTrack?.isCustom);
+
+  const guidance = $("#universityTrackGuidance");
+  if (guidance) {
+    guidance.textContent = universityTrackWarning || (selectedTrack
+      ? `${field.label} field. ${selectedTrack.label} is the track used most heavily in the course-fit estimate.`
+      : `${field.label} field selected. Choose a career track to generate a track-specific plan.`);
+  }
+
+  const suggestionContainer = $("#universityProgrammeSuggestions");
+  const suggestion = getProgrammeCareerSuggestions(getSelectedUniversityProgramme());
+  if (suggestionContainer) {
+    if (!suggestion) {
+      suggestionContainer.innerHTML = "";
+    } else {
+      const fields = suggestion.fields
+        .map((fieldId) => universityCareerFields.find((item) => item.id === fieldId)?.label)
+        .filter(Boolean);
+      const tracks = suggestion.tracks
+        .map(findUniversityCareerTrack)
+        .filter(Boolean)
+        .map((track) => track.label);
+      suggestionContainer.innerHTML = `
+        <strong>Programme-aware suggestions</strong>
+        <span>Consider ${escapeHtml(fields.join(", "))}.</span>
+        <div class="tag-row">${renderSafeTags(tracks, "Track")}</div>
+      `;
+    }
+  }
+}
+
+function handleUniversityCareerFieldChange() {
+  const field = getSelectedUniversityCareerField();
+  const previousTrack = findUniversityCareerTrack($("#universityCareerTrack")?.value || "");
+  const needsNewTrack = previousTrack && !field.tracks.some((track) => track.id === previousTrack.id);
+  universityTrackWarning = needsNewTrack
+    ? `${previousTrack.label} belongs to a different career field. Choose a career track within ${field.label}; your field was changed without replacing the track automatically.`
+    : "";
+  renderUniversityCareerControls({ preserveTrackId: previousTrack?.id || "", requireNewTrack: Boolean(needsNewTrack) });
+  renderUniversityPlannerViews();
 }
 
 function getCleanCourseCreditInfo(course) {
@@ -8134,19 +8251,7 @@ function renderUniversityCatalogControls() {
     programmeSelect.value = programmes.includes(previousProgramme) ? previousProgramme : "";
   }
 
-  const interestPicker = $("#universityInterestPicker");
-  if (interestPicker && !interestPicker.children.length) {
-    const initialInterests = getSelectedUniversityInterests().map((interest) => interest.toLowerCase());
-    const defaultInterests = new Set(initialInterests.length ? initialInterests : ["ai product", "software engineering"]);
-    interestPicker.innerHTML = universityInterestOptions
-      .map((interest) => `
-        <label class="interest-toggle">
-          <input type="checkbox" value="${escapeHtml(interest)}" ${defaultInterests.has(interest.toLowerCase()) ? "checked" : ""}>
-          <span>${escapeHtml(interest)}</span>
-        </label>
-      `)
-      .join("");
-  }
+  renderUniversityCareerControls();
   renderUniversitySearchResults();
 }
 
@@ -8197,31 +8302,77 @@ function getLearningGoalBoost(course, learningGoal) {
   return /publish|ship|write|create|build|document/i.test(course.evidence) ? 10 : 0;
 }
 
-function scoreUniversityCourse(course, direction, year, interests, learningGoal, profileSkills) {
+const universityCareerFieldTerms = {
+  "computing-information-technology": ["software", "web", "mobile", "cloud", "cyber", "security", "network", "systems", "programming"],
+  "data-ai-mathematics": ["data", "analytics", "statistics", "mathematics", "machine learning", "artificial intelligence", "business intelligence"],
+  "finance-economics": ["finance", "bank", "investment", "economics", "accounting", "financial"],
+  "accounting-professional-services": ["accounting", "audit", "tax", "assurance", "compliance", "actuarial"],
+  "management-marketing-entrepreneurship": ["business", "management", "marketing", "consult", "strategy", "operations", "entrepreneur"],
+  "engineering-manufacturing": ["engineering", "manufacturing", "mechanical", "electrical", "civil", "chemical", "robotics"],
+  "biology-chemistry-life-sciences": ["biology", "biotech", "biochemistry", "laboratory", "genetics", "microbiology"],
+  "healthcare-medicine": ["medicine", "health", "clinical", "nursing", "pharmacy", "public health"],
+  "psychology-behavioural-sciences": ["psychology", "behaviour", "cognitive", "people analytics"],
+  "law-government-social-sciences": ["law", "policy", "government", "social", "political", "sociology"],
+  "education-research": ["education", "teaching", "curriculum", "learning", "research"],
+  "design-media-communications": ["design", "media", "communication", "journalism", "content", "film"],
+  "environment-energy-sustainability": ["environment", "energy", "sustainability", "climate", "conservation", "esg"],
+  "other-interdisciplinary": ["interdisciplinary", "social impact", "public interest", "communication"]
+};
+
+function getUniversityCourseText(course) {
+  return [
+    course.title,
+    course.sourceFamily,
+    ...(course.directions || []),
+    ...(course.interests || []),
+    ...(course.skills || []),
+    course.evidence
+  ].join(" ").toLowerCase();
+}
+
+function getUniversityTrackMatch(course, track) {
+  const courseText = getUniversityCourseText(course);
+  const direct = (course.directions || []).some((direction) => track.aliases.some((alias) => normalizeText(alias) === normalizeText(direction)));
+  const capabilityHits = track.capabilityFocus.filter((capability) => courseText.includes(normalizeText(capability)));
+  const areaHits = track.recommendedCourseAreas.filter((area) => courseText.includes(normalizeText(area)));
+  return { direct, capabilityHits, areaHits, strength: (direct ? 34 : 0) + Math.min(28, capabilityHits.length * 8 + areaHits.length * 4) };
+}
+
+function getUniversityFieldMatch(course, field) {
+  const courseText = getUniversityCourseText(course);
+  const hits = (universityCareerFieldTerms[field.id] || []).filter((term) => courseText.includes(term));
+  return { hits, strength: Math.min(14, hits.length * 5) };
+}
+
+function scoreUniversityCourse(course, field, track, year, interests, learningGoal, profileSkills) {
   const normalizedInterests = interests.map((item) => item.toLowerCase());
   const normalizedProfileSkills = profileSkills.map((item) => item.toLowerCase());
   const interestHits = course.interests.filter((interest) => normalizedInterests.some((item) => interest.toLowerCase().includes(item) || item.includes(interest.toLowerCase()))).length;
   const skillHits = course.skills.filter((skill) => normalizedProfileSkills.some((item) => skill.toLowerCase().includes(item) || item.includes(skill.toLowerCase()))).length;
+  const trackMatch = getUniversityTrackMatch(course, track);
+  const fieldMatch = getUniversityFieldMatch(course, field);
   let score = 12;
   if (course.years.includes(year)) score += 26;
-  if (course.directions.includes(direction)) score += 26;
-  score += Math.min(18, interestHits * 9);
-  score += Math.min(12, skillHits * 6);
+  score += trackMatch.strength;
+  score += fieldMatch.strength;
+  score += Math.min(10, interestHits * 5);
+  score += Math.min(8, skillHits * 4);
   score += getLearningGoalBoost(course, learningGoal);
   if (year >= 3 && course.years.some((item) => item >= 3)) score += 6;
-  return Math.min(100, score);
+  return { score: Math.min(100, score), trackMatch, fieldMatch };
 }
 
 function getRecommendedUniversityCourses() {
   const catalog = getSelectedUniversityCatalog();
-  const direction = getSelectedUniversityDirection();
+  const field = getSelectedUniversityCareerField();
+  const track = getSelectedUniversityCareerTrack();
   const year = getSelectedUniversityYear();
   const programme = getSelectedUniversityProgramme();
   const interests = getSelectedUniversityInterests();
   const learningGoal = getSelectedLearningGoal();
   const signal = getStudentCareerSignal();
   const profileSkills = signal.topSkills;
-  if (!programme) return [];
+  if (!programme || !track) return [];
 
   const programmeCourses = catalog.courses.filter((course) => (course.programmes || []).includes(programme));
   const exactCourseCodes = new Set(programmeCourses.map((course) => course.code));
@@ -8236,10 +8387,15 @@ function getRecommendedUniversityCourses() {
   const targetCourses = [...programmeCourses, ...relatedCourses];
 
   return targetCourses
-    .map((course) => ({
-      course,
-      score: Math.min(100, scoreUniversityCourse(course, direction, year, interests, learningGoal, profileSkills) + (exactCourseCodes.has(course.code) ? 8 : 0))
-    }))
+    .map((course) => {
+      const result = scoreUniversityCourse(course, field, track, year, interests, learningGoal, profileSkills);
+      return {
+        course,
+        score: Math.min(100, result.score + (exactCourseCodes.has(course.code) ? 8 : 0)),
+        trackMatch: result.trackMatch,
+        fieldMatch: result.fieldMatch
+      };
+    })
     .sort((a, b) => b.score - a.score);
 }
 
@@ -8247,16 +8403,17 @@ function renderCurriculumGapMap() {
   const container = $("#curriculumGapMap");
   if (!container) return;
   const catalog = getSelectedUniversityCatalog();
-  const direction = getSelectedUniversityDirection();
+  const field = getSelectedUniversityCareerField();
+  const track = getSelectedUniversityCareerTrack();
   const programme = getSelectedUniversityProgramme();
 
-  if (!programme) {
-    container.innerHTML = `<div class="empty-state">Choose a school, year, and programme first. CareerOS will then show course gaps for that specific pathway.</div>`;
+  if (!programme || !track) {
+    container.innerHTML = `<div class="empty-state">Choose a school, year, programme, and career track first. CareerOS will then show course gaps for that specific pathway.</div>`;
     return;
   }
 
   const coursesToReview = getRecommendedUniversityCourses()
-    .filter((entry) => entry.course.directions.includes(direction) || entry.course.gapLevel !== "Low")
+    .filter((entry) => entry.trackMatch.direct || entry.fieldMatch.hits.length || entry.course.gapLevel !== "Low")
     .slice(0, 4);
 
   if (!coursesToReview.length) {
@@ -8277,7 +8434,7 @@ function renderCurriculumGapMap() {
             </div>
             <span class="gap-badge is-${escapeHtml(gapClass)}">Refresh need: ${escapeHtml(item.gapLevel)}</span>
           </div>
-          <p class="panel-note">Review this course against ${escapeHtml(direction)} demand and student portfolio evidence.</p>
+          <p class="panel-note">Review this course against ${escapeHtml(track.label)} capability needs within ${escapeHtml(field.label)} and student portfolio evidence.</p>
           <div class="path-section">
             <span>Where the course is strong</span>
             <div class="tag-row">${renderSafeTags(item.skills, "Skill")}</div>
@@ -8304,12 +8461,12 @@ function renderCoursePlanner() {
   const roadmap = $("#courseRoadmapOutput");
 
   const catalog = getSelectedUniversityCatalog();
-  const selectedDirection = getSelectedUniversityDirection();
+  const selectedField = getSelectedUniversityCareerField();
+  const selectedTrack = getSelectedUniversityCareerTrack();
   const selectedYear = getSelectedUniversityYear();
   const selectedProgramme = getSelectedUniversityProgramme();
   const selectedInterests = getSelectedUniversityInterests();
   const learningGoal = getSelectedLearningGoal();
-  const track = coursePlannerTracks[selectedDirection] || coursePlannerTracks["Software Engineering"];
   const recommended = getRecommendedUniversityCourses().slice(0, 4);
 
   if (!selectedProgramme) {
@@ -8330,16 +8487,35 @@ function renderCoursePlanner() {
     return;
   }
 
+  if (!selectedTrack) {
+    if (summary) {
+      summary.innerHTML = `
+        <article class="university-planner-brief">
+          <div>
+            <span class="muted">${escapeHtml(catalog.university)} - ${escapeHtml(selectedProgramme)}</span>
+            <h3>Choose a career track to refine this plan</h3>
+            <p>${escapeHtml(selectedField.label)} is selected. Pick a specific track so course fit and capability guidance can be tailored.</p>
+          </div>
+          <span class="score-pill">Track needed</span>
+        </article>
+      `;
+    }
+    container.innerHTML = `<div class="empty-state">Choose a career track within ${escapeHtml(selectedField.label)}. CareerOS will not silently replace a previous track from another field.</div>`;
+    if (roadmap) roadmap.innerHTML = "";
+    return;
+  }
+
   if (summary) {
     const topScore = recommended[0]?.score || 0;
     summary.innerHTML = `
       <article class="university-planner-brief">
         <div>
           <span class="muted">${escapeHtml(catalog.university)} - Year ${escapeHtml(String(selectedYear))} - ${escapeHtml(selectedProgramme)}</span>
-          <h3>${escapeHtml(selectedDirection)} course plan</h3>
-          <p>${escapeHtml(track.reason)}</p>
+          <h3>${escapeHtml(selectedTrack.label)} course plan</h3>
+          <p>${escapeHtml(selectedTrack.reason)}</p>
+          <div class="tag-row">${renderSafeTags(selectedTrack.recommendedCourseAreas, "Recommended area")}</div>
         </div>
-        <span class="score-pill ${getFitScoreClass(topScore)}">Top course fit ${escapeHtml(String(topScore))}/100</span>
+        <span class="score-pill ${getFitScoreClass(topScore)}">Estimated course fit ${escapeHtml(String(topScore))}/100</span>
       </article>
     `;
   }
@@ -8351,7 +8527,7 @@ function renderCoursePlanner() {
   }
 
   container.innerHTML = `
-    ${recommended.map(({ course, score }) => `
+    ${recommended.map(({ course, score, trackMatch }) => `
       <article class="university-mini-card">
         <div class="card-head">
           <div>
@@ -8362,7 +8538,7 @@ function renderCoursePlanner() {
         </div>
         <div class="path-section">
           <span>Why this fits</span>
-          <p>${escapeHtml(course.directions.includes(selectedDirection) ? `Directly supports ${selectedDirection}.` : `Useful adjacent course for ${selectedDirection}.`)} Interests matched: ${escapeHtml(course.interests.filter((interest) => selectedInterests.includes(interest)).join(", ") || "general readiness")}.</p>
+          <p>${escapeHtml(trackMatch.direct ? `Directly supports ${selectedTrack.label}.` : `Useful adjacent course for ${selectedTrack.label}.`)} ${trackMatch.capabilityHits.length || trackMatch.areaHits.length ? `Relevant areas: ${[...trackMatch.capabilityHits, ...trackMatch.areaHits].slice(0, 3).join(", ")}.` : "Availability of a dedicated track module is not confirmed; treat this as supporting capability development."} Interests matched: ${escapeHtml(course.interests.filter((interest) => selectedInterests.includes(interest)).join(", ") || "general readiness")}.</p>
         </div>
         <div class="path-section">
           <span>Skills and proof to build</span>
@@ -8388,9 +8564,9 @@ function renderCoursePlanner() {
 
   if (roadmap) {
     const stages = [
-      { label: "This semester", text: `Take ${recommended[0]?.course.title || track.recommendedCourses[0]} and add one proof artifact.` },
-      { label: "Next semester", text: `Pair it with ${recommended[1]?.course.title || track.recommendedCourses[1]} to strengthen ${selectedDirection} readiness.` },
-      { label: "Before co-op", text: track.suggestedActivities.slice(0, 2).join(" Then ") + "." },
+      { label: "This semester", text: `Use ${recommended[0]?.course.title || "an available related course"} to build one proof artifact.` },
+      { label: "Next semester", text: `Pair it with ${recommended[1]?.course.title || "another relevant course area"} to strengthen ${selectedTrack.label} readiness.` },
+      { label: "Before co-op", text: selectedTrack.suggestedActivities.slice(0, 2).join(" Then ") + "." },
       { label: "Portfolio proof", text: `Turn coursework into a short evidence card: problem, tools, output, reflection, and link.` }
     ];
     roadmap.innerHTML = stages.map((stage, index) => `
@@ -8409,19 +8585,20 @@ function renderInternshipPartnershipPlanner() {
   const container = $("#internshipPartnershipPlanner");
   if (!container) return;
   const catalog = getSelectedUniversityCatalog();
-  const direction = getSelectedUniversityDirection();
+  const track = getSelectedUniversityCareerTrack();
   const interests = getSelectedUniversityInterests();
   const year = getSelectedUniversityYear();
   const programme = getSelectedUniversityProgramme();
 
-  if (!programme) {
-    container.innerHTML = `<div class="empty-state">Choose a programme first. If this school or programme does not publish a co-op pathway, CareerOS will show a pending school-partnership status instead of inventing one.</div>`;
+  if (!programme || !track) {
+    container.innerHTML = `<div class="empty-state">Choose a programme and career track first. If this school or programme does not publish a co-op pathway, CareerOS will show a pending school-partnership status instead of inventing one.</div>`;
     return;
   }
 
   const partnerCards = universityInternshipPartners
     .map((partner) => {
-      const directionHit = partner.track.toLowerCase().includes(direction.toLowerCase().split(" ")[0]) || partner.interestSignals.some((signal) => signal.toLowerCase().includes(direction.toLowerCase().split(" ")[0]));
+      const partnerText = [partner.track, ...partner.interestSignals, ...partner.courseSignals].join(" ").toLowerCase();
+      const directionHit = track.aliases.some((alias) => partnerText.includes(normalizeText(alias)));
       const interestHits = partner.interestSignals.filter((signal) => interests.some((interest) => signal.toLowerCase().includes(interest.toLowerCase()) || interest.toLowerCase().includes(signal.toLowerCase()))).length;
       return { partner, score: 45 + (directionHit ? 25 : 0) + Math.min(20, interestHits * 10) + (year >= 2 ? 10 : 0) };
     })
