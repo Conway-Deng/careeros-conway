@@ -3,6 +3,10 @@
   const manifest = Array.isArray(window.CAREEROS_UNIVERSITY_SOURCE_MANIFEST)
     ? window.CAREEROS_UNIVERSITY_SOURCE_MANIFEST
     : [];
+  const runtimeUniversityIds = ["nottingham-malaysia", "monash-malaysia"];
+  const runtimeManifest = runtimeUniversityIds
+    .map((universityId) => manifest.find((source) => source.universityId === universityId))
+    .filter(Boolean);
 
   const universityAliases = {
     um: ["UM", "University of Malaya"],
@@ -43,6 +47,9 @@
       moduleId: module.moduleId,
       universityId: source.universityId,
       programmeId: programme.programmeId,
+      pathwayId: programme.pathwayId || "",
+      specialisationId: programme.specialisationId || "",
+      officialName: programme.officialName,
       code: module.code || "",
       title: module.title,
       years: [yearRecord.year],
@@ -50,19 +57,22 @@
       moduleType: module.type || "",
       credits: module.credits ?? "",
       level: module.level ?? "",
-      programmes: [programme.officialName],
+      programmes: [programme.selectionLabel || programme.officialName],
       curriculumCoverage: programme.curriculumCoverage || "",
       sourceStatus: module.sourceStatus || programme.sourceStatus || source.moduleCoverage,
       sourceUrl: module.sourceUrl || programme.sourceUrl || source.sourceUrl || "",
+      courseMapUrl: module.courseMapUrl || programme.courseMapUrl || "",
+      handbookUrl: module.handbookUrl || "",
       sourceTitle: module.sourceTitle || programme.sourceTitle || source.sourceTitle || "",
       curriculumVersion: programme.curriculumVersion || source.curriculumVersion || "",
       verifiedAt: module.verifiedAt || source.verifiedAt,
     };
   }
 
-  window.CAREEROS_UNIVERSITY_CATALOGS = manifest.map((source) => {
+  window.CAREEROS_UNIVERSITY_CATALOGS = runtimeManifest.map((source) => {
     const programmes = (source.programmes || []).map((item) => ({
       ...item,
+      selectionLabel: item.selectionLabel || item.officialName,
       sourceUrl: item.sourceUrl || source.sourceUrl || "",
       sourceTitle: item.sourceTitle || source.sourceTitle || "",
       curriculumVersion: item.curriculumVersion || source.curriculumVersion || "",
@@ -81,6 +91,8 @@
       campusType: "Malaysia university / campus",
       country: "Malaysia",
       programmeFamilies: programmes.map((item) => item.officialName),
+      officialProgrammeCount: Number(source.officialProgrammeCount)
+        || new Set(programmes.map((item) => item.officialName)).size,
       programmes,
       courses,
       officialUrls: source.sourceUrl ? [source.sourceUrl] : [],

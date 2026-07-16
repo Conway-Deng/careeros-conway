@@ -7820,8 +7820,8 @@ function renderUniversityPlannerViews() {
 }
 
 function getSelectedUniversityCatalog() {
-  const selectedId = $("#universityDataset")?.value || universityCourseCatalogs[0]?.id;
-  return universityCourseCatalogs.find((catalog) => catalog.id === selectedId) || universityCourseCatalogs[0];
+  const selectedId = $("#universityDataset")?.value || "";
+  return universityCourseCatalogs.find((catalog) => catalog.id === selectedId) || null;
 }
 
 function getUniversitySearchText(catalog) {
@@ -7947,20 +7947,15 @@ function renderUniversitySearchResults() {
   const queryLower = query.toLowerCase();
   const matches = universityCourseCatalogs
     .filter((catalog) => !queryLower || getUniversitySearchText(catalog).includes(queryLower))
-    .sort((a, b) => {
-      if (a.id === selectedCatalog.id) return -1;
-      if (b.id === selectedCatalog.id) return 1;
-      return a.shortName.localeCompare(b.shortName);
-    })
     .slice(0, query ? 12 : universityCourseCatalogs.length);
 
   container.classList.add("is-active");
   container.innerHTML = matches.length
     ? matches.map((catalog) => `
-      <button data-university-select="${escapeHtml(catalog.id)}" role="option" aria-selected="${catalog.id === selectedCatalog.id ? "true" : "false"}" type="button">
+      <button data-university-select="${escapeHtml(catalog.id)}" role="option" aria-selected="${catalog.id === selectedCatalog?.id ? "true" : "false"}" type="button">
         <strong>${highlightSearchMatch(catalog.university, query)}</strong>
         <span>${highlightSearchMatch(`${catalog.campusLocation} - ${catalog.campusType}`, query)}</span>
-        ${catalog.id === selectedCatalog.id ? `<em>Selected</em>` : ""}
+        ${catalog.id === selectedCatalog?.id ? `<em>Selected</em>` : ""}
       </button>
     `).join("")
     : `<div class="university-search-empty">No matching Malaysia university found in this prototype database.</div>`;
@@ -7995,7 +7990,7 @@ function getUniversityProgrammeCoverage(programme) {
 
 function getSelectedUniversityProgrammeRecord(catalog = getSelectedUniversityCatalog()) {
   const selectedProgramme = getSelectedUniversityProgramme();
-  return (catalog?.programmes || []).find((programme) => programme.officialName === selectedProgramme) || null;
+  return (catalog?.programmes || []).find((programme) => getUniversityProgrammeLabel(programme) === selectedProgramme) || null;
 }
 
 function getUniversityProgrammeConfirmedYears(programme) {
@@ -8010,13 +8005,13 @@ function getUniversityModuleEmptyState(programme, year) {
   const confirmedYears = getUniversityProgrammeConfirmedYears(programme);
   if (coverage === "partial") {
     return {
-      title: "Official module information is partially available for this programme.",
+      title: "Official curriculum information is partially available for this programme or pathway.",
       detail: `${confirmedYears.length ? `Confirmed years: ${confirmedYears.map((value) => `Year ${value}`).join(", ")}. ` : ""}No verified official modules were found for the selected year (Year ${year}).`,
     };
   }
   if (coverage === "programme-only") {
     return {
-      title: "The programme is officially confirmed, but its year-by-year module structure could not be verified from the currently published official sources.",
+      title: "The programme is officially confirmed, but its module structure could not be verified from the currently published official sources.",
       detail: `No verified official modules were found for the selected year (Year ${year}).`,
     };
   }
@@ -8052,8 +8047,12 @@ function restoreUniversitySelectionState() {
   const universitySelect = $("#universityDataset");
   const yearSelect = $("#universityStudentYear");
   const learningGoalSelect = $("#universityLearningGoal");
-  if (universitySelect && universityCourseCatalogs.some((catalog) => catalog.id === saved.universityId)) universitySelect.value = saved.universityId;
-  if (yearSelect && ["1", "2", "3", "4"].includes(String(saved.year))) yearSelect.value = String(saved.year);
+  if (universitySelect) {
+    universitySelect.value = universityCourseCatalogs.some((catalog) => catalog.id === saved.universityId)
+      ? saved.universityId
+      : "";
+  }
+  if (yearSelect && ["1", "2", "3", "4", "5"].includes(String(saved.year))) yearSelect.value = String(saved.year);
   if (learningGoalSelect && [...learningGoalSelect.options].some((option) => option.value === saved.learningGoal)) learningGoalSelect.value = saved.learningGoal;
 
   renderUniversityCatalogControls();
@@ -8101,19 +8100,28 @@ function getSelectedUniversityInterests() {
 
 function getAvailableUniversityProgrammes(catalog, year) {
   return (catalog?.programmes || [])
-    .map((programme) => programme.officialName)
+    .map(getUniversityProgrammeLabel)
     .filter(Boolean)
     .sort((a, b) => a.localeCompare(b));
+}
+
+function getUniversityProgrammeLabel(programme) {
+  return programme?.selectionLabel || programme?.officialName || "";
 }
 
 function migrateUniversityProgrammeSelection(catalog, value) {
   const normalizedValue = normalizeText(value);
   if (!normalizedValue) return "";
-  const match = (catalog?.programmes || []).find((programme) =>
+  const programmes = catalog?.programmes || [];
+  const exactLabelMatch = programmes.find((programme) =>
+    normalizeText(getUniversityProgrammeLabel(programme)) === normalizedValue
+  );
+  if (exactLabelMatch) return getUniversityProgrammeLabel(exactLabelMatch);
+  const matches = programmes.filter((programme) =>
     [programme.officialName, ...(programme.aliases || [])]
       .some((candidate) => normalizeText(candidate) === normalizedValue)
   );
-  return match?.officialName || "";
+  return matches.length === 1 ? getUniversityProgrammeLabel(matches[0]) : "";
 }
 
 function findUniversityCareerTrack(trackId) {
@@ -8229,12 +8237,23 @@ function getCleanCourseCreditInfo(course) {
 
 function renderCourseSourceNote(course) {
   const sourceLabel = course.sourceStatus || "Verified official module catalogue";
+  const sourceLinks = [
+    course.courseMapUrl
+      ? `<a class="subtle-inline-link" href="${escapeHtml(course.courseMapUrl)}" target="_blank" rel="noopener">Open official course map</a>`
+      : "",
+    course.handbookUrl
+      ? `<a class="subtle-inline-link" href="${escapeHtml(course.handbookUrl)}" target="_blank" rel="noopener">Open Handbook unit</a>`
+      : "",
+    !course.courseMapUrl && !course.handbookUrl && course.sourceUrl
+      ? `<a class="subtle-inline-link" href="${escapeHtml(course.sourceUrl)}" target="_blank" rel="noopener">Open official source</a>`
+      : "",
+  ].filter(Boolean).join(" ");
   return `
     <div class="path-section">
       <span>Source status</span>
       <p>${escapeHtml(sourceLabel)}</p>
       ${course.sourceTitle ? `<p>${escapeHtml(course.sourceTitle)}${course.verifiedAt ? ` - verified ${escapeHtml(course.verifiedAt)}` : ""}</p>` : ""}
-      ${course.sourceUrl ? `<a class="subtle-inline-link" href="${escapeHtml(course.sourceUrl)}" target="_blank" rel="noopener">Open official source</a>` : ""}
+      ${sourceLinks}
     </div>
   `;
 }
@@ -8242,9 +8261,12 @@ function renderCourseSourceNote(course) {
 function renderUniversityCatalogControls() {
   const universitySelect = $("#universityDataset");
   if (universitySelect && !universitySelect.options.length) {
-    universitySelect.innerHTML = universityCourseCatalogs
+    universitySelect.innerHTML = `
+      <option value="" disabled hidden selected>Select a university</option>
+      ${universityCourseCatalogs
       .map((catalog) => `<option value="${escapeHtml(catalog.id)}">${escapeHtml(catalog.shortName)} - ${escapeHtml(catalog.campusLocation)}</option>`)
-      .join("");
+      .join("")}
+    `;
   }
   syncUniversityComboboxValue();
 
@@ -8270,25 +8292,35 @@ function renderUniversityDbSummary() {
   if (!container) return;
 
   const catalog = getSelectedUniversityCatalog();
-  const programmes = catalog.programmes || [];
   const selectedProgramme = getSelectedUniversityProgrammeRecord(catalog);
   const selectedProgrammeModules = selectedProgramme
     ? catalog.courses.filter((course) => course.programmeId === selectedProgramme.programmeId).length
     : 0;
-  const completeProgrammes = programmes.filter((programme) => getUniversityProgrammeCoverage(programme) === "complete").length;
-  const partialProgrammes = programmes.filter((programme) => getUniversityProgrammeCoverage(programme) === "partial").length;
-  const programmeOnlyRecords = programmes.filter((programme) => getUniversityProgrammeCoverage(programme) === "programme-only").length;
+  const runtimeProgrammes = universityCourseCatalogs.flatMap((item) => item.programmes || []);
+  const completeProgrammes = runtimeProgrammes.filter((programme) => getUniversityProgrammeCoverage(programme) === "complete").length;
+  const partialProgrammes = runtimeProgrammes.filter((programme) => getUniversityProgrammeCoverage(programme) === "partial").length;
+  const programmeOnlyRecords = runtimeProgrammes.filter((programme) => getUniversityProgrammeCoverage(programme) === "programme-only").length;
+  const programmesWithModules = (universityId) => new Set(
+    (universityCourseCatalogs.find((item) => item.id === universityId)?.programmes || [])
+      .filter((programme) => programme.years?.some((year) => year.modules?.length))
+      .map((programme) => programme.officialName)
+  ).size;
 
   container.innerHTML = `
     <article class="university-stat-card">
-      <span>Selected school</span>
-      <strong>${escapeHtml(catalog.shortName)}</strong>
-      <p>${escapeHtml(catalog.campusLocation)}. Counts below belong to this school only.</p>
+      <span>Selectable universities</span>
+      <strong>${escapeHtml(String(universityCourseCatalogs.length))}</strong>
+      <p>University of Nottingham Malaysia and Monash University Malaysia.</p>
     </article>
     <article class="university-stat-card">
-      <span>Official programmes</span>
-      <strong>${escapeHtml(String(programmes.length))}</strong>
-      <p>Programme names confirmed for this university and Malaysia campus.</p>
+      <span>Nottingham programmes with module data</span>
+      <strong>${escapeHtml(String(programmesWithModules("nottingham-malaysia")))}</strong>
+      <p>Official programmes with at least one verified module.</p>
+    </article>
+    <article class="university-stat-card">
+      <span>Monash programmes with module data</span>
+      <strong>${escapeHtml(String(programmesWithModules("monash-malaysia")))}</strong>
+      <p>Official programmes with at least one verified Malaysia course-map pathway.</p>
     </article>
     <article class="university-stat-card">
       <span>Complete curricula</span>
@@ -8307,8 +8339,8 @@ function renderUniversityDbSummary() {
     </article>
     <article class="university-stat-card">
       <span>Verified modules for selected school</span>
-      <strong>${escapeHtml(String(catalog.courses.length))}</strong>
-      <p>No generated or template fallback modules are included.</p>
+      <strong>${escapeHtml(String(catalog?.courses.length || 0))}</strong>
+      <p>${catalog ? escapeHtml(catalog.shortName) : "Select a school"}. No generated or template fallback modules are included.</p>
     </article>
     <article class="university-stat-card">
       <span>Verified modules for selected programme</span>
@@ -8395,7 +8427,7 @@ function getRecommendedUniversityCourses() {
   const year = getSelectedUniversityYear();
   const programme = getSelectedUniversityProgramme();
   const learningGoal = getSelectedLearningGoal();
-  if (!programme || !track) return [];
+  if (!catalog || !programme || !field || !track) return [];
 
   const targetCourses = catalog.courses.filter((course) =>
     (course.programmes || []).includes(programme) && course.years.includes(year)
@@ -8423,7 +8455,7 @@ function renderCurriculumGapMap() {
   const programmeRecord = getSelectedUniversityProgrammeRecord(catalog);
   const year = getSelectedUniversityYear();
 
-  if (!programme || !track) {
+  if (!catalog || !programme || !track) {
     container.innerHTML = `<div class="empty-state">Choose a school, year, programme, and career track first. CareerOS will then compare verified modules with that pathway.</div>`;
     return;
   }
@@ -8481,6 +8513,18 @@ function renderCoursePlanner() {
   const selectedProgramme = getSelectedUniversityProgramme();
   const selectedProgrammeRecord = getSelectedUniversityProgrammeRecord(catalog);
   const recommended = getRecommendedUniversityCourses().slice(0, 4);
+
+  if (!catalog) {
+    if (summary) summary.innerHTML = `
+      <article class="university-planner-brief">
+        <div><span class="muted">University OS</span><h3>Choose a university to begin</h3><p>Select Nottingham or Monash Malaysia before choosing a programme.</p></div>
+        <span class="score-pill">School needed</span>
+      </article>
+    `;
+    container.innerHTML = `<div class="empty-state">Choose a university before calculating programme-specific course fit.</div>`;
+    if (roadmap) roadmap.innerHTML = "";
+    return;
+  }
 
   if (!selectedField) {
     if (summary) summary.innerHTML = `
@@ -8562,7 +8606,7 @@ function renderCoursePlanner() {
         <span class="muted">${escapeHtml(catalog.university)} - Year ${escapeHtml(String(selectedYear))} - ${escapeHtml(selectedProgramme)}</span>
         <h3>${escapeHtml(selectedTrack.label)} module relevance</h3>
         <p>${programmeCoverage === "partial"
-          ? `Official module information is partially available for this programme. Confirmed years: ${escapeHtml(confirmedYears.map((year) => `Year ${year}`).join(", "))}. The estimate uses only the verified modules shown.`
+          ? `Official curriculum information is partially available for this programme or pathway. Confirmed years: ${escapeHtml(confirmedYears.map((year) => `Year ${year}`).join(", "))}. The estimate uses only the verified modules shown.`
           : "Estimated from verified official module titles for the selected programme and year."}</p>
       </div>
       <span class="score-pill ${getFitScoreClass(topScore)}">Estimated course fit ${escapeHtml(String(topScore))}/100</span>

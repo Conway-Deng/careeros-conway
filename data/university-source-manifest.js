@@ -45,6 +45,9 @@
   const nottinghamProgrammes = Array.isArray(window.CAREEROS_NOTTINGHAM_MALAYSIA_PROGRAMMES)
     ? window.CAREEROS_NOTTINGHAM_MALAYSIA_PROGRAMMES
     : [];
+  const monashProgrammes = Array.isArray(window.CAREEROS_MONASH_MALAYSIA_PROGRAMMES)
+    ? window.CAREEROS_MONASH_MALAYSIA_PROGRAMMES
+    : [];
 
   const ucsiSourceUrl = "https://www.ucsiuniversity.edu.my/programmes/bachelor-computer-science-honours";
   const ucsiModules = {
@@ -257,10 +260,13 @@
     }),
     sourceOnly({
       universityId: "monash-malaysia", university: "Monash University Malaysia", campusLocation: "Bandar Sunway", legacyExposedProgrammeCount: 49,
-      sourceTitle: "Undergraduate Courses in Malaysia",
+      sourceTitle: "Undergraduate Courses in Malaysia, 2026 Malaysia Course Maps, and 2026 Monash Handbook",
       sourceUrl: "https://www.monash.edu.my/study/undergraduate",
-      confirms: "Official Malaysia-campus course list; flexible unit choices prevented a verified year-specific module import.",
-      programmes: [programme("monash-bachelor-applied-data-science", "Bachelor of Applied Data Science", ["Data Science"])],
+      curriculumVersion: "2026 Malaysia programme list and published course maps",
+      sourceVerifiedAt: "2026-07-16",
+      confirms: "Official Malaysia sources confirm 36 current taught undergraduate programmes. Published 2026 course maps support 27 partial pathway records; 26 records remain programme-only where a reliable module map was unavailable.",
+      moduleCoverage: "mixed",
+      programmes: monashProgrammes,
     }),
     sourceOnly({
       universityId: "nottingham-malaysia", university: "University of Nottingham Malaysia", campusLocation: "Semenyih", legacyExposedProgrammeCount: 56,
@@ -336,12 +342,19 @@
     }),
   ];
 
-  const activeProgrammes = window.CAREEROS_UNIVERSITY_SOURCE_MANIFEST.flatMap((entry) => entry.programmes);
+  const runtimeUniversityIds = ["nottingham-malaysia", "monash-malaysia"];
+  const runtimeManifest = runtimeUniversityIds
+    .map((universityId) => window.CAREEROS_UNIVERSITY_SOURCE_MANIFEST
+      .find((entry) => entry.universityId === universityId))
+    .filter(Boolean);
+  const activeProgrammes = runtimeManifest.flatMap((entry) => entry.programmes);
   const verifiedModules = activeProgrammes.flatMap((entry) => entry.years?.flatMap((year) => year.modules || []) || []);
 
   window.CAREEROS_UNIVERSITY_SOURCE_MANIFEST_META = {
     verifiedAt: "2026-07-16",
     universitiesInspected: 30,
+    selectableUniversities: runtimeManifest.length,
+    runtimeUniversityIds,
     legacyProgrammeStringsAudited: 1552,
     activeVerifiedProgrammes: activeProgrammes.length,
     fullyVerifiedProgrammes: activeProgrammes.filter((entry) => entry.curriculumCoverage === "complete"
