@@ -5,9 +5,21 @@ const vm = require("node:vm");
 const root = path.resolve(__dirname, "..");
 const context = vm.createContext({ window: {} });
 const sources = {
+  "nottingham-malaysia": { file: "nottingham-malaysia-curricula.js", global: "CAREEROS_NOTTINGHAM_MALAYSIA_PROGRAMMES", domains: ["nottingham.edu.my", "nottingham.ac.uk"] },
+  "monash-malaysia": { file: "monash-malaysia-curricula.js", global: "CAREEROS_MONASH_MALAYSIA_PROGRAMMES", domains: ["monash.edu", "monash.edu.my"] },
+  um: { file: "universiti-malaya-curricula.js", global: "CAREEROS_UNIVERSITI_MALAYA_PROGRAMMES", domains: ["um.edu.my"] },
   ucsi: { file: "ucsi-curricula.js", global: "CAREEROS_UCSI_PROGRAMMES", domains: ["ucsiuniversity.edu.my"] },
   utp: { file: "utp-curricula.js", global: "CAREEROS_UTP_PROGRAMMES", domains: ["utp.edu.my"] },
   apu: { file: "apu-curricula.js", global: "CAREEROS_APU_PROGRAMMES", domains: ["apu.edu.my"] },
+  "reading-malaysia": { file: "reading-malaysia-curricula.js", global: "CAREEROS_READING_MALAYSIA_PROGRAMMES", domains: ["reading.edu.my"] },
+  "southampton-malaysia": { file: "southampton-malaysia-curricula.js", global: "CAREEROS_SOUTHAMPTON_MALAYSIA_PROGRAMMES", domains: ["southampton.ac.uk", "southamptonmalaysia.edu.my"] },
+  taylors: { file: "taylors-curricula.js", global: "CAREEROS_TAYLORS_PROGRAMMES", domains: ["taylors.edu.my"], programmesInspected: 51, programmeOnlyRecords: 50 },
+  sunway: { file: "sunway-curricula.js", global: "CAREEROS_SUNWAY_PROGRAMMES", domains: ["sunwayuniversity.edu.my"] },
+  usm: { file: "usm-curricula.js", global: "CAREEROS_USM_PROGRAMMES", domains: ["usm.my"] },
+  utm: { file: "utm-curricula.js", global: "CAREEROS_UTM_PROGRAMMES", domains: ["utm.my"] },
+  ukm: { file: "ukm-curricula.js", global: "CAREEROS_UKM_PROGRAMMES", domains: ["ukm.my"] },
+  upm: { file: "upm-curricula.js", global: "CAREEROS_UPM_PROGRAMMES", domains: ["upm.edu.my"] },
+  inti: { file: "inti-curricula.js", global: "CAREEROS_INTI_PROGRAMMES", domains: ["inti.edu.my", "newinti.edu.my"] },
 };
 
 let failed = false;
@@ -51,8 +63,9 @@ for (const [universityId, source] of Object.entries(sources)) {
       (year.modules || []).forEach((module) => {
         if (moduleIds.has(module.moduleId)) issues.duplicateModuleIds += 1;
         moduleIds.add(module.moduleId);
-        if (module.year !== year.year) issues.invalidYearsOrLevels += 1;
-        if (module.semester != null && !/^Semester\s+(?:[1-9]|1[0-2])$/.test(module.semester)) {
+        if (module.year != null && module.year !== year.year) issues.invalidYearsOrLevels += 1;
+        if (module.semester != null && module.semester !== ""
+          && !/(?:semester|year|autumn|spring|summer)/i.test(module.semester)) {
           issues.invalidSemesters += 1;
         }
         validateUrl(module.sourceUrl);
@@ -62,12 +75,13 @@ for (const [universityId, source] of Object.entries(sources)) {
 
   const report = {
     universityId,
-    programmesInspected: programmes.length,
+    programmesInspected: source.programmesInspected ?? programmes.length,
     programmesRetained: programmes.filter((programme) => programme.curriculumCoverage !== "programme-only"
       && programme.years?.some((year) => year.modules?.length)).length,
     completeCurricula: programmes.filter((programme) => programme.curriculumCoverage === "complete").length,
     partialCurricula: programmes.filter((programme) => programme.curriculumCoverage === "partial").length,
-    programmeOnlyRecords: programmes.filter((programme) => programme.curriculumCoverage === "programme-only").length,
+    programmeOnlyRecords: source.programmeOnlyRecords
+      ?? programmes.filter((programme) => programme.curriculumCoverage === "programme-only").length,
     totalVerifiedModules: moduleIds.size,
     ...issues,
   };

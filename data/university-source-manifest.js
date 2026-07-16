@@ -15,6 +15,7 @@
     confirms,
     moduleCoverage = "",
     programmes = [],
+    researchStats = null,
   }) => ({
     universityId,
     university,
@@ -30,6 +31,7 @@
       : "unavailable"),
     verifiedAt: sourceVerifiedAt,
     programmes,
+    ...(researchStats ? { researchStats } : {}),
   });
 
   const programme = (programmeId, officialName, aliases = [], extra = {}) => ({
@@ -60,6 +62,33 @@
   const apuProgrammes = Array.isArray(window.CAREEROS_APU_PROGRAMMES)
     ? window.CAREEROS_APU_PROGRAMMES
     : [];
+  const readingMalaysiaProgrammes = Array.isArray(window.CAREEROS_READING_MALAYSIA_PROGRAMMES)
+    ? window.CAREEROS_READING_MALAYSIA_PROGRAMMES
+    : [];
+  const southamptonMalaysiaProgrammes = Array.isArray(window.CAREEROS_SOUTHAMPTON_MALAYSIA_PROGRAMMES)
+    ? window.CAREEROS_SOUTHAMPTON_MALAYSIA_PROGRAMMES
+    : [];
+  const taylorsProgrammes = Array.isArray(window.CAREEROS_TAYLORS_PROGRAMMES)
+    ? window.CAREEROS_TAYLORS_PROGRAMMES
+    : [];
+  const sunwayProgrammes = Array.isArray(window.CAREEROS_SUNWAY_PROGRAMMES)
+    ? window.CAREEROS_SUNWAY_PROGRAMMES
+    : [];
+  const usmProgrammes = Array.isArray(window.CAREEROS_USM_PROGRAMMES)
+    ? window.CAREEROS_USM_PROGRAMMES
+    : [];
+  const utmProgrammes = Array.isArray(window.CAREEROS_UTM_PROGRAMMES)
+    ? window.CAREEROS_UTM_PROGRAMMES
+    : [];
+  const ukmProgrammes = Array.isArray(window.CAREEROS_UKM_PROGRAMMES)
+    ? window.CAREEROS_UKM_PROGRAMMES
+    : [];
+  const upmProgrammes = Array.isArray(window.CAREEROS_UPM_PROGRAMMES)
+    ? window.CAREEROS_UPM_PROGRAMMES
+    : [];
+  const intiProgrammes = Array.isArray(window.CAREEROS_INTI_PROGRAMMES)
+    ? window.CAREEROS_INTI_PROGRAMMES
+    : [];
 
   window.CAREEROS_UNIVERSITY_SOURCE_MANIFEST = [
     sourceOnly({
@@ -74,30 +103,47 @@
     }),
     sourceOnly({
       universityId: "ukm", university: "Universiti Kebangsaan Malaysia", campusLocation: "Bangi / Kuala Lumpur", legacyExposedProgrammeCount: 72,
-      sourceTitle: "FTSM UKM Bachelor Programme",
-      sourceUrl: "https://ftsm.ukm.my/v6/undergraduate",
-      confirms: "Current official bachelor programme list; module structure was not verified for the current curriculum.",
-      programmes: [programme("ukm-bcs-hons", "Bachelor in Computer Science with Honours", ["Computer Science"])],
+      sourceTitle: "FKAB Undergraduate Handbook 2025/2026",
+      sourceUrl: "https://www.ukm.my/fkab/wp-content/Buku-Panduan-Prsiswazah/20252026_V1.pdf",
+      curriculumVersion: "2025/2026 FKAB Undergraduate Handbook",
+      sourceVerifiedAt: "2026-07-16",
+      confirms: "The current official FKAB handbook supplies year- and semester-assigned structures for five engineering and architecture programmes. This is verified faculty coverage, not a complete UKM catalogue.",
+      moduleCoverage: "partial",
+      programmes: ukmProgrammes,
+      researchStats: { programmesInspected: 5, programmesRetained: 5, programmeOnlyRecords: 0 },
     }),
     sourceOnly({
       universityId: "upm", university: "Universiti Putra Malaysia", campusLocation: "Serdang", legacyExposedProgrammeCount: 44,
-      sourceTitle: "Programme of Study - Faculty of Computer Science and Information Technology",
-      sourceUrl: "https://fsktm.upm.edu.my/academic/undergraduate/programme_of_study-382",
-      confirms: "Official programme list updated 2 April 2026; current year-by-year modules were not available on the reviewed page.",
-      programmes: [programme("upm-bse-hons", "Bachelor in Software Engineering with Honours", ["Software Engineering"])],
+      sourceTitle: "Faculty of Agriculture Bachelor Study Programme Handbook 2025/2026",
+      sourceUrl: "https://akademik.upm.edu.my/upload/dokumen/20251006161830Fakulti_Pertanian_2025-2026.pdf",
+      curriculumVersion: "2025/2026 Faculty of Agriculture handbook",
+      sourceVerifiedAt: "2026-07-16",
+      confirms: "The current official Faculty of Agriculture handbook supplies year- and semester-assigned study schemes for seven programmes. Only clean, explicitly published handbook rows are retained; this is not complete university-wide coverage.",
+      moduleCoverage: "partial",
+      programmes: upmProgrammes,
+      researchStats: { programmesInspected: 7, programmesRetained: 7, programmeOnlyRecords: 0 },
     }),
     sourceOnly({
       universityId: "usm", university: "Universiti Sains Malaysia", campusLocation: "Penang / Kelantan / Nibong Tebal", legacyExposedProgrammeCount: 51,
-      sourceTitle: "Undergraduate Programme Malaysian",
-      sourceUrl: "https://admission.usm.my/undergraduate/undergraduate-malaysian",
-      confirms: "Official programme catalogue and selected detailed course lists; no legacy broad category was mapped to a specific USM specialisation.",
+      sourceTitle: "Current School of Mechanical Engineering and School of Aerospace Engineering curriculum pages",
+      sourceUrl: "https://mechanical.eng.usm.my/index.php/en/menu1/mechanical-engineering/curriculum-overview",
+      curriculumVersion: "Current curriculum pages reviewed 2026-07-16",
+      sourceVerifiedAt: "2026-07-16",
+      confirms: "Three current official engineering curriculum pages publish year, semester, course code, title and unit evidence. Coverage is limited to those three programmes.",
+      moduleCoverage: "partial",
+      programmes: usmProgrammes,
+      researchStats: { programmesInspected: 3, programmesRetained: 3, programmeOnlyRecords: 0 },
     }),
     sourceOnly({
       universityId: "utm", university: "Universiti Teknologi Malaysia", campusLocation: "Johor Bahru / Kuala Lumpur", legacyExposedProgrammeCount: 38,
-      sourceTitle: "Undergraduate Programmes Offered",
-      sourceUrl: "https://admission.utm.my/offered-allcourses-international/",
-      confirms: "Official programme name; current programme-level module structure was not verified.",
-      programmes: [programme("utm-bse-hons", "Bachelor in Software Engineering with Honours", ["Software Engineering"])],
+      sourceTitle: "Faculty of Science Undergraduate Academic Handbook 2025/2026",
+      sourceUrl: "https://science.utm.my/undergraduate/wp-content/uploads/sites/584/2025/09/UGFS-Academic-Handbook-20252026-v2.pdf",
+      curriculumVersion: "2025/2026 Faculty of Science handbook",
+      sourceVerifiedAt: "2026-07-16",
+      confirms: "The current official Faculty of Science handbook confirms eight programme structures. The imported records retain only explicitly parsed first-year module rows and are marked partial.",
+      moduleCoverage: "partial",
+      programmes: utmProgrammes,
+      researchStats: { programmesInspected: 8, programmesRetained: 8, programmeOnlyRecords: 0 },
     }),
     sourceOnly({
       universityId: "utp", university: "Universiti Teknologi PETRONAS", campusLocation: "Seri Iskandar", legacyExposedProgrammeCount: 38,
@@ -111,10 +157,14 @@
     }),
     sourceOnly({
       universityId: "taylors", university: "Taylor's University", campusLocation: "Subang Jaya", legacyExposedProgrammeCount: 74,
-      sourceTitle: "Explore All Programmes",
-      sourceUrl: "https://university.taylors.edu.my/en/study/explore-all-programmes.html",
-      confirms: "Official programme catalogue; year-by-year modules were not verified.",
-      programmes: [programme("taylors-banking-finance-hons", "Bachelor of Banking and Finance (Honours)", ["Banking", "Finance"])],
+      sourceTitle: "Bachelor of Computer Science Programme Structure",
+      sourceUrl: "https://university.taylors.edu.my/en/study/explore-all-programmes/computer-science/undergraduate/bachelor-of-computer-science.html",
+      curriculumVersion: "Current programme page reviewed 2026-07-16",
+      sourceVerifiedAt: "2026-07-16",
+      confirms: "Fifty-one current undergraduate pages were inspected. One module-bearing Computer Science programme is retained as twelve distinct specialisation and study-mode pathways; pages without verified year-assigned modules remain hidden.",
+      moduleCoverage: "partial",
+      programmes: taylorsProgrammes,
+      researchStats: { programmePagesInspected: 51, moduleBearingProgrammePages: 1, pathwayRecordsRetained: 12, programmeOnlyPages: 50 },
     }),
     sourceOnly({
       universityId: "ucsi", university: "UCSI University", campusLocation: "Kuala Lumpur / Kuching / Springhill", legacyExposedProgrammeCount: 59,
@@ -138,10 +188,14 @@
     }),
     sourceOnly({
       universityId: "sunway", university: "Sunway University", campusLocation: "Bandar Sunway", legacyExposedProgrammeCount: 79,
-      sourceTitle: "Bachelor of Science (Honours) in Computer Science",
-      sourceUrl: "https://sunwayuniversity.edu.my/faculty-of-engineering-and-technology/courses/bachelor-of-science-honours-computer-science",
-      confirms: "Official programme name and 2026 programme page; year-by-year module structure was not verified.",
-      programmes: [programme("sunway-bsc-computer-science-hons", "Bachelor of Science (Honours) in Computer Science", ["Computer Science"])],
+      sourceTitle: "Current undergraduate programme pages and Programme Structure panels",
+      sourceUrl: "https://sunwayuniversity.edu.my/courses/undergraduate",
+      curriculumVersion: "Current programme pages reviewed 2026-07-16",
+      sourceVerifiedAt: "2026-07-16",
+      confirms: "Forty-four current undergraduate programme pages were inspected. Their visible year and elective panels provide module-bearing partial records; partnership information is retained as metadata and optional groups remain optional.",
+      moduleCoverage: "partial",
+      programmes: sunwayProgrammes,
+      researchStats: { programmesInspected: 44, programmesRetained: 44, programmeOnlyRecords: 0 },
     }),
     sourceOnly({
       universityId: "uum", university: "Universiti Utara Malaysia", campusLocation: "Sintok / Kuala Lumpur", legacyExposedProgrammeCount: 44,
@@ -193,10 +247,14 @@
     }),
     sourceOnly({
       universityId: "inti", university: "INTI International University", campusLocation: "Nilai / Subang / Penang / Sabah", legacyExposedProgrammeCount: 66,
-      sourceTitle: "Undergraduate Programmes",
-      sourceUrl: "https://newinti.edu.my/academic-programmes/undergraduate/",
-      confirms: "Official undergraduate programme page; module structure was not verified.",
-      programmes: [programme("inti-business-hrm-hons", "Bachelor of Business (Honours) Human Resource Management", ["Human Resource Management"])],
+      sourceTitle: "Bachelor of Business (Honours) in International Business and Logistics & Supply Chain Management",
+      sourceUrl: "https://newinti.edu.my/programme/bachelor-of-business-honours-in-international-business-and-logistics-supply-chain-management/",
+      curriculumVersion: "Current programme page reviewed 2026-07-16",
+      sourceVerifiedAt: "2026-07-16",
+      confirms: "The official INTI-awarded and INTI International University-delivered programme page publishes modules by Years 1-3. Partner-university and other-campus curricula are not mixed into this record.",
+      moduleCoverage: "partial",
+      programmes: intiProgrammes,
+      researchStats: { programmesInspected: 1, programmesRetained: 1, programmeOnlyRecords: 0 },
     }),
     sourceOnly({
       universityId: "segi", university: "SEGi University", campusLocation: "Kota Damansara", legacyExposedProgrammeCount: 68,
@@ -248,10 +306,14 @@
     }),
     sourceOnly({
       universityId: "reading-malaysia", university: "University of Reading Malaysia", campusLocation: "Iskandar Puteri", legacyExposedProgrammeCount: 46,
-      sourceTitle: "Courses & Programmes",
-      sourceUrl: "https://www.reading.edu.my/programmes",
-      confirms: "Official Malaysia-campus programme list; module structure was not verified.",
-      programmes: [programme("reading-llb", "Bachelor of Laws (LL.B)", ["Law"])],
+      sourceTitle: "Malaysia campus Courses & Programmes pages",
+      sourceUrl: "https://www.reading.edu.my/for-future-students/courses-programmes",
+      curriculumVersion: "Current Malaysia programme pages reviewed 2026-07-16",
+      sourceVerifiedAt: "2026-07-16",
+      confirms: "Eight current Malaysia-campus bachelor pages were inspected. All eight now publish year-assigned module structures and are retained; optional and placement components remain explicitly labelled.",
+      moduleCoverage: "partial",
+      programmes: readingMalaysiaProgrammes,
+      researchStats: { programmesInspected: 8, programmesRetained: 8, programmeOnlyRecords: 0 },
     }),
     sourceOnly({
       universityId: "heriot-watt-malaysia", university: "Heriot-Watt University Malaysia", campusLocation: "Putrajaya", legacyExposedProgrammeCount: 42,
@@ -263,9 +325,14 @@
     }),
     sourceOnly({
       universityId: "southampton-malaysia", university: "University of Southampton Malaysia", campusLocation: "Iskandar Puteri", legacyExposedProgrammeCount: 42,
-      sourceTitle: "Undergraduate Degree Courses",
-      sourceUrl: "https://www.southamptonmalaysia.edu.my/study/undergraduate",
-      confirms: "Official Malaysia-campus study source identified; no programme/module record was retained without a directly verifiable current page.",
+      sourceTitle: "University of Southampton Malaysia undergraduate course pages and Modules sections",
+      sourceUrl: "https://www.southampton.ac.uk/my/undergraduate/courses.page",
+      curriculumVersion: "Current Malaysia course pages reviewed 2026-07-16",
+      sourceVerifiedAt: "2026-07-16",
+      confirms: "Thirteen current Malaysia course pages were inspected. Eight publish year-assigned module structures and are retained; five pages without assigned module evidence remain programme-only and hidden. Split-campus engineering delivery is recorded explicitly.",
+      moduleCoverage: "mixed",
+      programmes: southamptonMalaysiaProgrammes,
+      researchStats: { programmesInspected: 13, programmesRetained: 8, programmeOnlyRecords: 5 },
     }),
     sourceOnly({
       universityId: "newcastle-malaysia", university: "Newcastle University Medicine Malaysia", campusLocation: "Iskandar Puteri", legacyExposedProgrammeCount: 20,
@@ -310,7 +377,10 @@
     }),
   ];
 
-  const runtimeUniversityIds = ["nottingham-malaysia", "monash-malaysia", "um", "ucsi", "utp", "apu"];
+  const runtimeUniversityIds = [
+    "nottingham-malaysia", "monash-malaysia", "um", "ucsi", "utp", "apu",
+    "reading-malaysia", "southampton-malaysia", "taylors", "sunway", "usm", "utm", "ukm", "upm", "inti",
+  ];
   const runtimeManifest = runtimeUniversityIds
     .map((universityId) => window.CAREEROS_UNIVERSITY_SOURCE_MANIFEST
       .find((entry) => entry.universityId === universityId))

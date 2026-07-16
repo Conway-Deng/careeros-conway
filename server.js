@@ -44,6 +44,33 @@ function resolveStaticPath(pathname) {
   if (pathname === "/data/apu-curricula.js") {
     return { filePath: path.join(DATA_DIR, "apu-curricula.js"), root: DATA_DIR };
   }
+  if (pathname === "/data/reading-malaysia-curricula.js") {
+    return { filePath: path.join(DATA_DIR, "reading-malaysia-curricula.js"), root: DATA_DIR };
+  }
+  if (pathname === "/data/southampton-malaysia-curricula.js") {
+    return { filePath: path.join(DATA_DIR, "southampton-malaysia-curricula.js"), root: DATA_DIR };
+  }
+  if (pathname === "/data/taylors-curricula.js") {
+    return { filePath: path.join(DATA_DIR, "taylors-curricula.js"), root: DATA_DIR };
+  }
+  if (pathname === "/data/sunway-curricula.js") {
+    return { filePath: path.join(DATA_DIR, "sunway-curricula.js"), root: DATA_DIR };
+  }
+  if (pathname === "/data/usm-curricula.js") {
+    return { filePath: path.join(DATA_DIR, "usm-curricula.js"), root: DATA_DIR };
+  }
+  if (pathname === "/data/utm-curricula.js") {
+    return { filePath: path.join(DATA_DIR, "utm-curricula.js"), root: DATA_DIR };
+  }
+  if (pathname === "/data/ukm-curricula.js") {
+    return { filePath: path.join(DATA_DIR, "ukm-curricula.js"), root: DATA_DIR };
+  }
+  if (pathname === "/data/upm-curricula.js") {
+    return { filePath: path.join(DATA_DIR, "upm-curricula.js"), root: DATA_DIR };
+  }
+  if (pathname === "/data/inti-curricula.js") {
+    return { filePath: path.join(DATA_DIR, "inti-curricula.js"), root: DATA_DIR };
+  }
   if (pathname === "/data/university-source-manifest.js") {
     return { filePath: path.join(DATA_DIR, "university-source-manifest.js"), root: DATA_DIR };
   }

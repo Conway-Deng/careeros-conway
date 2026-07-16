@@ -3,7 +3,10 @@
   const manifest = Array.isArray(window.CAREEROS_UNIVERSITY_SOURCE_MANIFEST)
     ? window.CAREEROS_UNIVERSITY_SOURCE_MANIFEST
     : [];
-  const runtimeUniversityIds = ["nottingham-malaysia", "monash-malaysia", "um", "ucsi", "utp", "apu"];
+  const runtimeUniversityIds = [
+    "nottingham-malaysia", "monash-malaysia", "um", "ucsi", "utp", "apu",
+    "reading-malaysia", "southampton-malaysia", "taylors", "sunway", "usm", "utm", "ukm", "upm", "inti",
+  ];
   const runtimeManifest = runtimeUniversityIds
     .map((universityId) => manifest.find((source) => source.universityId === universityId))
     .filter(Boolean);

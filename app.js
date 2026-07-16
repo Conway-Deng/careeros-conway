@@ -8322,7 +8322,7 @@ function renderUniversityDbSummary() {
     <article class="university-stat-card">
       <span>Selectable universities</span>
       <strong>${escapeHtml(String(universityCourseCatalogs.length))}</strong>
-      <p>Nottingham Malaysia, Monash Malaysia, Universiti Malaya, UCSI, UTP, and APU.</p>
+      <p>Every listed university passes the verified-module evidence gate.</p>
     </article>
     <article class="university-stat-card">
       <span>Programmes with verified modules for selected school</span>
@@ -8519,7 +8519,7 @@ function renderCoursePlanner() {
   if (!catalog) {
     if (summary) summary.innerHTML = `
       <article class="university-planner-brief">
-        <div><span class="muted">University OS</span><h3>Choose a university to begin</h3><p>Select one of the six verified universities before choosing a programme.</p></div>
+        <div><span class="muted">University OS</span><h3>Choose a university to begin</h3><p>Select a verified university before choosing a programme.</p></div>
         <span class="score-pill">School needed</span>
       </article>
     `;
