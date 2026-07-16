@@ -3,7 +3,7 @@
   const manifest = Array.isArray(window.CAREEROS_UNIVERSITY_SOURCE_MANIFEST)
     ? window.CAREEROS_UNIVERSITY_SOURCE_MANIFEST
     : [];
-  const runtimeUniversityIds = ["nottingham-malaysia", "monash-malaysia"];
+  const runtimeUniversityIds = ["nottingham-malaysia", "monash-malaysia", "um"];
   const runtimeManifest = runtimeUniversityIds
     .map((universityId) => manifest.find((source) => source.universityId === universityId))
     .filter(Boolean);
@@ -102,7 +102,9 @@
         ? "Verified official module catalogue"
         : source.moduleCoverage === "mixed"
           ? "Complete, partial, and programme-only official records"
-          : "Verified official programme source",
+          : source.moduleCoverage === "partial"
+            ? "Official curriculum information is partially available for this programme."
+            : "Verified official programme source",
       curriculumVersion: source.curriculumVersion,
       verifiedAt: source.verifiedAt,
       moduleCoverage: source.moduleCoverage,

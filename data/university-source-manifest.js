@@ -48,6 +48,9 @@
   const monashProgrammes = Array.isArray(window.CAREEROS_MONASH_MALAYSIA_PROGRAMMES)
     ? window.CAREEROS_MONASH_MALAYSIA_PROGRAMMES
     : [];
+  const umProgrammes = Array.isArray(window.CAREEROS_UNIVERSITI_MALAYA_PROGRAMMES)
+    ? window.CAREEROS_UNIVERSITI_MALAYA_PROGRAMMES
+    : [];
 
   const ucsiSourceUrl = "https://www.ucsiuniversity.edu.my/programmes/bachelor-computer-science-honours";
   const ucsiModules = {
@@ -109,10 +112,13 @@
   window.CAREEROS_UNIVERSITY_SOURCE_MANIFEST = [
     sourceOnly({
       universityId: "um", university: "Universiti Malaya", campusLocation: "Kuala Lumpur", legacyExposedProgrammeCount: 74,
-      sourceTitle: "Bachelor of Computer Science (Software Engineering)",
-      sourceUrl: "https://fsktm.um.edu.my/bachelor-of-computer-science-software-engineering",
-      confirms: "Official programme name and programme-level course structure totals; no current year-by-year module list imported.",
-      programmes: [programme("um-bcs-software-engineering", "Bachelor of Computer Science (Software Engineering)", ["Software Engineering", "Computer Science (Software Engineering)"])],
+      sourceTitle: "Study@UM current undergraduate programme directory and programme structures",
+      sourceUrl: "https://study.um.edu.my/programmes",
+      curriculumVersion: "2026/2027 offered programme list; current programme structures reviewed 2026-07-16",
+      sourceVerifiedAt: "2026-07-16",
+      confirms: "Official Study@UM sources list 80 undergraduate programmes. One programme explicitly unavailable for 2026/2027 was excluded; 79 current programmes retain 85 pathway-aware partial curriculum records with named modules from their official programme structures.",
+      moduleCoverage: "partial",
+      programmes: umProgrammes,
     }),
     sourceOnly({
       universityId: "ukm", university: "Universiti Kebangsaan Malaysia", campusLocation: "Bangi / Kuala Lumpur", legacyExposedProgrammeCount: 72,
@@ -342,7 +348,7 @@
     }),
   ];
 
-  const runtimeUniversityIds = ["nottingham-malaysia", "monash-malaysia"];
+  const runtimeUniversityIds = ["nottingham-malaysia", "monash-malaysia", "um"];
   const runtimeManifest = runtimeUniversityIds
     .map((universityId) => window.CAREEROS_UNIVERSITY_SOURCE_MANIFEST
       .find((entry) => entry.universityId === universityId))

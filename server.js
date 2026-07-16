@@ -32,6 +32,9 @@ function resolveStaticPath(pathname) {
   if (pathname === "/data/monash-malaysia-curricula.js") {
     return { filePath: path.join(DATA_DIR, "monash-malaysia-curricula.js"), root: DATA_DIR };
   }
+  if (pathname === "/data/universiti-malaya-curricula.js") {
+    return { filePath: path.join(DATA_DIR, "universiti-malaya-curricula.js"), root: DATA_DIR };
+  }
   if (pathname === "/data/university-source-manifest.js") {
     return { filePath: path.join(DATA_DIR, "university-source-manifest.js"), root: DATA_DIR };
   }

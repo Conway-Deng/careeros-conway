@@ -8000,13 +8000,18 @@ function getUniversityProgrammeConfirmedYears(programme) {
   return [...new Set(years)].sort((a, b) => a - b);
 }
 
+function getUniversityPartialStatusMessage(programme) {
+  return programme?.partialStatusMessage
+    || "Official curriculum information is partially available for this programme or pathway.";
+}
+
 function getUniversityModuleEmptyState(programme, year) {
   const coverage = getUniversityProgrammeCoverage(programme);
   const confirmedYears = getUniversityProgrammeConfirmedYears(programme);
   if (coverage === "partial") {
     return {
-      title: "Official curriculum information is partially available for this programme or pathway.",
-      detail: `${confirmedYears.length ? `Confirmed years: ${confirmedYears.map((value) => `Year ${value}`).join(", ")}. ` : ""}No verified official modules were found for the selected year (Year ${year}).`,
+      title: getUniversityPartialStatusMessage(programme),
+      detail: `No verified official modules were found for the selected year.${confirmedYears.length ? ` Confirmed years: ${confirmedYears.map((value) => `Year ${value}`).join(", ")}.` : ""}`,
     };
   }
   if (coverage === "programme-only") {
@@ -8310,7 +8315,6 @@ function renderUniversityDbSummary() {
   const runtimeProgrammes = universityCourseCatalogs.flatMap((item) => item.programmes || []);
   const completeProgrammes = runtimeProgrammes.filter((programme) => getUniversityProgrammeCoverage(programme) === "complete").length;
   const partialProgrammes = runtimeProgrammes.filter((programme) => getUniversityProgrammeCoverage(programme) === "partial").length;
-  const programmeOnlyRecords = runtimeProgrammes.filter((programme) => getUniversityProgrammeCoverage(programme) === "programme-only").length;
   const programmesWithModules = (universityId) => new Set(
     (universityCourseCatalogs.find((item) => item.id === universityId)?.programmes || [])
       .filter((programme) => programme.years?.some((year) => year.modules?.length))
@@ -8321,7 +8325,7 @@ function renderUniversityDbSummary() {
     <article class="university-stat-card">
       <span>Selectable universities</span>
       <strong>${escapeHtml(String(universityCourseCatalogs.length))}</strong>
-      <p>University of Nottingham Malaysia and Monash University Malaysia.</p>
+      <p>University of Nottingham Malaysia, Monash University Malaysia, and Universiti Malaya.</p>
     </article>
     <article class="university-stat-card">
       <span>Nottingham programmes with module data</span>
@@ -8334,6 +8338,11 @@ function renderUniversityDbSummary() {
       <p>Official programmes with at least one verified Malaysia course-map pathway.</p>
     </article>
     <article class="university-stat-card">
+      <span>Universiti Malaya programmes with module data</span>
+      <strong>${escapeHtml(String(programmesWithModules("um")))}</strong>
+      <p>Current official programmes with at least one named module in Study@UM.</p>
+    </article>
+    <article class="university-stat-card">
       <span>Complete curricula</span>
       <strong>${escapeHtml(String(completeProgrammes))}</strong>
       <p>All published years are represented without unnamed open module choices.</p>
@@ -8342,11 +8351,6 @@ function renderUniversityDbSummary() {
       <span>Partial curricula</span>
       <strong>${escapeHtml(String(partialProgrammes))}</strong>
       <p>Some modules, years, or open choices are not fully enumerated by current official sources.</p>
-    </article>
-    <article class="university-stat-card">
-      <span>Programme-only records</span>
-      <strong>${escapeHtml(String(programmeOnlyRecords))}</strong>
-      <p>Official programmes without a verified year-by-year module structure.</p>
     </article>
     <article class="university-stat-card">
       <span>Verified modules for selected school</span>
@@ -8528,7 +8532,7 @@ function renderCoursePlanner() {
   if (!catalog) {
     if (summary) summary.innerHTML = `
       <article class="university-planner-brief">
-        <div><span class="muted">University OS</span><h3>Choose a university to begin</h3><p>Select Nottingham or Monash Malaysia before choosing a programme.</p></div>
+        <div><span class="muted">University OS</span><h3>Choose a university to begin</h3><p>Select Nottingham, Monash Malaysia, or Universiti Malaya before choosing a programme.</p></div>
         <span class="score-pill">School needed</span>
       </article>
     `;
@@ -8617,7 +8621,7 @@ function renderCoursePlanner() {
         <span class="muted">${escapeHtml(catalog.university)} - Year ${escapeHtml(String(selectedYear))} - ${escapeHtml(selectedProgramme)}</span>
         <h3>${escapeHtml(selectedTrack.label)} module relevance</h3>
         <p>${programmeCoverage === "partial"
-          ? `Official curriculum information is partially available for this programme or pathway. Confirmed years: ${escapeHtml(confirmedYears.map((year) => `Year ${year}`).join(", "))}. The estimate uses only the verified modules shown.`
+          ? `${escapeHtml(getUniversityPartialStatusMessage(selectedProgrammeRecord))} Confirmed years: ${escapeHtml(confirmedYears.map((year) => `Year ${year}`).join(", "))}. The estimate uses only the verified modules shown.`
           : "Estimated from verified official module titles for the selected programme and year."}</p>
       </div>
       <span class="score-pill ${getFitScoreClass(topScore)}">Estimated course fit ${escapeHtml(String(topScore))}/100</span>
