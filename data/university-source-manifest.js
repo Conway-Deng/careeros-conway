@@ -51,63 +51,15 @@
   const umProgrammes = Array.isArray(window.CAREEROS_UNIVERSITI_MALAYA_PROGRAMMES)
     ? window.CAREEROS_UNIVERSITI_MALAYA_PROGRAMMES
     : [];
-
-  const ucsiSourceUrl = "https://www.ucsiuniversity.edu.my/programmes/bachelor-computer-science-honours";
-  const ucsiModules = {
-    1: [
-      "Introduction to Programming",
-      "Discrete Mathematics",
-      "Computer Organisation and Architecture",
-      "Database Management Systems",
-      "Object-Oriented Programming",
-      "Object-Oriented Analysis and Design",
-      "Database Administration",
-      "Introduction to Internet Technologies",
-      "Co-Operative Placement 1",
-    ],
-    2: [
-      "Data Structures and Algorithms",
-      "Mobile Commerce",
-      "Introduction to Human Computer Interaction",
-      "Operating Systems",
-      "Database Design",
-      "Research Methods in Computing",
-      "Networking",
-      "Software Project Management",
-      "Multimedia Programming",
-      "Business System Development Tools",
-      "Cloud Computing",
-      "Database Technology",
-    ],
-    3: [
-      "Programming for Computer Science",
-      "Object-Oriented Methods",
-      "Project Formulation",
-      "Application Layer Programming",
-      "Network Security Design",
-      "Business Case Project",
-      "Project Design and Implementation",
-      "Intelligent Systems",
-      "Web Programming",
-      "Co-Operative Placement 2",
-      "Co-Operative Placement 3",
-    ],
-  };
-  const ucsiYears = Object.entries(ucsiModules).map(([year, titles]) => ({
-    year: Number(year),
-    modules: titles.map((title, index) => ({
-      moduleId: `ucsi-bcs-y${year}-${index + 1}`,
-      code: "",
-      title,
-      type: "",
-      credits: "",
-      semester: "",
-      sourceUrl: ucsiSourceUrl,
-      sourceTitle: "Bachelor of Computer Science (Honours)",
-      sourceStatus: "Verified official module catalogue",
-      verifiedAt,
-    })),
-  }));
+  const ucsiProgrammes = Array.isArray(window.CAREEROS_UCSI_PROGRAMMES)
+    ? window.CAREEROS_UCSI_PROGRAMMES
+    : [];
+  const utpProgrammes = Array.isArray(window.CAREEROS_UTP_PROGRAMMES)
+    ? window.CAREEROS_UTP_PROGRAMMES
+    : [];
+  const apuProgrammes = Array.isArray(window.CAREEROS_APU_PROGRAMMES)
+    ? window.CAREEROS_APU_PROGRAMMES
+    : [];
 
   window.CAREEROS_UNIVERSITY_SOURCE_MANIFEST = [
     sourceOnly({
@@ -149,10 +101,13 @@
     }),
     sourceOnly({
       universityId: "utp", university: "Universiti Teknologi PETRONAS", campusLocation: "Seri Iskandar", legacyExposedProgrammeCount: 38,
-      sourceTitle: "Undergraduate Programmes",
+      sourceTitle: "Current undergraduate programme curriculum structures and 2024 Undergraduate Student Handbook Part B",
       sourceUrl: "https://www.utp.edu.my/Pages/Admission/Home/Undergraduate.aspx",
-      confirms: "Official undergraduate programme list; module-level curriculum was not verified from the public page.",
-      programmes: [programme("utp-bcs-hons", "Bachelor of Computer Science (Hons)", ["Computer Science"])],
+      curriculumVersion: "Current programme structures reviewed 2026-07-16; 2024 Undergraduate Student Handbook Part B",
+      sourceVerifiedAt: "2026-07-16",
+      confirms: "The current directory lists 15 programmes. Fourteen publish semester curriculum tables with codes, credits and categories; Integrated Engineering remains programme-only.",
+      moduleCoverage: "mixed",
+      programmes: utpProgrammes,
     }),
     sourceOnly({
       universityId: "taylors", university: "Taylor's University", campusLocation: "Subang Jaya", legacyExposedProgrammeCount: 74,
@@ -162,17 +117,24 @@
       programmes: [programme("taylors-banking-finance-hons", "Bachelor of Banking and Finance (Honours)", ["Banking", "Finance"])],
     }),
     sourceOnly({
-      universityId: "ucsi", university: "UCSI University", campusLocation: "Kuala Lumpur", legacyExposedProgrammeCount: 59,
-      sourceTitle: "Bachelor of Computer Science (Honours)", sourceUrl: ucsiSourceUrl,
-      confirms: "Official programme page with complete Courses Offered lists for Years 1, 2 and 3. Codes, credits, semesters and core/elective status are not stated.",
-      curriculumVersion: "Current programme page reviewed 2026-07-15",
-      programmes: [programme("ucsi-bcs-hons", "Bachelor of Computer Science (Honours)", ["Computer Science"], {
-        sourceStatus: "Verified official module catalogue",
-        sourceUrl: ucsiSourceUrl,
-        sourceTitle: "Bachelor of Computer Science (Honours)",
-        curriculumVersion: "Current programme page reviewed 2026-07-15",
-        years: ucsiYears,
-      })],
+      universityId: "ucsi", university: "UCSI University", campusLocation: "Kuala Lumpur / Kuching / Springhill", legacyExposedProgrammeCount: 59,
+      sourceTitle: "Current UCSI Malaysian-campus programme pages and Courses Offered sections",
+      sourceUrl: "https://www.ucsiuniversity.edu.my/programmes",
+      confirms: "Sixty-two current Malaysian-campus undergraduate and professional programme pages were inspected. Sixty publish year-assigned module lists usable by University OS; two music programmes retain unassigned module evidence and remain hidden.",
+      curriculumVersion: "Current programme pages reviewed 2026-07-16",
+      sourceVerifiedAt: "2026-07-16",
+      moduleCoverage: "partial",
+      programmes: ucsiProgrammes,
+    }),
+    sourceOnly({
+      universityId: "apu", university: "Asia Pacific University of Technology & Innovation", campusLocation: "Kuala Lumpur", legacyExposedProgrammeCount: 0,
+      sourceTitle: "Current APU undergraduate course directory and Degree Level programme pages",
+      sourceUrl: "https://www.apu.edu.my/our-courses",
+      confirms: "All 54 current undergraduate degree and specialism pages publish module lists across Degree Levels 1-3 or 1-4. Common and specialised groups remain distinct.",
+      curriculumVersion: "Current programme pages reviewed 2026-07-16",
+      sourceVerifiedAt: "2026-07-16",
+      moduleCoverage: "partial",
+      programmes: apuProgrammes,
     }),
     sourceOnly({
       universityId: "sunway", university: "Sunway University", campusLocation: "Bandar Sunway", legacyExposedProgrammeCount: 79,
@@ -348,12 +310,14 @@
     }),
   ];
 
-  const runtimeUniversityIds = ["nottingham-malaysia", "monash-malaysia", "um"];
+  const runtimeUniversityIds = ["nottingham-malaysia", "monash-malaysia", "um", "ucsi", "utp", "apu"];
   const runtimeManifest = runtimeUniversityIds
     .map((universityId) => window.CAREEROS_UNIVERSITY_SOURCE_MANIFEST
       .find((entry) => entry.universityId === universityId))
     .filter(Boolean);
   const activeProgrammes = runtimeManifest.flatMap((entry) => entry.programmes);
+  const selectableProgrammes = activeProgrammes.filter((entry) => entry.curriculumCoverage !== "programme-only"
+    && entry.years?.some((year) => year.modules?.length));
   const verifiedModules = activeProgrammes.flatMap((entry) => entry.years?.flatMap((year) => year.modules || []) || []);
 
   window.CAREEROS_UNIVERSITY_SOURCE_MANIFEST_META = {
@@ -362,11 +326,13 @@
     selectableUniversities: runtimeManifest.length,
     runtimeUniversityIds,
     legacyProgrammeStringsAudited: 1552,
-    activeVerifiedProgrammes: activeProgrammes.length,
-    fullyVerifiedProgrammes: activeProgrammes.filter((entry) => entry.curriculumCoverage === "complete"
+    activeVerifiedProgrammes: selectableProgrammes.length,
+    fullyVerifiedProgrammes: selectableProgrammes.filter((entry) => entry.curriculumCoverage === "complete"
       || (!entry.curriculumCoverage && entry.years?.some((year) => year.modules?.length))).length,
-    partialVerifiedProgrammes: activeProgrammes.filter((entry) => entry.curriculumCoverage === "partial").length,
-    programmeOnlyRecords: activeProgrammes.filter((entry) => !entry.years?.some((year) => year.modules?.length)).length,
+    partialVerifiedProgrammes: selectableProgrammes.filter((entry) => entry.curriculumCoverage === "partial").length,
+    programmeOnlyRecords: activeProgrammes.filter((entry) => entry.curriculumCoverage === "programme-only").length,
+    hiddenUnassignedProgrammeRecords: activeProgrammes.filter((entry) => entry.curriculumCoverage !== "programme-only"
+      && !entry.years?.some((year) => year.modules?.length)).length,
     verifiedModules: verifiedModules.length,
     methodology: "Official university domains only; unavailable fields remain empty and unverified legacy labels are excluded.",
   };

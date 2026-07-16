@@ -3,7 +3,7 @@
   const manifest = Array.isArray(window.CAREEROS_UNIVERSITY_SOURCE_MANIFEST)
     ? window.CAREEROS_UNIVERSITY_SOURCE_MANIFEST
     : [];
-  const runtimeUniversityIds = ["nottingham-malaysia", "monash-malaysia", "um"];
+  const runtimeUniversityIds = ["nottingham-malaysia", "monash-malaysia", "um", "ucsi", "utp", "apu"];
   const runtimeManifest = runtimeUniversityIds
     .map((universityId) => manifest.find((source) => source.universityId === universityId))
     .filter(Boolean);
@@ -17,6 +17,7 @@
     utp: ["UTP"],
     taylors: ["Taylor's"],
     ucsi: ["UCSI"],
+    apu: ["APU", "Asia Pacific University"],
     sunway: ["Sunway"],
     uum: ["UUM"],
     uitm: ["UiTM"],

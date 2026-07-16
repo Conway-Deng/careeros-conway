@@ -35,6 +35,15 @@ function resolveStaticPath(pathname) {
   if (pathname === "/data/universiti-malaya-curricula.js") {
     return { filePath: path.join(DATA_DIR, "universiti-malaya-curricula.js"), root: DATA_DIR };
   }
+  if (pathname === "/data/ucsi-curricula.js") {
+    return { filePath: path.join(DATA_DIR, "ucsi-curricula.js"), root: DATA_DIR };
+  }
+  if (pathname === "/data/utp-curricula.js") {
+    return { filePath: path.join(DATA_DIR, "utp-curricula.js"), root: DATA_DIR };
+  }
+  if (pathname === "/data/apu-curricula.js") {
+    return { filePath: path.join(DATA_DIR, "apu-curricula.js"), root: DATA_DIR };
+  }
   if (pathname === "/data/university-source-manifest.js") {
     return { filePath: path.join(DATA_DIR, "university-source-manifest.js"), root: DATA_DIR };
   }
