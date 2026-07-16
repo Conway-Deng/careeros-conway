@@ -8058,7 +8058,12 @@ function restoreUniversitySelectionState() {
   renderUniversityCatalogControls();
   const catalog = getSelectedUniversityCatalog();
   const programmeSelect = $("#universityProgramme");
-  if (programmeSelect) programmeSelect.value = migrateUniversityProgrammeSelection(catalog, saved.programme);
+  if (programmeSelect) {
+    const migrated = migrateUniversityProgrammeSelection(catalog, saved.programme);
+    const selectedYear = getSelectedUniversityYear();
+    const available = getAvailableUniversityProgrammes(catalog, selectedYear);
+    programmeSelect.value = available.includes(migrated) ? migrated : "";
+  }
 
   const fieldSelect = $("#universityCareerField");
   if (fieldSelect && universityCareerFields.some((field) => field.id === saved.careerFieldId)) fieldSelect.value = saved.careerFieldId;
@@ -8100,6 +8105,11 @@ function getSelectedUniversityInterests() {
 
 function getAvailableUniversityProgrammes(catalog, year) {
   return (catalog?.programmes || [])
+    .filter((programme) => {
+      const moduleCount = (programme.years || []).reduce((count, y) => count + (y.modules || []).length, 0);
+      const coverage = getUniversityProgrammeCoverage(programme);
+      return moduleCount > 0 && coverage !== "programme-only";
+    })
     .map(getUniversityProgrammeLabel)
     .filter(Boolean)
     .sort((a, b) => a.localeCompare(b));
@@ -8280,7 +8290,8 @@ function renderUniversityCatalogControls() {
       <option value="" disabled hidden>Select a programme / major</option>
       ${programmes.map((programme) => `<option value="${escapeHtml(programme)}">${escapeHtml(programme)}</option>`).join("")}
     `;
-    programmeSelect.value = migrateUniversityProgrammeSelection(catalog, previousProgramme);
+    const migrated = migrateUniversityProgrammeSelection(catalog, previousProgramme);
+    programmeSelect.value = programmes.includes(migrated) ? migrated : "";
   }
 
   renderUniversityCareerControls();
