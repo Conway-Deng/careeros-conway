@@ -5,6 +5,27 @@ const MAX_BODY_LENGTH = 100_000;
 const MAX_ITEMS = 8;
 const MAX_TEXT_LENGTH = 500;
 const courseStatuses = new Set(["Completed", "Current", "Interested", "Planned", "Not interested"]);
+const diagnosticMessages = {
+  provider_success: "Provider completed the analysis.",
+  provider_bad_request: "Provider rejected the request.",
+  provider_auth_failed: "Provider authentication failed.",
+  provider_forbidden: "Provider denied the request.",
+  provider_rate_limited: "Provider rate limit reached.",
+  provider_timeout: "Provider request timed out.",
+  provider_overloaded: "Provider is temporarily unavailable.",
+  provider_empty_content: "Provider returned no analysis content.",
+  provider_json_parse_failed: "Provider response could not be parsed.",
+  provider_invalid_schema: "Provider response did not match the expected schema.",
+  provider_network_error: "Provider network request failed.",
+};
+
+class SiliconFlowRequestError extends Error {
+  constructor(category, details = {}) {
+    super(category);
+    this.category = category;
+    Object.assign(this, details);
+  }
+}
 
 function unique(values) {
   return [...new Set(values.filter(Boolean))];
@@ -16,6 +37,35 @@ function limitedText(value, length = MAX_TEXT_LENGTH) {
 
 function limitedList(value, itemLength = 100) {
   return unique(Array.isArray(value) ? value.map((item) => limitedText(item, itemLength)).filter(Boolean).slice(0, MAX_ITEMS) : []);
+}
+
+function safeProviderCode(value) {
+  return typeof value === "string" ? value.replace(/[^a-zA-Z0-9._-]/g, "").slice(0, 80) : "";
+}
+
+function providerCategoryForStatus(status) {
+  if (status === 400) return "provider_bad_request";
+  if (status === 408) return "provider_timeout";
+  if (status === 401) return "provider_auth_failed";
+  if (status === 403) return "provider_forbidden";
+  if (status === 429) return "provider_rate_limited";
+  if (status >= 400 && status < 500) return "provider_bad_request";
+  return "provider_overloaded";
+}
+
+function logSiliconFlowDiagnostic({ model, upstreamStatus = null, providerCode = "", elapsedMs = 0, choicesCount = 0, contentLength = 0, reasoningLength = 0, category }) {
+  console.log(JSON.stringify({
+    event: "siliconflow_diagnostic",
+    model,
+    upstreamStatus,
+    providerCode: safeProviderCode(providerCode),
+    safeMessage: diagnosticMessages[category] || diagnosticMessages.provider_network_error,
+    elapsedMs: Math.max(0, Math.round(elapsedMs)),
+    choicesCount: Math.max(0, Number(choicesCount) || 0),
+    contentLength: Math.max(0, Number(contentLength) || 0),
+    reasoningLength: Math.max(0, Number(reasoningLength) || 0),
+    category,
+  }));
 }
 
 function sendJson(res, status, payload) {
@@ -138,6 +188,7 @@ function parseModelJson(content) {
 }
 
 function normalizeModelAnalysis(value, context, model) {
+  if (!value || Array.isArray(value) || typeof value !== "object") throw new SiliconFlowRequestError("provider_invalid_schema");
   const courseIds = limitedList(value?.suggestedCourseIds, 220).filter((id) => context.allowedCourseIds.has(id));
   const employerIds = limitedList(value?.suggestedEmployerNetworkIds, 220).filter((id) => context.allowedEmployerIds.has(id));
   const confidence = Number(value?.confidence);
@@ -162,12 +213,14 @@ async function requestSiliconFlow(input, config, data) {
   const context = createModelContext(input, data);
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12_000);
+  const startedAt = Date.now();
+  const model = config.model || "Qwen/Qwen3-8B";
   try {
     const response = await fetch(`${config.baseUrl.replace(/\/+$/, "")}/chat/completions`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${config.apiKey}` },
       body: JSON.stringify({
-        model: config.model || "Qwen/Qwen3-8B",
+        model,
         messages: [{ role: "user", content: createPrompt(input, context) }],
         temperature: 0.2,
         max_tokens: 1600,
@@ -176,10 +229,49 @@ async function requestSiliconFlow(input, config, data) {
       }),
       signal: controller.signal,
     });
-    if (!response.ok) throw new Error("SiliconFlow request failed.");
-    const payload = await response.json();
+    if (!response.ok) {
+      throw new SiliconFlowRequestError(providerCategoryForStatus(response.status), {
+        upstreamStatus: response.status,
+        providerCode: `http_${response.status}`,
+      });
+    }
+    let payload;
+    try {
+      payload = await response.json();
+    } catch {
+      throw new SiliconFlowRequestError("provider_json_parse_failed", { upstreamStatus: response.status });
+    }
+    const choicesCount = Array.isArray(payload?.choices) ? payload.choices.length : 0;
     const content = payload?.choices?.[0]?.message?.content;
-    return normalizeModelAnalysis(parseModelJson(content), context, config.model || "Qwen/Qwen3-8B");
+    const reasoning = payload?.choices?.[0]?.message?.reasoning_content || payload?.choices?.[0]?.message?.reasoning || "";
+    const contentLength = typeof content === "string" ? content.length : 0;
+    const reasoningLength = typeof reasoning === "string" ? reasoning.length : 0;
+    if (!contentLength) {
+      throw new SiliconFlowRequestError("provider_empty_content", { upstreamStatus: response.status, choicesCount, contentLength, reasoningLength });
+    }
+    let modelValue;
+    try {
+      modelValue = parseModelJson(content);
+    } catch {
+      throw new SiliconFlowRequestError("provider_json_parse_failed", { upstreamStatus: response.status, choicesCount, contentLength, reasoningLength });
+    }
+    const analysis = normalizeModelAnalysis(modelValue, context, model);
+    logSiliconFlowDiagnostic({ model, upstreamStatus: response.status, elapsedMs: Date.now() - startedAt, choicesCount, contentLength, reasoningLength, category: "provider_success" });
+    return analysis;
+  } catch (error) {
+    const timedOut = controller.signal.aborted || error?.name === "AbortError";
+    const category = timedOut ? "provider_timeout" : error instanceof SiliconFlowRequestError ? error.category : "provider_network_error";
+    logSiliconFlowDiagnostic({
+      model,
+      upstreamStatus: error?.upstreamStatus ?? null,
+      providerCode: error?.providerCode || (timedOut ? "timeout" : ""),
+      elapsedMs: Date.now() - startedAt,
+      choicesCount: error?.choicesCount,
+      contentLength: error?.contentLength,
+      reasoningLength: error?.reasoningLength,
+      category,
+    });
+    throw error;
   } finally {
     clearTimeout(timeout);
   }
