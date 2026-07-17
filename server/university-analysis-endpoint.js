@@ -4,6 +4,7 @@ const { getVerifiedGuidanceData } = require("./verified-guidance-data");
 const MAX_BODY_LENGTH = 100_000;
 const MAX_ITEMS = 8;
 const MAX_TEXT_LENGTH = 500;
+const SILICONFLOW_TIMEOUT_MS = 45000;
 const courseStatuses = new Set(["Completed", "Current", "Interested", "Planned", "Not interested"]);
 const diagnosticMessages = {
   provider_success: "Provider completed the analysis.",
@@ -212,7 +213,7 @@ function normalizeModelAnalysis(value, context, model) {
 async function requestSiliconFlow(input, config, data) {
   const context = createModelContext(input, data);
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 12_000);
+  const timeout = setTimeout(() => controller.abort(), SILICONFLOW_TIMEOUT_MS);
   const startedAt = Date.now();
   const model = config.model || "Qwen/Qwen3-8B";
   try {
