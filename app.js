@@ -2798,6 +2798,7 @@ function updatePortalShell() {
     );
     button.classList.toggle("is-hidden-nav", shouldHide);
   });
+  window.CareerOSModuleNavigation?.sync?.(state.activePortal);
 }
 
 function bindNavigation() {
