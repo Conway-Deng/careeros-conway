@@ -23,7 +23,7 @@
   function createInitialGuidanceState() {
     const seed = window.CAREEROS_UNIVERSITY_GUIDANCE_SEED || {};
     return {
-      version: 1,
+      version: 2,
       demoStudents: clone(window.CAREEROS_DEMO_STUDENTS || []),
       advisorNotes: clone(seed.advisorNotes || []),
       recommendations: clone(seed.recommendations || []),
@@ -38,7 +38,7 @@
   function loadGuidanceState() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-      if (!saved || saved.version !== 1) return createInitialGuidanceState();
+      if (!saved || ![1, 2].includes(saved.version)) return createInitialGuidanceState();
       const currentDemoIds = new Set((window.CAREEROS_DEMO_STUDENTS || []).map((student) => student.id));
       const savedById = new Map((saved.demoStudents || []).map((student) => [student.id, student]));
       const demoStudents = (window.CAREEROS_DEMO_STUDENTS || []).map((student) => ({
@@ -48,6 +48,7 @@
       return {
         ...createInitialGuidanceState(),
         ...saved,
+        version: 2,
         demoStudents,
         advisorNotes: (saved.advisorNotes || []).filter((note) => currentDemoIds.has(note.studentId) || note.studentId === "candidate-current"),
         recommendations: (saved.recommendations || []).filter((recommendation) => currentDemoIds.has(recommendation.studentId) || recommendation.studentId === "candidate-current"),
@@ -367,6 +368,7 @@
     hydrateCandidateFields();
     renderCandidateModules();
     renderCandidateInbox();
+    window.CareerOSGuidanceExtensions?.renderCandidate?.();
   }
 
   function bindCandidateEvents() {
@@ -689,6 +691,7 @@
     renderStudent360(selected);
     bindUniversityEvents();
     refreshAiStatus();
+    window.CareerOSGuidanceExtensions?.renderUniversity?.();
   }
 
   function setUniversityMessage(message) {
