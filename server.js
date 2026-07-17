@@ -1,6 +1,7 @@
 const http = require("node:http");
 const fs = require("node:fs/promises");
 const path = require("node:path");
+const { analyzeStudentCareerProfile, getAiProviderStatus } = require("./server/ai-provider");
 
 const HOST = "127.0.0.1";
 const PORT = 4173;
@@ -19,12 +20,19 @@ function resolveStaticPath(pathname) {
     return { filePath: path.join(ROOT_DIR, "index.html"), root: ROOT_DIR };
   }
   if (pathname === "/app.js") return { filePath: path.join(ROOT_DIR, "app.js"), root: ROOT_DIR };
+  if (pathname === "/university-guidance.js") return { filePath: path.join(ROOT_DIR, "university-guidance.js"), root: ROOT_DIR };
   if (pathname === "/styles.css") return { filePath: path.join(ROOT_DIR, "styles.css"), root: ROOT_DIR };
   if (pathname === "/data/market-jobs.json") {
     return { filePath: path.join(DATA_DIR, "market-jobs.json"), root: DATA_DIR };
   }
   if (pathname === "/data/university-courses.js") {
     return { filePath: path.join(DATA_DIR, "university-courses.js"), root: DATA_DIR };
+  }
+  if (pathname === "/data/university-employer-network.js") {
+    return { filePath: path.join(DATA_DIR, "university-employer-network.js"), root: DATA_DIR };
+  }
+  if (pathname === "/data/university-guidance-demo.js") {
+    return { filePath: path.join(DATA_DIR, "university-guidance-demo.js"), root: DATA_DIR };
   }
   if (pathname === "/data/nottingham-malaysia-curricula.js") {
     return { filePath: path.join(DATA_DIR, "nottingham-malaysia-curricula.js"), root: DATA_DIR };
@@ -109,11 +117,49 @@ async function serveStatic(req, res) {
   }
 }
 
+async function readJsonBody(req) {
+  let body = "";
+  for await (const chunk of req) {
+    body += chunk;
+    if (body.length > 100_000) throw new Error("Request body is too large.");
+  }
+  return body ? JSON.parse(body) : {};
+}
+
+async function serveApi(req, res, pathname) {
+  if (req.method === "GET" && pathname === "/api/university/ai-status") {
+    res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+    res.end(JSON.stringify(getAiProviderStatus()));
+    return true;
+  }
+  if (req.method === "POST" && pathname === "/api/university/analyze-student") {
+    const input = await readJsonBody(req);
+    const analysis = analyzeStudentCareerProfile(input);
+    res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+    res.end(JSON.stringify({
+      ok: true,
+      mode: "demo-fallback",
+      analysis: { label: "Demo analysis - AI provider not configured", ...analysis },
+    }));
+    return true;
+  }
+  return false;
+}
+
 function createServer() {
   return http.createServer((req, res) => {
-    serveStatic(req, res).catch((error) => {
+    const { pathname } = new URL(req.url, `http://${HOST}:${PORT}`);
+    const request = pathname.startsWith("/api/")
+      ? serveApi(req, res, pathname).then((handled) => {
+        if (!handled) {
+          res.writeHead(404, { "Content-Type": "application/json; charset=utf-8" });
+          res.end(JSON.stringify({ ok: false, message: "API route not found." }));
+        }
+      })
+      : serveStatic(req, res);
+    request.catch((error) => {
       res.writeHead(500, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
-      res.end(JSON.stringify({ ok: false, message: error.message || "Unexpected static server error." }));
+      res.end(JSON.stringify({ ok: false, message: error.message || "Unexpected server error." }));
     });
   });
 }

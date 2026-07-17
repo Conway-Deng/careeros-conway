@@ -29,6 +29,10 @@
             <span>PF</span>
             <strong>Profile</strong>
           </button>
+          <button class="nav-item" data-view="student" data-scroll-target="candidateCourseCareerPlanner" data-nav-scope="candidate">
+            <span>CP</span>
+            <strong>Course &amp; Career Planner</strong>
+          </button>
           <button class="nav-item" data-view="student" data-scroll-target="livingPortfolioPanel" data-nav-scope="candidate">
             <span>EV</span>
             <strong>Experience Records</strong>
@@ -1034,6 +1038,120 @@
             <p class="save-message" id="studentSaveMessage" role="status"></p>
           </section>
 
+          <section class="panel candidate-course-planner" id="candidateCourseCareerPlanner">
+            <div class="section-title">
+              <div>
+                <p class="eyebrow">Candidate Career OS</p>
+                <h2>Course &amp; Career Planner</h2>
+                <p class="panel-note">Plan with the verified modules published for your university and programme. Official names, codes, and sources cannot be edited.</p>
+              </div>
+              <span class="demo-badge">Official curriculum data</span>
+            </div>
+
+            <div class="university-control-grid">
+              <label class="university-combo-label">
+                University / Malaysia campus
+                <div class="university-combobox" id="universityCombobox">
+                  <input id="universitySearch" type="search" role="combobox" aria-controls="universitySearchResults" aria-expanded="false" aria-autocomplete="list" placeholder="Select a verified university">
+                  <button class="combo-toggle" id="universityComboToggle" type="button" aria-label="Show universities"></button>
+                  <div class="university-search-results" id="universitySearchResults" role="listbox" aria-live="polite"></div>
+                </div>
+                <select id="universityDataset" class="visually-hidden-select" aria-hidden="true" tabindex="-1"></select>
+              </label>
+              <label>
+                Programme / major
+                <select id="universityProgramme" required>
+                  <option value="" disabled hidden selected>Select a programme / major</option>
+                </select>
+              </label>
+              <label>
+                Student year
+                <select id="universityStudentYear">
+                  <option value="1">Year 1</option>
+                  <option value="2" selected>Year 2</option>
+                  <option value="3">Year 3</option>
+                  <option value="4">Year 4</option>
+                  <option value="5">Year 5</option>
+                </select>
+              </label>
+              <label>
+                Career field
+                <select id="universityCareerField" required></select>
+              </label>
+              <label>
+                Career track
+                <select id="universityCareerTrack" required></select>
+              </label>
+              <label>
+                Planning goal
+                <select id="universityLearningGoal">
+                  <option value="career-proof">Build portfolio proof</option>
+                  <option value="coop-ready">Prepare for co-op / internship</option>
+                  <option value="foundation">Strengthen fundamentals</option>
+                  <option value="industry-specialist">Explore specialist track</option>
+                </select>
+              </label>
+            </div>
+            <p class="university-track-guidance" id="universityTrackGuidance" aria-live="polite"></p>
+            <label class="university-custom-track is-hidden" id="universityCustomTrackField">
+              Specific custom career track
+              <input id="universityCustomCareerTrack" type="text" placeholder="Example: Health technology policy">
+            </label>
+            <div class="university-programme-suggestions" id="universityProgrammeSuggestions" aria-live="polite"></div>
+            <div class="university-planner-summary" id="coursePlannerSummary"></div>
+            <div class="university-planner-output" id="coursePlannerOutput"></div>
+            <div class="university-roadmap-output" id="courseRoadmapOutput"></div>
+
+            <section class="guidance-subsection" aria-labelledby="candidateModuleStatusTitle">
+              <div class="panel-heading split">
+                <div>
+                  <p class="eyebrow">My course plan</p>
+                  <h3 id="candidateModuleStatusTitle">Mark verified modules</h3>
+                </div>
+                <span id="candidateCoursePlanCount" class="muted">0 selected</span>
+              </div>
+              <div id="candidateModuleStatusList" class="candidate-module-list"></div>
+            </section>
+
+            <section class="guidance-subsection" aria-labelledby="candidateExploreTitle">
+              <div class="panel-heading">
+                <p class="eyebrow">Tell us what you want to explore</p>
+                <h3 id="candidateExploreTitle">Interests and reflection</h3>
+              </div>
+              <div class="form-grid guidance-interest-grid">
+                <label class="wide-field">Free-text interests<textarea id="candidateExploreInterests" placeholder="I enjoy databases and backend systems, but I am unsure whether I prefer software engineering or data engineering."></textarea></label>
+                <label>Preferred industries<input id="candidatePreferredIndustries" type="text" placeholder="Technology, financial services"></label>
+                <label>Preferred work types<input id="candidatePreferredWorkTypes" type="text" placeholder="Backend projects, hybrid internship"></label>
+                <label>Favourite modules<input id="candidateFavouriteModules" type="text" placeholder="Database Systems, Programming Fundamentals"></label>
+                <label>Modules disliked<input id="candidateDislikedModules" type="text" placeholder="Optional"></label>
+                <label>Topics to learn<input id="candidateTopicsToLearn" type="text" placeholder="Cloud data pipelines, distributed systems"></label>
+                <label>Career uncertainty<select id="candidateCareerUncertainty"><option value="">Select</option><option>Exploring several directions</option><option>Choosing between two tracks</option><option>Direction is fairly clear</option><option>Need advisor guidance</option></select></label>
+                <label class="wide-field">Optional personal reflection<textarea id="candidatePersonalReflection" placeholder="What feels energising, difficult, or uncertain right now?"></textarea></label>
+              </div>
+              <div class="prototype-consent-box">
+                <label class="toggle-label"><input id="candidateShareWithUniversity" type="checkbox"> <span>Share my career profile with university advisors</span></label>
+                <p>Prototype privacy model. Sharing covers education, course planning, career interests, skills, credentials, experience, portfolio evidence, reflections, and university recommendations. Private contact information is excluded.</p>
+              </div>
+              <div class="form-actions">
+                <button class="primary-action" id="saveCandidateGuidanceProfile" type="button">Save course and interest plan</button>
+              </div>
+              <p class="save-message" id="candidateGuidanceSaveMessage" role="status"></p>
+            </section>
+          </section>
+
+          <section class="panel candidate-recommendation-inbox" id="candidateUniversityRecommendations">
+            <div class="section-title">
+              <div>
+                <p class="eyebrow">University guidance</p>
+                <h2>Recommendations from my university</h2>
+                <p class="panel-note">Course, career-direction, and employer-network guidance sent through the shared recommendation state.</p>
+              </div>
+              <span class="demo-badge is-hidden" id="candidateDemoRecommendationBadge">Demo student preview</span>
+            </div>
+            <div id="candidateSharedAdvisorNotes"></div>
+            <div id="candidateRecommendationInbox"></div>
+          </section>
+
           <section class="panel career-navigator" id="careerPathNavigator">
             <div class="section-title">
               <div>
@@ -1363,102 +1481,13 @@
         <section class="view" id="view-university">
           <header class="page-header">
             <div>
-              <p class="eyebrow">University Course OS</p>
-              <h1>Course and Co-op Planner</h1>
-              <p>Track, align, and intervene across courses, readiness profiles, internship pathways, curriculum gaps, and long-term graduate outcomes.</p>
-              <p class="demo-note">Local static catalog. Programme and module records are retained only when supported by the linked official university source.</p>
+              <p class="eyebrow">University Talent &amp; Curriculum OS</p>
+              <h1>Student insight and guidance</h1>
+              <p>Review consented student evidence, identify direction and skill gaps, and send course, career, and official employer-network recommendations back to Candidate OS.</p>
+              <p class="demo-note">Fictional demo students only. This prototype provides guidance and does not make hiring decisions.</p>
             </div>
           </header>
-
-          <div class="university-grid">
-            <section class="panel university-card full-span">
-              <div class="panel-heading split">
-                <div>
-                  <p class="eyebrow">Local Course Database</p>
-                  <h2>Prototype university course catalog</h2>
-                </div>
-                <span class="demo-badge">Lightweight local data</span>
-              </div>
-              <div class="university-db-summary" id="universityDbSummary"></div>
-            </section>
-
-            <section class="panel university-card full-span">
-              <div class="panel-heading">
-                  <p class="eyebrow">Student Course Planner</p>
-                  <h2>Choose school, year, programme, career field, and track</h2>
-                </div>
-              <div class="university-control-grid">
-                <label class="university-combo-label">
-                  University / Malaysia campus
-                  <div class="university-combobox" id="universityCombobox">
-                    <input id="universitySearch" type="search" role="combobox" aria-controls="universitySearchResults" aria-expanded="false" aria-autocomplete="list" placeholder="Select Nottingham, Monash, or Universiti Malaya">
-                    <button class="combo-toggle" id="universityComboToggle" type="button" aria-label="Show universities"></button>
-                    <div class="university-search-results" id="universitySearchResults" role="listbox" aria-live="polite"></div>
-                  </div>
-                  <select id="universityDataset" class="visually-hidden-select" aria-hidden="true" tabindex="-1"></select>
-                </label>
-                <label>
-                  Student year
-                  <select id="universityStudentYear">
-                    <option value="1">Year 1</option>
-                    <option value="2" selected>Year 2</option>
-                    <option value="3">Year 3</option>
-                    <option value="4">Year 4</option>
-                    <option value="5">Year 5</option>
-                  </select>
-                </label>
-                <label>
-                  Programme / major
-                  <select id="universityProgramme" required>
-                    <option value="" disabled hidden selected>Select a programme / major</option>
-                  </select>
-                </label>
-                <label>
-                  Career field
-                  <select id="universityCareerField" required></select>
-                </label>
-                <label>
-                  Career track
-                  <select id="universityCareerTrack" required></select>
-                </label>
-                <label>
-                  Learning goal
-                  <select id="universityLearningGoal">
-                    <option value="career-proof">Build portfolio proof</option>
-                    <option value="coop-ready">Prepare for co-op / internship</option>
-                    <option value="foundation">Strengthen fundamentals</option>
-                    <option value="industry-specialist">Explore specialist track</option>
-                  </select>
-                </label>
-              </div>
-              <p class="university-track-guidance" id="universityTrackGuidance" aria-live="polite"></p>
-              <label class="university-custom-track is-hidden" id="universityCustomTrackField">
-                Specific custom career track
-                <input id="universityCustomCareerTrack" type="text" placeholder="Example: Health technology policy">
-              </label>
-              <div class="university-programme-suggestions" id="universityProgrammeSuggestions" aria-live="polite"></div>
-              <div class="university-planner-summary" id="coursePlannerSummary"></div>
-              <div class="university-planner-output" id="coursePlannerOutput"></div>
-              <div class="university-roadmap-output" id="courseRoadmapOutput"></div>
-            </section>
-
-            <section class="panel university-card full-span">
-              <div class="panel-heading">
-                <p class="eyebrow">Curriculum Gap Map</p>
-                <h2>Course gaps to review for this direction</h2>
-              </div>
-              <div class="university-card-list" id="curriculumGapMap"></div>
-            </section>
-
-            <section class="panel university-card full-span">
-              <div class="panel-heading">
-                <p class="eyebrow">Co-op Direction Planner</p>
-                <h2>Suggested co-op and employer partnership focus</h2>
-              </div>
-              <div class="university-card-list" id="internshipPartnershipPlanner"></div>
-            </section>
-
-          </div>
+          <div id="universityGuidanceApp"></div>
         </section>
 
       </main>
@@ -1481,6 +1510,9 @@
     <script src="data/inti-curricula.js"></script>
     <script src="data/university-source-manifest.js"></script>
     <script src="data/university-courses.js"></script>
+    <script src="data/university-employer-network.js"></script>
+    <script src="data/university-guidance-demo.js"></script>
     <script src="app.js"></script>
+    <script src="university-guidance.js"></script>
   </body>
 </html>

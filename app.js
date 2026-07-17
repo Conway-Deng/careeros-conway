@@ -1729,6 +1729,33 @@ function getDefaultStudentProfile() {
     credentials: [],
     achievements: [],
     portfolioEvidence: [],
+    coursePlanning: {
+      universityId: "",
+      programmeId: "",
+      year: "",
+      careerFieldId: "",
+      careerTrackId: "",
+      moduleSelections: []
+    },
+    studentReflections: {
+      interestText: "",
+      preferredIndustries: [],
+      preferredWorkTypes: [],
+      favouriteModules: [],
+      dislikedModules: [],
+      topicsToLearn: [],
+      careerUncertainty: "",
+      personalReflection: ""
+    },
+    studentSharingPreferences: {
+      shareWithUniversity: false,
+      shareableFields: ["education", "coursePlanning", "careerPreferences", "capabilities", "credentials", "experience", "portfolioEvidence", "studentReflections", "universityRecommendations"],
+      aiAnalysisConsent: false,
+      openToCourseGuidance: true,
+      openToCareerGuidance: true,
+      openToInternshipRecommendations: false
+    },
+    universityRecommendations: [],
     customProfileSignals: [],
     otherCareerInterestText: "",
     otherCredentialText: "",
@@ -2499,6 +2526,39 @@ function normalizeStudentProfile(profile) {
     mode: profile.profileMeta?.mode || "user",
     ...(profile.profileMeta || {})
   };
+  const isDemonstration = Boolean(profileMeta.isDemonstration || profileMeta.mode === "sample" || profileMeta.mode === "demo");
+  const coursePlanning = {
+    universityId: "",
+    programmeId: "",
+    year: "",
+    careerFieldId: "",
+    careerTrackId: "",
+    moduleSelections: [],
+    ...(profile.coursePlanning || {}),
+    moduleSelections: Array.isArray(profile.coursePlanning?.moduleSelections)
+      ? profile.coursePlanning.moduleSelections.filter((item) => item?.moduleId)
+      : []
+  };
+  const studentReflections = {
+    interestText: "",
+    preferredIndustries: [],
+    preferredWorkTypes: [],
+    favouriteModules: [],
+    dislikedModules: [],
+    topicsToLearn: [],
+    careerUncertainty: "",
+    personalReflection: "",
+    ...(profile.studentReflections || {})
+  };
+  const studentSharingPreferences = {
+    shareWithUniversity: isDemonstration,
+    shareableFields: ["education", "coursePlanning", "careerPreferences", "capabilities", "credentials", "experience", "portfolioEvidence", "studentReflections", "universityRecommendations"],
+    aiAnalysisConsent: isDemonstration,
+    openToCourseGuidance: true,
+    openToCareerGuidance: true,
+    openToInternshipRecommendations: isDemonstration,
+    ...(profile.studentSharingPreferences || {})
+  };
 
   return {
     ...profile,
@@ -2547,6 +2607,10 @@ function normalizeStudentProfile(profile) {
     credentials,
     achievements,
     portfolioEvidence,
+    coursePlanning,
+    studentReflections,
+    studentSharingPreferences,
+    universityRecommendations: Array.isArray(profile.universityRecommendations) ? profile.universityRecommendations : [],
     experience: Array.isArray(profile.experience) ? profile.experience.map(normalizeLivingEvidenceItem) : [],
     profileMeta,
     customProfileSignals: normalizeSignalRecords(profile.customProfileSignals || [], "custom"),
@@ -2995,6 +3059,8 @@ function setView(view) {
   }
   if (view === "student") {
     renderStudentPortal();
+    renderUniversityDemo();
+    window.CareerOSGuidance?.renderCandidate();
   }
   if (view === "marketplace") {
     ensureMarketJobsLoaded();
@@ -3006,6 +3072,7 @@ function setView(view) {
   }
   if (view === "university") {
     renderUniversityDemo();
+    window.CareerOSGuidance?.renderUniversity();
   }
 }
 
@@ -6819,6 +6886,7 @@ function renderStudentPortal() {
   renderCareerTrajectoryCoach();
   renderLivingPortfolio();
   updateStudentModulePanels();
+  window.CareerOSGuidance?.renderCandidate();
 }
 
 function updateStudentModulePanels() {
@@ -8072,6 +8140,7 @@ function restoreUniversitySelectionState() {
   if (fieldSelect && universityCareerFields.some((field) => field.id === saved.careerFieldId)) fieldSelect.value = saved.careerFieldId;
   renderUniversityCareerControls({ preserveTrackId: saved.careerTrackId || "" });
   renderUniversityDemo();
+  window.CareerOSGuidance?.renderCandidate();
 }
 
 function getSelectedUniversityCareerField() {
