@@ -1,7 +1,8 @@
 const http = require("node:http");
 const fs = require("node:fs/promises");
 const path = require("node:path");
-const { analyzeStudentCareerProfile, getAiProviderStatus } = require("./server/ai-provider");
+const { getAiProviderStatus, getSiliconFlowConfig } = require("./server/ai-provider");
+const { handleUniversityAnalysisRequest } = require("./server/university-analysis-endpoint");
 
 const HOST = "127.0.0.1";
 const PORT = 4173;
@@ -117,15 +118,6 @@ async function serveStatic(req, res) {
   }
 }
 
-async function readJsonBody(req) {
-  let body = "";
-  for await (const chunk of req) {
-    body += chunk;
-    if (body.length > 100_000) throw new Error("Request body is too large.");
-  }
-  return body ? JSON.parse(body) : {};
-}
-
 async function serveApi(req, res, pathname) {
   if (req.method === "GET" && pathname === "/api/university/ai-status") {
     res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
@@ -133,14 +125,7 @@ async function serveApi(req, res, pathname) {
     return true;
   }
   if (req.method === "POST" && pathname === "/api/university/analyze-student") {
-    const input = await readJsonBody(req);
-    const analysis = analyzeStudentCareerProfile(input);
-    res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
-    res.end(JSON.stringify({
-      ok: true,
-      mode: "demo-fallback",
-      analysis: { label: "Demo analysis - AI provider not configured", ...analysis },
-    }));
+    await handleUniversityAnalysisRequest(req, res, getSiliconFlowConfig());
     return true;
   }
   return false;

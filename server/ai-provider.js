@@ -1,17 +1,23 @@
-const configuredProvider = String(process.env.CAREEROS_AI_PROVIDER || "").trim();
-const configuredModel = String(process.env.CAREEROS_AI_MODEL || "").trim();
-const hasConfiguredKey = Boolean(String(process.env.CAREEROS_AI_API_KEY || "").trim());
+function getSiliconFlowConfig(environment = process.env) {
+  return {
+    provider: String(environment.CAREEROS_AI_PROVIDER || "").trim().toLowerCase(),
+    apiKey: String(environment.SILICONFLOW_API_KEY || "").trim(),
+    baseUrl: String(environment.SILICONFLOW_BASE_URL || "").trim(),
+    model: String(environment.SILICONFLOW_MODEL || "Qwen/Qwen3-8B").trim() || "Qwen/Qwen3-8B",
+  };
+}
 
 function unique(values) {
   return [...new Set(values.filter(Boolean))];
 }
 
 function getAiProviderStatus() {
-  // External adapters are intentionally not enabled in this local prototype.
+  const config = getSiliconFlowConfig();
+  const providerConfigured = config.provider === "siliconflow" && Boolean(config.apiKey && config.baseUrl && config.model);
   return {
-    status: "Not configured",
-    connected: false,
-    providerConfigured: Boolean(configuredProvider && configuredModel && hasConfiguredKey),
+    status: providerConfigured ? "Connected" : "Not configured",
+    connected: providerConfigured,
+    providerConfigured,
   };
 }
 
@@ -71,4 +77,18 @@ function analyzeStudentCareerProfile(input = {}) {
   };
 }
 
-module.exports = { analyzeStudentCareerProfile, getAiProviderStatus };
+function createUnavailableAnalysis(input = {}) {
+  const fallback = analyzeStudentCareerProfile(input);
+  return {
+    label: "Demo analysis \u2014 AI provider unavailable",
+    ...fallback,
+    provider: "rule-based-fallback",
+    model: "",
+    limitations: [
+      "SiliconFlow was unavailable, so CareerOS used the local rule-based fallback.",
+      ...fallback.limitations,
+    ],
+  };
+}
+
+module.exports = { analyzeStudentCareerProfile, createUnavailableAnalysis, getAiProviderStatus, getSiliconFlowConfig };

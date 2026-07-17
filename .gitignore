@@ -1,3 +1,5 @@
 .env
+.env.local
+.env.*.local
 *.tmp
 node_modules/

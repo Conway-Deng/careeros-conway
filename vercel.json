@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/university/*.js": {
+      "includeFiles": "data/*.js"
+    }
+  }
+}

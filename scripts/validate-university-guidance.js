@@ -111,12 +111,16 @@ recommendations.forEach((recommendation) => {
 
 const frontendFiles = ["app.js", "university-guidance.js", "index.html", "data/university-employer-network.js", "data/university-guidance-demo.js"];
 const frontendText = frontendFiles.map((file) => fs.readFileSync(path.join(root, file), "utf8")).join("\n");
-assert(!/CAREEROS_AI_API_KEY/.test(frontendText), "AI key environment name appears in frontend code");
+assert(!/(?:CAREEROS_AI_API_KEY|SILICONFLOW_API_KEY)/.test(frontendText), "AI key environment name appears in frontend code");
 assert(!/localStorage[^\n]*(?:api.?key|secret)/i.test(frontendText), "Frontend stores an API key or secret in localStorage");
 const secretPattern = /(?:sk-[A-Za-z0-9_-]{20,}|AIza[A-Za-z0-9_-]{20,}|-----BEGIN (?:RSA |EC )?PRIVATE KEY-----)/;
 assert(!secretPattern.test(frontendText), "A possible secret appears in frontend code");
 const envExample = fs.readFileSync(path.join(root, ".env.example"), "utf8");
-assert(envExample.split(/\r?\n/).filter(Boolean).every((line) => /=\s*$/.test(line)), ".env.example must contain empty placeholders only");
+const envValues = Object.fromEntries(envExample.split(/\r?\n/).filter(Boolean).map((line) => line.split(/=(.*)/s).slice(0, 2)));
+assert(envValues.CAREEROS_AI_PROVIDER === "siliconflow", ".env.example must set CAREEROS_AI_PROVIDER=siliconflow");
+assert(envValues.SILICONFLOW_API_KEY === "", ".env.example must leave SILICONFLOW_API_KEY empty");
+assert(envValues.SILICONFLOW_BASE_URL === "https://api.siliconflow.cn/v1", ".env.example must set the SiliconFlow base URL");
+assert(envValues.SILICONFLOW_MODEL === "Qwen/Qwen3-8B", ".env.example must set the default SiliconFlow model");
 
 const curriculumDiff = execFileSync("git", ["diff", "--name-only", "HEAD", "--", "data/*-curricula.js"], { cwd: root, encoding: "utf8" }).trim();
 assert(!curriculumDiff, `Unrelated curriculum data changed: ${curriculumDiff}`);

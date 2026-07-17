@@ -755,6 +755,12 @@
       ? guidanceState.advisorNotes.filter((note) => note.studentId === student.id && note.aiAnalysisConsent)
       : guidanceState.advisorNotes.filter((note) => note.studentId === student.id && note.visibility === "shared-with-student" && note.aiAnalysisConsent);
     return {
+      consent: {
+        shareWithUniversity: true,
+        aiAnalysisConsent: Boolean(preferences.aiAnalysisConsent),
+      },
+      universityId: student.education?.universityId || "",
+      programmeId: student.education?.programmeId || "",
       programme: student.education?.programme,
       year: student.education?.year,
       courseSelections: getStudentCourseSelections(student).map((selection) => ({ moduleId: selection.moduleId, status: selection.status })),
@@ -781,12 +787,12 @@
       renderUniversity();
     } catch {
       guidanceState.aiAnalysisState[studentId] = {
-        label: "Demo analysis - AI provider not configured",
+        label: "Demo analysis \u2014 AI provider unavailable",
         interestThemes: unique([getCareerField(student.careerPreferences?.careerFieldId)?.label, ...student.studentReflections?.topicsToLearn || []]).slice(0, 3),
         suggestedCareerTracks: [getCareerTrack(student.careerPreferences?.careerFieldId, student.careerPreferences?.careerTrackId)?.label].filter(Boolean),
         suggestedCourseIds: getStudentCourseSelections(student).filter((item) => ["Interested", "Planned"].includes(item.status)).map((item) => item.moduleId),
         suggestedEmployerNetworkIds: [], evidence: [student.studentReflections?.interestText, `${getStudentSkills(student).length} shared skills`].filter(Boolean),
-        confidence: 0.62, limitations: ["Local rule-based fallback", "No external AI provider was called"],
+        confidence: 0.62, provider: "rule-based-fallback", model: "", limitations: ["SiliconFlow was unavailable, so CareerOS used the local rule-based fallback.", "Guidance is exploratory and is not a hiring or eligibility decision."],
       };
       persistGuidanceState();
       renderUniversity();
