@@ -60,6 +60,9 @@
   let guidanceState = loadGuidanceState();
   let candidateEventsBound = false;
   let universityEventsBound = false;
+  let aiProviderState = { status: "Checking", connected: false, provider: "", model: "" };
+  let aiAnalysisRunState = {};
+  let aiStatusRequest = null;
 
   function persistGuidanceState() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(guidanceState));
@@ -531,6 +534,12 @@
     const education = getStudentEducation(student);
     const recommendations = guidanceState.recommendations.filter((item) => item.studentId === student.id);
     const analysis = guidanceState.aiAnalysisState?.[student.id];
+    const analysisRun = aiAnalysisRunState[student.id] || { phase: "idle" };
+    const providerConfigured = aiProviderState.connected;
+    const analysisStatus = getAnalysisStatusText(analysisRun);
+    const providerDetail = providerConfigured
+      ? `AI provider: ${safe(aiProviderState.provider)}<br>Model: ${safe(aiProviderState.model)}`
+      : "AI provider unavailable \u2014 demo fallback remains available.";
     const employerMatches = getEmployerMatches(student).slice(0, 4);
     const programme = getProgramme(education.universityId, education.programmeId);
     const moduleOptions = (programme?.years || []).flatMap((year) => year.modules || []).map((module) => `<option value="${safe(module.moduleId)}">${safe(module.code ? `${module.code} - ` : "")}${safe(module.title)}</option>`).join("");
@@ -550,8 +559,19 @@
       </section>
 
       <section class="panel university-analysis-panel">
-        <div class="panel-heading split"><div><p class="eyebrow">Interest analysis</p><h2>Direction and evidence themes</h2></div><button class="secondary-action" data-analyze-student="${safe(student.id)}" type="button">Run demo analysis</button></div>
-        <div id="studentAnalysisResult">${analysis ? renderAnalysis(analysis) : '<div class="empty-state">Run the transparent rule-based fallback. Only consented profile fields and permitted advisor notes are sent.</div>'}</div>
+        <div class="panel-heading split"><div><p class="eyebrow">Interest analysis</p><h2>Direction and evidence themes</h2></div><span class="analysis-status" data-analysis-status>${safe(analysisStatus)}</span></div>
+        <div class="analysis-provider-summary"><strong>${safe(aiProviderState.connected ? "Configured" : aiProviderState.status)}</strong><span>${providerDetail}</span></div>
+        <div class="form-actions analysis-actions">
+          <button class="primary-action" data-run-ai-analysis="${safe(student.id)}" type="button"${providerConfigured && analysisRun.phase !== "analysing" ? "" : " disabled"}>Run AI analysis</button>
+          <button class="secondary-action" data-use-demo-fallback="${safe(student.id)}" type="button"${analysisRun.phase === "analysing" ? " disabled" : ""}>Use demo fallback</button>
+        </div>
+        <div id="studentAnalysisResult">${analysisRun.phase === "analysing"
+          ? '<div class="analysis-loading" role="status">Analysing student profile with SiliconFlow...</div>'
+          : analysisRun.phase === "error"
+            ? `<div class="analysis-error" role="status">${safe(analysisRun.message || "AI analysis could not be completed. Retry or use the demo fallback.")}</div>`
+            : analysis
+              ? renderAnalysis(analysis)
+              : '<div class="empty-state">Run AI analysis when configured, or use the independent demo fallback. Only consented profile fields and permitted advisor notes are sent.</div>'}</div>
       </section>
 
       <section class="panel university-recommendation-tools">
@@ -601,8 +621,33 @@
       <div class="form-actions"><button class="primary-action" data-open-candidate-response="${safe(student.id)}" type="button">Open Candidate response view</button></div>`;
   }
 
+  function getAnalysisStatusText(run) {
+    if (run.phase === "analysing") return "Analysing";
+    if (run.phase === "success") return "Last analysis succeeded";
+    if (run.phase === "fallback") return "Last analysis used fallback";
+    if (run.phase === "error") return "Error";
+    return aiProviderState.connected ? "Configured" : "Unavailable";
+  }
+
+  function renderVerifiedCourseSuggestions(ids) {
+    const courses = (ids || []).map((id) => getModule(id)).filter(Boolean);
+    return courses.length
+      ? `<ul>${courses.map((course) => `<li>${safe(course.code ? `${course.code} - ` : "")}${safe(course.title)}</li>`).join("")}</ul>`
+      : "<p>No verified course suggestions.</p>";
+  }
+
+  function renderVerifiedEmployerSuggestions(ids) {
+    const employers = (ids || []).map((id) => getEmployer(id)).filter(Boolean);
+    return employers.length
+      ? `<ul>${employers.map((employer) => `<li>${safe(employer.companyName)} - ${safe(relationshipLabels[employer.relationshipType] || employer.relationshipType)}</li>`).join("")}</ul>`
+      : "<p>No official employer-network suggestions.</p>";
+  }
+
   function renderAnalysis(analysis) {
-    return `<article class="analysis-result"><div class="card-head"><div><span>${safe(analysis.label || "Demo analysis")}</span><h3>${safe((analysis.interestThemes || []).join(" / ") || "Exploration themes")}</h3></div><strong>${Math.round(Number(analysis.confidence || 0) * 100)}% confidence</strong></div><p><strong>Suggested tracks:</strong> ${safe((analysis.suggestedCareerTracks || []).join(", ") || "No strong track signal")}</p><p><strong>Evidence:</strong> ${safe((analysis.evidence || []).join("; ") || "Limited evidence")}</p><p class="muted">${safe((analysis.limitations || []).join("; ") || "Rule-based guidance only")}</p></article>`;
+    const fallback = analysis.provider === "rule-based-fallback";
+    const provider = fallback ? "Demo fallback analysis" : "AI analysis completed";
+    const model = !fallback && analysis.model ? `<p><strong>Model:</strong> ${safe(analysis.model)}</p>` : "";
+    return `<article class="analysis-result${fallback ? " is-fallback" : ""}"><div class="card-head"><div><span>${safe(provider)}</span><h3>${safe((analysis.interestThemes || []).join(" / ") || "Exploration themes")}</h3></div><strong>${Math.round(Number(analysis.confidence || 0) * 100)}% confidence</strong></div><p><strong>Provider:</strong> ${safe(fallback ? "Rule-based demo fallback" : "SiliconFlow")}</p>${model}<p><strong>Suggested tracks:</strong> ${safe((analysis.suggestedCareerTracks || []).join(", ") || "No strong track signal")}</p><div><strong>Suggested verified courses:</strong>${renderVerifiedCourseSuggestions(analysis.suggestedCourseIds)}</div><div><strong>Suggested official employer-network organisations:</strong>${renderVerifiedEmployerSuggestions(analysis.suggestedEmployerNetworkIds)}</div><p><strong>Evidence used:</strong> ${safe((analysis.evidence || []).join("; ") || "Limited evidence")}</p><p class="muted"><strong>Limitations:</strong> ${safe((analysis.limitations || []).join("; ") || "Guidance only")}</p>${fallback ? '<p class="muted">SiliconFlow was unavailable, so the local rule-based analysis was used.</p>' : ""}</article>`;
   }
 
   function renderUniversity() {
@@ -622,7 +667,7 @@
         ${guidanceState.demoScenarioActive ? '<div class="scenario-status"><strong>Example prepared for Aisha Rahman.</strong><span>Profile evidence analysed; a verified module and official UCSI network recommendation were sent. Open Candidate response to save, plan, or dismiss them.</span></div>' : ""}
       </section>
       <section class="panel university-overview-panel"><div class="panel-heading"><p class="eyebrow">Student Overview</p><h2>Consented cohort signals</h2></div><div class="university-guidance-stats" id="universityStudentOverview"></div></section>
-      <section class="panel university-settings-panel"><div><p class="eyebrow">University Settings</p><h2>Analysis provider</h2><p>AI provider status: <strong id="universityAiStatus">Not configured</strong></p></div><p class="prototype-disclaimer">No browser API-key field is provided. Configure future secrets through server environment variables only.</p></section>
+      <section class="panel university-settings-panel"><div><p class="eyebrow">University Settings</p><h2>Analysis provider</h2><p>AI provider status: <strong id="universityAiStatus">${safe(aiProviderState.connected ? "Configured" : aiProviderState.status)}</strong></p><p class="muted" id="universityAiProviderDetail">${safe(aiProviderState.connected ? `${aiProviderState.provider} - ${aiProviderState.model}` : "AI provider unavailable - demo fallback remains available.")}</p></div><p class="prototype-disclaimer">No browser API-key field is provided. Configure future secrets through server environment variables only.</p></section>
       <section class="university-student-browser">
         <div class="panel-heading"><p class="eyebrow">Student Profiles</p><h2>Search and filter consented students</h2></div>
         <div class="university-filter-grid">
@@ -759,7 +804,9 @@
         shareWithUniversity: true,
         aiAnalysisConsent: Boolean(preferences.aiAnalysisConsent),
       },
+      studentId: student.id,
       universityId: student.education?.universityId || "",
+      university: student.education?.university || "",
       programmeId: student.education?.programmeId || "",
       programme: student.education?.programme,
       year: student.education?.year,
@@ -772,43 +819,89 @@
     };
   }
 
-  async function analyzeStudent(studentId) {
+  function createDemoFallbackAnalysis(student) {
+    return {
+      label: "Demo analysis \u2014 AI provider unavailable",
+      interestThemes: unique([getCareerField(student.careerPreferences?.careerFieldId)?.label, ...(student.studentReflections?.topicsToLearn || [])]).slice(0, 3),
+      suggestedCareerTracks: [getCareerTrack(student.careerPreferences?.careerFieldId, student.careerPreferences?.careerTrackId)?.label].filter(Boolean),
+      suggestedCourseIds: getStudentCourseSelections(student).filter((item) => ["Interested", "Planned"].includes(item.status)).map((item) => item.moduleId),
+      suggestedEmployerNetworkIds: [],
+      evidence: [student.studentReflections?.interestText, `${getStudentSkills(student).length} shared skills`].filter(Boolean),
+      confidence: 0.62,
+      provider: "rule-based-fallback",
+      model: "",
+      limitations: ["SiliconFlow was unavailable, so CareerOS used the local rule-based fallback.", "Guidance is exploratory and is not a hiring or eligibility decision."],
+    };
+  }
+
+  function renderSelectedStudentAnalysis(studentId) {
+    const student = getStudentRecord(studentId);
+    if (student) renderStudent360(student);
+  }
+
+  async function runAiAnalysis(studentId) {
+    if (!aiProviderState.connected || aiAnalysisRunState[studentId]?.phase === "analysing") return;
     const student = getStudentRecord(studentId);
     const input = student && buildAnalysisInput(student);
     if (!input) { setUniversityMessage("Student sharing consent is required before analysis."); return; }
+    aiAnalysisRunState[studentId] = { phase: "analysing" };
+    renderSelectedStudentAnalysis(studentId);
     try {
       const response = await fetch("/api/university/analyze-student", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input),
       });
       if (!response.ok) throw new Error("Analysis endpoint unavailable");
       const result = await response.json();
+      if (!result?.analysis) throw new Error("Analysis response was unavailable");
       guidanceState.aiAnalysisState[studentId] = result.analysis;
+      const usedFallback = result.mode === "demo-fallback" || result.analysis.provider === "rule-based-fallback";
+      aiAnalysisRunState[studentId] = { phase: usedFallback ? "fallback" : "success" };
       persistGuidanceState();
-      renderUniversity();
+      renderSelectedStudentAnalysis(studentId);
+      setUniversityMessage(usedFallback
+        ? "Demo fallback analysis completed. SiliconFlow was unavailable, so the local rule-based analysis was used."
+        : `AI analysis completed. Provider: ${result.analysis.provider === "siliconflow" ? "SiliconFlow" : "SiliconFlow"}. Model: ${result.analysis.model || "Qwen/Qwen3-8B"}.`);
     } catch {
-      guidanceState.aiAnalysisState[studentId] = {
-        label: "Demo analysis \u2014 AI provider unavailable",
-        interestThemes: unique([getCareerField(student.careerPreferences?.careerFieldId)?.label, ...student.studentReflections?.topicsToLearn || []]).slice(0, 3),
-        suggestedCareerTracks: [getCareerTrack(student.careerPreferences?.careerFieldId, student.careerPreferences?.careerTrackId)?.label].filter(Boolean),
-        suggestedCourseIds: getStudentCourseSelections(student).filter((item) => ["Interested", "Planned"].includes(item.status)).map((item) => item.moduleId),
-        suggestedEmployerNetworkIds: [], evidence: [student.studentReflections?.interestText, `${getStudentSkills(student).length} shared skills`].filter(Boolean),
-        confidence: 0.62, provider: "rule-based-fallback", model: "", limitations: ["SiliconFlow was unavailable, so CareerOS used the local rule-based fallback.", "Guidance is exploratory and is not a hiring or eligibility decision."],
-      };
-      persistGuidanceState();
-      renderUniversity();
+      aiAnalysisRunState[studentId] = { phase: "error", message: "AI analysis could not be completed. Retry or use the demo fallback." };
+      renderSelectedStudentAnalysis(studentId);
+      setUniversityMessage("AI analysis could not be completed. Retry or use the demo fallback.");
     }
   }
 
+  function useDemoFallback(studentId) {
+    if (aiAnalysisRunState[studentId]?.phase === "analysing") return;
+    const student = getStudentRecord(studentId);
+    const input = student && buildAnalysisInput(student);
+    if (!input) { setUniversityMessage("Student sharing consent is required before analysis."); return; }
+    guidanceState.aiAnalysisState[studentId] = createDemoFallbackAnalysis(student);
+    aiAnalysisRunState[studentId] = { phase: "fallback" };
+    persistGuidanceState();
+    renderSelectedStudentAnalysis(studentId);
+    setUniversityMessage("Demo fallback analysis completed. SiliconFlow was unavailable, so the local rule-based analysis was used.");
+  }
+
   async function refreshAiStatus() {
-    try {
-      const response = await fetch("/api/university/ai-status", { cache: "no-store" });
-      const result = response.ok ? await response.json() : null;
-      const target = document.querySelector("#universityAiStatus");
-      if (target) target.textContent = result?.status || "Not configured";
-    } catch {
-      const target = document.querySelector("#universityAiStatus");
-      if (target) target.textContent = "Not configured";
-    }
+    if (aiStatusRequest) return aiStatusRequest;
+    aiStatusRequest = (async () => {
+      try {
+        const response = await fetch("/api/university/ai-status", { cache: "no-store" });
+        const result = response.ok ? await response.json() : null;
+        const connected = Boolean(result?.connected || result?.status === "Connected");
+        aiProviderState = connected
+          ? { status: "Configured", connected: true, provider: result?.provider || "SiliconFlow", model: result?.model || "Qwen/Qwen3-8B" }
+          : { status: "Unavailable", connected: false, provider: "", model: "" };
+      } catch {
+        aiProviderState = { status: "Unavailable", connected: false, provider: "", model: "" };
+      }
+      const status = document.querySelector("#universityAiStatus");
+      const detail = document.querySelector("#universityAiProviderDetail");
+      if (status) status.textContent = aiProviderState.connected ? "Configured" : aiProviderState.status;
+      if (detail) detail.textContent = aiProviderState.connected
+        ? `${aiProviderState.provider} - ${aiProviderState.model}`
+        : "AI provider unavailable - demo fallback remains available.";
+      renderSelectedStudentAnalysis(guidanceState.selectedStudentId);
+    })().finally(() => { aiStatusRequest = null; });
+    return aiStatusRequest;
   }
 
   async function showEndToEndExample() {
@@ -825,7 +918,8 @@
     }
     guidanceState.demoScenarioActive = true;
     persistGuidanceState();
-    await analyzeStudent(student.id);
+    if (aiProviderState.connected) await runAiAnalysis(student.id);
+    else useDemoFallback(student.id);
   }
 
   function openCandidateResponse(studentId) {
@@ -844,8 +938,10 @@
       const studentButton = event.target.closest("[data-open-guidance-student]");
       if (studentButton) { guidanceState.selectedStudentId = studentButton.dataset.openGuidanceStudent; persistGuidanceState(); renderUniversity(); return; }
       if (event.target.closest("#showGuidanceExample")) { showEndToEndExample(); return; }
-      const analyze = event.target.closest("[data-analyze-student]");
-      if (analyze) { analyzeStudent(analyze.dataset.analyzeStudent); return; }
+      const runAi = event.target.closest("[data-run-ai-analysis]");
+      if (runAi) { runAiAnalysis(runAi.dataset.runAiAnalysis); return; }
+      const fallback = event.target.closest("[data-use-demo-fallback]");
+      if (fallback) { useDemoFallback(fallback.dataset.useDemoFallback); return; }
       const course = event.target.closest("[data-send-course-recommendation]");
       if (course) { sendCourseRecommendation(course.dataset.sendCourseRecommendation); return; }
       const career = event.target.closest("[data-send-career-recommendation]");

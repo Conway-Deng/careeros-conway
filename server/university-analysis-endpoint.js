@@ -53,10 +53,12 @@ function sanitizeAnalysisInput(body, data) {
   const consent = body.consent || {};
   return {
     consented: consent.shareWithUniversity === true,
+    studentId: limitedText(body.studentId, 120),
     programmeId,
     programme: programme?.selectionLabel || programme?.officialName || limitedText(body.programme, 180),
     year: Number.isInteger(Number(body.year)) ? Number(body.year) : 0,
     universityId,
+    university: programme?.university || limitedText(body.university, 180),
     courseSelections: selections,
     skills: limitedList(body.skills),
     experience: (Array.isArray(body.experience) ? body.experience : []).slice(0, MAX_ITEMS).map((item) => ({

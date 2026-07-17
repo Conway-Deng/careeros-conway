@@ -1457,6 +1457,47 @@ select.visually-hidden-select {
   margin-bottom: 0;
 }
 
+.analysis-result.is-fallback {
+  border-left-color: #b45309;
+  background: #fff7ed;
+}
+
+.analysis-provider-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 12px;
+  color: #475569;
+  font-size: 0.9rem;
+}
+
+.analysis-provider-summary span {
+  line-height: 1.45;
+}
+
+.analysis-actions {
+  margin: 0 0 14px;
+}
+
+.analysis-status {
+  color: #475569;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.analysis-loading,
+.analysis-error {
+  padding: 14px 15px;
+  border-left: 4px solid #2563eb;
+  background: #eff6ff;
+}
+
+.analysis-error {
+  border-left-color: #b91c1c;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
 .university-recommendation-tools .form-grid,
 .university-advisor-note-form .form-grid {
   margin-bottom: 16px;
