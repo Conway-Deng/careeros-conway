@@ -1,6 +1,6 @@
 {
   "functions": {
-    "api/university/*.js": {
+    "api/**/*.js": {
       "includeFiles": "data/*.js"
     }
   }

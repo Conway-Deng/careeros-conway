@@ -3,6 +3,7 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const { getAiProviderStatus, getSiliconFlowConfig } = require("./server/ai-provider");
 const { handleUniversityAnalysisRequest } = require("./server/university-analysis-endpoint");
+const { handleCandidateCourseAnalysis } = require("./server/candidate-course-analysis-endpoint");
 
 const HOST = "127.0.0.1";
 const PORT = 4173;
@@ -22,6 +23,7 @@ function resolveStaticPath(pathname) {
   }
   if (pathname === "/app.js") return { filePath: path.join(ROOT_DIR, "app.js"), root: ROOT_DIR };
   if (pathname === "/university-guidance.js") return { filePath: path.join(ROOT_DIR, "university-guidance.js"), root: ROOT_DIR };
+  if (pathname === "/candidate-university-workflow.js") return { filePath: path.join(ROOT_DIR, "candidate-university-workflow.js"), root: ROOT_DIR };
   if (pathname === "/styles.css") return { filePath: path.join(ROOT_DIR, "styles.css"), root: ROOT_DIR };
   if (pathname === "/data/market-jobs.json") {
     return { filePath: path.join(DATA_DIR, "market-jobs.json"), root: DATA_DIR };
@@ -126,6 +128,10 @@ async function serveApi(req, res, pathname) {
   }
   if (req.method === "POST" && pathname === "/api/university/analyze-student") {
     await handleUniversityAnalysisRequest(req, res, getSiliconFlowConfig());
+    return true;
+  }
+  if (req.method === "POST" && pathname === "/api/candidate/analyze-course-plan") {
+    await handleCandidateCourseAnalysis(req, res, getSiliconFlowConfig());
     return true;
   }
   return false;
