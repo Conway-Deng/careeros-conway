@@ -11,7 +11,7 @@
   const safe = (value) => String(value ?? "").replace(/[&<>\"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[char]));
   function api(headers, path, options = {}) {
     return fetch(path, { ...options, headers: { "Content-Type": "application/json", ...headers, ...(options.headers || {}) } })
-      .then(async (response) => { const payload = await response.json().catch(() => ({})); if (!response.ok) throw new Error(payload.message || "Guidance service is unavailable."); return payload; });
+      .then(async (response) => { const payload = await response.json().catch(() => ({})); if (!response.ok) throw new Error(payload.message || `Guidance service is unavailable (${response.status}).`); return payload; });
   }
   async function refreshRequests() {
     try { const listed = (await api(candidateHeaders, "/api/guidance/requests")).requests || []; requests = await Promise.all(listed.map(async (request) => (await api(candidateHeaders, `/api/guidance/requests/${encodeURIComponent(request.id)}`)).thread)); if (!requests.some((request) => request.id === selectedRequestId)) selectedRequestId = requests[0]?.id || ""; requestError = ""; }

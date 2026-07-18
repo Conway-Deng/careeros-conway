@@ -1,7 +1,16 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
     "api/**/*.js": {
       "includeFiles": "data/*.js"
     }
-  }
+  },
+  "rewrites": [
+    { "source": "/api/candidate/profile", "destination": "/api/career?__careeros_surface=profile" },
+    { "source": "/api/candidate/profile/:path*", "destination": "/api/career?__careeros_surface=profile&__careeros_path=:path*" },
+    { "source": "/api/guidance/requests", "destination": "/api/career?__careeros_surface=guidance" },
+    { "source": "/api/guidance/requests/:path*", "destination": "/api/career?__careeros_surface=guidance&__careeros_path=:path*" },
+    { "source": "/api/workflows", "destination": "/api/career?__careeros_surface=workflows" },
+    { "source": "/api/workflows/:path*", "destination": "/api/career?__careeros_surface=workflows&__careeros_path=:path*" }
+  ]
 }
