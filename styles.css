@@ -8614,3 +8614,53 @@ div.profile-signal-option {
 div.profile-signal-option select {
   cursor: default;
 }
+/* Server-backed Candidate Profile & CV workspace */
+.candidate-profile-workspace { max-width: 1180px; margin: 0 auto 24px; }
+.candidate-profile-workspace .connected-tabs { overflow-x: auto; padding-bottom: 4px; }
+.profile-form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.profile-form-grid label,
+.candidate-profile-workspace form > label { display: grid; gap: 6px; min-width: 0; }
+.profile-form-grid input,
+.profile-form-grid select,
+.candidate-profile-workspace textarea { width: 100%; min-width: 0; }
+.profile-consent-row,
+.cv-section-options { display: flex; flex-wrap: wrap; gap: 12px 20px; margin: 14px 0; }
+.profile-consent-row label,
+.cv-section-options label { display: inline-flex; align-items: center; gap: 7px; }
+.profile-workspace-split { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(340px, 1.1fr); gap: 24px; align-items: start; }
+.profile-record { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--border-color, #d7dee8); }
+.profile-record h4 { margin: 3px 0; }
+.profile-record p,
+.profile-record span { margin: 0; color: #526070; }
+.cv-export-toolbar { display: grid; gap: 12px; margin-bottom: 18px; }
+.candidate-cv-document { width: min(100%, 210mm); min-height: 297mm; margin: 0 auto; padding: 18mm 16mm; background: #fff; color: #17202a; border: 1px solid #d7dee8; box-shadow: 0 8px 24px rgb(20 32 48 / 10%); font-family: Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; overflow-wrap: anywhere; }
+.candidate-cv-document header { padding-bottom: 12px; border-bottom: 2px solid #27364a; }
+.candidate-cv-document h1 { margin: 0 0 4px; font-size: 24pt; letter-spacing: 0; }
+.candidate-cv-document h2 { margin: 18px 0 8px; padding-bottom: 3px; border-bottom: 1px solid #aeb8c5; font-size: 12pt; letter-spacing: 0; text-transform: uppercase; }
+.candidate-cv-document h3 { margin: 10px 0 2px; font-size: 10.5pt; letter-spacing: 0; }
+.candidate-cv-document h3 span { font-weight: 400; }
+.candidate-cv-document p { margin: 3px 0; }
+.candidate-cv-document ul { margin: 5px 0 8px 18px; padding: 0; }
+.candidate-cv-document section,
+.candidate-cv-document article { break-inside: avoid; page-break-inside: avoid; }
+.candidate-cv-document a { color: inherit; overflow-wrap: anywhere; }
+@media (max-width: 820px) {
+  .profile-form-grid,
+  .profile-workspace-split { grid-template-columns: 1fr; }
+  .candidate-cv-document { min-height: 0; padding: 24px; }
+}
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body.printing-candidate-cv * { visibility: hidden !important; }
+  body.printing-candidate-cv #candidateCvDocument,
+  body.printing-candidate-cv #candidateCvDocument * { visibility: visible !important; }
+  body.printing-candidate-cv #candidateCvDocument { position: absolute; inset: 0 auto auto 0; width: 100%; min-height: 0; margin: 0; padding: 0; border: 0; box-shadow: none; overflow: visible; }
+  body.printing-candidate-cv .app-shell,
+  body.printing-candidate-cv main { display: block !important; margin: 0 !important; padding: 0 !important; }
+  body.printing-candidate-cv .sidebar,
+  body.printing-candidate-cv .cv-export-toolbar,
+  body.printing-candidate-cv button,
+  body.printing-candidate-cv input,
+  body.printing-candidate-cv select,
+  body.printing-candidate-cv textarea { display: none !important; }
+}

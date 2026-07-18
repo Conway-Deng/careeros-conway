@@ -18,12 +18,12 @@
   function setHidden(selector, hidden) { document.querySelectorAll(selector).forEach((node) => node.classList.toggle("module-hidden", hidden)); }
   function applyCandidate(module) {
     const map = {
-      "profile-cv": ["#careerNavigatorProfilePanel", "#livingPortfolioPanel"], "career-coach": ["#careerPathNavigator", "#careerTrajectoryCoach"], "career-services": ["#candidateCareerServices"], "course-planner": ["#candidateCourseCareerPlanner", "#candidateUniversityRecommendations"],
+      "profile-cv": ["#candidateProfileWorkspace"], "career-coach": ["#careerPathNavigator", "#careerTrajectoryCoach"], "career-services": ["#candidateCareerServices"], "course-planner": ["#candidateCourseCareerPlanner", "#candidateUniversityRecommendations"],
     };
     const requestedView = module === "marketplace" ? "marketplace" : "student";
     const requestedPanel = document.querySelector(`#view-${requestedView}`);
     if (requestedPanel && !requestedPanel.classList.contains("is-active")) document.querySelector(`[data-view="${requestedView}"][data-nav-scope="candidate"]`)?.click();
-    ["#careerPathNavigator", "#careerTrajectoryCoach", "#candidateCareerServices", "#candidateCourseCareerPlanner", "#candidateUniversityRecommendations", "#careerNavigatorProfilePanel", "#livingPortfolioPanel"].forEach((selector) => setHidden(selector, !(map[module] || []).includes(selector)));
+    ["#careerPathNavigator", "#careerTrajectoryCoach", "#candidateCareerServices", "#candidateCourseCareerPlanner", "#candidateUniversityRecommendations", "#careerNavigatorProfilePanel", "#livingPortfolioPanel", "#candidateProfileWorkspace"].forEach((selector) => setHidden(selector, !(map[module] || []).includes(selector)));
     const tab = { "career-services": "new", "course-planner": "analysis" }[module];
     const button = tab && document.querySelector(`[data-guidance-tab="${tab}"]`); if (button) button.click();
     window.CareerOSConnectedPortals?.renderCandidate?.(module);

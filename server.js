@@ -8,6 +8,7 @@ const { handleThreePortalApi } = require("./server/three-portal-api");
 const { handleConnectedWorkflowsApi } = require("./server/connected-workflows-api");
 const { handleCandidateLifePlan } = require("./server/candidate-life-plan-endpoint");
 const { handleEmployerCandidateAnalysis } = require("./server/employer-candidate-analysis-endpoint");
+const { handleCandidateProfileApi } = require("./server/candidate-profile-api");
 
 const HOST = "127.0.0.1";
 const PORT = 4173;
@@ -32,6 +33,7 @@ function resolveStaticPath(pathname) {
   if (pathname === "/connected-portals.js") return { filePath: path.join(ROOT_DIR, "connected-portals.js"), root: ROOT_DIR };
   if (pathname === "/career-workflows.js") return { filePath: path.join(ROOT_DIR, "career-workflows.js"), root: ROOT_DIR };
   if (pathname === "/career-ai-workflows.js") return { filePath: path.join(ROOT_DIR, "career-ai-workflows.js"), root: ROOT_DIR };
+  if (pathname === "/candidate-profile-workspace.js") return { filePath: path.join(ROOT_DIR, "candidate-profile-workspace.js"), root: ROOT_DIR };
   if (pathname === "/styles.css") return { filePath: path.join(ROOT_DIR, "styles.css"), root: ROOT_DIR };
   if (pathname === "/data/market-jobs.json") {
     return { filePath: path.join(DATA_DIR, "market-jobs.json"), root: DATA_DIR };
@@ -129,6 +131,8 @@ async function serveStatic(req, res) {
 }
 
 async function serveApi(req, res, pathname) {
+  const profileHandled = await handleCandidateProfileApi(req, res, pathname);
+  if (profileHandled) return true;
   const connectedHandled = await handleConnectedWorkflowsApi(req, res, pathname);
   if (connectedHandled) return true;
   const threePortalHandled = await handleThreePortalApi(req, res, pathname);
