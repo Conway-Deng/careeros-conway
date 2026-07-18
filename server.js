@@ -6,6 +6,8 @@ const { handleUniversityAnalysisRequest } = require("./server/university-analysi
 const { handleCandidateCourseAnalysis } = require("./server/candidate-course-analysis-endpoint");
 const { handleThreePortalApi } = require("./server/three-portal-api");
 const { handleConnectedWorkflowsApi } = require("./server/connected-workflows-api");
+const { handleCandidateLifePlan } = require("./server/candidate-life-plan-endpoint");
+const { handleEmployerCandidateAnalysis } = require("./server/employer-candidate-analysis-endpoint");
 
 const HOST = "127.0.0.1";
 const PORT = 4173;
@@ -29,6 +31,7 @@ function resolveStaticPath(pathname) {
   if (pathname === "/modular-navigation.js") return { filePath: path.join(ROOT_DIR, "modular-navigation.js"), root: ROOT_DIR };
   if (pathname === "/connected-portals.js") return { filePath: path.join(ROOT_DIR, "connected-portals.js"), root: ROOT_DIR };
   if (pathname === "/career-workflows.js") return { filePath: path.join(ROOT_DIR, "career-workflows.js"), root: ROOT_DIR };
+  if (pathname === "/career-ai-workflows.js") return { filePath: path.join(ROOT_DIR, "career-ai-workflows.js"), root: ROOT_DIR };
   if (pathname === "/styles.css") return { filePath: path.join(ROOT_DIR, "styles.css"), root: ROOT_DIR };
   if (pathname === "/data/market-jobs.json") {
     return { filePath: path.join(DATA_DIR, "market-jobs.json"), root: DATA_DIR };
@@ -141,6 +144,14 @@ async function serveApi(req, res, pathname) {
   }
   if (req.method === "POST" && pathname === "/api/candidate/analyze-course-plan") {
     await handleCandidateCourseAnalysis(req, res, getSiliconFlowConfig());
+    return true;
+  }
+  if (req.method === "POST" && pathname === "/api/candidate/life-plan") {
+    await handleCandidateLifePlan(req, res, getSiliconFlowConfig());
+    return true;
+  }
+  if (req.method === "POST" && pathname === "/api/employer/analyze-candidate") {
+    await handleEmployerCandidateAnalysis(req, res, getSiliconFlowConfig());
     return true;
   }
   return false;
