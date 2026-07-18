@@ -3,3 +3,6 @@
 .env.*.local
 *.tmp
 node_modules/
+
+.vercel
+.env*

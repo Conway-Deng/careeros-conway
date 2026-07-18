@@ -1,7 +1,12 @@
-const { getSharedRepository } = require("./three-portal-api");
+const { createInMemoryRepository } = require("./in-memory-careeros-repository");
 const { createPostgresCareerOSRepository } = require("./postgres-careeros-repository");
 
+let localRepository;
 let postgresRepository;
+function getSharedRepository() {
+  localRepository ||= createInMemoryRepository();
+  return localRepository;
+}
 function getCareerRepository(environment = process.env) {
   const backend = String(environment.CAREEROS_DATA_BACKEND || "").toLowerCase();
   if (backend === "postgres") {
@@ -13,4 +18,4 @@ function getCareerRepository(environment = process.env) {
   return getSharedRepository();
 }
 
-module.exports = { getCareerRepository };
+module.exports = { getCareerRepository, getSharedRepository };

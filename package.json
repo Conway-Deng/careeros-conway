@@ -4,7 +4,10 @@
   "private": true,
   "description": "CareerOS Compass prototype with a fixed Malaysia job-market snapshot.",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "db:migrate": "node scripts/run-migrations.js",
+    "db:seed": "node scripts/seed-careeros-demo.js",
+    "test:postgres": "node scripts/test-postgres-careeros.js"
   },
   "engines": {
     "node": ">=18"
