@@ -32,6 +32,7 @@ function resolveStaticPath(pathname) {
   if (pathname === "/modular-navigation.js") return { filePath: path.join(ROOT_DIR, "modular-navigation.js"), root: ROOT_DIR };
   if (pathname === "/connected-portals.js") return { filePath: path.join(ROOT_DIR, "connected-portals.js"), root: ROOT_DIR };
   if (pathname === "/career-workflows.js") return { filePath: path.join(ROOT_DIR, "career-workflows.js"), root: ROOT_DIR };
+  if (pathname === "/partner-opportunity-workspace.js") return { filePath: path.join(ROOT_DIR, "partner-opportunity-workspace.js"), root: ROOT_DIR };
   if (pathname === "/career-ai-workflows.js") return { filePath: path.join(ROOT_DIR, "career-ai-workflows.js"), root: ROOT_DIR };
   if (pathname === "/candidate-profile-workspace.js") return { filePath: path.join(ROOT_DIR, "candidate-profile-workspace.js"), root: ROOT_DIR };
   if (pathname === "/talent-discovery-workspace.js") return { filePath: path.join(ROOT_DIR, "talent-discovery-workspace.js"), root: ROOT_DIR };

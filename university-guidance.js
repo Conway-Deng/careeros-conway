@@ -675,6 +675,7 @@
       root.innerHTML = '<section class="panel university-guidance-inbox-host"><div class="panel-heading"><div><p class="eyebrow">University guidance</p><h2>Guidance Inbox</h2><p class="panel-note">Student-initiated, consent-limited requests are handled one thread at a time.</p></div></div></section>';
       bindUniversityEvents();
       window.CareerOSGuidanceExtensions?.renderUniversity?.();
+      window.CareerOSGuidanceExtensions?.refreshRequests?.();
       return;
     }
     if (activeModule === "internship-opportunities") {
