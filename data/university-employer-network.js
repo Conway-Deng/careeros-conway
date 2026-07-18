@@ -1,6 +1,6 @@
 // Official university employer-network evidence for guidance demonstrations.
 // Entries describe documented relationships or events, not current vacancies or guaranteed placements.
-(function () {
+(function (root) {
   const verifiedAt = "2026-07-17";
   const ucsiSource = {
     sourceTitle: "UCSI Industrial Training - Feeling the Industry's Pulse",
@@ -37,7 +37,7 @@
     verifiedAt,
   });
 
-  window.CAREEROS_UNIVERSITY_EMPLOYER_NETWORK = [
+  const network = [
     entry("ucsi-accenture", "ucsi", "Accenture", "internship-placement-network",
       ["Co-Op work-term placement", "Employer network recommendation"],
       ["Consulting", "Technology"], ["software-engineering", "data-engineering", "management-consulting"],
@@ -117,4 +117,7 @@
       ["Insurance", "Financial services"], ["risk-management", "data-analytics", "actuarial-services"],
       "Named as a participating organisation at APU Mega Career Fair 2026.", apuCareerFairSource),
   ];
-}());
+
+  if (root) root.CAREEROS_UNIVERSITY_EMPLOYER_NETWORK = network;
+  if (typeof module !== "undefined" && module.exports) module.exports = network;
+}(typeof window !== "undefined" ? window : null));
