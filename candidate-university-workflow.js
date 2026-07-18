@@ -34,7 +34,7 @@
     const open = requests.filter((request) => request.status !== "Closed");
     const selected = open.find((request) => request.id === selectedRequestId) || open[0] || null;
     const panel = document.createElement("section"); panel.className = "panel"; panel.id = "guidanceInboxPanel";
-    panel.innerHTML = `<div class="panel-heading split"><div><p class="eyebrow">Advisor workspace</p><h2>Student Guidance Inbox</h2><p class="panel-note">Server-backed, consent-limited requests shared with APU.</p></div><span class="demo-badge">${open.length} open</span></div><div class="university-student-layout"><div class="guidance-inbox-list">${open.length ? open.map((request) => `<button class="university-student-card${request.id === selected?.id ? " is-selected" : ""}" data-open-guidance-request="${safe(request.id)}" type="button"><div class="card-head"><div><span>${safe(request.type)} - ${safe(request.urgency || "Normal")}</span><h3>${safe(request.title)}</h3></div><strong>${safe(request.status)}</strong></div></button>`).join("") : '<div class="empty-state">No submitted consultation requests.</div>'}</div><div class="university-student-detail">${selected ? `<article class="recommendation-card"><div class="card-head"><div><span>${safe(selected.type)} - ${safe(selected.urgency || "Normal")}</span><h3>${safe(selected.title)}</h3></div><strong>${safe(selected.status)}</strong></div><p>${safe(selected.question)}</p>${opportunityContext(selected)}<p class="muted">Evidence consent: ${safe(Object.keys(selected.consent || {}).filter((key) => selected.consent[key]).join(", "))}</p>${timeline(selected)}<label>Advisor response<textarea data-advisor-response="${safe(selected.id)}" placeholder="Summary, next steps, or follow-up question"></textarea></label><div class="compact-actions-row"><button class="primary-action" data-advisor-send="${safe(selected.id)}" type="button">Send to candidate</button></div></article>` : '<div class="empty-state">Select a guidance request.</div>'}</div></div>`;
+    panel.innerHTML = `<div class="panel-heading split"><div><p class="eyebrow">Advisor workspace</p><h2>Student Guidance Inbox</h2><p class="panel-note">Server-backed, consent-limited requests shared with APU.</p></div><span class="demo-badge">${open.length} open</span></div>${requestError ? `<p class="status-banner error">${safe(requestError)}</p>` : ""}<div class="university-student-layout"><div class="guidance-inbox-list">${open.length ? open.map((request) => `<button class="university-student-card${request.id === selected?.id ? " is-selected" : ""}" data-open-guidance-request="${safe(request.id)}" type="button"><div class="card-head"><div><span>${safe(request.type)} - ${safe(request.urgency || "Normal")}</span><h3>${safe(request.title)}</h3></div><strong>${safe(request.status)}</strong></div></button>`).join("") : '<div class="empty-state">No submitted consultation requests.</div>'}</div><div class="university-student-detail">${selected ? `<article class="recommendation-card"><div class="card-head"><div><span>${safe(selected.type)} - ${safe(selected.urgency || "Normal")}</span><h3>${safe(selected.title)}</h3></div><strong>${safe(selected.status)}</strong></div><p>${safe(selected.question)}</p>${opportunityContext(selected)}<p class="muted">Evidence consent: ${safe(Object.keys(selected.consent || {}).filter((key) => selected.consent[key]).join(", "))}</p>${timeline(selected)}<form data-advisor-form="${safe(selected.id)}"><label>Advisor response<textarea name="body" placeholder="Summary, next steps, or follow-up question" required></textarea></label><div class="compact-actions-row"><button class="primary-action" type="submit">Send to candidate</button></div></form></article>` : '<div class="empty-state">Select a guidance request.</div>'}</div></div>`;
     root.prepend(panel);
   }
   function payload(form) {
@@ -45,19 +45,25 @@
     renderCandidate(); renderUniversity(); refreshRequests();
     document.addEventListener("click", async (event) => {
       const tab = event.target.closest("[data-guidance-tab]"); if (tab) { activeTab = tab.dataset.guidanceTab; renderCandidate(); return; }
-      const action = event.target.closest("[data-request-action]"); const send = event.target.closest("[data-advisor-send]");
+      const action = event.target.closest("[data-request-action]");
       const openRequest = event.target.closest("[data-open-guidance-request]"); if (openRequest) { selectedRequestId = openRequest.dataset.openGuidanceRequest; renderUniversity(); return; }
       try {
         if (action?.dataset.requestAction === "close") await api(candidateHeaders, `/api/guidance/requests/${encodeURIComponent(action.dataset.requestId)}`, { method: "PATCH", body: JSON.stringify({ status: "Closed" }) });
         if (action?.dataset.requestAction === "follow-up") { const body = document.querySelector(`[data-request-message="${CSS.escape(action.dataset.requestId)}"]`)?.value.trim(); if (body) await api(candidateHeaders, `/api/guidance/requests/${encodeURIComponent(action.dataset.requestId)}/messages`, { method: "POST", body: JSON.stringify({ body }) }); }
-        if (send) { const body = document.querySelector(`[data-advisor-response="${CSS.escape(send.dataset.advisorSend)}"]`)?.value.trim(); if (body) await api(advisorHeaders, `/api/guidance/requests/${encodeURIComponent(send.dataset.advisorSend)}/messages`, { method: "POST", body: JSON.stringify({ body }) }); }
-        if (action || send) await refreshRequests();
+        if (action) await refreshRequests();
       } catch (error) { requestError = error.message; renderCandidate(); renderUniversity(); }
     });
     document.addEventListener("submit", async (event) => {
+      const advisorForm = event.target.closest("[data-advisor-form]");
+      if (advisorForm) {
+        event.preventDefault();
+        try { const body = new FormData(advisorForm).get("body")?.trim(); if (body) await api(advisorHeaders, `/api/guidance/requests/${encodeURIComponent(advisorForm.dataset.advisorForm)}/messages`, { method: "POST", body: JSON.stringify({ body }) }); requestError = ""; await refreshRequests(); }
+        catch (error) { requestError = error.message; renderUniversity(); }
+        return;
+      }
       if (event.target.id !== "candidateConsultationForm") return;
       event.preventDefault();
-      try { await api(candidateHeaders, "/api/guidance/requests", { method: "POST", body: JSON.stringify(payload(event.target)) }); activeTab = "requests"; await refreshRequests(); }
+      try { await api(candidateHeaders, "/api/guidance/requests", { method: "POST", body: JSON.stringify(payload(event.target)) }); requestError = ""; activeTab = "requests"; await refreshRequests(); }
       catch (error) { requestError = error.message; renderCandidate(); }
     });
   });
