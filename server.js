@@ -4,6 +4,7 @@ const path = require("node:path");
 const { getAiProviderStatus, getSiliconFlowConfig } = require("./server/ai-provider");
 const { handleUniversityAnalysisRequest } = require("./server/university-analysis-endpoint");
 const { handleCandidateCourseAnalysis } = require("./server/candidate-course-analysis-endpoint");
+const { handleThreePortalApi } = require("./server/three-portal-api");
 
 const HOST = "127.0.0.1";
 const PORT = 4173;
@@ -121,6 +122,8 @@ async function serveStatic(req, res) {
 }
 
 async function serveApi(req, res, pathname) {
+  const threePortalHandled = await handleThreePortalApi(req, res, pathname);
+  if (threePortalHandled) return true;
   if (req.method === "GET" && pathname === "/api/university/ai-status") {
     res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
     res.end(JSON.stringify(getAiProviderStatus()));
