@@ -25,6 +25,7 @@ function resolveStaticPath(pathname) {
   if (pathname === "/app.js") return { filePath: path.join(ROOT_DIR, "app.js"), root: ROOT_DIR };
   if (pathname === "/university-guidance.js") return { filePath: path.join(ROOT_DIR, "university-guidance.js"), root: ROOT_DIR };
   if (pathname === "/candidate-university-workflow.js") return { filePath: path.join(ROOT_DIR, "candidate-university-workflow.js"), root: ROOT_DIR };
+  if (pathname === "/modular-navigation.js") return { filePath: path.join(ROOT_DIR, "modular-navigation.js"), root: ROOT_DIR };
   if (pathname === "/styles.css") return { filePath: path.join(ROOT_DIR, "styles.css"), root: ROOT_DIR };
   if (pathname === "/data/market-jobs.json") {
     return { filePath: path.join(DATA_DIR, "market-jobs.json"), root: DATA_DIR };

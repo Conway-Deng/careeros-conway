@@ -5,6 +5,7 @@
   const advisorHeaders = { "x-careeros-demo-role": "university", "x-careeros-demo-id": "apu-career-advisor" };
   let activeTab = "new";
   let requests = [];
+  let selectedRequestId = "";
   let requestError = "";
 
   const safe = (value) => String(value ?? "").replace(/[&<>\"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[char]));
@@ -13,7 +14,7 @@
       .then(async (response) => { const payload = await response.json().catch(() => ({})); if (!response.ok) throw new Error(payload.message || "Guidance service is unavailable."); return payload; });
   }
   async function refreshRequests() {
-    try { const listed = (await api(candidateHeaders, "/api/guidance/requests")).requests || []; requests = await Promise.all(listed.map(async (request) => (await api(candidateHeaders, `/api/guidance/requests/${encodeURIComponent(request.id)}`)).thread)); requestError = ""; }
+    try { const listed = (await api(candidateHeaders, "/api/guidance/requests")).requests || []; requests = await Promise.all(listed.map(async (request) => (await api(candidateHeaders, `/api/guidance/requests/${encodeURIComponent(request.id)}`)).thread)); if (!requests.some((request) => request.id === selectedRequestId)) selectedRequestId = requests[0]?.id || ""; requestError = ""; }
     catch (error) { requestError = error.message; }
     renderCandidate(); renderUniversity();
   }
@@ -28,9 +29,11 @@
   function renderUniversity() {
     const root = document.querySelector("#universityGuidanceApp"); if (!root) return;
     root.querySelector("#guidanceInboxPanel")?.remove();
+    if (window.CareerOSModuleNavigation?.active?.("university") !== "guidance-inbox") return;
     const open = requests.filter((request) => request.status !== "Closed");
+    const selected = open.find((request) => request.id === selectedRequestId) || open[0] || null;
     const panel = document.createElement("section"); panel.className = "panel"; panel.id = "guidanceInboxPanel";
-    panel.innerHTML = `<div class="panel-heading split"><div><p class="eyebrow">Advisor workspace</p><h2>Student Guidance Inbox</h2><p class="panel-note">Server-backed, consent-limited requests shared with APU.</p></div><span class="demo-badge">${open.length} open</span></div><div class="guidance-inbox-list">${open.length ? open.map((request) => `<article class="recommendation-card"><div class="card-head"><div><span>${safe(request.type)} - ${safe(request.urgency || "Normal")}</span><h4>${safe(request.title)}</h4></div><strong>${safe(request.status)}</strong></div><p>${safe(request.question)}</p><p class="muted">Evidence consent: ${safe(Object.keys(request.consent || {}).filter((key) => request.consent[key]).join(", "))}</p><label>Advisor response<textarea data-advisor-response="${safe(request.id)}" placeholder="Summary, next steps, or follow-up question"></textarea></label><div class="compact-actions-row"><button class="primary-action" data-advisor-send="${safe(request.id)}" type="button">Send to candidate</button></div></article>`).join("") : '<div class="empty-state">No submitted consultation requests.</div>'}</div>`;
+    panel.innerHTML = `<div class="panel-heading split"><div><p class="eyebrow">Advisor workspace</p><h2>Student Guidance Inbox</h2><p class="panel-note">Server-backed, consent-limited requests shared with APU.</p></div><span class="demo-badge">${open.length} open</span></div><div class="university-student-layout"><div class="guidance-inbox-list">${open.length ? open.map((request) => `<button class="university-student-card${request.id === selected?.id ? " is-selected" : ""}" data-open-guidance-request="${safe(request.id)}" type="button"><div class="card-head"><div><span>${safe(request.type)} - ${safe(request.urgency || "Normal")}</span><h3>${safe(request.title)}</h3></div><strong>${safe(request.status)}</strong></div></button>`).join("") : '<div class="empty-state">No submitted consultation requests.</div>'}</div><div class="university-student-detail">${selected ? `<article class="recommendation-card"><div class="card-head"><div><span>${safe(selected.type)} - ${safe(selected.urgency || "Normal")}</span><h3>${safe(selected.title)}</h3></div><strong>${safe(selected.status)}</strong></div><p>${safe(selected.question)}</p><p class="muted">Evidence consent: ${safe(Object.keys(selected.consent || {}).filter((key) => selected.consent[key]).join(", "))}</p>${timeline(selected)}<label>Advisor response<textarea data-advisor-response="${safe(selected.id)}" placeholder="Summary, next steps, or follow-up question"></textarea></label><div class="compact-actions-row"><button class="primary-action" data-advisor-send="${safe(selected.id)}" type="button">Send to candidate</button></div></article>` : '<div class="empty-state">Select a guidance request.</div>'}</div></div>`;
     root.prepend(panel);
   }
   function payload(form) {
@@ -42,6 +45,7 @@
     document.addEventListener("click", async (event) => {
       const tab = event.target.closest("[data-guidance-tab]"); if (tab) { activeTab = tab.dataset.guidanceTab; renderCandidate(); return; }
       const action = event.target.closest("[data-request-action]"); const send = event.target.closest("[data-advisor-send]");
+      const openRequest = event.target.closest("[data-open-guidance-request]"); if (openRequest) { selectedRequestId = openRequest.dataset.openGuidanceRequest; renderUniversity(); return; }
       try {
         if (action?.dataset.requestAction === "close") await api(candidateHeaders, `/api/guidance/requests/${encodeURIComponent(action.dataset.requestId)}`, { method: "PATCH", body: JSON.stringify({ status: "Closed" }) });
         if (action?.dataset.requestAction === "follow-up") { const body = document.querySelector(`[data-request-message="${CSS.escape(action.dataset.requestId)}"]`)?.value.trim(); if (body) await api(candidateHeaders, `/api/guidance/requests/${encodeURIComponent(action.dataset.requestId)}/messages`, { method: "POST", body: JSON.stringify({ body }) }); }

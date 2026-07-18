@@ -7797,6 +7797,27 @@ body.is-public-landing .hero-description {
   display: none !important;
 }
 
+.university-module-menu-toggle {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .portal-university .university-module-menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 38px;
+    width: 100%;
+    border: 1px solid var(--color-border);
+    background: var(--color-card);
+    color: var(--color-text);
+    text-transform: capitalize;
+  }
+
+  .portal-university .nav-stack .nav-item[data-module-nav] { display: none; }
+  .portal-university.university-module-menu-open .nav-stack .nav-item[data-module-nav] { display: grid; }
+}
+
 .profile-signal-panel {
   display: grid;
   gap: 14px;

@@ -30,6 +30,8 @@
       selectedStudentId: window.CAREEROS_DEMO_STUDENTS?.[0]?.id || "",
       candidatePreviewStudentId: "",
       filters: {},
+      selectedInternshipEmployerId: "",
+      selectedStudentRecordTab: "profile",
       aiAnalysisState: {},
       demoScenarioActive: false,
     };
@@ -545,8 +547,11 @@
     const employerMatches = getEmployerMatches(student).slice(0, 4);
     const programme = getProgramme(education.universityId, education.programmeId);
     const moduleOptions = (programme?.years || []).flatMap((year) => year.modules || []).map((module) => `<option value="${safe(module.moduleId)}">${safe(module.code ? `${module.code} - ` : "")}${safe(module.title)}</option>`).join("");
+    const recordTab = guidanceState.selectedStudentRecordTab || "profile";
+    const tabs = [["profile", "Profile & CV"], ["academic", "Academic & Career"], ["guidance", "Guidance & Contact"], ["timeline", "Development Timeline"], ["ai", "AI & Recommendations"]];
     target.innerHTML = `
-      <section class="panel student-360-panel">
+      <div class="compact-actions-row student-record-tabs">${tabs.map(([id, label]) => `<button class="${recordTab === id ? "primary-action" : "secondary-action"}" data-student-record-tab="${id}" type="button">${label}</button>`).join("")}</div>
+      <section class="panel student-360-panel" data-student-record-section="profile">
         <div class="section-title"><div><p class="eyebrow">Student 360 Profile</p><h2>${safe(student.name)}</h2><p class="panel-note">${safe(student.demoLabel || "Consented profile")} - private contact information is not shown.</p></div><span class="score-pill">${getProfileCompletion(student)}% complete</span></div>
         <div class="student-360-grid">
           <article><h3>Education and direction</h3><p>${safe(education.university)}</p><p>${safe(education.programme)} - Year ${safe(education.year)}</p><p>${safe(getCareerField(student.careerPreferences?.careerFieldId)?.label || "Exploring")} / ${safe(getCareerTrack(student.careerPreferences?.careerFieldId, student.careerPreferences?.careerTrackId)?.label || "No track selected")}</p></article>
@@ -560,7 +565,7 @@
         </div>
       </section>
 
-      <section class="panel university-analysis-panel">
+      <section class="panel university-analysis-panel" data-student-record-section="ai">
         <div class="panel-heading split"><div><p class="eyebrow">Interest analysis</p><h2>Direction and evidence themes</h2></div><span class="analysis-status" data-analysis-status>${safe(analysisStatus)}</span></div>
         <div class="analysis-provider-summary"><strong>${safe(aiProviderState.connected ? "Configured" : aiProviderState.status)}</strong><span>${providerDetail}</span></div>
         <div class="form-actions analysis-actions">
@@ -576,7 +581,7 @@
               : '<div class="empty-state">Run AI analysis when configured, or use the independent demo fallback. Only consented profile fields and permitted advisor notes are sent.</div>'}</div>
       </section>
 
-      <section class="panel university-recommendation-tools">
+      <section class="panel university-recommendation-tools" data-student-record-section="ai">
         <div class="panel-heading"><p class="eyebrow">Course Recommendations</p><h2>Recommend a verified module</h2></div>
         <div class="form-grid">
           <label class="wide-field">Verified module<select id="universityCourseRecommendationModule"><option value="">Select a module</option>${moduleOptions}</select></label>
@@ -588,7 +593,7 @@
         <button class="primary-action" data-send-course-recommendation="${safe(student.id)}" type="button">Send course recommendation</button>
       </section>
 
-      <section class="panel university-recommendation-tools">
+      <section class="panel university-recommendation-tools" data-student-record-section="ai">
         <div class="panel-heading"><p class="eyebrow">Career Direction Recommendations</p><h2>Recommend a direction to explore</h2></div>
         <div class="form-grid">
           <label>Broad career field<select id="universityCareerRecommendationField">${universityCareerFields.map((field) => `<option value="${safe(field.id)}"${field.id === student.careerPreferences?.careerFieldId ? " selected" : ""}>${safe(field.label)}</option>`).join("")}</select></label>
@@ -601,13 +606,13 @@
         <button class="primary-action" data-send-career-recommendation="${safe(student.id)}" type="button">Send career recommendation</button>
       </section>
 
-      <section class="panel university-employer-matches">
+      <section class="panel university-employer-matches" data-student-record-section="academic">
         <div class="panel-heading"><p class="eyebrow">Employer Opportunity Recommendations</p><h2>Official ${safe(education.university)} network evidence</h2><p class="panel-note">Guidance relevance only. Scores do not rank students or indicate hiring eligibility.</p></div>
         <div class="employer-match-list">${employerMatches.map(({ employer, score, reasons }) => `
           <article><div class="card-head"><div><span>${safe(relationshipLabels[employer.relationshipType])}</span><h3>${safe(employer.companyName)}</h3></div><strong>${score}/100 guidance relevance</strong></div><p>Recommended because of ${safe(reasons.join(", "))}.</p><p>${safe(employer.evidenceSummary)}</p><a href="${safe(employer.sourceUrl)}" target="_blank" rel="noopener">Official university evidence</a><button class="secondary-action" data-send-employer-recommendation="${safe(student.id)}" data-employer-id="${safe(employer.id)}" type="button">Send employer-network recommendation</button></article>`).join("")}</div>
       </section>
 
-      <section class="panel university-advisor-note-form">
+      <section class="panel university-advisor-note-form" data-student-record-section="guidance">
         <div class="panel-heading"><p class="eyebrow">Advisor and student notes</p><h2>Add advisor note</h2></div>
         <div class="form-grid">
           <label>Advisor name or demo role<input id="advisorNoteName" value="Demo career advisor"></label>
@@ -620,7 +625,8 @@
         <p class="prototype-disclaimer">Prototype privacy model only. Internal notes stay in University OS; shared notes appear in Candidate OS.</p>
       </section>
 
-      <div class="form-actions"><button class="primary-action" data-open-candidate-response="${safe(student.id)}" type="button">Open Candidate response view</button></div>`;
+      <section class="panel" data-student-record-section="timeline"><div class="panel-heading"><p class="eyebrow">Development Timeline</p><h2>Guidance and development activity</h2></div><p>${safe((student.experience || []).length)} experience records, ${safe(recommendations.length)} guidance recommendation(s), and advisor notes are retained in this selected student record.</p><p class="prototype-disclaimer">Fictional pathway examples remain guidance examples, not predicted outcomes.</p></section><div class="form-actions"><button class="primary-action" data-open-candidate-response="${safe(student.id)}" type="button">Open Candidate response view</button></div>`;
+    target.querySelectorAll("[data-student-record-section]").forEach((section) => section.classList.toggle("module-hidden", section.dataset.studentRecordSection !== recordTab));
   }
 
   function getAnalysisStatusText(run) {
@@ -652,12 +658,33 @@
     return `<article class="analysis-result${fallback ? " is-fallback" : ""}"><div class="card-head"><div><span>${safe(provider)}</span><h3>${safe((analysis.interestThemes || []).join(" / ") || "Exploration themes")}</h3></div><strong>${Math.round(Number(analysis.confidence || 0) * 100)}% confidence</strong></div><p><strong>Provider:</strong> ${safe(fallback ? "Rule-based demo fallback" : "SiliconFlow")}</p>${model}<p><strong>Suggested tracks:</strong> ${safe((analysis.suggestedCareerTracks || []).join(", ") || "No strong track signal")}</p><div><strong>Suggested verified courses:</strong>${renderVerifiedCourseSuggestions(analysis.suggestedCourseIds)}</div><div><strong>Suggested official employer-network organisations:</strong>${renderVerifiedEmployerSuggestions(analysis.suggestedEmployerNetworkIds)}</div><p><strong>Evidence used:</strong> ${safe((analysis.evidence || []).join("; ") || "Limited evidence")}</p><p class="muted"><strong>Limitations:</strong> ${safe((analysis.limitations || []).join("; ") || "Guidance only")}</p>${fallback ? '<p class="muted">SiliconFlow was unavailable, so the local rule-based analysis was used.</p>' : ""}</article>`;
   }
 
+  function renderInternshipOpportunities() {
+    const root = document.querySelector("#universityGuidanceApp");
+    if (!root) return;
+    const partners = window.CAREEROS_UNIVERSITY_EMPLOYER_NETWORK || [];
+    const selected = partners.find((partner) => partner.id === guidanceState.selectedInternshipEmployerId) || partners[0] || null;
+    if (selected) guidanceState.selectedInternshipEmployerId = selected.id;
+    root.innerHTML = `<section class="university-opportunity-workspace"><div class="panel-heading"><div><p class="eyebrow">Verified employer network</p><h2>Internship Opportunities</h2><p class="panel-note">Official university-network records only. Relevance does not indicate referral, interview, placement, or hiring eligibility.</p></div></div><div class="university-student-layout"><div class="university-student-list">${partners.map((partner) => `<button class="university-student-card${partner.id === selected?.id ? " is-selected" : ""}" data-open-network-employer="${safe(partner.id)}" type="button"><div class="card-head"><div><span>${safe(relationshipLabels[partner.relationshipType] || partner.relationshipType)}</span><h3>${safe(partner.companyName)}</h3></div><strong>Verified</strong></div><p>${safe(partner.industries?.join(", ") || "Official network record")}</p></button>`).join("") || '<div class="empty-state">No verified partner-company records are available.</div>'}</div><div class="university-student-detail">${selected ? `<section class="panel"><div class="section-title"><div><p class="eyebrow">Partner company record</p><h2>${safe(selected.companyName)}</h2><p>${safe(relationshipLabels[selected.relationshipType] || selected.relationshipType)}</p></div></div><p>${safe(selected.evidenceSummary || "Official university relationship evidence.")}</p><p><strong>Relevant career tracks:</strong> ${safe((selected.relevantCareerTracks || []).join(", ") || "Not listed")}</p><p><strong>Candidate activity:</strong> Interested, applied, university review, referred, employer reviewing, interview requested, interview scheduled, not proceeding, withdrawn, offer recorded, and placement confirmed are recorded only when they occur.</p><a href="${safe(selected.sourceUrl)}" target="_blank" rel="noopener">Official source evidence</a></section>` : '<div class="empty-state">Select a verified partner-company record.</div>'}</div></div></section>`;
+  }
+
   function renderUniversity() {
     const root = document.querySelector("#universityGuidanceApp");
     if (!root) return;
     const students = getConsentedStudents();
     const selected = getStudentRecord(guidanceState.selectedStudentId) || students[0] || null;
     if (selected) guidanceState.selectedStudentId = selected.id;
+    const activeModule = window.CareerOSModuleNavigation?.active?.("university") || "guidance-inbox";
+    if (activeModule === "guidance-inbox") {
+      root.innerHTML = '<section class="panel university-guidance-inbox-host"><div class="panel-heading"><div><p class="eyebrow">University guidance</p><h2>Guidance Inbox</h2><p class="panel-note">Student-initiated, consent-limited requests are handled one thread at a time.</p></div></div></section>';
+      bindUniversityEvents();
+      window.CareerOSGuidanceExtensions?.renderUniversity?.();
+      return;
+    }
+    if (activeModule === "internship-opportunities") {
+      renderInternshipOpportunities();
+      bindUniversityEvents();
+      return;
+    }
     const filters = guidanceState.filters || {};
     const universities = getFilterOptions(students, (student) => student.education?.universityId);
     const programmes = getFilterOptions(students, (student) => student.education?.programmeId);
@@ -940,6 +967,10 @@
     root.addEventListener("click", (event) => {
       const studentButton = event.target.closest("[data-open-guidance-student]");
       if (studentButton) { guidanceState.selectedStudentId = studentButton.dataset.openGuidanceStudent; persistGuidanceState(); renderUniversity(); return; }
+      const employerButton = event.target.closest("[data-open-network-employer]");
+      if (employerButton) { guidanceState.selectedInternshipEmployerId = employerButton.dataset.openNetworkEmployer; persistGuidanceState(); renderUniversity(); return; }
+      const recordTab = event.target.closest("[data-student-record-tab]");
+      if (recordTab) { guidanceState.selectedStudentRecordTab = recordTab.dataset.studentRecordTab; persistGuidanceState(); renderUniversity(); return; }
       if (event.target.closest("#showGuidanceExample")) { showEndToEndExample(); return; }
       const runAi = event.target.closest("[data-run-ai-analysis]");
       if (runAi) { runAiAnalysis(runAi.dataset.runAiAnalysis); return; }
