@@ -22,7 +22,7 @@
     };
     const requestedView = module === "marketplace" ? "marketplace" : "student";
     const requestedPanel = document.querySelector(`#view-${requestedView}`);
-    if (requestedPanel && !requestedPanel.classList.contains("is-active")) document.querySelector(`[data-view="${requestedView}"][data-nav-scope="candidate"]`)?.click();
+    if (requestedPanel && !requestedPanel.classList.contains("is-active")) window.CareerOSSetView?.(requestedView);
     ["#careerPathNavigator", "#careerTrajectoryCoach", "#candidateCareerServices", "#candidateCourseCareerPlanner", "#candidateUniversityRecommendations", "#careerNavigatorProfilePanel", "#livingPortfolioPanel", "#candidateProfileWorkspace"].forEach((selector) => setHidden(selector, !(map[module] || []).includes(selector)));
     const tab = { "career-services": "new", "course-planner": "analysis" }[module];
     const button = tab && document.querySelector(`[data-guidance-tab="${tab}"]`); if (button) button.click();

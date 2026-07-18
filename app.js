@@ -3077,6 +3077,8 @@ function setView(view) {
   }
 }
 
+window.CareerOSSetView = setView;
+
 function bindProfileStageControls() {
   $("#profileStageProgress")?.addEventListener("click", (event) => {
     const button = event.target.closest("[data-profile-stage]");
