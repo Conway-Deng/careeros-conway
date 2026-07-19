@@ -79,9 +79,25 @@
     target.innerHTML=`<div class="cv-export-toolbar"><div><h3>CV Preview</h3><p class="panel-note">Choose optional sections for the preview and both exports.</p></div><div class="cv-section-options">${[["experience","Experience"],["research","Research"],["projects","Projects"],["volunteering","Volunteering & leadership"],["awards","Awards"],["credentials","Credentials"]].map(([key,label])=>`<label><input data-cv-section="${key}" type="checkbox"${profile.cvSections[key]!==false?" checked":""}> ${label}</label>`).join("")}</div><div class="compact-actions-row"><button class="secondary-action" data-print-cv type="button">Print / Save as PDF</button><button class="primary-action" data-export-docx type="button">Export DOCX</button></div></div>${cvDocument()}`;
   }
   function renderTab() { const target=root()?.querySelector("[data-profile-tab-content]");if(!target||!profile)return;if(activeTab==="basic")renderBasic(target);if(activeTab==="experience")renderExperience(target);if(activeTab==="credentials")renderCredentials(target);if(activeTab==="cv")renderCv(target); }
-  async function loadProfile(force=false) {
-    if(profile&&!force)return profile;loadController?.abort();loadController=new AbortController();
-    const payload=await request("/api/candidate/profile",{signal:loadController.signal});profile=payload.profile;return profile;
+  async function loadProfile(force = false, externalSignal = null) {
+    if (profile && !force) return profile;
+    let signal;
+    if (externalSignal) {
+      signal = externalSignal;
+    } else {
+      loadController?.abort();
+      loadController = new AbortController();
+      signal = loadController.signal;
+    }
+    const activeController = loadController;
+    const payload = await request("/api/candidate/profile", { signal });
+    if (signal.aborted || (activeController && loadController !== activeController)) {
+      const abortErr = new Error("signal is aborted without reason");
+      abortErr.name = "AbortError";
+      throw abortErr;
+    }
+    profile = payload.profile;
+    return profile;
   }
   function formObject(form) { return Object.fromEntries(new FormData(form).entries()); }
   async function saveBasic(form) {
@@ -94,8 +110,18 @@
   async function remove(kind,id) { if(saving)return;saving=true;status("Deleting...","");try{profile=(await request(`/api/candidate/profile/${kind}/${encodeURIComponent(id)}`,{method:"DELETE"})).profile;renderTab();status("Entry deleted.","success");}catch(error){status(error.message,"error");}finally{saving=false;} }
   async function exportDocx() { if(exporting)return;exporting=true;status("Preparing editable DOCX...","");const button=root().querySelector("[data-export-docx]");button.disabled=true;try{const response=await fetch("/api/candidate/profile/docx",{method:"POST",headers:{"Content-Type":"application/json",...headers},body:JSON.stringify({sections:profile.cvSections})});if(!response.ok){const payload=await response.json().catch(()=>({}));throw Error(payload.message||"DOCX export failed.");}const blob=await response.blob();const link=document.createElement("a");link.href=URL.createObjectURL(blob);link.download=`${profile.fullName.replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"")}-CV.docx`;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);status("Editable DOCX export is ready.","success");}catch(error){status(error.message,"error");}finally{exporting=false;button.disabled=false;} }
   async function renderCandidateModule(module) {
-    await base.renderCandidateModule?.(module);const node=root();if(!node)return;node.classList.toggle("module-hidden",module!=="profile-cv");if(module!=="profile-cv"){loadController?.abort();return;}node.innerHTML='<div class="empty-state">Loading server-backed Candidate profile...</div>';
-    try{await loadProfile(true);shell();}catch(error){node.innerHTML=`<div class="empty-state"><p>${safe(error.message)}</p><button class="secondary-action" data-retry-profile type="button">Retry</button></div>`;}
+    await base.renderCandidateModule?.(module);const node=root();if(!node)return;node.classList.toggle("module-hidden",module!=="profile-cv");if(module!=="profile-cv"){loadController?.abort();return;}
+    if(!profile){node.innerHTML='<div class="empty-state">Loading server-backed Candidate profile...</div>';}
+    loadController?.abort();const controller=new AbortController();loadController=controller;const signal=controller.signal;
+    try{
+      await loadProfile(true,signal);
+      if(signal.aborted||loadController!==controller)return;
+      shell();
+    }catch(error){
+      const isCancelled=signal.aborted||loadController!==controller||error?.name==="AbortError"||error?.message==="signal is aborted without reason"||(error?.message&&error.message.includes("aborted"));
+      if(isCancelled)return;
+      node.innerHTML=`<div class="empty-state"><p>The Candidate profile could not be loaded. Please check your connection and try again.</p><button class="secondary-action" data-retry-profile type="button">Retry</button></div>`;
+    }
   }
   document.addEventListener("click",(event)=>{
     const tab=event.target.closest("[data-profile-tab]");if(tab){activeTab=tab.dataset.profileTab;sessionStorage.setItem("careeros.candidate.profile-tab",activeTab);shell();return;}
