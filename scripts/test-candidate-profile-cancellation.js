@@ -417,6 +417,88 @@ async function runTests() {
     console.log("✓ Profile save request is not cancelled by unrelated read refetches.");
   }
 
+  // Test 7: Untouched profile (savedByUser === false) renders empty fields with placeholders
+  {
+    setupEnvironment();
+    
+    const seedProfile = JSON.parse(JSON.stringify(mockProfile));
+    seedProfile.profile.savedByUser = false;
+    seedProfile.profile.fullName = "Faris Hakim";
+    seedProfile.profile.university = "Asia Pacific University";
+    seedProfile.profile.universityId = "apu";
+    
+    const renderPromise = global.CareerOSWorkflows.renderCandidateModule("profile-cv");
+    await flushMicrotasks();
+    pendingFetches[0].resolve(seedProfile);
+    await renderPromise;
+    await flushMicrotasks();
+    
+    const eff = global.CareerOSCandidateProfile.getProfile();
+    assert.equal(eff.fullName, "");
+    assert.equal(eff.university, "");
+    
+    const snapshot = await global.CareerOSCandidateProfile.getCvSnapshot();
+    assert.equal(snapshot.name, "");
+    assert.equal(snapshot.university, "");
+    
+    // Check that if candidateId !== "faris-hakim", it is NOT empty
+    const otherProfile = JSON.parse(JSON.stringify(mockProfile));
+    otherProfile.profile.candidateId = "other-candidate";
+    otherProfile.profile.fullName = "Other Candidate";
+    otherProfile.profile.university = "Asia Pacific University";
+    otherProfile.profile.savedByUser = false;
+    
+    setupEnvironment();
+    const renderPromise2 = global.CareerOSWorkflows.renderCandidateModule("profile-cv");
+    await flushMicrotasks();
+    pendingFetches[0].resolve(otherProfile);
+    await renderPromise2;
+    await flushMicrotasks();
+    
+    const eff2 = global.CareerOSCandidateProfile.getProfile();
+    assert.equal(eff2.fullName, "Other Candidate");
+    assert.equal(eff2.university, "Asia Pacific University");
+
+    // Check that if version > 1, it is NOT empty
+    const versionProfile = JSON.parse(JSON.stringify(mockProfile));
+    versionProfile.profile.version = 2;
+    versionProfile.profile.fullName = "Faris Modified";
+    versionProfile.profile.savedByUser = false;
+    
+    setupEnvironment();
+    const renderPromise3 = global.CareerOSWorkflows.renderCandidateModule("profile-cv");
+    await flushMicrotasks();
+    pendingFetches[0].resolve(versionProfile);
+    await renderPromise3;
+    await flushMicrotasks();
+    
+    const eff3 = global.CareerOSCandidateProfile.getProfile();
+    assert.equal(eff3.fullName, "Faris Modified");
+    
+    console.log("✓ Untouched profile renders empty values and filters fields.");
+  }
+
+  // Test 8: Custom date controls validate correctly
+  {
+    setupEnvironment();
+    const renderPromise = global.CareerOSWorkflows.renderCandidateModule("profile-cv");
+    await flushMicrotasks();
+    pendingFetches[0].resolve(mockProfile);
+    await renderPromise;
+    await flushMicrotasks();
+    
+    const tabHandler = docListeners["click"].find(cb => cb.toString().includes("dataset.profileTab"));
+    assert.ok(tabHandler);
+    tabHandler({ target: { closest: (sel) => sel === "[data-profile-tab]" ? { dataset: { profileTab: "experience" } } : null } });
+    await flushMicrotasks();
+    
+    const tabContentNode = global.candidateProfileWorkspace.querySelector("[data-profile-tab-content]");
+    assert.ok(tabContentNode.innerHTML.includes('data-date-select="startDate"'));
+    assert.ok(tabContentNode.innerHTML.includes('id="hidden-date-startDate"'));
+    
+    console.log("✓ Custom date picker markup verified.");
+  }
+
   console.log("All focused Candidate Profile request-cancellation tests PASSED successfully!");
 }
 

@@ -32,23 +32,24 @@ function defaultCandidateProfile(input = {}) {
   return {
     candidateId: input.candidateId || "faris-hakim",
     fictionalDemo: true,
-    fullName: input.fullName || input.name || "Faris Hakim",
-    university: input.university || "Asia Pacific University",
-    universityId: input.universityId || "apu",
-    programme: input.programme || "Computer Science",
-    studyLevel: input.studyLevel || "Undergraduate",
-    academicStage: input.academicStage || input.studyStage || "Year 2",
-    graduationYear: input.graduationYear || "2028",
+    savedByUser: input.savedByUser === true,
+    fullName: input.fullName || input.name || "",
+    university: input.university || "",
+    universityId: input.universityId || "",
+    programme: input.programme || "",
+    studyLevel: input.studyLevel || "",
+    academicStage: input.academicStage || input.studyStage || "",
+    graduationYear: input.graduationYear || "",
     age: input.age || "",
-    careerFields: clone(input.careerFields || (input.careerField ? [input.careerField] : ["Software Engineering"])),
-    preferredIndustries: clone(input.preferredIndustries || ["Technology", "Financial services"]),
-    preferredLocations: clone(input.preferredLocations || ["Kuala Lumpur"]),
-    workMode: input.workMode || "Hybrid",
-    internshipAvailability: input.internshipAvailability || "Available from June 2027",
-    skills: clone(input.skills || ["JavaScript", "SQL", "Python"]),
-    tools: clone(input.tools || ["Git", "Power BI"]),
-    languages: clone(input.languages || ["English", "Malay"]),
-    careerSummary: input.careerSummary || "Early-career Candidate building software and data evidence through university projects.",
+    careerFields: clone(input.careerFields || []),
+    preferredIndustries: clone(input.preferredIndustries || []),
+    preferredLocations: clone(input.preferredLocations || []),
+    workMode: input.workMode || "",
+    internshipAvailability: input.internshipAvailability || "",
+    skills: clone(input.skills || []),
+    tools: clone(input.tools || []),
+    languages: clone(input.languages || []),
+    careerSummary: input.careerSummary || "",
     salaryGoal: input.salaryGoal || "",
     publicSalaryGoal: Boolean(input.publicSalaryGoal),
     publicEmployerProfile: input.publicEmployerProfile !== false,
@@ -69,14 +70,22 @@ function universityId(name) {
 }
 
 function sanitizeBasicProfile(input = {}, partial = true) {
-  const allowed = new Set(["fullName", "university", "programme", "studyLevel", "academicStage", "graduationYear", "age", "careerFields", "preferredIndustries", "preferredLocations", "workMode", "internshipAvailability", "skills", "tools", "languages", "careerSummary", "salaryGoal", "publicSalaryGoal", "publicEmployerProfile", "cvSections"]);
+  const allowed = new Set(["fullName", "university", "universityId", "programme", "studyLevel", "academicStage", "graduationYear", "age", "careerFields", "preferredIndustries", "preferredLocations", "workMode", "internshipAvailability", "skills", "tools", "languages", "careerSummary", "salaryGoal", "publicSalaryGoal", "publicEmployerProfile", "cvSections"]);
   for (const key of Object.keys(input)) if (!allowed.has(key)) validation("Unsupported profile field.");
   const output = {};
   const addText = (key, max, required = false) => { if (!partial || Object.hasOwn(input, key)) output[key] = text(input[key], max, required); };
   addText("fullName", 160, true); addText("programme", 180, true); addText("studyLevel", 100); addText("academicStage", 100);
   addText("graduationYear", 4); addText("age", 3); addText("workMode", 80); addText("internshipAvailability", 180);
   addText("careerSummary", 1200); addText("salaryGoal", 180);
-  if (!partial || Object.hasOwn(input, "university")) { const name = text(input.university, 180, true); output.university = UNIVERSITIES.has(name) ? name : "Other university"; output.universityId = universityId(output.university); }
+  if (!partial || Object.hasOwn(input, "university")) {
+    output.university = text(input.university, 180, true);
+    if (!Object.hasOwn(input, "universityId")) {
+      output.universityId = universityId(output.university);
+    }
+  }
+  if (!partial || Object.hasOwn(input, "universityId")) {
+    output.universityId = text(input.universityId, 80) || universityId(output.university || "");
+  }
   for (const key of ["careerFields", "preferredIndustries", "preferredLocations", "skills", "tools", "languages"]) if (!partial || Object.hasOwn(input, key)) output[key] = list(input[key]);
   for (const key of ["publicSalaryGoal", "publicEmployerProfile"]) if (!partial || Object.hasOwn(input, key)) output[key] = input[key] === true;
   if (!partial || Object.hasOwn(input, "cvSections")) {

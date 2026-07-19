@@ -19,7 +19,7 @@ function createInMemoryRepository(seed = {}) {
   const partnerOpportunity = (opportunityId) => state.opportunities.find((item) => item.id === opportunityId && item.sourceChannel === "university-partner");
   const now = () => new Date().toISOString();
   const ownProfile = (a) => { a=actor(a);assertRole(a,["candidate"]);const profile=profileFor(a.studentId);if(!profile)throw Object.assign(Error("Profile not found."),{code:"NOT_FOUND"});return profile; };
-  const mutateProfile = (a, change) => { const profile=ownProfile(a);change(profile);profile.version=(profile.version||0)+1;profile.updatedAt=new Date().toISOString();return clone(profile); };
+  const mutateProfile = (a, change) => { const profile=ownProfile(a);change(profile);profile.savedByUser=true;profile.version=(profile.version||0)+1;profile.updatedAt=new Date().toISOString();return clone(profile); };
   const outreachAllowed = (a,row) => a.role==="candidate" ? row.candidateId===a.studentId : a.role==="employer" && (a.companyId ? row.companyId===a.companyId : a.aggregateWorkspace===true);
   return {
     reset(){ Object.keys(state).forEach((key)=>{ if(Array.isArray(state[key]) && !["students","companies","candidateProfiles","publicProfiles"].includes(key)) state[key]=[]; }); }, snapshot(){return clone(state);},
