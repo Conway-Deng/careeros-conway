@@ -9,6 +9,18 @@ const { generateCandidateDocx } = require("../server/candidate-docx");
   const repo = createInMemoryRepository();
   const faris = { id:"faris-hakim", role:"candidate", studentId:"faris-hakim" };
   const other = { id:"other-candidate", role:"candidate", studentId:"other-candidate" };
+  const seededRepo = createInMemoryRepository({ candidateProfiles:[{
+    candidateId:"faris-hakim", savedByUser:false, version:7, fullName:"Faris Hakim",
+    university:"Asia Pacific University", programme:"Computer Science", skills:["JavaScript"],
+    experiences:[], credentials:[], publicEmployerProfile:true
+  }] });
+  const firstWrite = seededRepo.addCandidateExperience(faris, {
+    type:"personal-project", title:"My first entry", startDate:"2026-07", visibility:"private"
+  });
+  assert.equal(firstWrite.fullName, "", "First user write must not expose hidden seed identity");
+  assert.equal(firstWrite.version, 8);
+  assert.equal(firstWrite.experiences.length, 1);
+
   const original = repo.getCandidateProfile(faris);
   assert.equal(original.candidateId, "faris-hakim");
 

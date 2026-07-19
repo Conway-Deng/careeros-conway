@@ -12,6 +12,8 @@
   let exporting = false;
   let editingExperience = "";
   let editingCredential = "";
+  let draftProfile = null;
+  let draftSource = "";
 
   const MONTHS = [
     { value: "01", label: "January" },
@@ -39,32 +41,85 @@
     return years;
   }
 
+  function blankProfile(source) {
+    return {
+      ...source, savedByUser:false, profileSource:"user", fictionalDemo:false,
+      fullName:"", university:"", universityId:"", programme:"", studyLevel:"",
+      academicStage:"", graduationYear:"", age:"", careerFields:[],
+      preferredIndustries:[], preferredLocations:[], workMode:"",
+      internshipAvailability:"", skills:[], tools:[], languages:[],
+      careerSummary:"", salaryGoal:"", publicSalaryGoal:false,
+      publicEmployerProfile:false, experiences:[], credentials:[]
+    };
+  }
+
+  function demoProfile(source) {
+    return {
+      ...blankProfile(source),
+      profileSource:"demo",
+      fictionalDemo:true,
+      fullName:"Faris Hakim",
+      university:"Asia Pacific University",
+      universityId:"apu",
+      programme:"Computer Science",
+      studyLevel:"Undergraduate",
+      academicStage:"Year 2",
+      graduationYear:"2028",
+      careerFields:["Software Engineering", "Data Analytics"],
+      preferredIndustries:["Technology", "Financial services"],
+      preferredLocations:["Kuala Lumpur"],
+      workMode:"Hybrid",
+      internshipAvailability:"Available from June 2027",
+      skills:["Python", "JavaScript", "SQL"],
+      tools:["Git", "Power BI", "Microsoft Excel", "Figma"],
+      languages:["English", "Malay"],
+      careerSummary:"Fictional Computer Science student exploring software engineering and data analytics through university projects.",
+      publicEmployerProfile:true,
+      experiences:[
+        {
+          id:"demo-software-project", type:"university-project", organisation:"Fictional University Project",
+          title:"Student Insights Dashboard (Demo)", startDate:"2026-01", endDate:"2026-05",
+          currentlyActive:false, summary:"Built a fictional dashboard prototype for learning and portfolio demonstration.",
+          responsibilities:["Prepared sample data", "Built dashboard views"], skills:["JavaScript", "SQL"],
+          tools:["Git", "Power BI"], outcomes:["Presented the fictional prototype in class"],
+          evidenceUrl:"", visibility:"public", order:0
+        },
+        {
+          id:"demo-research-project", type:"research", organisation:"Fictional Student Research Lab",
+          title:"Responsible Recommendation Study (Demo)", startDate:"2026-06", endDate:"",
+          currentlyActive:true, summary:"Exploring transparent recommendation methods using fictional data.",
+          responsibilities:["Reviewed academic literature", "Documented evaluation criteria"], skills:["Python"],
+          tools:["Microsoft Excel"], outcomes:["Prepared a fictional research poster"],
+          evidenceUrl:"", visibility:"public", order:1
+        }
+      ],
+      credentials:[
+        {
+          id:"demo-credential", category:"online-course", title:"Data Visualisation Foundations (Demo)",
+          issuer:"Fictional Learning Provider", date:"2026-04", expiryDate:"",
+          description:"Fictional sample credential for demonstrating Candidate Profile workflows.",
+          evidenceUrl:"", visibility:"public", order:0
+        }
+      ]
+    };
+  }
+
   function getEffectiveProfile() {
     if (!profile) return null;
-    if (profile.savedByUser || profile.candidateId !== "faris-hakim" || (profile.version || 0) > 1) return profile;
-    return {
-      ...profile,
-      fullName: "",
-      university: "",
-      universityId: "",
-      programme: "",
-      studyLevel: "",
-      academicStage: "",
-      graduationYear: "",
-      age: "",
-      careerFields: [],
-      preferredIndustries: [],
-      preferredLocations: [],
-      workMode: "",
-      internshipAvailability: "",
-      skills: [],
-      tools: [],
-      languages: [],
-      careerSummary: "",
-      salaryGoal: "",
-      experiences: [],
-      credentials: []
-    };
+    if (draftProfile) return draftProfile;
+    return profile.savedByUser === true ? profile : blankProfile(profile);
+  }
+
+  function profileStateLabel() {
+    if (draftProfile) return "Unsaved changes";
+    return profile?.savedByUser === true ? "Saved" : "Not saved";
+  }
+
+  function profileHeaderNote() {
+    if (draftSource === "demo") return '<span class="demo-badge">Fictional demo data loaded</span> Review or edit the sample. It will not be saved until you choose Save Profile.';
+    if (profile?.savedByUser === true && profile.profileSource === "demo") return '<span class="demo-badge">Fictional demo data loaded</span> This deliberately saved Demo Profile is stored in your server-backed profile.';
+    if (profile?.savedByUser === true) return "Your server-backed Candidate Profile is ready to review or edit.";
+    return "Complete your profile or load fictional demo data to explore CareerOS.";
   }
 
   function getUniversityList() {
@@ -130,7 +185,7 @@
   
   function shell() {
     const node = root(); if (!node) return;
-    node.innerHTML = `<div class="section-title"><div><p class="eyebrow">Profile & CV</p><h2>${safe(profile?.fullName || "Faris Hakim")}</h2><p class="panel-note"><span class="demo-badge">Fictional Demo Candidate</span> Server-backed profile version ${safe(profile?.version||"")}</p></div></div>
+    node.innerHTML = `<div class="section-title candidate-profile-heading"><div><p class="eyebrow">Profile & CV</p><h2>Candidate Profile</h2><p class="panel-note">${profileHeaderNote()}</p></div><div class="candidate-profile-header-actions"><span class="profile-save-state" data-profile-save-state>${safe(profileStateLabel())}</span><div class="compact-actions-row"><button class="secondary-action" data-load-demo-profile type="button">Load Demo Profile</button>${draftSource==="demo"?'<button class="secondary-action" data-clear-demo-profile type="button">Clear Demo Data</button><button class="primary-action" data-save-demo-profile type="button">Save Profile</button>':""}</div></div></div>
       <div class="compact-actions-row connected-tabs" role="tablist">${tabs.map(([id,label])=>`<button class="${activeTab===id?"primary-action":"secondary-action"}" data-profile-tab="${id}" type="button" role="tab" aria-selected="${activeTab===id}">${label}</button>`).join("")}</div>
       <p class="save-message" data-profile-status role="status"></p><div data-profile-tab-content></div>`;
     renderTab();
@@ -467,10 +522,56 @@
   
   function formObject(form) { return Object.fromEntries(new FormData(form).entries()); }
   
+  function loadDemoProfile() {
+    if (profile?.savedByUser === true && !window.confirm("Replace the current unsaved draft with fictional Demo data? Your saved Profile will not be changed until you choose Save Profile.")) return;
+    draftProfile = demoProfile(profile);
+    draftSource = "demo";
+    editingExperience = "";
+    editingCredential = "";
+    shell();
+    status("Fictional demo data loaded as an unsaved draft.", "success");
+  }
+
+  function clearDemoProfile() {
+    if (draftSource !== "demo") return;
+    draftProfile = null;
+    draftSource = "";
+    editingExperience = "";
+    editingCredential = "";
+    shell();
+    status(profile?.savedByUser === true ? "The unsaved Demo draft was cleared. Your saved Profile is unchanged." : "Demo data cleared. Start with the blank Profile form.", "success");
+  }
+
+  async function saveDemoProfile() {
+    if (saving || draftSource !== "demo" || !draftProfile) return;
+    saving = true;
+    status("Saving Profile...", "");
+    const body = structuredClone(draftProfile);
+    for (const key of ["candidateId", "savedByUser", "version", "updatedAt"]) delete body[key];
+    try {
+      profile = (await request("/api/candidate/profile", { method:"PATCH", body:JSON.stringify(body) })).profile;
+      draftProfile = null;
+      draftSource = "";
+      shell();
+      status("Profile saved.", "success");
+    } catch (error) {
+      status(error.message, "error");
+    } finally {
+      saving = false;
+    }
+  }
+
   async function saveBasic(form) {
     if(saving)return;saving=true;status("Saving...","");const raw=formObject(form);
-    const body={...raw,careerFields:split(raw.careerFields),preferredIndustries:split(raw.preferredIndustries),preferredLocations:split(raw.preferredLocations),skills:split(raw.skills),tools:split(raw.tools),languages:split(raw.languages),publicEmployerProfile:form.elements.publicEmployerProfile.checked,publicSalaryGoal:form.elements.publicSalaryGoal.checked};
-    try{profile=(await request("/api/candidate/profile",{method:"PATCH",body:JSON.stringify(body)})).profile;status("Saved to the server-backed profile.","success");shell();status("Saved to the server-backed profile.","success");}catch(error){status(error.message,"error");}finally{saving=false;}
+    const body={...raw,careerFields:split(raw.careerFields),preferredIndustries:split(raw.preferredIndustries),preferredLocations:split(raw.preferredLocations),skills:split(raw.skills),tools:split(raw.tools),languages:split(raw.languages),publicEmployerProfile:form.elements.publicEmployerProfile.checked,publicSalaryGoal:form.elements.publicSalaryGoal.checked,profileSource:draftSource==="demo"?"demo":"user",fictionalDemo:draftSource==="demo"};
+    if (draftProfile) {
+      Object.assign(draftProfile, body);
+      saving=false;
+      shell();
+      status("Demo changes remain an unsaved draft.", "success");
+      return;
+    }
+    try{profile=(await request("/api/candidate/profile",{method:"PATCH",body:JSON.stringify(body)})).profile;shell();status("Profile saved.","success");}catch(error){status(error.message,"error");}finally{saving=false;}
   }
   
   async function saveExperience(form) { 
@@ -486,6 +587,18 @@
     const raw=formObject(form);
     const item={...raw,currentlyActive:form.elements.currentlyActive.checked,responsibilities:split(raw.responsibilities),skills:split(raw.skills),tools:split(raw.tools),outcomes:split(raw.outcomes)};
     delete item.id;
+    if (draftProfile) {
+      const id = editingExperience || `draft-experience-${Date.now()}`;
+      const next = { ...item, id };
+      const index = draftProfile.experiences.findIndex((entry) => entry.id === id);
+      if (index >= 0) draftProfile.experiences[index] = next;
+      else draftProfile.experiences.push(next);
+      editingExperience="";
+      saving=false;
+      renderTab();
+      status("Experience updated in the unsaved Demo draft.", "success");
+      return;
+    }
     try{
       const path=editingExperience?`/api/candidate/profile/experiences/${encodeURIComponent(editingExperience)}`:"/api/candidate/profile/experiences";
       profile=(await request(path,{method:editingExperience?"PATCH":"POST",body:JSON.stringify(item)})).profile;
@@ -510,6 +623,18 @@
     saving=true;status("Saving credential...","");
     const item=formObject(form);
     delete item.id;
+    if (draftProfile) {
+      const id = editingCredential || `draft-credential-${Date.now()}`;
+      const next = { ...item, id };
+      const index = draftProfile.credentials.findIndex((entry) => entry.id === id);
+      if (index >= 0) draftProfile.credentials[index] = next;
+      else draftProfile.credentials.push(next);
+      editingCredential="";
+      saving=false;
+      renderTab();
+      status("Credential updated in the unsaved Demo draft.", "success");
+      return;
+    }
     try{
       const path=editingCredential?`/api/candidate/profile/credentials/${encodeURIComponent(editingCredential)}`:"/api/candidate/profile/credentials";
       profile=(await request(path,{method:editingCredential?"PATCH":"POST",body:JSON.stringify(item)})).profile;
@@ -523,7 +648,7 @@
     } 
   }
   
-  async function remove(kind,id) { if(saving)return;saving=true;status("Deleting...","");try{profile=(await request(`/api/candidate/profile/${kind}/${encodeURIComponent(id)}`,{method:"DELETE"})).profile;renderTab();status("Entry deleted.","success");}catch(error){status(error.message,"error");}finally{saving=false;} }
+  async function remove(kind,id) { if(saving)return;if(draftProfile){const key=kind==="experiences"?"experiences":"credentials";draftProfile[key]=draftProfile[key].filter((item)=>item.id!==id);renderTab();status("Entry removed from the unsaved Demo draft.","success");return;}saving=true;status("Deleting...","");try{profile=(await request(`/api/candidate/profile/${kind}/${encodeURIComponent(id)}`,{method:"DELETE"})).profile;renderTab();status("Entry deleted.","success");}catch(error){status(error.message,"error");}finally{saving=false;} }
   
   async function exportDocx() { 
     if(exporting)return;exporting=true;status("Preparing editable DOCX...","");
@@ -559,6 +684,9 @@
   }
   
   document.addEventListener("click",(event)=>{
+    if(event.target.closest("[data-load-demo-profile]")){loadDemoProfile();return;}
+    if(event.target.closest("[data-clear-demo-profile]")){clearDemoProfile();return;}
+    if(event.target.closest("[data-save-demo-profile]")){saveDemoProfile();return;}
     const tab=event.target.closest("[data-profile-tab]");if(tab){activeTab=tab.dataset.profileTab;sessionStorage.setItem("careeros.candidate.profile-tab",activeTab);shell();return;}
     const editExperience=event.target.closest("[data-edit-experience]");if(editExperience){editingExperience=editExperience.dataset.editExperience;renderTab();return;}
     const editCredential=event.target.closest("[data-edit-credential]");if(editCredential){editingCredential=editCredential.dataset.editCredential;renderTab();return;}
@@ -621,6 +749,9 @@
   
   window.CareerOSCandidateProfile={
     getProfile:()=>getEffectiveProfile(),
+    loadDemoProfile,
+    clearDemoProfile,
+    saveProfile:saveDemoProfile,
     getCvSnapshot:async()=>{
       await loadProfile();
       const eff = getEffectiveProfile();

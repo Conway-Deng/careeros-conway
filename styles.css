@@ -8765,3 +8765,30 @@ div.profile-signal-option select {
   width: 100%;
 }
 
+
+.candidate-profile-heading {
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.candidate-profile-header-actions {
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+  min-width: min(100%, 320px);
+}
+
+.profile-save-state {
+  color: var(--muted, #6e7280);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+@media (max-width: 700px) {
+  .candidate-profile-heading {
+    display: grid;
+  }
+  .candidate-profile-header-actions {
+    justify-items: start;
+  }
+}

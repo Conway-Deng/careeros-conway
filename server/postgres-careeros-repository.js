@@ -1,5 +1,5 @@
 const postgres = require("postgres");
-const { buildCvSnapshot, defaultCandidateProfile, publicProfile, sanitizeBasicProfile, sanitizeCredential, sanitizeExperience } = require("./candidate-profile-schema");
+const { blankCandidateProfile, buildCvSnapshot, defaultCandidateProfile, publicProfile, sanitizeBasicProfile, sanitizeCredential, sanitizeExperience } = require("./candidate-profile-schema");
 const { APPLICATION, APPOINTMENT, GUIDANCE, OPPORTUNITY, assertTransition } = require("./careeros-data-repository");
 const { getVerifiedRelationship, normalizeUniversityId } = require("./verified-university-partners");
 
@@ -22,7 +22,7 @@ function createPostgresCareerOSRepository(environment = process.env) {
   const mapGuidanceThread = (row) => { const metadata=row.consent_scope||{};return{id:row.id,studentId:row.student_id,universityId:row.university_id,status:row.status,type:row.consultation_type,title:row.title,question:row.question,programme:metadata.programme||"",year:metadata.year||"",urgency:metadata.urgency||"Normal",additionalNotes:metadata.additionalNotes||"",consent:metadata.consent||{},opportunityContext:metadata.opportunityContext||{},assignedAdvisor:metadata.assignedAdvisor||"",followUpDate:metadata.followUpDate||"",createdBy:row.created_by,createdAt:row.created_at,updatedAt:row.updated_at}; };
   const guidanceAllowed = (actor,row) => actor?.role==="candidate"?row.student_id===actor.studentId:actor?.role==="university"?row.university_id===actor.universityId:false;
   async function readGuidanceThread(actor,threadId) { const [row]=await sql`select * from guidance_threads where id=${threadId}`;if(!row||!guidanceAllowed(actor,row))throw Object.assign(Error("Not permitted."),{code:"FORBIDDEN"});const messages=actor.role==="candidate"?await sql`select * from guidance_messages where thread_id=${threadId} and visibility<>'internal' order by created_at`:await sql`select * from guidance_messages where thread_id=${threadId} order by created_at`;return{...mapGuidanceThread(row),messages:messages.map((message)=>({...message,threadId:message.thread_id,senderRole:message.sender_role,senderName:message.sender_name,createdBy:message.created_by,createdAt:message.created_at}))}; }
-  async function mutate(actor, operation) { const candidateId=own(actor);const current=await profile(candidateId)||defaultCandidateProfile({candidateId});const next=operation(current);next.savedByUser=true;next.version=(current.version||0)+1;next.updatedAt=new Date().toISOString();return save(next); }
+  async function mutate(actor, operation) { const candidateId=own(actor);const stored=await profile(candidateId)||defaultCandidateProfile({candidateId});const current=stored.savedByUser===true?stored:blankCandidateProfile(stored);const next=operation(current);next.savedByUser=true;next.version=(stored.version||0)+1;next.updatedAt=new Date().toISOString();return save(next); }
   return {
     async createGuidanceThread(actor,input) {
       if(!["candidate","university"].includes(actor?.role)||actor.role==="candidate"&&actor.studentId!==input.studentId)throw Object.assign(Error("Not permitted."),{code:"FORBIDDEN"});

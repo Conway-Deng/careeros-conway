@@ -31,8 +31,9 @@ function visibility(value) { return VISIBILITY.has(value) ? value : "private"; }
 function defaultCandidateProfile(input = {}) {
   return {
     candidateId: input.candidateId || "faris-hakim",
-    fictionalDemo: true,
+    fictionalDemo: input.fictionalDemo === true,
     savedByUser: input.savedByUser === true,
+    profileSource: input.profileSource === "demo" ? "demo" : "user",
     fullName: input.fullName || input.name || "",
     university: input.university || "",
     universityId: input.universityId || "",
@@ -61,6 +62,36 @@ function defaultCandidateProfile(input = {}) {
   };
 }
 
+function blankCandidateProfile(input = {}) {
+  return defaultCandidateProfile({
+    ...input,
+    fictionalDemo:false,
+    savedByUser:false,
+    profileSource:"user",
+    fullName:"",
+    university:"",
+    universityId:"",
+    programme:"",
+    studyLevel:"",
+    academicStage:"",
+    graduationYear:"",
+    age:"",
+    careerFields:[],
+    preferredIndustries:[],
+    preferredLocations:[],
+    workMode:"",
+    internshipAvailability:"",
+    skills:[],
+    tools:[],
+    languages:[],
+    careerSummary:"",
+    salaryGoal:"",
+    publicSalaryGoal:false,
+    publicEmployerProfile:false,
+    experiences:[],
+    credentials:[]
+  });
+}
 function universityId(name) {
   const value = name.toLowerCase();
   if (value.includes("ucsi")) return "ucsi";
@@ -70,7 +101,7 @@ function universityId(name) {
 }
 
 function sanitizeBasicProfile(input = {}, partial = true) {
-  const allowed = new Set(["fullName", "university", "universityId", "programme", "studyLevel", "academicStage", "graduationYear", "age", "careerFields", "preferredIndustries", "preferredLocations", "workMode", "internshipAvailability", "skills", "tools", "languages", "careerSummary", "salaryGoal", "publicSalaryGoal", "publicEmployerProfile", "cvSections"]);
+  const allowed = new Set(["fullName", "university", "universityId", "programme", "studyLevel", "academicStage", "graduationYear", "age", "careerFields", "preferredIndustries", "preferredLocations", "workMode", "internshipAvailability", "skills", "tools", "languages", "careerSummary", "salaryGoal", "publicSalaryGoal", "publicEmployerProfile", "cvSections", "experiences", "credentials", "profileSource", "fictionalDemo"]);
   for (const key of Object.keys(input)) if (!allowed.has(key)) validation("Unsupported profile field.");
   const output = {};
   const addText = (key, max, required = false) => { if (!partial || Object.hasOwn(input, key)) output[key] = text(input[key], max, required); };
@@ -88,6 +119,10 @@ function sanitizeBasicProfile(input = {}, partial = true) {
   }
   for (const key of ["careerFields", "preferredIndustries", "preferredLocations", "skills", "tools", "languages"]) if (!partial || Object.hasOwn(input, key)) output[key] = list(input[key]);
   for (const key of ["publicSalaryGoal", "publicEmployerProfile"]) if (!partial || Object.hasOwn(input, key)) output[key] = input[key] === true;
+  if (!partial || Object.hasOwn(input, "profileSource")) output.profileSource = input.profileSource === "demo" ? "demo" : "user";
+  if (!partial || Object.hasOwn(input, "fictionalDemo")) output.fictionalDemo = input.fictionalDemo === true;
+  if (!partial || Object.hasOwn(input, "experiences")) output.experiences = (Array.isArray(input.experiences) ? input.experiences : []).slice(0, 50).map((item) => sanitizeExperience(item));
+  if (!partial || Object.hasOwn(input, "credentials")) output.credentials = (Array.isArray(input.credentials) ? input.credentials : []).slice(0, 50).map((item) => sanitizeCredential(item));
   if (!partial || Object.hasOwn(input, "cvSections")) {
     const sections = input.cvSections && typeof input.cvSections === "object" ? input.cvSections : {};
     output.cvSections = Object.fromEntries(["experience", "research", "projects", "volunteering", "awards", "credentials"].map((key) => [key, sections[key] !== false]));
@@ -124,9 +159,9 @@ function sanitizeCredential(input = {}, existing = {}) {
 }
 
 function publicProfile(profile) {
-  if (!profile?.publicEmployerProfile) return null;
+  if (profile?.savedByUser !== true || !profile.publicEmployerProfile) return null;
   return {
-    candidateId:profile.candidateId, fictionalDemo:true, fullName:profile.fullName, name:profile.fullName,
+    candidateId:profile.candidateId, fictionalDemo:profile.fictionalDemo === true, fullName:profile.fullName, name:profile.fullName,
     university:profile.university, universityId:profile.universityId, programme:profile.programme, studyLevel:profile.studyLevel,
     academicStage:profile.academicStage, studyStage:profile.academicStage, graduationYear:profile.graduationYear,
     careerFields:clone(profile.careerFields), careerField:profile.careerFields[0] || "", preferredIndustries:clone(profile.preferredIndustries),
@@ -152,4 +187,4 @@ function buildCvSnapshot(profile) {
   });
 }
 
-module.exports = { buildCvSnapshot, defaultCandidateProfile, publicProfile, sanitizeBasicProfile, sanitizeCredential, sanitizeExperience };
+module.exports = { blankCandidateProfile, buildCvSnapshot, defaultCandidateProfile, publicProfile, sanitizeBasicProfile, sanitizeCredential, sanitizeExperience };

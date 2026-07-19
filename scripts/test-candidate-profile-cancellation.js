@@ -99,6 +99,7 @@ global.document = {
 };
 
 global.window = global;
+global.confirm = () => true;
 global.sessionStorage = {
   getItem: (key) => sessionStorageData[key] || null,
   setItem: (key, val) => { sessionStorageData[key] = val; }
@@ -194,6 +195,7 @@ const mockProfile = {
   profile: {
     candidateId: "faris-hakim",
     version: 1,
+    savedByUser: true,
     fullName: "Faris Hakim",
     university: "UCSI University",
     programme: "Computer Science",
@@ -236,7 +238,7 @@ async function runTests() {
     await renderPromise;
     await flushMicrotasks();
     
-    assert.match(global.candidateProfileWorkspace.innerHTML, /Faris Hakim/);
+    assert.match(global.candidateProfileWorkspace.innerHTML, /Candidate Profile/);
     console.log("✓ Initial loading state and rendering verified.");
   }
 
@@ -355,7 +357,7 @@ async function runTests() {
     await renderPromise2;
     await flushMicrotasks();
     
-    assert.match(global.candidateProfileWorkspace.innerHTML, /Faris Hakim/);
+    assert.match(global.candidateProfileWorkspace.innerHTML, /Candidate Profile/);
     console.log("✓ Retry initiates a fresh request with a new controller and succeeds.");
   }
 
@@ -441,39 +443,37 @@ async function runTests() {
     assert.equal(snapshot.name, "");
     assert.equal(snapshot.university, "");
     
-    // Check that if candidateId !== "faris-hakim", it is NOT empty
-    const otherProfile = JSON.parse(JSON.stringify(mockProfile));
-    otherProfile.profile.candidateId = "other-candidate";
-    otherProfile.profile.fullName = "Other Candidate";
-    otherProfile.profile.university = "Asia Pacific University";
-    otherProfile.profile.savedByUser = false;
+    // Candidate identity and version never override the durable savedByUser marker.
+    const versionProfile = JSON.parse(JSON.stringify(mockProfile));
+    versionProfile.profile.candidateId = "other-candidate";
+    versionProfile.profile.version = 9;
+    versionProfile.profile.fullName = "Seeded Candidate";
+    versionProfile.profile.savedByUser = false;
     
     setupEnvironment();
     const renderPromise2 = global.CareerOSWorkflows.renderCandidateModule("profile-cv");
     await flushMicrotasks();
-    pendingFetches[0].resolve(otherProfile);
+    pendingFetches[0].resolve(versionProfile);
     await renderPromise2;
     await flushMicrotasks();
     
     const eff2 = global.CareerOSCandidateProfile.getProfile();
-    assert.equal(eff2.fullName, "Other Candidate");
-    assert.equal(eff2.university, "Asia Pacific University");
+    assert.equal(eff2.fullName, "");
+    assert.equal(eff2.version, 9);
 
-    // Check that if version > 1, it is NOT empty
-    const versionProfile = JSON.parse(JSON.stringify(mockProfile));
-    versionProfile.profile.version = 2;
-    versionProfile.profile.fullName = "Faris Modified";
-    versionProfile.profile.savedByUser = false;
+    const savedProfile = JSON.parse(JSON.stringify(versionProfile));
+    savedProfile.profile.savedByUser = true;
+    savedProfile.profile.fullName = "Saved Candidate";
     
     setupEnvironment();
     const renderPromise3 = global.CareerOSWorkflows.renderCandidateModule("profile-cv");
     await flushMicrotasks();
-    pendingFetches[0].resolve(versionProfile);
+    pendingFetches[0].resolve(savedProfile);
     await renderPromise3;
     await flushMicrotasks();
     
     const eff3 = global.CareerOSCandidateProfile.getProfile();
-    assert.equal(eff3.fullName, "Faris Modified");
+    assert.equal(eff3.fullName, "Saved Candidate");
     
     console.log("✓ Untouched profile renders empty values and filters fields.");
   }
@@ -499,6 +499,58 @@ async function runTests() {
     console.log("✓ Custom date picker markup verified.");
   }
 
+  // Test 9: Demo Profile stays client-side until explicit save and can be cleared.
+  {
+    setupEnvironment();
+    const seed = JSON.parse(JSON.stringify(mockProfile));
+    seed.profile.savedByUser = false;
+    seed.profile.version = 7;
+    const renderPromise = global.CareerOSWorkflows.renderCandidateModule("profile-cv");
+    await flushMicrotasks();
+    pendingFetches[0].resolve(seed);
+    await renderPromise;
+    await flushMicrotasks();
+    pendingFetches = [];
+
+    global.CareerOSCandidateProfile.loadDemoProfile();
+    let effective = global.CareerOSCandidateProfile.getProfile();
+    assert.equal(effective.fullName, "Faris Hakim");
+    assert.equal(effective.experiences.length, 2);
+    assert.equal(effective.credentials.length, 1);
+    assert.equal(pendingFetches.length, 0);
+    assert.match(global.candidateProfileWorkspace.innerHTML, /Fictional demo data loaded/);
+
+    global.CareerOSCandidateProfile.clearDemoProfile();
+    effective = global.CareerOSCandidateProfile.getProfile();
+    assert.equal(effective.fullName, "");
+
+    global.CareerOSCandidateProfile.loadDemoProfile();
+    const savePromise = global.CareerOSCandidateProfile.saveProfile();
+    await flushMicrotasks();
+    assert.equal(pendingFetches.length, 1);
+    const request = pendingFetches[0];
+    const body = JSON.parse(request.options.body);
+    assert.equal(body.profileSource, "demo");
+    assert.equal(body.experiences.length, 2);
+    assert.equal(Object.hasOwn(body, "savedByUser"), false);
+    request.resolve({ profile:{ ...body, candidateId:"faris-hakim", savedByUser:true, version:8 } });
+    await savePromise;
+    assert.equal(global.CareerOSCandidateProfile.getProfile().savedByUser, true);
+
+    setupEnvironment();
+    const saved = JSON.parse(JSON.stringify(mockProfile));
+    saved.profile.savedByUser = true;
+    saved.profile.fullName = "Real Saved Candidate";
+    const renderSaved = global.CareerOSWorkflows.renderCandidateModule("profile-cv");
+    await flushMicrotasks();
+    pendingFetches[0].resolve(saved);
+    await renderSaved;
+    global.confirm = () => false;
+    global.CareerOSCandidateProfile.loadDemoProfile();
+    assert.equal(global.CareerOSCandidateProfile.getProfile().fullName, "Real Saved Candidate");
+    global.confirm = () => true;
+    console.log("Demo Profile load, clear, explicit save, and overwrite confirmation verified.");
+  }
   console.log("All focused Candidate Profile request-cancellation tests PASSED successfully!");
 }
 

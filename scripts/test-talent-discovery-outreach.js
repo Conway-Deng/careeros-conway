@@ -15,7 +15,8 @@ const secondCompany = contexts.find((item) => item.id !== firstCompany.id);
 const employer = { ...workspace, companyId:firstCompany.id };
 const unrelated = { ...workspace, companyId:secondCompany.id };
 
-repo.updateCandidateProfile(faris, { age:"21", salaryGoal:"MYR 4,000", publicSalaryGoal:false, publicEmployerProfile:false });
+assert.equal(repo.listPublicProfiles(workspace).length, 0, "Untouched seed profiles must not appear in Employer discovery");
+repo.updateCandidateProfile(faris, { fullName:"Faris Hakim", university:"Asia Pacific University", universityId:"apu", careerFields:["Software Engineering"], skills:["JavaScript","SQL"], age:"21", salaryGoal:"MYR 4,000", publicSalaryGoal:false, publicEmployerProfile:false });
 assert.equal(repo.listPublicProfiles(workspace).length, 0);
 assert.throws(() => repo.getPublicProfile(workspace, "faris-hakim"), /unavailable/);
 repo.setCandidateVisibility(faris, true);
