@@ -1,6 +1,6 @@
 const assert=require("node:assert/strict");
 const{createInMemoryRepository}=require("../server/in-memory-careeros-repository");
-const repo=createInMemoryRepository({publicProfiles:[{candidateId:"faris-hakim",universityId:"apu",name:"Faris Hakim",skills:["JavaScript","SQL"],publicEmployerProfile:true},{candidateId:"private-candidate",universityId:"apu",name:"Private Demo",skills:["Python"],publicEmployerProfile:false}],students:[{id:"faris-hakim",universityId:"apu",name:"Faris Hakim",consent:{cv:true}},{id:"private-candidate",universityId:"apu",name:"Private Demo",consent:{cv:true}}]});
+const repo=createInMemoryRepository({publicProfiles:[{candidateId:"faris-hakim",savedByUser:true,universityId:"apu",name:"Faris Hakim",skills:["JavaScript","SQL"],publicEmployerProfile:true},{candidateId:"private-candidate",savedByUser:true,universityId:"apu",name:"Private Demo",skills:["Python"],publicEmployerProfile:false}],students:[{id:"faris-hakim",universityId:"apu",name:"Faris Hakim",consent:{cv:true}},{id:"private-candidate",universityId:"apu",name:"Private Demo",consent:{cv:true}}]});
 const faris={id:"faris-hakim",role:"candidate",studentId:"faris-hakim"};
 const employer={id:"demo-employer-operations",role:"employer",aggregateWorkspace:true};
 const maybank={id:"maybank-user",role:"employer",companyId:"maybank"};

@@ -56,10 +56,15 @@
     return root;
   }
 
+  function skillLevel(value) {
+    return ({ familiar:"Familiar", proficient:"Proficient", advanced:"Advanced" })[value] || "Self-reported";
+  }
   function candidatePayload(root) {
     const age = root.querySelector("[data-life-age]").value.trim();
     const salaryGoal = root.querySelector("[data-life-salary]").value.trim();
-    const activeSkills = [...document.querySelectorAll('[data-context="student"][data-skill].is-active')].map((node) => node.dataset.skill);
+    const currentProfile = window.CareerOSCandidateProfile?.getProfile?.();
+    const profileSkills = (currentProfile?.skillInventory || []).filter((item) => item.visibility === "public").map((item) => item.name + " (" + (skillLevel(item.proficiency)) + ")");
+    const activeSkills = profileSkills.length ? profileSkills : [...document.querySelectorAll('[data-context="student"][data-skill].is-active')].map((node) => node.dataset.skill);
     const programme = document.querySelector("#studentDegree")?.selectedOptions?.[0]?.textContent?.trim() || "";
     return {
       consent:{careerCoach:root.querySelector("[data-life-consent]").checked,shareAge:Boolean(age),shareSalaryGoal:Boolean(salaryGoal)},
@@ -120,7 +125,7 @@
     try {
       const response=await fetch(`/api/workflows/applications/${encodeURIComponent(id)}`,{headers:employerHeaders,signal:controller.signal});
       if(!response.ok)throw Error("Application evidence is unavailable.");const application=(await response.json()).application;const cv=application.cvSnapshot?.data||{};
-      const body={consent:{applicationEvidence:true},sharedCvSnapshot:{programme:cv.programme,studyStage:cv.studyStage,careerSummary:cv.careerSummary,skills:cv.skills||[],experience:cv.experience||[],projects:cv.projects||[],credentials:cv.credentials||[],careerInterests:cv.careerInterests||[],workPreferences:cv.workPreferences||[],courses:cv.courses||[]},roleRequirements:{title:application.roleTitle,requiredSkills:[],preferredSkills:[],summary:""}};
+      const body={consent:{applicationEvidence:true},sharedCvSnapshot:{programme:cv.programme,studyStage:cv.studyStage,careerSummary:cv.careerSummary,skills:(cv.skillInventory||[]).length?cv.skillInventory.map((item)=>item.name+" ("+skillLevel(item.proficiency)+")"):(cv.skills||[]),experience:cv.experience||[],projects:cv.projects||[],credentials:cv.credentials||[],careerInterests:cv.careerInterests||[],workPreferences:cv.workPreferences||[],courses:cv.courses||[]},roleRequirements:{title:application.roleTitle,requiredSkills:[],preferredSkills:[],summary:""}};
       const payload=await post("/api/employer/analyze-candidate",body,employerHeaders,controller.signal);const analysis=payload.analysis;
       root.querySelector("[data-employer-insight-output]").innerHTML=`<div class="recommendation-card"><span>${safe(analysis.label)}</span><h4>Demonstrated evidence</h4>${listHtml(analysis.strengths)}<h4>Relevant experience</h4>${listHtml(analysis.relevantExperience)}<h4>Insufficient evidence / areas to explore</h4>${listHtml([...(analysis.missingEvidence||[]),...(analysis.interviewAreas||[])])}<h4>Development and support</h4>${listHtml([...(analysis.developmentAreas||[]),...(analysis.supportSuggestions||[])])}<p><strong>Confidence:</strong> ${Math.round((analysis.confidence||0)*100)}%</p><h4>Limitations</h4>${listHtml(analysis.limitations)}<p><strong>Provider:</strong> ${safe(analysis.provider)}${analysis.model?` | ${safe(analysis.model)}`:""}</p></div>`;
       const status=root.querySelector("[data-employer-insight-status]");status.textContent=payload.mode==="siliconflow"?"SiliconFlow evidence insight completed.":"Rule-based evidence summary completed; no AI result is being claimed.";status.dataset.tone=payload.mode==="siliconflow"?"success":"warning";

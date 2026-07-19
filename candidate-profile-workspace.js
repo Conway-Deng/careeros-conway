@@ -1,8 +1,17 @@
 (() => {
   "use strict";
   const headers = { "x-careeros-demo-role":"candidate", "x-careeros-demo-id":"faris-hakim" };
-  const tabs = [["basic","Basic Information"],["experience","Experience & Research"],["credentials","Awards & Credentials"],["cv","CV Preview & Export"]];
+  const tabs = [["basic","Basic Information"],["skills","Skills & Tools"],["experience","Experience & Research"],["credentials","Awards & Credentials"],["cv","CV Preview & Export"]];
   const base = window.CareerOSWorkflows || {};
+  const skillCategories = window.CAREEROS_CANDIDATE_SKILL_CATEGORIES || [];
+  const skillCatalog = window.CAREEROS_CANDIDATE_SKILLS_CATALOG || [];
+  const skillProficiencies = window.CAREEROS_SKILL_PROFICIENCIES || [];
+  const languageProficiencies = window.CAREEROS_LANGUAGE_PROFICIENCIES || [];
+  const searchSkills = window.searchCandidateSkills || (() => []);
+  const findSkill = window.findCandidateSkill || (() => null);
+  const categoryLabels = Object.fromEntries(skillCategories.map((item) => [item.id, item.label]));
+  const skillLevelLabels = Object.fromEntries(skillProficiencies.map((item) => [item.id, item.label]));
+  const languageLevelLabels = Object.fromEntries(languageProficiencies.map((item) => [item.id, item.label]));
   const safe = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[char]));
   const split = (value) => String(value || "").split(/[\n,]/).map((item) => item.trim()).filter(Boolean);
   let profile = null;
@@ -14,6 +23,13 @@
   let editingCredential = "";
   let draftProfile = null;
   let draftSource = "";
+  let editingSkillId = "";
+  let editingLanguageId = "";
+  let selectedCatalogSkillId = "";
+  let customSkillEditor = false;
+  let skillSearchQuery = "";
+  let skillCategoryFilter = "";
+  let skillSearchTimer = null;
 
   const MONTHS = [
     { value: "01", label: "January" },
@@ -47,7 +63,7 @@
       fullName:"", university:"", universityId:"", programme:"", studyLevel:"",
       academicStage:"", graduationYear:"", age:"", careerFields:[],
       preferredIndustries:[], preferredLocations:[], workMode:"",
-      internshipAvailability:"", skills:[], tools:[], languages:[],
+      internshipAvailability:"", skillInventory:[], skills:[], tools:[], languages:[],
       careerSummary:"", salaryGoal:"", publicSalaryGoal:false,
       publicEmployerProfile:false, experiences:[], credentials:[]
     };
@@ -70,9 +86,21 @@
       preferredLocations:["Kuala Lumpur"],
       workMode:"Hybrid",
       internshipAvailability:"Available from June 2027",
+      skillInventory:[
+        { id:"python", name:"Python", categoryId:"programming-languages", categoryLabel:"Programming Languages", kind:"programming-language", proficiency:"advanced", visibility:"public" },
+        { id:"javascript", name:"JavaScript", categoryId:"programming-languages", categoryLabel:"Programming Languages", kind:"programming-language", proficiency:"proficient", visibility:"public" },
+        { id:"sql", name:"SQL", categoryId:"programming-languages", categoryLabel:"Programming Languages", kind:"programming-language", proficiency:"proficient", visibility:"public" },
+        { id:"git", name:"Git", categoryId:"software-engineering", categoryLabel:"Software Engineering & Development", kind:"tool-platform", proficiency:"proficient", visibility:"public" },
+        { id:"power-bi", name:"Power BI", categoryId:"data-analytics", categoryLabel:"Data & Analytics", kind:"tool-platform", proficiency:"proficient", visibility:"public" },
+        { id:"microsoft-excel", name:"Microsoft Excel", categoryId:"data-analytics", categoryLabel:"Data & Analytics", kind:"tool-platform", proficiency:"advanced", visibility:"public" },
+        { id:"figma", name:"Figma", categoryId:"design-creative", categoryLabel:"Design & Creative", kind:"tool-platform", proficiency:"familiar", visibility:"private" }
+      ],
       skills:["Python", "JavaScript", "SQL"],
       tools:["Git", "Power BI", "Microsoft Excel", "Figma"],
-      languages:["English", "Malay"],
+      languages:[
+        { id:"language-english", name:"English", proficiency:"fluent", visibility:"public" },
+        { id:"language-malay", name:"Malay", proficiency:"fluent", visibility:"public" }
+      ],
       careerSummary:"Fictional Computer Science student exploring software engineering and data analytics through university projects.",
       publicEmployerProfile:true,
       experiences:[
@@ -223,7 +251,7 @@
       ${field("Full name","fullName",eff.fullName,"e.g., Faris Hakim")}${comboboxHtml}
       ${field("Programme","programme",eff.programme,"e.g., Computer Science")}${field("Study level","studyLevel",eff.studyLevel,"e.g., Undergraduate")}${field("Academic stage","academicStage",eff.academicStage,"e.g., Year 2")}${field("Expected graduation year","graduationYear",eff.graduationYear,"e.g., 2028","number",'min="2026" max="2100"')}
       ${field("Age (optional)","age",eff.age,"e.g., 21","number",'min="15" max="100"')}${field("Preferred career fields","careerFields",eff.careerFields.join(", "),"e.g., Software Engineering, Data Science")}${field("Preferred industries","preferredIndustries",eff.preferredIndustries.join(", "),"e.g., Technology, Financial Services")}${field("Preferred job locations","preferredLocations",eff.preferredLocations.join(", "),"e.g., Kuala Lumpur, Penang")}
-      ${field("Preferred work mode","workMode",eff.workMode,"e.g., Hybrid")}${field("Internship availability","internshipAvailability",eff.internshipAvailability,"e.g., Available from June 2027")}${field("Skills","skills",eff.skills.join(", "),"e.g., Python, JavaScript, SQL")}${field("Tools and technologies","tools",eff.tools.join(", "),"e.g., Git, Power BI, Figma")}${field("Languages","languages",eff.languages.join(", "),"e.g., English, Malay, Mandarin")}${field("Salary goal (optional)","salaryGoal",eff.salaryGoal,"e.g., RM 4,000–5,000 per month")}
+      ${field("Preferred work mode","workMode",eff.workMode,"e.g., Hybrid")}${field("Internship availability","internshipAvailability",eff.internshipAvailability,"e.g., Available from June 2027")}${field("Salary goal (optional)","salaryGoal",eff.salaryGoal,"e.g., RM 4,000 to RM 5,000 per month")}
       </div>${textarea("Personal career summary","careerSummary",eff.careerSummary,"e.g., Computer Science student interested in software engineering and applied AI internships.")}
       <div class="profile-consent-row"><label><input name="publicEmployerProfile" type="checkbox"${eff.publicEmployerProfile?" checked":""}> Public employer profile</label><label><input name="publicSalaryGoal" type="checkbox"${eff.publicSalaryGoal?" checked":""}> Include salary goal in public profile</label></div>
       <div class="compact-actions-row"><button class="primary-action" type="submit">Save Basic Information</button></div></form>`;
@@ -426,6 +454,157 @@
     });
   }
   
+  function proficiencyOptions(value, language = false) {
+    const options = language ? languageProficiencies : skillProficiencies;
+    return options.map((item) => `<option value="${item.id}"${item.id===value?" selected":""}>${safe(item.label)}</option>`).join("");
+  }
+
+  function categoryOptions(value = "") {
+    return skillCategories.map((item) => `<option value="${item.id}"${item.id===value?" selected":""}>${safe(item.label)}</option>`).join("");
+  }
+
+  function visibilityOptions(value = "private") {
+    return [["public","Public"],["private","Private"]].map(([id,label]) => `<option value="${id}"${id===value?" selected":""}>${label}</option>`).join("");
+  }
+
+  function skillTypeLabel(kind) {
+    return ({ skill:"Skill", "programming-language":"Programming language", "tool-platform":"Tool or platform" })[kind] || "Skill";
+  }
+
+  function currentInventory() {
+    const value = getEffectiveProfile()?.skillInventory;
+    return Array.isArray(value) ? value : [];
+  }
+
+  function currentLanguages() {
+    const value = getEffectiveProfile()?.languages;
+    return Array.isArray(value) ? value.filter((item) => item && typeof item === "object") : [];
+  }
+
+  function availableSkillResults() {
+    const selected = new Set(currentInventory().map((item) => item.name.toLowerCase()));
+    return searchSkills(skillSearchQuery, skillCategoryFilter, 12).filter((item) => !selected.has(item.name.toLowerCase()));
+  }
+
+  function skillResultsHtml() {
+    const results = availableSkillResults();
+    return results.length ? results.map((item) => `<button class="skill-search-result" data-select-catalog-skill="${safe(item.id)}" type="button" role="option"><strong>${safe(item.name)}</strong><span>${safe(item.categoryLabel)} | ${safe(skillTypeLabel(item.kind))}</span></button>`).join("") : '<div class="combobox-empty">No matching unselected skills or tools.</div>';
+  }
+
+  function updateSkillSearchResults() {
+    const list = root()?.querySelector("[data-skill-search-results]");
+    if (list) list.innerHTML = skillResultsHtml();
+  }
+
+  function selectedSkillEditor(item) {
+    if (!item) return "";
+    const custom = !findSkill(item.id);
+    return `<form class="skill-inline-editor" data-edit-skill-form data-skill-id="${safe(item.id)}"><h4>Edit ${safe(item.name)}</h4><div class="skill-editor-grid"><label>Name<input name="name" value="${safe(item.name)}"${custom?"":" readonly"}></label><label>Category<select name="categoryId"${custom?"":" disabled"}>${categoryOptions(item.categoryId)}</select></label><label>Type<select name="kind"${custom?"":" disabled"}><option value="skill"${item.kind==="skill"?" selected":""}>Skill</option><option value="programming-language"${item.kind==="programming-language"?" selected":""}>Programming language</option><option value="tool-platform"${item.kind==="tool-platform"?" selected":""}>Tool or platform</option></select></label><label>Proficiency<select name="proficiency">${proficiencyOptions(item.proficiency)}</select></label><label>Visibility<select name="visibility">${visibilityOptions(item.visibility)}</select></label></div><div class="compact-actions-row"><button class="primary-action" type="submit">Save changes</button><button class="secondary-action" data-cancel-skill-editor type="button">Cancel</button></div></form>`;
+  }
+
+  function catalogSkillEditor(item) {
+    if (!item) return "";
+    return `<form class="skill-inline-editor" data-add-catalog-skill-form data-catalog-skill-id="${safe(item.id)}"><h4>Add ${safe(item.name)}</h4><p>${safe(item.categoryLabel)} | ${safe(skillTypeLabel(item.kind))}</p><div class="skill-editor-grid"><label>Proficiency<select name="proficiency">${proficiencyOptions("familiar")}</select></label><label>Visibility<select name="visibility">${visibilityOptions("public")}</select></label></div><div class="compact-actions-row"><button class="primary-action" type="submit">Add</button><button class="secondary-action" data-cancel-skill-editor type="button">Cancel</button></div></form>`;
+  }
+
+  function customSkillForm() {
+    if (!customSkillEditor) return "";
+    return `<form class="skill-inline-editor" data-add-custom-skill-form><h4>Add custom skill or tool</h4><div class="skill-editor-grid"><label>Name<input name="name" required maxlength="120" placeholder="Enter a skill, software, or platform"></label><label>Category<select name="categoryId" required><option value="" disabled selected>Select a category</option>${categoryOptions()}</select></label><label>Type<select name="kind" required><option value="skill">Skill</option><option value="programming-language">Programming language</option><option value="tool-platform">Tool or platform</option></select></label><label>Proficiency<select name="proficiency">${proficiencyOptions("familiar")}</select></label><label>Visibility<select name="visibility">${visibilityOptions("private")}</select></label></div><div class="compact-actions-row"><button class="primary-action" type="submit">Add custom item</button><button class="secondary-action" data-cancel-skill-editor type="button">Cancel</button></div></form>`;
+  }
+
+  function languageEditor(item = null) {
+    const editing = Boolean(item);
+    return `<form class="skill-inline-editor language-editor" data-language-form${editing?` data-language-id="${safe(item.id)}"`:""}><h4>${editing?`Edit ${safe(item.name)}`:"Add a language"}</h4><div class="skill-editor-grid"><label>Language<input name="name" required maxlength="100" value="${safe(item?.name||"")}" placeholder="e.g., English"></label><label>Proficiency<select name="proficiency">${proficiencyOptions(item?.proficiency||"working-proficiency",true)}</select></label><label>Visibility<select name="visibility">${visibilityOptions(item?.visibility||"private")}</select></label></div><div class="compact-actions-row"><button class="primary-action" type="submit">${editing?"Save changes":"Add language"}</button>${editing?'<button class="secondary-action" data-cancel-language-editor type="button">Cancel</button>':""}</div></form>`;
+  }
+
+  function renderSkills(target) {
+    const inventory = currentInventory();
+    const languages = currentLanguages();
+    const editingSkill = inventory.find((item) => item.id === editingSkillId);
+    const selectedCatalog = skillCatalog.find((item) => item.id === selectedCatalogSkillId);
+    const editingLanguage = languages.find((item) => item.id === editingLanguageId);
+    const rows = inventory.map((item) => `<article class="profile-record skill-inventory-row"><div><span>${safe(skillTypeLabel(item.kind))} | ${safe(item.categoryLabel)}</span><h4>${safe(item.name)}</h4><p>${safe(skillLevelLabels[item.proficiency]||item.proficiency)} | ${safe(item.visibility==="public"?"Public":"Private")}</p></div><div class="compact-actions-row"><button class="text-action" data-edit-skill="${safe(item.id)}" type="button">Edit</button><button class="text-action" data-remove-skill="${safe(item.id)}" type="button">Remove</button></div></article>`).join("");
+    const languageRows = languages.map((item) => `<article class="profile-record skill-inventory-row"><div><span>Spoken language</span><h4>${safe(item.name)}</h4><p>${safe(languageLevelLabels[item.proficiency]||item.proficiency)} | ${safe(item.visibility==="public"?"Public":"Private")}</p></div><div class="compact-actions-row"><button class="text-action" data-edit-language="${safe(item.id)}" type="button">Edit</button><button class="text-action" data-remove-language="${safe(item.id)}" type="button">Remove</button></div></article>`).join("");
+    target.innerHTML = `<div class="profile-workspace-split skills-workspace"><section><h3>My Skills & Tools</h3>${rows||'<div class="empty-state">Add the skills, software, platforms, and languages you can use.</div>'}${selectedSkillEditor(editingSkill)}</section><section><h3>Add a skill or tool</h3><div class="skill-search-controls"><label>Search catalog<input data-skill-search role="combobox" aria-autocomplete="list" aria-controls="candidateSkillResults" aria-expanded="true" type="search" value="${safe(skillSearchQuery)}" placeholder="Search name, alias, category, or abbreviation"></label><label>Category<select data-skill-category-filter><option value="">All categories</option>${categoryOptions(skillCategoryFilter)}</select></label></div><div id="candidateSkillResults" class="skill-search-results" data-skill-search-results role="listbox">${skillResultsHtml()}</div>${catalogSkillEditor(selectedCatalog)}<button class="secondary-action" data-add-custom-skill type="button">Add custom skill or tool</button>${customSkillForm()}</section></div><section class="profile-language-section"><div class="section-title"><div><h3>Languages</h3><p class="panel-note">Keep spoken languages separate from programming languages.</p></div></div>${languageRows||'<div class="empty-state">No spoken languages added yet.</div>'}${languageEditor(editingLanguage)}</section>`;
+  }
+
+  function duplicateCapability(items, name, ignoreId = "") {
+    const key = String(name || "").trim().toLowerCase();
+    return items.some((item) => item.id !== ignoreId && item.name.toLowerCase() === key);
+  }
+
+  async function persistCapabilities(skillInventory, languages, message) {
+    if (draftProfile) {
+      draftProfile.skillInventory = structuredClone(skillInventory);
+      draftProfile.languages = structuredClone(languages);
+      renderTab();
+      status(message + " It remains in the unsaved Demo draft.", "success");
+      return;
+    }
+    if (saving) return;
+    saving = true;
+    status("Saving Skills & Tools...", "");
+    try {
+      profile = (await request("/api/candidate/profile", { method:"PATCH", body:JSON.stringify({ skillInventory, languages }) })).profile;
+      renderTab();
+      status(message, "success");
+    } catch (error) {
+      status(error.message, "error");
+    } finally {
+      saving = false;
+    }
+  }
+
+  function addCatalogSkill(form) {
+    const item = findSkill(form.dataset.catalogSkillId);
+    if (!item) return;
+    const inventory = currentInventory();
+    if (duplicateCapability(inventory, item.name)) { status("That skill or tool is already in your Profile.", "error"); return; }
+    const data = formObject(form);
+    const next = [...inventory, { id:item.id, name:item.name, categoryId:item.categoryId, categoryLabel:item.categoryLabel, kind:item.kind, proficiency:data.proficiency, visibility:data.visibility }];
+    selectedCatalogSkillId = "";
+    persistCapabilities(next, currentLanguages(), `${item.name} added.`);
+  }
+
+  function addCustomSkill(form) {
+    const data = formObject(form);
+    const name = String(data.name || "").trim();
+    const inventory = currentInventory();
+    if (!name) { status("Enter a custom skill or tool name.", "error"); return; }
+    if (duplicateCapability(inventory, name)) { status("That skill or tool is already in your Profile.", "error"); return; }
+    const id = `custom-${name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}-${Date.now()}`;
+    const next = [...inventory, { id, name, categoryId:data.categoryId, categoryLabel:categoryLabels[data.categoryId], kind:data.kind, proficiency:data.proficiency, visibility:data.visibility }];
+    customSkillEditor = false;
+    persistCapabilities(next, currentLanguages(), `${name} added.`);
+  }
+
+  function editSkill(form) {
+    const inventory = currentInventory();
+    const existing = inventory.find((item) => item.id === form.dataset.skillId);
+    if (!existing) return;
+    const data = formObject(form);
+    const catalog = findSkill(existing.id);
+    const name = String(data.name || existing.name).trim();
+    if (!name || duplicateCapability(inventory, name, existing.id)) { status("Use a non-empty, unique skill or tool name.", "error"); return; }
+    const next = inventory.map((item) => item.id === existing.id ? { ...item, name:catalog?.name||name, categoryId:catalog?.categoryId||data.categoryId, categoryLabel:catalog?.categoryLabel||categoryLabels[data.categoryId], kind:catalog?.kind||data.kind, proficiency:data.proficiency, visibility:data.visibility } : item);
+    editingSkillId = "";
+    persistCapabilities(next, currentLanguages(), `${name} updated.`);
+  }
+
+  function saveLanguage(form) {
+    const languages = currentLanguages();
+    const data = formObject(form);
+    const name = String(data.name || "").trim();
+    const id = form.dataset.languageId || `language-${name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}-${Date.now()}`;
+    if (!name || duplicateCapability(languages, name, id)) { status("Use a non-empty, unique language name.", "error"); return; }
+    const record = { id, name, proficiency:data.proficiency, visibility:data.visibility };
+    const exists = languages.some((item) => item.id === id);
+    const next = exists ? languages.map((item) => item.id === id ? record : item) : [...languages, record];
+    editingLanguageId = "";
+    persistCapabilities(currentInventory(), next, `${name} ${exists?"updated":"added"}.`);
+  }
+
+
   function experienceForm(item = {}) {
     const options=["internship","employment","research","university-project","personal-project","volunteering","leadership"];
     const isCurrent = item.currentlyActive === true;
@@ -476,13 +655,26 @@
   
   function credentialHtml(item) { return `<article><h3>${safe(item.title)}${item.issuer?` <span>| ${safe(item.issuer)}</span>`:""}</h3>${item.date?`<p>${safe(item.date)}</p>`:""}${item.description?`<p>${safe(item.description)}</p>`:""}${item.evidenceUrl?`<p><a href="${safe(item.evidenceUrl)}">${safe(item.evidenceUrl)}</a></p>`:""}</article>`; }
   
+  function cvSkillsHtml(profileValue) {
+    const publicItems = (profileValue.skillInventory || []).filter((item) => item.visibility === "public");
+    const groups = new Map();
+    publicItems.forEach((item) => groups.set(item.categoryLabel, [...(groups.get(item.categoryLabel) || []), item]));
+    return [...groups.entries()].map(([label, items]) => `<div class="cv-skill-group"><h3>${safe(label)}</h3><p>${items.map((item) => `${safe(item.name)}${skillLevelLabels[item.proficiency]?` (${safe(skillLevelLabels[item.proficiency])})`:""}`).join(" | ")}</p></div>`).join("");
+  }
+
+  function cvLanguagesHtml(profileValue) {
+    const publicItems = (profileValue.languages || []).filter((item) => item.visibility === "public");
+    return publicItems.length ? `<p>${publicItems.map((item) => `${safe(item.name)}${languageLevelLabels[item.proficiency]?` (${safe(languageLevelLabels[item.proficiency])})`:""}`).join(" | ")}</p>` : "";
+  }
+
+
   function cvDocument() {
     const eff = getEffectiveProfile();
     const sections = eff.cvSections;
     const experience = cvEntries(["internship","employment"]), research = cvEntries(["research"]), projects = cvEntries(["university-project","personal-project"]), volunteering = cvEntries(["volunteering","leadership"]);
     const awards = eff.credentials.filter((item)=>["award","competition","scholarship","academic-achievement"].includes(item.category));
     const credentials = eff.credentials.filter((item)=>["certification","online-course","language-credential"].includes(item.category));
-    return `<article id="candidateCvDocument" class="candidate-cv-document"><header><h1>${safe(eff.fullName)}</h1><p>${safe([eff.programme,eff.university,eff.academicStage,eff.graduationYear].filter(Boolean).join(" | "))}</p></header>${cvSection("Candidate Summary",eff.careerSummary?`<p>${safe(eff.careerSummary)}</p>`:"")}${cvSection("Skills",eff.skills.length?`<p>${safe(eff.skills.join(" | "))}</p>`:"")}${cvSection("Tools and Technologies",eff.tools.length?`<p>${safe(eff.tools.join(" | "))}</p>`:"")}${cvSection("Languages",eff.languages.length?`<p>${safe(eff.languages.join(" | "))}</p>`:"")}${cvSection("Experience",sections.experience?experience.map(entryHtml).join(""):"")}${cvSection("Research",sections.research?research.map(entryHtml).join(""):"")}${cvSection("Projects",sections.projects?projects.map(entryHtml).join(""):"")}${cvSection("Volunteering and Leadership",sections.volunteering?volunteering.map(entryHtml).join(""):"")}${cvSection("Awards and Achievements",sections.awards?awards.map(credentialHtml).join(""):"")}${cvSection("Certifications and Credentials",sections.credentials?credentials.map(credentialHtml).join(""):"")}</article>`;
+    return `<article id="candidateCvDocument" class="candidate-cv-document"><header><h1>${safe(eff.fullName)}</h1><p>${safe([eff.programme,eff.university,eff.academicStage,eff.graduationYear].filter(Boolean).join(" | "))}</p></header>${cvSection("Candidate Summary",eff.careerSummary?`<p>${safe(eff.careerSummary)}</p>`:"")}${cvSection("Skills & Tools",cvSkillsHtml(eff))}${cvSection("Languages",cvLanguagesHtml(eff))}${cvSection("Experience",sections.experience?experience.map(entryHtml).join(""):"")}${cvSection("Research",sections.research?research.map(entryHtml).join(""):"")}${cvSection("Projects",sections.projects?projects.map(entryHtml).join(""):"")}${cvSection("Volunteering and Leadership",sections.volunteering?volunteering.map(entryHtml).join(""):"")}${cvSection("Awards and Achievements",sections.awards?awards.map(credentialHtml).join(""):"")}${cvSection("Certifications and Credentials",sections.credentials?credentials.map(credentialHtml).join(""):"")}</article>`;
   }
   
   function renderCv(target) {
@@ -494,6 +686,7 @@
     const target = root()?.querySelector("[data-profile-tab-content]");
     if (!target || !profile) return;
     if (activeTab === "basic") renderBasic(target);
+    if (activeTab === "skills") renderSkills(target);
     if (activeTab === "experience") renderExperience(target);
     if (activeTab === "credentials") renderCredentials(target);
     if (activeTab === "cv") renderCv(target); 
@@ -563,7 +756,7 @@
 
   async function saveBasic(form) {
     if(saving)return;saving=true;status("Saving...","");const raw=formObject(form);
-    const body={...raw,careerFields:split(raw.careerFields),preferredIndustries:split(raw.preferredIndustries),preferredLocations:split(raw.preferredLocations),skills:split(raw.skills),tools:split(raw.tools),languages:split(raw.languages),publicEmployerProfile:form.elements.publicEmployerProfile.checked,publicSalaryGoal:form.elements.publicSalaryGoal.checked,profileSource:draftSource==="demo"?"demo":"user",fictionalDemo:draftSource==="demo"};
+    const body={...raw,careerFields:split(raw.careerFields),preferredIndustries:split(raw.preferredIndustries),preferredLocations:split(raw.preferredLocations),publicEmployerProfile:form.elements.publicEmployerProfile.checked,publicSalaryGoal:form.elements.publicSalaryGoal.checked,profileSource:draftSource==="demo"?"demo":"user",fictionalDemo:draftSource==="demo"};
     if (draftProfile) {
       Object.assign(draftProfile, body);
       saving=false;
@@ -687,6 +880,14 @@
     if(event.target.closest("[data-load-demo-profile]")){loadDemoProfile();return;}
     if(event.target.closest("[data-clear-demo-profile]")){clearDemoProfile();return;}
     if(event.target.closest("[data-save-demo-profile]")){saveDemoProfile();return;}
+    const catalogSkill=event.target.closest("[data-select-catalog-skill]");if(catalogSkill){selectedCatalogSkillId=catalogSkill.dataset.selectCatalogSkill;customSkillEditor=false;editingSkillId="";editingLanguageId="";renderTab();return;}
+    if(event.target.closest("[data-add-custom-skill]")){customSkillEditor=true;selectedCatalogSkillId="";editingSkillId="";editingLanguageId="";renderTab();return;}
+    const editSkillButton=event.target.closest("[data-edit-skill]");if(editSkillButton){editingSkillId=editSkillButton.dataset.editSkill;selectedCatalogSkillId="";customSkillEditor=false;editingLanguageId="";renderTab();return;}
+    const removeSkillButton=event.target.closest("[data-remove-skill]");if(removeSkillButton){const next=currentInventory().filter((item)=>item.id!==removeSkillButton.dataset.removeSkill);persistCapabilities(next,currentLanguages(),"Skill or tool removed.");return;}
+    if(event.target.closest("[data-cancel-skill-editor]")){editingSkillId="";selectedCatalogSkillId="";customSkillEditor=false;renderTab();return;}
+    const editLanguageButton=event.target.closest("[data-edit-language]");if(editLanguageButton){editingLanguageId=editLanguageButton.dataset.editLanguage;editingSkillId="";selectedCatalogSkillId="";customSkillEditor=false;renderTab();return;}
+    const removeLanguageButton=event.target.closest("[data-remove-language]");if(removeLanguageButton){const next=currentLanguages().filter((item)=>item.id!==removeLanguageButton.dataset.removeLanguage);persistCapabilities(currentInventory(),next,"Language removed.");return;}
+    if(event.target.closest("[data-cancel-language-editor]")){editingLanguageId="";renderTab();return;}
     const tab=event.target.closest("[data-profile-tab]");if(tab){activeTab=tab.dataset.profileTab;sessionStorage.setItem("careeros.candidate.profile-tab",activeTab);shell();return;}
     const editExperience=event.target.closest("[data-edit-experience]");if(editExperience){editingExperience=editExperience.dataset.editExperience;renderTab();return;}
     const editCredential=event.target.closest("[data-edit-credential]");if(editCredential){editingCredential=editCredential.dataset.editCredential;renderTab();return;}
@@ -698,9 +899,32 @@
     if(event.target.closest("[data-retry-profile]")){renderCandidateModule("profile-cv");}
   });
   
-  document.addEventListener("submit",(event)=>{if(event.target.matches("[data-basic-profile-form]")){event.preventDefault();saveBasic(event.target);}if(event.target.matches("[data-experience-form]")){event.preventDefault();saveExperience(event.target);}if(event.target.matches("[data-credential-form]")){event.preventDefault();saveCredential(event.target);}});
+  document.addEventListener("submit",(event)=>{
+    if(event.target.matches("[data-basic-profile-form]")){event.preventDefault();saveBasic(event.target);}
+    if(event.target.matches("[data-experience-form]")){event.preventDefault();saveExperience(event.target);}
+    if(event.target.matches("[data-credential-form]")){event.preventDefault();saveCredential(event.target);}
+    if(event.target.matches("[data-add-catalog-skill-form]")){event.preventDefault();addCatalogSkill(event.target);}
+    if(event.target.matches("[data-add-custom-skill-form]")){event.preventDefault();addCustomSkill(event.target);}
+    if(event.target.matches("[data-edit-skill-form]")){event.preventDefault();editSkill(event.target);}
+    if(event.target.matches("[data-language-form]")){event.preventDefault();saveLanguage(event.target);}
+  });
+
+  document.addEventListener("input",(event)=>{
+    if(!event.target.matches("[data-skill-search]"))return;
+    skillSearchQuery=event.target.value;
+    clearTimeout(skillSearchTimer);
+    skillSearchTimer=setTimeout(updateSkillSearchResults,225);
+  });
+
+  document.addEventListener("keydown",(event)=>{
+    if(event.target.matches("[data-skill-search]")&&event.key==="ArrowDown"){
+      const first=root()?.querySelector("[data-skill-search-results] button");
+      if(first){event.preventDefault();first.focus();}
+    }
+  });
   
   document.addEventListener("change",(event)=>{
+    if(event.target.matches("[data-skill-category-filter]")){skillCategoryFilter=event.target.value;updateSkillSearchResults();return;}
     if(event.target.matches("[data-cv-section]")){
       const eff = getEffectiveProfile();
       eff.cvSections[event.target.dataset.cvSection]=event.target.checked;
@@ -765,9 +989,11 @@
         studyStage:eff.academicStage,
         graduationYear:eff.graduationYear,
         careerSummary:eff.careerSummary,
-        skills:[...eff.skills],
-        tools:[...eff.tools],
-        languages:[...eff.languages],
+        skillInventory:structuredClone((eff.skillInventory||[]).filter((item)=>item.visibility==="public")),
+        skills:(eff.skillInventory||[]).filter((item)=>item.visibility==="public").map((item)=>item.name),
+        tools:(eff.skillInventory||[]).filter((item)=>item.visibility==="public"&&item.kind==="tool-platform").map((item)=>item.name),
+        languages:structuredClone((eff.languages||[]).filter((item)=>item.visibility==="public")),
+        languageNames:(eff.languages||[]).filter((item)=>item.visibility==="public").map((item)=>item.name),
         careerInterests:[...eff.careerFields],
         workPreferences:[eff.workMode,...eff.preferredLocations].filter(Boolean),
         experience:structuredClone(eff.experiences.filter((item)=>["internship","employment"].includes(item.type))),

@@ -1,11 +1,20 @@
 const { clone } = require("./careeros-data-repository");
+const {
+  CAREEROS_CANDIDATE_SKILL_CATEGORIES,
+  CAREEROS_SKILL_PROFICIENCIES,
+  CAREEROS_LANGUAGE_PROFICIENCIES,
+  findCandidateSkill,
+} = require("../data/candidate-skills-catalog");
 
 const EXPERIENCE_TYPES = new Set(["internship", "employment", "research", "university-project", "personal-project", "volunteering", "leadership"]);
 const CREDENTIAL_CATEGORIES = new Set(["award", "competition", "scholarship", "certification", "online-course", "academic-achievement", "language-credential"]);
 const VISIBILITY = new Set(["public", "private"]);
-const UNIVERSITIES = new Set(["Asia Pacific University", "UCSI University", "Universiti Teknologi PETRONAS", "Other university"]);
+const SKILL_KINDS = new Set(["skill", "programming-language", "tool-platform"]);
+const SKILL_PROFICIENCIES = new Set(CAREEROS_SKILL_PROFICIENCIES.map((item) => item.id));
+const LANGUAGE_PROFICIENCIES = new Set(CAREEROS_LANGUAGE_PROFICIENCIES.map((item) => item.id));
+const SKILL_CATEGORIES = new Map(CAREEROS_CANDIDATE_SKILL_CATEGORIES.map((item) => [item.id, item.label]));
 
-function validation(message) { throw Object.assign(new Error(message), { code: "VALIDATION" }); }
+function validation(message) { throw Object.assign(new Error(message), { code:"VALIDATION" }); }
 function text(value, max, required = false) {
   const result = typeof value === "string" ? value.trim().slice(0, max) : "";
   if (required && !result) validation("A required field is missing.");
@@ -27,39 +36,132 @@ function month(value) {
   return result;
 }
 function visibility(value) { return VISIBILITY.has(value) ? value : "private"; }
+function slug(value) { return text(value, 120).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+
+function sanitizeSkillInventory(value, rejectDuplicates = false) {
+  const records = Array.isArray(value) ? value.slice(0, 100) : [];
+  const seen = new Set();
+  return records.map((raw) => {
+    const input = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : { name:raw };
+    const catalog = findCandidateSkill(input.id) || findCandidateSkill(input.name);
+    const name = text(catalog?.name || input.name, 120, true);
+    const duplicateKey = name.toLowerCase();
+    if (seen.has(duplicateKey)) {
+      if (rejectDuplicates) validation("That skill or tool is already in the Profile.");
+      return null;
+    }
+    seen.add(duplicateKey);
+    const categoryId = catalog?.categoryId || text(input.categoryId, 80, true);
+    const categoryLabel = SKILL_CATEGORIES.get(categoryId);
+    if (!categoryLabel) validation("Invalid skill or tool category.");
+    const kind = catalog?.kind || text(input.kind, 40, true);
+    if (!SKILL_KINDS.has(kind)) validation("Invalid skill or tool type.");
+    const proficiency = SKILL_PROFICIENCIES.has(input.proficiency) ? input.proficiency : "familiar";
+    return {
+      id:catalog?.id || text(input.id, 120) || "custom-" + slug(name),
+      name,
+      categoryId,
+      categoryLabel,
+      kind,
+      proficiency,
+      visibility:visibility(input.visibility)
+    };
+  }).filter(Boolean);
+}
+
+function inventoryFromLegacy(skills, tools) {
+  const records = [];
+  for (const [values, fallbackKind] of [[skills, "skill"], [tools, "tool-platform"]]) {
+    for (const name of list(values, 120, 100)) {
+      const catalog = findCandidateSkill(name);
+      records.push({
+        id:catalog?.id || "custom-" + slug(name),
+        name:catalog?.name || name,
+        categoryId:catalog?.categoryId || (fallbackKind === "tool-platform" ? "software-engineering" : "professional-skills"),
+        categoryLabel:catalog?.categoryLabel || (fallbackKind === "tool-platform" ? "Software Engineering & Development" : "Professional Skills"),
+        kind:catalog?.kind || fallbackKind,
+        proficiency:"familiar",
+        visibility:"public"
+      });
+    }
+  }
+  return sanitizeSkillInventory(records, false);
+}
+
+function sanitizeLanguages(value, rejectDuplicates = false) {
+  const records = Array.isArray(value) ? value.slice(0, 30) : [];
+  const seen = new Set();
+  return records.map((raw) => {
+    const legacy = typeof raw === "string";
+    const input = legacy ? { name:raw, proficiency:"working-proficiency", visibility:"public" } : raw;
+    const name = text(input?.name || input?.label, 100, true);
+    const duplicateKey = name.toLowerCase();
+    if (seen.has(duplicateKey)) {
+      if (rejectDuplicates) validation("That language is already in the Profile.");
+      return null;
+    }
+    seen.add(duplicateKey);
+    return {
+      id:text(input?.id, 120) || "language-" + slug(name),
+      name,
+      proficiency:LANGUAGE_PROFICIENCIES.has(input?.proficiency) ? input.proficiency : "working-proficiency",
+      visibility:visibility(input?.visibility)
+    };
+  }).filter(Boolean);
+}
+
+function skillNames(inventory, includeTools = true) {
+  return inventory.filter((item) => includeTools || item.kind !== "tool-platform").map((item) => item.name);
+}
+
+function normalizeCandidateProfile(input = {}) {
+  const hasStructuredInventory = Array.isArray(input.skillInventory);
+  const skillInventory = hasStructuredInventory
+    ? sanitizeSkillInventory(input.skillInventory, false)
+    : inventoryFromLegacy(input.skills, input.tools);
+  const languages = sanitizeLanguages(input.languages, false);
+  return {
+    ...input,
+    skillInventory,
+    languages,
+    skills:skillNames(skillInventory, false),
+    tools:skillInventory.filter((item) => item.kind === "tool-platform").map((item) => item.name)
+  };
+}
 
 function defaultCandidateProfile(input = {}) {
-  return {
-    candidateId: input.candidateId || "faris-hakim",
-    fictionalDemo: input.fictionalDemo === true,
-    savedByUser: input.savedByUser === true,
-    profileSource: input.profileSource === "demo" ? "demo" : "user",
-    fullName: input.fullName || input.name || "",
-    university: input.university || "",
-    universityId: input.universityId || "",
-    programme: input.programme || "",
-    studyLevel: input.studyLevel || "",
-    academicStage: input.academicStage || input.studyStage || "",
-    graduationYear: input.graduationYear || "",
-    age: input.age || "",
-    careerFields: clone(input.careerFields || []),
-    preferredIndustries: clone(input.preferredIndustries || []),
-    preferredLocations: clone(input.preferredLocations || []),
-    workMode: input.workMode || "",
-    internshipAvailability: input.internshipAvailability || "",
-    skills: clone(input.skills || []),
-    tools: clone(input.tools || []),
-    languages: clone(input.languages || []),
-    careerSummary: input.careerSummary || "",
-    salaryGoal: input.salaryGoal || "",
-    publicSalaryGoal: Boolean(input.publicSalaryGoal),
-    publicEmployerProfile: input.publicEmployerProfile !== false,
-    experiences: clone(input.experiences || []),
-    credentials: clone(input.credentials || []),
-    cvSections: { experience:true, research:true, projects:true, volunteering:true, awards:true, credentials:true, ...(input.cvSections || {}) },
-    version: Number(input.version) || 1,
-    updatedAt: input.updatedAt || "2026-07-18T00:00:00.000Z",
-  };
+  return normalizeCandidateProfile({
+    candidateId:input.candidateId || "faris-hakim",
+    fictionalDemo:input.fictionalDemo === true,
+    savedByUser:input.savedByUser === true,
+    profileSource:input.profileSource === "demo" ? "demo" : "user",
+    fullName:input.fullName || input.name || "",
+    university:input.university || "",
+    universityId:input.universityId || "",
+    programme:input.programme || "",
+    studyLevel:input.studyLevel || "",
+    academicStage:input.academicStage || input.studyStage || "",
+    graduationYear:input.graduationYear || "",
+    age:input.age || "",
+    careerFields:clone(input.careerFields || []),
+    preferredIndustries:clone(input.preferredIndustries || []),
+    preferredLocations:clone(input.preferredLocations || []),
+    workMode:input.workMode || "",
+    internshipAvailability:input.internshipAvailability || "",
+    skillInventory:Array.isArray(input.skillInventory) ? clone(input.skillInventory) : undefined,
+    skills:clone(input.skills || []),
+    tools:clone(input.tools || []),
+    languages:clone(input.languages || []),
+    careerSummary:input.careerSummary || "",
+    salaryGoal:input.salaryGoal || "",
+    publicSalaryGoal:Boolean(input.publicSalaryGoal),
+    publicEmployerProfile:input.publicEmployerProfile === true,
+    experiences:clone(input.experiences || []),
+    credentials:clone(input.credentials || []),
+    cvSections:{ experience:true, research:true, projects:true, volunteering:true, awards:true, credentials:true, ...(input.cvSections || {}) },
+    version:Number(input.version) || 1,
+    updatedAt:input.updatedAt || "2026-07-18T00:00:00.000Z",
+  });
 }
 
 function blankCandidateProfile(input = {}) {
@@ -81,6 +183,7 @@ function blankCandidateProfile(input = {}) {
     preferredLocations:[],
     workMode:"",
     internshipAvailability:"",
+    skillInventory:[],
     skills:[],
     tools:[],
     languages:[],
@@ -92,6 +195,7 @@ function blankCandidateProfile(input = {}) {
     credentials:[]
   });
 }
+
 function universityId(name) {
   const value = name.toLowerCase();
   if (value.includes("ucsi")) return "ucsi";
@@ -101,7 +205,7 @@ function universityId(name) {
 }
 
 function sanitizeBasicProfile(input = {}, partial = true) {
-  const allowed = new Set(["fullName", "university", "universityId", "programme", "studyLevel", "academicStage", "graduationYear", "age", "careerFields", "preferredIndustries", "preferredLocations", "workMode", "internshipAvailability", "skills", "tools", "languages", "careerSummary", "salaryGoal", "publicSalaryGoal", "publicEmployerProfile", "cvSections", "experiences", "credentials", "profileSource", "fictionalDemo"]);
+  const allowed = new Set(["fullName", "university", "universityId", "programme", "studyLevel", "academicStage", "graduationYear", "age", "careerFields", "preferredIndustries", "preferredLocations", "workMode", "internshipAvailability", "skillInventory", "skills", "tools", "languages", "careerSummary", "salaryGoal", "publicSalaryGoal", "publicEmployerProfile", "cvSections", "experiences", "credentials", "profileSource", "fictionalDemo"]);
   for (const key of Object.keys(input)) if (!allowed.has(key)) validation("Unsupported profile field.");
   const output = {};
   const addText = (key, max, required = false) => { if (!partial || Object.hasOwn(input, key)) output[key] = text(input[key], max, required); };
@@ -110,14 +214,17 @@ function sanitizeBasicProfile(input = {}, partial = true) {
   addText("careerSummary", 1200); addText("salaryGoal", 180);
   if (!partial || Object.hasOwn(input, "university")) {
     output.university = text(input.university, 180, true);
-    if (!Object.hasOwn(input, "universityId")) {
-      output.universityId = universityId(output.university);
-    }
+    if (!Object.hasOwn(input, "universityId")) output.universityId = universityId(output.university);
   }
-  if (!partial || Object.hasOwn(input, "universityId")) {
-    output.universityId = text(input.universityId, 80) || universityId(output.university || "");
+  if (!partial || Object.hasOwn(input, "universityId")) output.universityId = text(input.universityId, 80) || universityId(output.university || "");
+  for (const key of ["careerFields", "preferredIndustries", "preferredLocations"]) if (!partial || Object.hasOwn(input, key)) output[key] = list(input[key]);
+  if (!partial || Object.hasOwn(input, "skillInventory")) output.skillInventory = sanitizeSkillInventory(input.skillInventory, true);
+  if (Object.hasOwn(input, "skills") || Object.hasOwn(input, "tools")) {
+    if (Object.hasOwn(input, "skills")) output.skills = list(input.skills);
+    if (Object.hasOwn(input, "tools")) output.tools = list(input.tools);
+    if (!Object.hasOwn(input, "skillInventory")) output.skillInventory = null;
   }
-  for (const key of ["careerFields", "preferredIndustries", "preferredLocations", "skills", "tools", "languages"]) if (!partial || Object.hasOwn(input, key)) output[key] = list(input[key]);
+  if (!partial || Object.hasOwn(input, "languages")) output.languages = sanitizeLanguages(input.languages, true);
   for (const key of ["publicSalaryGoal", "publicEmployerProfile"]) if (!partial || Object.hasOwn(input, key)) output[key] = input[key] === true;
   if (!partial || Object.hasOwn(input, "profileSource")) output.profileSource = input.profileSource === "demo" ? "demo" : "user";
   if (!partial || Object.hasOwn(input, "fictionalDemo")) output.fictionalDemo = input.fictionalDemo === true;
@@ -138,7 +245,7 @@ function sanitizeExperience(input = {}, existing = {}) {
   const endDate = currentlyActive ? "" : month(input.endDate ?? existing.endDate);
   if (startDate && endDate && endDate < startDate) validation("End date must not be before start date.");
   return {
-    id: existing.id || text(input.id, 100), type, organisation:text(input.organisation ?? existing.organisation, 180),
+    id:existing.id || text(input.id, 100), type, organisation:text(input.organisation ?? existing.organisation, 180),
     title:text(input.title ?? existing.title, 180, true), startDate, endDate, currentlyActive,
     summary:text(input.summary ?? existing.summary, 1000), responsibilities:list(input.responsibilities ?? existing.responsibilities, 300, 12),
     skills:list(input.skills ?? existing.skills), tools:list(input.tools ?? existing.tools), outcomes:list(input.outcomes ?? existing.outcomes, 300, 10),
@@ -160,31 +267,52 @@ function sanitizeCredential(input = {}, existing = {}) {
 
 function publicProfile(profile) {
   if (profile?.savedByUser !== true || !profile.publicEmployerProfile) return null;
+  const normalized = normalizeCandidateProfile(profile);
+  const skillInventory = normalized.skillInventory.filter((item) => item.visibility === "public");
+  const languages = normalized.languages.filter((item) => item.visibility === "public");
   return {
-    candidateId:profile.candidateId, fictionalDemo:profile.fictionalDemo === true, fullName:profile.fullName, name:profile.fullName,
-    university:profile.university, universityId:profile.universityId, programme:profile.programme, studyLevel:profile.studyLevel,
-    academicStage:profile.academicStage, studyStage:profile.academicStage, graduationYear:profile.graduationYear,
-    careerFields:clone(profile.careerFields), careerField:profile.careerFields[0] || "", preferredIndustries:clone(profile.preferredIndustries),
-    preferredLocations:clone(profile.preferredLocations), workMode:profile.workMode, internshipAvailability:profile.internshipAvailability,
-    skills:clone(profile.skills), tools:clone(profile.tools), languages:clone(profile.languages), careerSummary:profile.careerSummary,
-    salaryGoal:profile.publicSalaryGoal ? profile.salaryGoal : "",
-    experiences:clone(profile.experiences.filter((item) => item.visibility === "public")),
-    credentials:clone(profile.credentials.filter((item) => item.visibility === "public")),
-    version:profile.version,
+    candidateId:normalized.candidateId, fictionalDemo:normalized.fictionalDemo === true, fullName:normalized.fullName, name:normalized.fullName,
+    university:normalized.university, universityId:normalized.universityId, programme:normalized.programme, studyLevel:normalized.studyLevel,
+    academicStage:normalized.academicStage, studyStage:normalized.academicStage, graduationYear:normalized.graduationYear,
+    careerFields:clone(normalized.careerFields), careerField:normalized.careerFields[0] || "", preferredIndustries:clone(normalized.preferredIndustries),
+    preferredLocations:clone(normalized.preferredLocations), workMode:normalized.workMode, internshipAvailability:normalized.internshipAvailability,
+    skillInventory:clone(skillInventory), skills:skillNames(skillInventory), tools:skillInventory.filter((item) => item.kind === "tool-platform").map((item) => item.name),
+    languages:clone(languages), languageNames:languages.map((item) => item.name), careerSummary:normalized.careerSummary,
+    salaryGoal:normalized.publicSalaryGoal ? normalized.salaryGoal : "",
+    experiences:clone(normalized.experiences.filter((item) => item.visibility === "public")),
+    credentials:clone(normalized.credentials.filter((item) => item.visibility === "public")),
+    version:normalized.version,
   };
 }
 
 function buildCvSnapshot(profile) {
+  const normalized = normalizeCandidateProfile(profile);
+  const skillInventory = normalized.skillInventory.filter((item) => item.visibility === "public");
+  const languages = normalized.languages.filter((item) => item.visibility === "public");
   return clone({
-    candidateId:profile.candidateId, profileVersion:profile.version, name:profile.fullName, university:profile.university,
-    programme:profile.programme, studyLevel:profile.studyLevel, studyStage:profile.academicStage, graduationYear:profile.graduationYear,
-    careerSummary:profile.careerSummary, skills:profile.skills, tools:profile.tools, languages:profile.languages,
-    careerInterests:profile.careerFields, workPreferences:[profile.workMode, ...profile.preferredLocations].filter(Boolean),
-    experience:profile.experiences.filter((item) => ["internship", "employment"].includes(item.type)),
-    projects:profile.experiences.filter((item) => item.type.includes("project")), research:profile.experiences.filter((item) => item.type === "research"),
-    volunteering:profile.experiences.filter((item) => ["volunteering", "leadership"].includes(item.type)),
-    credentials:profile.credentials, cvSections:profile.cvSections, submittedAt:new Date().toISOString(),
+    candidateId:normalized.candidateId, profileVersion:normalized.version, name:normalized.fullName, university:normalized.university,
+    programme:normalized.programme, studyLevel:normalized.studyLevel, studyStage:normalized.academicStage, graduationYear:normalized.graduationYear,
+    careerSummary:normalized.careerSummary, skillInventory, skills:skillNames(skillInventory),
+    tools:skillInventory.filter((item) => item.kind === "tool-platform").map((item) => item.name),
+    languages, languageNames:languages.map((item) => item.name),
+    careerInterests:normalized.careerFields, workPreferences:[normalized.workMode, ...normalized.preferredLocations].filter(Boolean),
+    experience:normalized.experiences.filter((item) => ["internship", "employment"].includes(item.type)),
+    projects:normalized.experiences.filter((item) => item.type.includes("project")), research:normalized.experiences.filter((item) => item.type === "research"),
+    volunteering:normalized.experiences.filter((item) => ["volunteering", "leadership"].includes(item.type)),
+    credentials:normalized.credentials, cvSections:normalized.cvSections, submittedAt:new Date().toISOString(),
   });
 }
 
-module.exports = { blankCandidateProfile, buildCvSnapshot, defaultCandidateProfile, publicProfile, sanitizeBasicProfile, sanitizeCredential, sanitizeExperience };
+module.exports = {
+  blankCandidateProfile,
+  buildCvSnapshot,
+  defaultCandidateProfile,
+  normalizeCandidateProfile,
+  publicProfile,
+  sanitizeBasicProfile,
+  sanitizeCredential,
+  sanitizeExperience,
+  sanitizeLanguages,
+  sanitizeSkillInventory,
+  skillNames,
+};

@@ -1,6 +1,9 @@
+const { normalizeCandidateProfile } = require("./candidate-profile-schema");
+
 function clean(value) { return String(value ?? "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").trim(); }
 
 async function generateCandidateDocx(profile, selected = {}) {
+  profile = normalizeCandidateProfile(profile);
   const { Document, HeadingLevel, Packer, Paragraph, TextRun } = require("docx");
   const include = { experience:true, research:true, projects:true, volunteering:true, awards:true, credentials:true, ...selected };
   const children = [];
@@ -10,9 +13,23 @@ async function generateCandidateDocx(profile, selected = {}) {
   children.push(new Paragraph({ text:clean(profile.fullName), heading:HeadingLevel.TITLE }));
   children.push(paragraph([profile.programme, profile.university, profile.academicStage, profile.graduationYear].filter(Boolean).join(" | ")));
   if (profile.careerSummary) { heading("Candidate Summary");children.push(paragraph(profile.careerSummary)); }
-  if (profile.skills.length) { heading("Skills");children.push(paragraph(profile.skills.join(" | "))); }
-  if (profile.tools.length) { heading("Tools and Technologies");children.push(paragraph(profile.tools.join(" | "))); }
-  if (profile.languages.length) { heading("Languages");children.push(paragraph(profile.languages.join(" | "))); }
+  const publicSkills = profile.skillInventory.filter((item) => item.visibility === "public");
+  const proficiencyLabels = { familiar:"Familiar", proficient:"Proficient", advanced:"Advanced" };
+  if (publicSkills.length) {
+    heading("Skills and Tools");
+    const categories = new Map();
+    publicSkills.forEach((item) => categories.set(item.categoryLabel, [...(categories.get(item.categoryLabel) || []), item]));
+    categories.forEach((items, label) => {
+      children.push(paragraph(label, { bold:true }));
+      bullets(items.map((item) => proficiencyLabels[item.proficiency] ? item.name + " - " + proficiencyLabels[item.proficiency] : item.name));
+    });
+  }
+  const publicLanguages = profile.languages.filter((item) => item.visibility === "public");
+  if (publicLanguages.length) {
+    heading("Languages");
+    const languageLabels = { basic:"Basic", "working-proficiency":"Working Proficiency", fluent:"Fluent" };
+    bullets(publicLanguages.map((item) => item.name + " - " + languageLabels[item.proficiency]));
+  }
   const groups = [
     ["Experience", include.experience, ["internship","employment"]], ["Research", include.research, ["research"]],
     ["Projects", include.projects, ["university-project","personal-project"]], ["Volunteering and Leadership", include.volunteering, ["volunteering","leadership"]],
