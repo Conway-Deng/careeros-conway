@@ -13,7 +13,10 @@
   const advisorHeaders = { "x-careeros-demo-role": "university", "x-careeros-demo-id": "apu-career-advisor" };
   let activeTab = "new";
   let requests = [];
+  let universityRequests = [];
   let selectedRequestId = "";
+  let selectedUniversityRequestId = "";
+  let universityFilters = { universityId:"", status:"", type:"" };
   let requestError = "";
   let prefilledData = null;
 
@@ -25,9 +28,14 @@
 
   async function refreshRequests() {
     try {
-      const listed = (await api(candidateHeaders, "/api/guidance/requests")).requests || [];
-      requests = await Promise.all(listed.map(async (request) => (await api(candidateHeaders, `/api/guidance/requests/${encodeURIComponent(request.id)}`)).thread));
+      const [candidateList, universityList] = await Promise.all([
+        api(candidateHeaders, "/api/guidance/requests"),
+        api(advisorHeaders, "/api/guidance/requests"),
+      ]);
+      requests = await Promise.all((candidateList.requests || []).map(async (request) => (await api(candidateHeaders, `/api/guidance/requests/${encodeURIComponent(request.id)}`)).thread));
+      universityRequests = await Promise.all((universityList.requests || []).map(async (request) => (await api(advisorHeaders, `/api/guidance/requests/${encodeURIComponent(request.id)}`)).thread));
       if (!requests.some((request) => request.id === selectedRequestId)) selectedRequestId = requests[0]?.id || "";
+      if (!universityRequests.some((request) => request.id === selectedUniversityRequestId)) selectedUniversityRequestId = universityRequests[0]?.id || "";
       requestError = "";
     } catch (error) {
       requestError = error.message;
@@ -37,8 +45,16 @@
   }
 
   function timeline(request) {
-    return `<ol class="guidance-timeline">${(request.messages || []).filter((msg) => msg.visibility !== "internal-advisor-note").map((message) => `<li><strong>${message.senderRole === "university" ? "APU career advisor" : "Faris Hakim"}</strong><p>${safe(message.body)}</p></li>`).join("")}</ol>`;
+    const rows = (request.messages || []).filter((message) => message.visibility !== "internal-advisor-note" && message.visibility !== "internal").map((message) => {
+      const sender = message.senderName || (message.senderRole === "university" ? `${request.universityName || "University"} career advisor` : request.candidateName || "Candidate");
+      return `<li><strong>${safe(sender)}</strong><p>${safe(message.body)}</p></li>`;
+    });
+    return `<ol class="guidance-timeline">${rows.join("")}</ol>`;
   }
+
+  const formatTime = (value) => value ? new Date(value).toLocaleString("en-MY", { dateStyle:"medium", timeStyle:"short" }) : "Not recorded";
+  const uniqueOptions = (values) => [...new Map(values.filter((item) => item?.value).map((item) => [item.value, item])).values()];
+  const filterOptions = (items, selected, placeholder) => `<option value="">${safe(placeholder)}</option>${items.map((item) => `<option value="${safe(item.value)}"${item.value === selected ? " selected" : ""}>${safe(item.label)}</option>`).join("")}`;
 
   function opportunityContext(request) {
     const context = request.opportunityContext;
@@ -117,7 +133,7 @@
               <button class="university-student-card${request.id === selectedRequest?.id ? " is-selected" : ""}" data-open-candidate-request="${safe(request.id)}" type="button">
                 <div class="card-head">
                   <div>
-                    <span>${safe(request.type)} - APU</span>
+                    <span>${safe(request.type)} - ${safe(request.universityName || "University not selected")}</span>
                     <h3>${safe(request.title)}</h3>
                   </div>
                   <strong>${safe(request.status)} ${isUnread ? '<span class="status-badge">Unread</span>' : ""}</strong>
@@ -131,7 +147,7 @@
             <article class="recommendation-card">
               <div class="card-head">
                 <div>
-                  <span>${safe(selectedRequest.type)} - APU</span>
+                  <span>${safe(selectedRequest.type)} - ${safe(selectedRequest.universityName || "University not selected")}</span>
                   <h3>${safe(selectedRequest.title)}</h3>
                 </div>
                 <strong>${safe(selectedRequest.status)}</strong>
@@ -191,8 +207,16 @@
     if (!root) return;
     root.querySelector("#guidanceInboxPanel")?.remove();
     if (window.CareerOSModuleNavigation?.active?.("university") !== "guidance-inbox") return;
-    const open = requests.filter((request) => request.status !== "Closed");
-    const selected = open.find((request) => request.id === selectedRequestId) || open[0] || null;
+    const universityOptions = uniqueOptions(universityRequests.map((request) => ({ value:request.universityId, label:request.universityName || request.universityId })));
+    const statusOptions = uniqueOptions(universityRequests.map((request) => ({ value:request.status, label:request.status })));
+    const typeOptions = uniqueOptions(universityRequests.map((request) => ({ value:request.type, label:request.type })));
+    const visible = universityRequests.filter((request) => (
+      (!universityFilters.universityId || request.universityId === universityFilters.universityId)
+      && (!universityFilters.status || request.status === universityFilters.status)
+      && (!universityFilters.type || request.type === universityFilters.type)
+    ));
+    const selected = visible.find((request) => request.id === selectedUniversityRequestId) || visible[0] || null;
+    if (selected) selectedUniversityRequestId = selected.id;
     const panel = document.createElement("section");
     panel.className = "panel";
     panel.id = "guidanceInboxPanel";
@@ -201,39 +225,50 @@
         <div>
           <p class="eyebrow">Advisor workspace</p>
           <h2>Student Guidance Inbox</h2>
-          <p class="panel-note">Respond to student questions and follow up on next steps.</p>
+          <p class="panel-note">Respond to fictional students across university contexts. Filters change this view, not access.</p>
         </div>
-        <span class="demo-badge">${open.length} open</span>
+        <span class="demo-badge">${visible.length} visible</span>
       </div>
       ${requestError ? `<p class="status-banner error">${safe(requestError)}</p>` : ""}
+      <div class="aggregate-filter-row">
+        <label>University<select data-university-inbox-filter="universityId">${filterOptions(universityOptions, universityFilters.universityId, "All universities")}</select></label>
+        <label>Status<select data-university-inbox-filter="status">${filterOptions(statusOptions, universityFilters.status, "All statuses")}</select></label>
+        <label>Consultation type<select data-university-inbox-filter="type">${filterOptions(typeOptions, universityFilters.type, "All consultation types")}</select></label>
+      </div>
       <div class="university-student-layout">
         <div class="guidance-inbox-list">
-          ${open.length ? open.map((request) => `
+          ${visible.length ? visible.map((request) => {
+            const latest = (request.messages || []).filter((message) => message.visibility !== "internal" && message.visibility !== "internal-advisor-note").at(-1);
+            return `
             <button class="university-student-card${request.id === selected?.id ? " is-selected" : ""}" data-open-guidance-request="${safe(request.id)}" type="button">
               <div class="card-head">
                 <div>
-                  <span>${safe(request.type)} - ${safe(request.urgency || "Normal")}</span>
+                  <span>${safe(request.candidateName || request.studentId)} | ${safe(request.universityName || "University not selected")}</span>
                   <h3>${safe(request.title)}</h3>
                 </div>
                 <strong>${safe(request.status)}</strong>
               </div>
-            </button>`).join("") : '<div class="empty-state">No submitted consultation requests.</div>'}
+              <p>${safe(request.type)} | ${safe(request.urgency || "Normal")}</p>
+              <p class="panel-note">${safe(latest?.body || request.question).slice(0, 100)} | ${safe(formatTime(request.updatedAt || latest?.createdAt || request.createdAt))}</p>
+            </button>`;
+          }).join("") : '<div class="empty-state">No consultations match these filters.</div>'}
         </div>
         <div class="university-student-detail">
           ${selected ? `
             <article class="recommendation-card">
               <div class="card-head">
                 <div>
-                  <span>${safe(selected.type)} - ${safe(selected.urgency || "Normal")}</span>
+                  <span>${safe(selected.candidateName || selected.studentId)} | ${safe(selected.universityName || "University not selected")}</span>
                   <h3>${safe(selected.title)}</h3>
                 </div>
                 <strong>${safe(selected.status)}</strong>
               </div>
+              <p>${safe(selected.type)} | ${safe(selected.urgency || "Normal")} | Updated ${safe(formatTime(selected.updatedAt || selected.createdAt))}</p>
               <p><strong>Question:</strong> ${safe(selected.question)}</p>
               ${opportunityContext(selected)}
               <p class="muted">Shared consent: ${safe(Object.keys(selected.consent || {}).filter((key) => selected.consent[key]).join(", "))}</p>
               ${timeline(selected)}
-              <form data-advisor-form="${safe(selected.id)}">
+              <form data-advisor-form="${safe(selected.id)}" data-thread-university="${safe(selected.universityId)}">
                 <label>Advisor response
                   <textarea name="body" placeholder="Summary, next steps, or follow-up question" required></textarea>
                 </label>
@@ -249,7 +284,6 @@
 
   function payload(form) {
     const data = new FormData(form);
-    const programme = document.querySelector("#universityProgramme");
     const contextRaw = data.get("contextData");
     let opportunityContextData = null;
     if (contextRaw) {
@@ -261,8 +295,6 @@
       title: data.get("title"),
       question: data.get("question"),
       notes: data.get("notes"),
-      programme: programme?.selectedOptions?.[0]?.textContent || "",
-      year: document.querySelector("#universityStudentYear")?.value || "",
       consent: {
         courses: data.get("courses") === "on",
         skills: data.get("skills") === "on",
@@ -296,7 +328,7 @@
       const action = event.target.closest("[data-request-action]");
       const openRequest = event.target.closest("[data-open-guidance-request]");
       if (openRequest) {
-        selectedRequestId = openRequest.dataset.openGuidanceRequest;
+        selectedUniversityRequestId = openRequest.dataset.openGuidanceRequest;
         renderUniversity();
         return;
       }
@@ -320,6 +352,14 @@
         renderCandidate();
         renderUniversity();
       }
+    });
+
+    document.addEventListener("change", (event) => {
+      const filter = event.target.closest("[data-university-inbox-filter]");
+      if (!filter) return;
+      universityFilters[filter.dataset.universityInboxFilter] = filter.value;
+      selectedUniversityRequestId = "";
+      renderUniversity();
     });
 
     document.addEventListener("submit", async (event) => {

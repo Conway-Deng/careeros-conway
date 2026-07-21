@@ -437,7 +437,7 @@
               companyName: employer?.companyName || "",
               opportunityId: rec.id,
               opportunityTitle: rec.title,
-              universityId: rec.universityId || "apu"
+              universityId: rec.universityId || ""
             }
           });
         }
@@ -452,12 +452,11 @@
         const companyName = employer?.companyName || rec?.title || "University Partner";
         const companyId = employer?.id || rec?.employerNetworkId || "partner-employer";
 
-        if (window.CareerOSWorkflows?.applyJob) {
-          window.CareerOSWorkflows.applyJob(
-            { id: `partner-${recId}`, companyId, company: companyName, title: rec?.title || "Partner Opportunity Enquiry" },
-            "university-partner",
-            rec?.title || "Partner Opportunity Enquiry",
-            "Hello, I am interested in discussing this university partner opportunity with your team."
+        if (window.CareerOSWorkflows?.contactEmployer) {
+          window.CareerOSWorkflows.contactEmployer(
+            { companyId: companyId.replace(/[^a-z0-9]+/gi, "-").toLowerCase(), company: companyName, title: rec?.title || "Partner Opportunity Enquiry" },
+            "Hello, I am interested in discussing this university partner opportunity with your team.",
+            { jobId:"", opportunityId:recId, roleTitle:rec?.title || "Partner Opportunity Enquiry" }
           );
         }
         return;
@@ -736,7 +735,7 @@
     if (selected) guidanceState.selectedStudentId = selected.id;
     const activeModule = window.CareerOSModuleNavigation?.active?.("university") || "guidance-inbox";
     if (activeModule === "guidance-inbox") {
-      root.innerHTML = '<section class="panel university-guidance-inbox-host"><div class="panel-heading split"><div><p class="eyebrow">Advisor workspace</p><h2>Student Guidance Inbox</h2><p class="panel-note">Respond to student questions and follow up on next steps.</p></div></div></section>';
+      root.innerHTML = "";
       bindUniversityEvents();
       window.CareerOSGuidanceExtensions?.renderUniversity?.();
       window.CareerOSGuidanceExtensions?.refreshRequests?.();

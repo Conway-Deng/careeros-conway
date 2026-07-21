@@ -12,6 +12,7 @@
   };
   const state = {
     candidateOpportunityId:"",
+    candidateOpportunities:[],
     candidateFilters:{ search:"", company:"", careerField:"", location:"", workMode:"", status:"Open" },
     savedOpportunityIds:new Set(),
     universityId:"apu",
@@ -122,7 +123,7 @@
         <button class="secondary-action" data-interest-partner-opportunity="${safe(opportunity.id)}" type="button"${interest ? " disabled" : ""}>${interest ? "Interested" : "Express interest"}</button>
         <button class="primary-action" data-apply-partner-opportunity="${safe(opportunity.id)}" data-recommendation-id="${safe(recommendation?.id || "")}" type="button"${application ? " disabled" : ""}>${application ? "Applied" : "Apply with current CV"}</button>
         <button class="text-action" data-ask-partner-advisor="${safe(opportunity.id)}" type="button">Ask university advisor</button>
-        <button class="text-action" data-contact-partner-employer="${safe(opportunity.id)}" data-application-id="${safe(application?.id || "")}" type="button">Contact employer</button>
+        <button class="text-action" data-contact-partner-employer="${safe(opportunity.id)}" type="button">Contact employer</button>
       </div></section>`;
   }
   async function renderCandidate(root) {
@@ -141,6 +142,7 @@
       return;
     }
     const rows = opportunities.opportunities || [];
+    state.candidateOpportunities = rows;
     if (!state.candidateOpportunityId || !rows.some((row) => row.id === state.candidateOpportunityId)) state.candidateOpportunityId = rows[0]?.id || "";
     const selected = rows.find((row) => row.id === state.candidateOpportunityId) || null;
     content.innerHTML = `<div class="section-title"><div><p class="eyebrow">${safe(universityNames[partners.universityId])}</p><h3>University Partner Opportunities</h3><p class="panel-note">Explore partner opportunities and recommend relevant options to students.</p></div><span>${safe(opportunities.total)} result${opportunities.total === 1 ? "" : "s"}</span></div>
@@ -269,7 +271,7 @@
     if(button.matches("[data-interest-partner-opportunity]"))once(`interest-${button.dataset.interestPartnerOpportunity}`,button,async()=>{await post(candidateHeaders(),`/api/workflows/partner-opportunities/${encodeURIComponent(button.dataset.interestPartnerOpportunity)}/interest`);await rerenderFor(button);}).catch((error)=>setStatus(button.closest("#connectedMarketplaceWorkspace"),error.message,"error"));
     if(button.matches("[data-apply-partner-opportunity]"))once(`apply-${button.dataset.applyPartnerOpportunity}`,button,async()=>{const root=button.closest("#connectedMarketplaceWorkspace");await post(candidateHeaders(),`/api/workflows/partner-opportunities/${encodeURIComponent(button.dataset.applyPartnerOpportunity)}/apply`,{coverNote:root.querySelector("[data-partner-cover-note]")?.value||"",recommendationId:button.dataset.recommendationId||""});await rerenderFor(button);}).catch((error)=>setStatus(button.closest("#connectedMarketplaceWorkspace"),error.message,"error"));
     if(button.matches("[data-ask-partner-advisor]"))once(`advisor-${button.dataset.askPartnerAdvisor}`,button,async()=>{const root=button.closest("#connectedMarketplaceWorkspace");const body=root.querySelector("[data-partner-advisor-question]")?.value.trim()||"Could you advise me on preparing for this partner opportunity?";await post(candidateHeaders(),`/api/workflows/partner-opportunities/${encodeURIComponent(button.dataset.askPartnerAdvisor)}/advisor-question`,{body});setStatus(root,"Question sent to your university guidance thread.");}).catch((error)=>setStatus(button.closest("#connectedMarketplaceWorkspace"),error.message,"error"));
-    if(button.matches("[data-contact-partner-employer]")){const root=button.closest("#connectedMarketplaceWorkspace");if(!button.dataset.applicationId){setStatus(root,"Apply first, then use the application conversation to contact the Employer.","error");return;}once(`contact-${button.dataset.applicationId}`,button,async()=>{await post(candidateHeaders(),`/api/workflows/applications/${encodeURIComponent(button.dataset.applicationId)}/messages`,{body:"I would like to discuss this university partner opportunity.",clientMessageId:`partner-contact-${button.dataset.applicationId}`});setStatus(root,"Message sent to the Employer application conversation.");}).catch((error)=>setStatus(root,error.message,"error"));}
+    if(button.matches("[data-contact-partner-employer]")){const root=button.closest("#connectedMarketplaceWorkspace");const opportunity=state.candidateOpportunities.find((item)=>item.id===button.dataset.contactPartnerEmployer);if(!opportunity){setStatus(root,"This opportunity is no longer available.","error");return;}once(`contact-${opportunity.id}`,button,async()=>{await post(candidateHeaders(),"/api/workflows/enquiries",{companyId:opportunity.companyId,companyName:opportunity.companyName,jobId:"",opportunityId:opportunity.id,roleTitle:opportunity.title,subject:`Enquiry about ${opportunity.title}`,body:"I would like to discuss this university partner opportunity with your team."});setStatus(root,"Employer enquiry sent. No application was created.");}).catch((error)=>setStatus(root,error.message,"error"));}
     if(button.matches("[data-employer-opportunity-status]"))once(`opportunity-status-${button.dataset.opportunityId}`,button,async()=>{await patch(employerHeaders(),`/api/workflows/partner-opportunities/${encodeURIComponent(button.dataset.opportunityId)}`,{status:button.dataset.employerOpportunityStatus});await rerenderFor(button);}).catch((error)=>setStatus(button.closest("[data-employer-module]"),error.message,"error"));
     if(button.matches("[data-share-partner-opportunity]")){setStatus(button.closest("[data-employer-module]"),"Open Demo opportunity shared with the linked University workspace.");}
     if(button.matches("[data-edit-partner-opportunity]")){state.employerOpportunityId=button.dataset.editPartnerOpportunity;state.employerEditing=true;renderEmployer(button.closest("[data-employer-module]"));}

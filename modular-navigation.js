@@ -14,7 +14,7 @@
   function write(value) { sessionStorage.setItem(key, JSON.stringify(value)); }
   function normalize(portal, module) { const value = portal === "university" ? universityAliases[module] || module : portal === "candidate" ? candidateAliases[module] || module : module; return modules[portal]?.some(([id]) => id === value) ? value : defaults[portal]; }
   function active(portal) { return normalize(portal, read()[portal]); }
-  function select(portal, module) { const state = read(); state[portal] = normalize(portal, module); write(state); apply(portal); sync(); history.replaceState(null, "", `#${portal}/${state[portal]}`); }
+  function select(portal, module, historyMode = "replace") { window.CareerOSActivatePortalRoute?.(portal);currentPortal=portal;const state = read(); state[portal] = normalize(portal, module); write(state); apply(portal); sync(); const nextHash=`#${portal}/${state[portal]}`;if(location.hash!==nextHash){if(historyMode==="push")history.pushState(null,"",nextHash);else history.replaceState(null,"",nextHash);} }
   function setHidden(selector, hidden) { document.querySelectorAll(selector).forEach((node) => node.classList.toggle("module-hidden", hidden)); }
   function applyCandidate(module) {
     const map = {
@@ -52,8 +52,8 @@
     }
     apply(portal);
   }
-  document.addEventListener("click", (event) => { const menu = event.target.closest("[data-university-module-menu]"); if (menu) { const open = document.body.classList.toggle("university-module-menu-open"); menu.setAttribute("aria-expanded", String(open)); return; } const button = event.target.closest("[data-module-nav]"); if (!button) return; document.body.classList.remove("university-module-menu-open"); if (modules[currentPortal]) select(currentPortal, button.dataset.moduleNav); });
-  window.addEventListener("hashchange", () => { const match = location.hash.match(/^#(candidate|university)\/([a-z-]+)$/); if (match) select(match[1], match[2]); });
+  document.addEventListener("click", (event) => { const menu = event.target.closest("[data-university-module-menu]"); if (menu) { const open = document.body.classList.toggle("university-module-menu-open"); menu.setAttribute("aria-expanded", String(open)); return; } const button = event.target.closest("[data-module-nav]"); if (!button) return; document.body.classList.remove("university-module-menu-open"); if (modules[currentPortal]) select(currentPortal, button.dataset.moduleNav, "push"); });
+  window.addEventListener("hashchange", () => { const match = location.hash.match(/^#(candidate|employer|university)\/([a-z-]+)$/); if (match) select(match[1], match[2]); });
   window.CareerOSModuleNavigation = { sync, select, active };
-  document.addEventListener("DOMContentLoaded", () => { const match = location.hash.match(/^#(candidate|university)\/([a-z-]+)$/); if (match) select(match[1], match[2]); else sync(); });
+  document.addEventListener("DOMContentLoaded", () => { const match = location.hash.match(/^#(candidate|employer|university)\/([a-z-]+)$/); if (match) select(match[1], match[2]); else sync(); });
 }());

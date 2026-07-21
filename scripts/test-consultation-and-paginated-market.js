@@ -15,7 +15,7 @@ const universityFile = fs.readFileSync(path.join(prototypeDir, "university-guida
 console.log("1. Checking modular-navigation.js...");
 assert(navFile.includes('["career-services", "CS", "Consultation"]'), "Candidate sidebar label must be Consultation.");
 assert(navFile.includes('consultation: "career-services"'), "Route alias consultation must map to career-services.");
-assert(!navFile.includes('"#candidateUniversityRecommendations"'), "Duplicate recommendations panel should be removed from module mapping.");
+assert(!htmlFile.includes('id="candidateUniversityRecommendations"'), "Duplicate recommendations panel should be removed from the page.");
 console.log("  ✓ Modular Navigation passed.");
 
 // 2. HTML Structure Checks
@@ -44,9 +44,9 @@ console.log("  ✓ App Marketplace passed.");
 console.log("4. Checking candidate-university-workflow.js...");
 assert(consultationFile.includes('"Course selection"'), "Consultation types must include Course selection.");
 assert(consultationFile.includes('"University partner opportunities"'), "Consultation types must include University partner opportunities.");
-assert(consultationFile.includes('data-guidance-tab="new"'), "Tab 1 New consultation must exist.");
-assert(consultationFile.includes('data-guidance-tab="requests"'), "Tab 2 Conversations must exist.");
-assert(consultationFile.includes('data-guidance-tab="recommendations"'), "Tab 3 University recommendations must exist.");
+assert(consultationFile.includes('tab("new", "New consultation")'), "Tab 1 New consultation must exist.");
+assert(consultationFile.includes('tab("requests", "Conversations")'), "Tab 2 Conversations must exist.");
+assert(consultationFile.includes('tab("recommendations", "University recommendations")'), "Tab 3 University recommendations must exist.");
 assert(consultationFile.includes("prefillConsultation"), "prefillConsultation helper function must exist.");
 assert(consultationFile.includes("Choose what you would like to share with your advisor."), "Evidence consent legend text must match.");
 assert(consultationFile.includes("Private contact details are never included."), "Privacy note must match.");

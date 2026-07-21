@@ -32,6 +32,7 @@ const cssContent = fs.readFileSync(path.join(rootDir, "styles.css"), "utf8");
 const connectedPortalsContent = fs.readFileSync(path.join(rootDir, "connected-portals.js"), "utf8");
 const partnerOpportunityContent = fs.readFileSync(path.join(rootDir, "partner-opportunity-workspace.js"), "utf8");
 const guidanceContent = fs.readFileSync(path.join(rootDir, "university-guidance.js"), "utf8");
+const consultationContent = fs.readFileSync(path.join(rootDir, "candidate-university-workflow.js"), "utf8");
 const indexContent = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
 
 let passed = 0;
@@ -57,8 +58,8 @@ test("No references to obsolete 12-job snapshot text remain in career-workflows.
   assert(!careerWorkflowsContent.includes("shown from the committed Malaysia snapshot"), "Old 12-job summary text should be removed");
 });
 
-test("Marketplace mode summary displays 'Showing X–Y of Z jobs' format in app.js", () => {
-  assert(appContent.includes("Showing ${start}–${end} of ${total} jobs"), "Summary text must match format");
+test("Marketplace mode summary displays a bounded job range in app.js", () => {
+  assert(appContent.includes("Showing ${pageInfo.start + 1}–${pageInfo.end} of ${entries.length} jobs"), "Summary text must include start, end, and total");
 });
 
 test("Opportunity card rendering in app.js includes all 4 standard job actions", () => {
@@ -94,7 +95,7 @@ test("styles.css enforces display: none !important for empty badges and .is-hidd
 
 // 3. Robotic copy cleanup tests
 test("connected-portals.js contains concise Demo employer workspace disclosure", () => {
-  assert(connectedPortalsContent.includes("Demo employer workspace — applications from multiple companies are combined for this prototype."), "Must use concise disclosure copy");
+  assert(connectedPortalsContent.includes("Demo employer workspace - applications and enquiries from multiple companies are combined here."), "Must use concise disclosure copy");
   assert(!connectedPortalsContent.includes("For product demonstration, applications and messages for multiple companies are shown in one Employer workspace."), "Old mechanical disclaimer should be removed");
 });
 
@@ -107,7 +108,7 @@ test("partner-opportunity-workspace.js uses clean link labels and concise notes"
 });
 
 test("university-guidance.js uses concise module header notes", () => {
-  assert(guidanceContent.includes("Respond to student questions and follow up on next steps."), "Must use clean Guidance Inbox note");
+  assert(consultationContent.includes("Respond to fictional students across university contexts. Filters change this view, not access."), "Must use the aggregate Guidance Inbox note");
   assert(guidanceContent.includes("Review student progress, experience, skills, and career plans"), "Must use clean Student Records note");
   assert(guidanceContent.includes("View course details"), "Must use View course details link text");
   assert(guidanceContent.includes("View company information"), "Must use View company information link text");

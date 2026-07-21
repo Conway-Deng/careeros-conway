@@ -2,6 +2,7 @@ const assert = require("node:assert/strict");
 const { Readable } = require("node:stream");
 const { handleConnectedWorkflowsApi } = require("../server/connected-workflows-api");
 const { getSharedRepository } = require("../server/three-portal-api");
+const { ACCESS_SCOPES } = require("../server/access-scope");
 
 const headers = {
   candidate:{"x-careeros-demo-role":"candidate","x-careeros-demo-id":"faris-hakim"},
@@ -31,7 +32,8 @@ async function request(method, path, actorHeaders, input) {
   });
   assert.equal(created.status,201);
   const opportunityId = created.body.opportunity.id;
-  assert.equal((await request("PATCH",`/api/workflows/partner-opportunities/${opportunityId}`,headers.unrelated,{status:"Open"})).status,403);
+  assert.equal((await request("PATCH",`/api/workflows/partner-opportunities/${opportunityId}`,headers.unrelated,{status:"Open"})).status,200, "Demo company header is a display filter, not an authorization boundary");
+  assert.throws(() => getSharedRepository().updatePartnerOpportunity({role:"employer",accessScope:ACCESS_SCOPES.COMPANY_SCOPED,companyId:"cimb"},opportunityId,{status:"Open"}), /Not permitted/);
   assert.equal((await request("PATCH",`/api/workflows/partner-opportunities/${opportunityId}`,headers.employer,{status:"Open"})).status,200);
 
   const listed = await request("GET","/api/workflows/partner-opportunities?limit=5",headers.candidate);

@@ -1476,6 +1476,7 @@ const state = {
   activeNavTarget: "",
   activePortal: readSavedPortalChoice()
 };
+const portalDefaultModules = { candidate:"profile-cv", employer:"applications", university:"guidance-inbox" };
 
 function createUniversityCareerTrack(id, label, capabilityFocus, options = {}) {
   const focus = capabilityFocus.length ? capabilityFocus : [label, "Applied problem solving", "Communication"];
@@ -1666,6 +1667,11 @@ function init() {
   bindMarketplacePagination();
   resetProfileUiForProfile(state.studentProfile);
   hydrateForms();
+  const routeMatch = window.location.hash.match(/^#(candidate|employer|university)\/([a-z-]+)$/);
+  if (routeMatch) {
+    state.activePortal = routeMatch[1];
+    localStorage.setItem(storageKeys.activePortal, routeMatch[1]);
+  }
   const requestedView = normalizeViewName(new URLSearchParams(window.location.search).get("view") || "");
   let initialView = state.activePortal ? portalDefaultViews[state.activePortal] : "landing";
   if (requestedView && requestedView !== "landing") {
@@ -2746,6 +2752,8 @@ function closeRoleModal() {
 
 function selectPortal(portal) {
   if (!Object.hasOwn(portalDefaultViews, portal)) return;
+  const nextHash = `#${portal}/${portalDefaultModules[portal]}`;
+  if (window.location.hash !== nextHash) window.history.pushState(null, "", nextHash);
   state.activePortal = portal;
   state.activeNavTarget = "";
   localStorage.setItem(storageKeys.activePortal, portal);
@@ -2754,11 +2762,32 @@ function selectPortal(portal) {
 }
 
 function exitPortal() {
+  if (window.location.hash) window.history.pushState(null, "", `${window.location.pathname}${window.location.search}`);
   state.activePortal = "";
   state.activeNavTarget = "";
   localStorage.removeItem(storageKeys.activePortal);
   closeRoleModal();
   setView("landing");
+}
+
+function activatePortalFromRoute(portal) {
+  if (!Object.hasOwn(portalDefaultViews, portal)) return;
+  state.activePortal = portal;
+  state.activeNavTarget = "";
+  localStorage.setItem(storageKeys.activePortal, portal);
+  closeRoleModal();
+  setView(portalDefaultViews[portal]);
+}
+
+function applyBrowserRoute() {
+  const match = window.location.hash.match(/^#(candidate|employer|university)\/([a-z-]+)$/);
+  if (match) { activatePortalFromRoute(match[1]); return; }
+  if (!window.location.hash || window.location.hash === "#view-landing") {
+    state.activePortal = "";
+    state.activeNavTarget = "";
+    localStorage.removeItem(storageKeys.activePortal);
+    setView("landing");
+  }
 }
 
 function updatePortalShell() {
@@ -3085,6 +3114,9 @@ function setView(view) {
 }
 
 window.CareerOSSetView = setView;
+window.CareerOSActivatePortalRoute = activatePortalFromRoute;
+window.addEventListener("popstate", applyBrowserRoute);
+window.addEventListener("hashchange", applyBrowserRoute);
 
 function bindProfileStageControls() {
   $("#profileStageProgress")?.addEventListener("click", (event) => {
@@ -7208,24 +7240,6 @@ function getOpportunitySearchText(opportunity) {
     ...(opportunity.languageRequirements || [])
   ].join(" "));
 }
-
-function matchesMarketStage(opportunity, stage) {
-  if (!stage) return true;
-  const text = normalizeText([
-    opportunity.title,
-    opportunity.employmentType,
-    opportunity.seniority,
-    opportunity.experienceLevel,
-    opportunity.workMode
-  ].join(" "));
-  if (stage === "mid-level") return text.includes("mid");
-  if (stage === "part-time") return text.includes("part time") || text.includes("part-time");
-  if (stage === "full-time") return text.includes("full time") || text.includes("full-time");
-  return text.includes(normalizeText(stage));
-}
-
-function matchesPostedDate(opportunity, filterValue) {
-  if (!filterValue) return true;
 
 function matchesMarketStage(opportunity, stage) {
   if (!stage) return true;

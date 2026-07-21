@@ -4,6 +4,7 @@ const { createInMemoryRepository } = require("../server/in-memory-careeros-repos
 const { buildCvSnapshot } = require("../server/candidate-profile-schema");
 const { matches } = require("../server/connected-workflows-api");
 const { getCompanyContexts, getJob, validJobForCompany } = require("../server/market-job-context");
+const { ACCESS_SCOPES } = require("../server/access-scope");
 
 const repo = createInMemoryRepository();
 const faris = { id:"faris-hakim", role:"candidate", studentId:"faris-hakim" };
@@ -12,8 +13,8 @@ const contexts = getCompanyContexts();
 assert.ok(contexts.length > 1);
 const firstCompany = contexts[0];
 const secondCompany = contexts.find((item) => item.id !== firstCompany.id);
-const employer = { ...workspace, companyId:firstCompany.id };
-const unrelated = { ...workspace, companyId:secondCompany.id };
+const employer = { id:"company-user-1", role:"employer", accessScope:ACCESS_SCOPES.COMPANY_SCOPED, companyId:firstCompany.id };
+const unrelated = { id:"company-user-2", role:"employer", accessScope:ACCESS_SCOPES.COMPANY_SCOPED, companyId:secondCompany.id };
 
 assert.equal(repo.listPublicProfiles(workspace).length, 0, "Untouched seed profiles must not appear in Employer discovery");
 repo.updateCandidateProfile(faris, { fullName:"Faris Hakim", university:"Asia Pacific University", universityId:"apu", careerFields:["Software Engineering"], skills:["JavaScript","SQL"], age:"21", salaryGoal:"MYR 4,000", publicSalaryGoal:false, publicEmployerProfile:false });
@@ -42,6 +43,7 @@ assert.equal(validJobForCompany(job.id, secondCompany.id), false);
 const outreach = repo.createOutreach(employer, { candidateId:"faris-hakim", companyId:firstCompany.id, jobId:job.id, subject:"Review this role", body:"Please review this existing job." });
 assert.equal(repo.listApplications(faris).length, 0, "Outreach must not create an application");
 assert.equal(repo.listOutreach(faris)[0].jobId, job.id);
+assert.equal(repo.listOutreach(workspace).length, 1, "Aggregate Demo employer sees all demo-company records");
 assert.equal(repo.listOutreach(unrelated).length, 0);
 assert.throws(() => repo.getOutreach(unrelated, outreach.id));
 repo.addOutreachMessage(faris, { threadId:outreach.id, body:"Thanks, I am interested." });
