@@ -37,8 +37,21 @@
     if (!stack || !modules[portal]) return;
     const routePattern = { candidate: /^#candidate\/(profile-cv|marketplace|career-coach|career-services|course-planner)$/, employer: /^#employer\/(applications|talent-discovery|university-partnerships)$/, university: /^#university\/(guidance-inbox|student-records|internship-opportunities)$/ }[portal];
     if (routePattern && !routePattern.test(location.hash)) history.replaceState(null, "", `#${portal}/${active(portal)}`);
-    stack.innerHTML = `${portal ? `<button class="university-module-menu-toggle" data-university-module-menu type="button" aria-expanded="false">${active(portal).replace(/-/g, " ")}</button>` : ""}${modules[portal].map(([id, icon, label]) => `<button class="nav-item${active(portal) === id ? " is-active" : ""}" data-module-nav="${id}" type="button" aria-current="${active(portal) === id ? "page" : "false"}"><span>${icon}</span><strong>${label}</strong>${id === "guidance-inbox" ? '<em class="module-badge" id="guidanceInboxBadge"></em>' : ""}</button>`).join("")}`;
-    const guidance = window.CareerOSGuidance?.getState?.(); const badge = document.querySelector("#guidanceInboxBadge"); if (badge && guidance) badge.textContent = String((guidance.consultations || []).filter((item) => ["Submitted", "Candidate action required"].includes(item.status)).length || "");
+    stack.innerHTML = `${portal ? `<button class="university-module-menu-toggle" data-university-module-menu type="button" aria-expanded="false">${active(portal).replace(/-/g, " ")}</button>` : ""}${modules[portal].map(([id, icon, label]) => `<button class="nav-item${active(portal) === id ? " is-active" : ""}" data-module-nav="${id}" type="button" aria-current="${active(portal) === id ? "page" : "false"}"><span>${icon}</span><strong>${label}</strong>${id === "guidance-inbox" ? '<em class="module-badge is-hidden" id="guidanceInboxBadge"></em>' : ""}</button>`).join("")}`;
+    const guidance = window.CareerOSGuidance?.getState?.();
+    const badge = document.querySelector("#guidanceInboxBadge");
+    if (badge) {
+      const unreadCount = (guidance?.consultations || []).filter((item) => ["Submitted", "Candidate action required"].includes(item.status)).length;
+      if (unreadCount > 0) {
+        badge.textContent = String(unreadCount);
+        badge.setAttribute("aria-label", `${unreadCount} unread request${unreadCount === 1 ? "" : "s"}`);
+        badge.classList.remove("is-hidden");
+      } else {
+        badge.textContent = "";
+        badge.removeAttribute("aria-label");
+        badge.classList.add("is-hidden");
+      }
+    }
     apply(portal);
   }
   document.addEventListener("click", (event) => { const menu = event.target.closest("[data-university-module-menu]"); if (menu) { const open = document.body.classList.toggle("university-module-menu-open"); menu.setAttribute("aria-expanded", String(open)); return; } const button = event.target.closest("[data-module-nav]"); if (!button) return; document.body.classList.remove("university-module-menu-open"); if (modules[currentPortal]) select(currentPortal, button.dataset.moduleNav); });

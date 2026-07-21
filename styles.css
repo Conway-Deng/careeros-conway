@@ -1114,6 +1114,7 @@ select.visually-hidden-select {
 
 .module-hidden { display: none !important; }
 .module-badge { margin-left: auto; min-width: 18px; height: 18px; display: grid; place-items: center; border-radius: 9px; background: var(--color-primary); color: #fff; font-size: 10px; font-style: normal; }
+.module-badge:empty, .module-badge.is-hidden, .demo-badge:empty, .gap-badge:empty, .readiness-badge:empty, .status-badge:empty, .badge:empty { display: none !important; }
 
 /* Connected Candidate and University guidance loop */
 .candidate-course-planner,

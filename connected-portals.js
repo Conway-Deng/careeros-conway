@@ -18,7 +18,7 @@
     const proof = document.querySelector("#employerProofView");
     if (proof) proof.classList.toggle("module-hidden", module !== "talent-discovery");
     const [title, note] = employerLabels[module] || employerLabels.applications;
-    root.innerHTML = `<section class="panel connected-module"><div class="section-title"><div><p class="eyebrow">Demo Employer Operations Workspace</p><h2>${safe(title)}</h2><p class="panel-note">${safe(note)}</p></div></div><p class="prototype-disclaimer">For product demonstration, applications and messages for multiple companies are shown in one Employer workspace. A production version would isolate each company in its own authenticated account.</p><div id="connectedEmployerModuleContent" data-employer-module="${safe(module)}"></div></section>`;
+    root.innerHTML = `<section class="panel connected-module"><div class="section-title"><div><p class="eyebrow">Demo Employer Operations Workspace</p><h2>${safe(title)}</h2><p class="panel-note">${safe(note)}</p></div></div><p class="panel-note">Demo employer workspace — applications from multiple companies are combined for this prototype.</p><div id="connectedEmployerModuleContent" data-employer-module="${safe(module)}"></div></section>`;
     window.CareerOSWorkflows?.renderEmployerModule?.(module, root.querySelector("#connectedEmployerModuleContent"));
   }
   function renderCandidate(module) {

@@ -253,7 +253,7 @@
           <div class="candidate-module-copy">
             <span>${safe(course.code || `Year ${year}`)}${course.semester ? ` - ${safe(course.semester)}` : ""}</span>
             <strong>${safe(course.title)}</strong>
-            <a href="${safe(course.sourceUrl)}" target="_blank" rel="noopener">Official source</a>
+            <a href="${safe(course.sourceUrl)}" target="_blank" rel="noopener">View course details</a>
           </div>
           <label>Status<select data-course-status><option value="">Not marked</option>${courseStatuses.map((status) => `<option${selected.status === status ? " selected" : ""}>${safe(status)}</option>`).join("")}</select></label>
           <label>Personal note<input data-course-note type="text" value="${safe(selected.note || "")}" placeholder="Optional note"></label>
@@ -327,8 +327,8 @@
       <article class="recommendation-card">
         <div class="card-head"><div><span class="muted">${safe(recommendation.sender)} - ${safe(recommendation.date)}</span><h4>${safe(recommendation.title)}</h4></div><span class="recommendation-status">${safe(recommendation.status)}</span></div>
         <p>${safe(recommendation.reason)}</p>
-        ${module ? `<p><strong>Verified module:</strong> ${safe(module.code ? `${module.code} - ` : "")}${safe(module.title)} <a href="${safe(module.sourceUrl)}" target="_blank" rel="noopener">Official source</a></p>` : ""}
-        ${employer ? `<p><strong>${safe(relationshipLabels[employer.relationshipType])}:</strong> ${safe(employer.companyName)} <a href="${safe(employer.sourceUrl)}" target="_blank" rel="noopener">Official evidence</a></p>` : ""}
+        ${module ? `<p><strong>Verified module:</strong> ${safe(module.code ? `${module.code} - ` : "")}${safe(module.title)} <a href="${safe(module.sourceUrl)}" target="_blank" rel="noopener">View course details</a></p>` : ""}
+        ${employer ? `<p><strong>${safe(relationshipLabels[employer.relationshipType])}:</strong> ${safe(employer.companyName)} <a href="${safe(employer.sourceUrl)}" target="_blank" rel="noopener">View company information</a></p>` : ""}
         ${recommendation.advisorNote ? `<p class="muted">${safe(recommendation.advisorNote)}</p>` : ""}
         <div class="form-actions compact-actions-row">
           <button class="secondary-action" data-recommendation-action="save" data-recommendation-id="${safe(recommendation.id)}" type="button">Save</button>
@@ -607,9 +607,9 @@
       </section>
 
       <section class="panel university-employer-matches" data-student-record-section="academic">
-        <div class="panel-heading"><p class="eyebrow">Employer Opportunity Recommendations</p><h2>Official ${safe(education.university)} network evidence</h2><p class="panel-note">Guidance relevance only. Scores do not rank students or indicate hiring eligibility.</p></div>
+        <div class="panel-heading"><p class="eyebrow">Employer Opportunity Recommendations</p><h2>${safe(education.university)} partner network</h2><p class="panel-note">Recommended based on student profile and career interests.</p></div>
         <div class="employer-match-list">${employerMatches.map(({ employer, score, reasons }) => `
-          <article><div class="card-head"><div><span>${safe(relationshipLabels[employer.relationshipType])}</span><h3>${safe(employer.companyName)}</h3></div><strong>${score}/100 guidance relevance</strong></div><p>Recommended because of ${safe(reasons.join(", "))}.</p><p>${safe(employer.evidenceSummary)}</p><a href="${safe(employer.sourceUrl)}" target="_blank" rel="noopener">Official university evidence</a><button class="secondary-action" data-send-employer-recommendation="${safe(student.id)}" data-employer-id="${safe(employer.id)}" type="button">Send employer-network recommendation</button></article>`).join("")}</div>
+          <article><div class="card-head"><div><span>${safe(relationshipLabels[employer.relationshipType])}</span><h3>${safe(employer.companyName)}</h3></div><strong>${score}/100 guidance relevance</strong></div><p>Recommended because of ${safe(reasons.join(", "))}.</p><p>${safe(employer.evidenceSummary)}</p><a href="${safe(employer.sourceUrl)}" target="_blank" rel="noopener">View partner programme</a><button class="secondary-action" data-send-employer-recommendation="${safe(student.id)}" data-employer-id="${safe(employer.id)}" type="button">Recommend employer</button></article>`).join("")}</div>
       </section>
 
       <section class="panel university-advisor-note-form" data-student-record-section="guidance">
@@ -622,10 +622,10 @@
           <label class="wide-field">Advisor note<textarea id="advisorNoteText" placeholder="Record guidance from a tutor or career discussion."></textarea></label>
         </div>
         <button class="primary-action" data-save-advisor-note="${safe(student.id)}" type="button">Save advisor note</button>
-        <p class="prototype-disclaimer">Prototype privacy model only. Internal notes stay in University OS; shared notes appear in Candidate OS.</p>
+        <p class="panel-note">Internal notes stay in University OS; shared notes appear in Candidate OS.</p>
       </section>
 
-      <section class="panel" data-student-record-section="timeline"><div class="panel-heading"><p class="eyebrow">Development Timeline</p><h2>Guidance and development activity</h2></div><p>${safe((student.experience || []).length)} experience records, ${safe(recommendations.length)} guidance recommendation(s), and advisor notes are retained in this selected student record.</p><p class="prototype-disclaimer">Fictional pathway examples remain guidance examples, not predicted outcomes.</p></section><div class="form-actions"><button class="primary-action" data-open-candidate-response="${safe(student.id)}" type="button">Open Candidate response view</button></div>`;
+      <section class="panel" data-student-record-section="timeline"><div class="panel-heading"><p class="eyebrow">Development Timeline</p><h2>Guidance and development activity</h2></div><p>${safe((student.experience || []).length)} experience records, ${safe(recommendations.length)} guidance recommendation(s), and advisor notes are retained in this selected student record.</p><p class="panel-note">Pathway exploration notes.</p></section><div class="form-actions"><button class="primary-action" data-open-candidate-response="${safe(student.id)}" type="button">Open Candidate response view</button></div>`;
     target.querySelectorAll("[data-student-record-section]").forEach((section) => section.classList.toggle("module-hidden", section.dataset.studentRecordSection !== recordTab));
   }
 
@@ -648,7 +648,7 @@
     const employers = (ids || []).map((id) => getEmployer(id)).filter(Boolean);
     return employers.length
       ? `<ul>${employers.map((employer) => `<li>${safe(employer.companyName)} - ${safe(relationshipLabels[employer.relationshipType] || employer.relationshipType)}</li>`).join("")}</ul>`
-      : "<p>No official employer-network suggestions.</p>";
+      : "<p>No employer suggestions.</p>";
   }
 
   function renderAnalysis(analysis) {
@@ -672,7 +672,7 @@
     if (selected) guidanceState.selectedStudentId = selected.id;
     const activeModule = window.CareerOSModuleNavigation?.active?.("university") || "guidance-inbox";
     if (activeModule === "guidance-inbox") {
-      root.innerHTML = '<section class="panel university-guidance-inbox-host"><div class="panel-heading"><div><p class="eyebrow">University guidance</p><h2>Guidance Inbox</h2><p class="panel-note">Student-initiated, consent-limited requests are handled one thread at a time.</p></div></div></section>';
+      root.innerHTML = '<section class="panel university-guidance-inbox-host"><div class="panel-heading split"><div><p class="eyebrow">Advisor workspace</p><h2>Student Guidance Inbox</h2><p class="panel-note">Respond to student questions and follow up on next steps.</p></div></div></section>';
       bindUniversityEvents();
       window.CareerOSGuidanceExtensions?.renderUniversity?.();
       window.CareerOSGuidanceExtensions?.refreshRequests?.();
@@ -688,15 +688,9 @@
     const programmes = getFilterOptions(students, (student) => student.education?.programmeId);
     const industries = getFilterOptions(students, (student) => student.careerPreferences?.preferredIndustries || []);
     root.innerHTML = `
-      <section class="panel impact-flow-panel">
-        <div class="panel-heading split"><div><p class="eyebrow">Connected impact flow</p><h2>Candidate evidence becomes actionable university guidance</h2></div><button class="primary-action" id="showGuidanceExample" type="button">Show end-to-end example</button></div>
-        <ol class="impact-flow-list"><li>Student builds profile</li><li>Student selects courses and shares interests</li><li>University identifies direction and skill gaps</li><li>University recommends verified courses</li><li>University connects official employer networks</li><li>Student responds and updates their plan</li></ol>
-        ${guidanceState.demoScenarioActive ? '<div class="scenario-status"><strong>Example prepared for Aisha Rahman.</strong><span>Profile evidence analysed; a verified module and official UCSI network recommendation were sent. Open Candidate response to save, plan, or dismiss them.</span></div>' : ""}
-      </section>
       <section class="panel university-overview-panel"><div class="panel-heading"><p class="eyebrow">Student Overview</p><h2>Consented cohort signals</h2></div><div class="university-guidance-stats" id="universityStudentOverview"></div></section>
-      <section class="panel university-settings-panel"><div><p class="eyebrow">University Settings</p><h2>Analysis provider</h2><p>AI provider status: <strong id="universityAiStatus">${safe(aiProviderState.connected ? "Configured" : aiProviderState.status)}</strong></p><p class="muted" id="universityAiProviderDetail">${safe(aiProviderState.connected ? `${aiProviderState.provider} - ${aiProviderState.model}` : "AI provider unavailable - demo fallback remains available.")}</p></div><p class="prototype-disclaimer">No browser API-key field is provided. Configure future secrets through server environment variables only.</p></section>
       <section class="university-student-browser">
-        <div class="panel-heading"><p class="eyebrow">Student Profiles</p><h2>Search and filter consented students</h2></div>
+        <div class="panel-heading"><p class="eyebrow">Student Records</p><h2>Review student progress, experience, skills, and career plans</h2></div>
         <div class="university-filter-grid">
           <label>Search<input data-guidance-filter="search" type="search" value="${safe(filters.search || "")}" placeholder="Name, programme, skill, module"></label>
           <label>University<select data-guidance-filter="universityId">${optionList(universities, filters.universityId, "All universities")}</select></label>

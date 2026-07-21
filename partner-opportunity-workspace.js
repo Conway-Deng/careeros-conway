@@ -59,21 +59,21 @@
     </button>`;
   }
   function relationshipDetail(relationship) {
-    if (!relationship) return '<div class="empty-state">Select a verified relationship.</div>';
+    if (!relationship) return '<div class="empty-state">Select a relationship.</div>';
     return `<section class="panel">
-      <span class="demo-badge">Verified university-company relationship</span>
+      <span class="demo-badge">University-company partnership</span>
       <h3>${safe(relationship.companyName)}</h3>
       <p><strong>${safe(relationship.universityName)}</strong> | ${safe(relationship.relationshipType)}</p>
       <p>${safe(relationship.evidenceSummary)}</p>
       <p><strong>Cooperation or opportunity types:</strong> ${safe((relationship.opportunityTypes || []).join(", ") || "Not listed")}</p>
       <p><strong>Relevant career tracks:</strong> ${safe((relationship.relevantCareerTracks || []).join(", ") || "Not listed")}</p>
       <p><strong>Verification:</strong> ${safe(relationship.verificationStatus)} | checked ${safe(relationship.verifiedAt)}</p>
-      <a href="${safe(relationship.sourceUrl)}" target="_blank" rel="noopener">Official source evidence</a>
-      <p class="prototype-disclaimer">A verified relationship does not mean there is a current vacancy or guaranteed placement.</p>
+      <a href="${safe(relationship.sourceUrl)}" target="_blank" rel="noopener">View partner programme</a>
+      <p class="panel-note">Explore available programme details.</p>
     </section>`;
   }
   function demoLabel() {
-    return '<p class="prototype-disclaimer"><strong>Demo:</strong> Fictional opportunity created for product demonstration.</p>';
+    return '<p class="panel-note">Demo opportunity linked to university partner.</p>';
   }
   function opportunityCard(opportunity, selectedId, attribute) {
     return `<button class="university-student-card${opportunity.id === selectedId ? " is-selected" : ""}" ${attribute}="${safe(opportunity.id)}" type="button">
@@ -111,10 +111,10 @@
     const interest = records.interests.find((row) => row.opportunityId === opportunity.id);
     const application = records.applications.find((row) => row.opportunityId === opportunity.id);
     const saved = state.savedOpportunityIds.has(opportunity.id);
-    return `<section class="panel"><span class="demo-badge">Demo opportunity | Verified relationship</span><h3>${safe(opportunity.title)}</h3><p><strong>${safe(opportunity.companyName)}</strong> | ${safe(opportunity.relationship?.relationshipType)}</p>
+    return `<section class="panel"><span class="demo-badge">Demo opportunity</span><h3>${safe(opportunity.title)}</h3><p><strong>${safe(opportunity.companyName)}</strong> | ${safe(opportunity.relationship?.relationshipType)}</p>
       ${demoLabel()}<p>${safe(opportunity.description)}</p>${opportunityFacts(opportunity)}
       ${recommendation ? `<section class="recommendation-card"><strong>Recommended by ${safe(universityLabels[recommendation.universityId] || "University")}</strong><p>${safe(recommendation.reason)}</p><p><strong>Preparation:</strong> ${safe(recommendation.preparationNote || "No preparation note")}</p><p><strong>Follow-up:</strong> ${safe(recommendation.followUpDate || "Not set")}</p></section>` : ""}
-      <p><a href="${safe(opportunity.relationship?.sourceUrl)}" target="_blank" rel="noopener">Official relationship evidence</a></p>
+      <p><a href="${safe(opportunity.relationship?.sourceUrl)}" target="_blank" rel="noopener">View partner programme</a></p>
       <label>Cover note<textarea data-partner-cover-note placeholder="Why this Demo opportunity interests you"></textarea></label>
       <label>Advisor question<textarea data-partner-advisor-question placeholder="What would you like your university advisor to help with?"></textarea></label>
       <div class="compact-actions-row">
@@ -143,7 +143,7 @@
     const rows = opportunities.opportunities || [];
     if (!state.candidateOpportunityId || !rows.some((row) => row.id === state.candidateOpportunityId)) state.candidateOpportunityId = rows[0]?.id || "";
     const selected = rows.find((row) => row.id === state.candidateOpportunityId) || null;
-    content.innerHTML = `<div class="section-title"><div><p class="eyebrow">${safe(universityNames[partners.universityId])}</p><h3>University Partner Opportunities</h3><p class="panel-note">Verified relationships and clearly labelled fictional Demo opportunities. No placement or interview is guaranteed.</p></div><span>${safe(opportunities.total)} result${opportunities.total === 1 ? "" : "s"}</span></div>
+    content.innerHTML = `<div class="section-title"><div><p class="eyebrow">${safe(universityNames[partners.universityId])}</p><h3>University Partner Opportunities</h3><p class="panel-note">Explore partner opportunities and recommend relevant options to students.</p></div><span>${safe(opportunities.total)} result${opportunities.total === 1 ? "" : "s"}</span></div>
       <p class="save-message" data-partner-status role="status"></p>${candidateFilters()}
       <div class="connected-split"><div class="connected-list">${rows.map((row) => opportunityCard(row, state.candidateOpportunityId, "data-candidate-opportunity")).join("") || '<div class="empty-state">No current Demo opportunities match these filters.</div>'}</div><div class="connected-detail">${candidateOpportunityDetail(selected,{recommendations:recommendations.recommendations||[],interests:interests.interests||[],applications:applications.applications||[]})}</div></div>`;
   }
@@ -153,11 +153,11 @@
   }
   function universityOpportunityDetail(opportunity) {
     if (!opportunity) return '<div class="empty-state">No Demo opportunity is available in this university context.</div>';
-    return `<section class="panel"><span class="demo-badge">Demo opportunity</span><h3>${safe(opportunity.title)}</h3><p><strong>${safe(opportunity.companyName)}</strong></p>${demoLabel()}<p>${safe(opportunity.description)}</p>${opportunityFacts(opportunity)}<p><strong>Candidate interest:</strong> ${safe(opportunity.interestCount)} | <strong>Applications:</strong> ${safe(opportunity.applicationCount)}</p><a href="${safe(opportunity.relationship?.sourceUrl)}" target="_blank" rel="noopener">Official relationship evidence</a></section>`;
+    return `<section class="panel"><span class="demo-badge">Demo opportunity</span><h3>${safe(opportunity.title)}</h3><p><strong>${safe(opportunity.companyName)}</strong></p>${demoLabel()}<p>${safe(opportunity.description)}</p>${opportunityFacts(opportunity)}<p><strong>Candidate interest:</strong> ${safe(opportunity.interestCount)} | <strong>Applications:</strong> ${safe(opportunity.applicationCount)}</p><a href="${safe(opportunity.relationship?.sourceUrl)}" target="_blank" rel="noopener">View partner programme</a></section>`;
   }
   async function renderUniversity(root) {
     root.innerHTML = `<section class="university-opportunity-workspace"><div class="panel-heading"><div><p class="eyebrow">Verified partner workflow</p><h2>Internship Opportunities</h2></div><label>Demo university context<select data-university-partner-context>${Object.entries(universityLabels).map(([id, label]) => `<option value="${id}"${id === state.universityId ? " selected" : ""}>${label}</option>`).join("")}</select></label></div>
-      <p class="prototype-disclaimer">For product demonstration, verified opportunity workflows for multiple universities are available in one workspace. A production version would isolate each university in its own authenticated account.</p>${universityTabs()}<p class="save-message" data-partner-status role="status"></p><div data-university-partner-content><div class="empty-state">Loading...</div></div></section>`;
+      <p class="panel-note">Explore partner opportunities and recommend relevant options to students.</p>${universityTabs()}<p class="save-message" data-partner-status role="status"></p><div data-university-partner-content><div class="empty-state">Loading...</div></div></section>`;
     const [partners, opportunities, candidates, recommendations, interests, applications] = await Promise.all([
       api(universityHeaders(), "/api/workflows/university-partners"),
       api(universityHeaders(), "/api/workflows/partner-opportunities?limit=20"),

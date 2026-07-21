@@ -7708,21 +7708,12 @@ function updateMarketplaceModeControls(entries, totalJobs, pageInfo) {
   const highMatches = entries.filter((entry) => entry.fit.fitScore >= 75).length;
   const goodMatches = entries.filter((entry) => entry.fit.fitScore >= 55 && entry.fit.fitScore < 75).length;
   const mediumMatches = entries.filter((entry) => entry.fit.fitScore >= 35 && entry.fit.fitScore < 55).length;
-  const filteredText = entries.length === totalJobs
-    ? `${entries.length} active roles`
-    : `${entries.length} filtered roles from ${totalJobs} active roles`;
-  const renderedText = entries.length
-    ? ` Page ${pageInfo.currentPage} shows roles ${pageInfo.start + 1}-${pageInfo.end} (${marketJobsPerPage} per page).`
-    : "";
+  const showingRangeText = entries.length
+    ? `Showing ${pageInfo.start + 1}–${pageInfo.end} of ${entries.length} jobs`
+    : "Showing 0 jobs";
+  const filteredSuffix = entries.length < totalJobs ? ` (filtered from ${totalJobs} active roles)` : "";
 
   summary.innerHTML = state.marketMode === "match"
-    ? `<strong>Automatic matching:</strong> CareerOS scores every filtered role with a 100-point model: professional skills 26, tools 14, portfolio evidence 16, credentials 13, core skills 8, achievements 4, language 3, career alignment 8, work mode 4, seniority 3, location 1. Ranking ${escapeHtml(filteredText)} with ${escapeHtml(String(highMatches))} high, ${escapeHtml(String(goodMatches))} good, and ${escapeHtml(String(mediumMatches))} medium matches.${escapeHtml(renderedText)}`
-    : `<strong>All jobs:</strong> Browse the full fixed Malaysia market snapshot. Filtering covers ${escapeHtml(filteredText)}.${escapeHtml(renderedText)} Use filters for company, industry, state, seniority, work mode, source, date, or verification status.`;
-}
-
-function getMarketplacePageInfo(entriesLength) {
-  const totalPages = Math.max(1, Math.ceil(entriesLength / marketJobsPerPage));
-  const currentPage = Math.max(1, Math.min(state.marketCurrentPage || 1, totalPages));
   state.marketCurrentPage = currentPage;
   const start = (currentPage - 1) * marketJobsPerPage;
   const end = Math.min(start + marketJobsPerPage, entriesLength);
@@ -7865,9 +7856,10 @@ function renderOpportunityMarketplace() {
           <p><strong>CareerOS fit signal:</strong> ${escapeHtml(fit.fitSignal)}. ${escapeHtml(renderFitScoreBreakdown(fit))}.</p>
           <p><strong>Short matching explanation:</strong> ${escapeHtml(fit.why)}</p>
           <div class="opportunity-actions">
-            <a class="primary-action" href="${escapeHtml(opportunity.applyUrl)}" target="_blank" rel="noopener noreferrer">View original job</a>
-            <a class="secondary-action" href="${escapeHtml(opportunity.applyUrl)}" target="_blank" rel="noopener noreferrer">Apply</a>
-            <button class="secondary-action" data-opportunity-preview="${escapeHtml(opportunity.id)}" type="button">Preview proof view</button>
+            <button class="primary-action" data-apply-job="${escapeHtml(opportunity.id)}" type="button">Apply with current CV</button>
+            <button class="secondary-action" data-contact-job="${escapeHtml(opportunity.id)}" type="button">Contact employer</button>
+            <button class="secondary-action" data-opportunity-preview="${escapeHtml(opportunity.id)}" type="button">View job details</button>
+            <a class="text-action" href="${escapeHtml(opportunity.applyUrl || opportunity.originalUrl || "#")}" target="_blank" rel="noopener noreferrer">View original job posting</a>
           </div>
         </article>
       `)
@@ -8324,13 +8316,13 @@ function renderCourseSourceNote(course) {
   const sourceLabel = course.sourceStatus || "Verified official module catalogue";
   const sourceLinks = [
     course.courseMapUrl
-      ? `<a class="subtle-inline-link" href="${escapeHtml(course.courseMapUrl)}" target="_blank" rel="noopener">Open official course map</a>`
+      ? `<a class="subtle-inline-link" href="${escapeHtml(course.courseMapUrl)}" target="_blank" rel="noopener">View course map</a>`
       : "",
     course.handbookUrl
-      ? `<a class="subtle-inline-link" href="${escapeHtml(course.handbookUrl)}" target="_blank" rel="noopener">Open official handbook</a>`
+      ? `<a class="subtle-inline-link" href="${escapeHtml(course.handbookUrl)}" target="_blank" rel="noopener">View handbook</a>`
       : "",
     !course.courseMapUrl && !course.handbookUrl && course.sourceUrl
-      ? `<a class="subtle-inline-link" href="${escapeHtml(course.sourceUrl)}" target="_blank" rel="noopener">Open official source</a>`
+      ? `<a class="subtle-inline-link" href="${escapeHtml(course.sourceUrl)}" target="_blank" rel="noopener">View course details</a>`
       : "",
   ].filter(Boolean).join(" ");
   return `
