@@ -854,7 +854,7 @@ const opportunityFitWeights = {
   location: 1
 };
 
-const marketJobsPerPage = 24;
+const marketJobsPerPage = 20;
 
 const careerTrajectoryBenchmarks = [
   {
@@ -2955,38 +2955,45 @@ function getDefaultMarketFilters() {
     source: "",
     datePosted: "",
     verificationStatus: "",
-    sort: "newest"
+    sort: "title-asc"
   };
 }
 
+let marketDebounceTimer = null;
 function bindMarketplaceFilters() {
   const filterBindings = [
-    ["#marketKeywordFilter", "keyword", "input"],
-    ["#marketCompanyFilter", "company", "input"],
-    ["#marketCareerFamilyFilter", "careerFamily", "change"],
-    ["#marketIndustryFilter", "industry", "change"],
-    ["#marketLocationFilter", "location", "change"],
-    ["#marketStateFilter", "state", "change"],
-    ["#marketWorkModeFilter", "workMode", "change"],
-    ["#marketEmploymentTypeFilter", "employmentType", "change"],
-    ["#marketLevelFilter", "level", "change"],
-    ["#marketStageFilter", "stage", "change"],
-    ["#marketSourceFilter", "source", "change"],
-    ["#marketDatePostedFilter", "datePosted", "change"],
-    ["#marketVerificationFilter", "verificationStatus", "change"],
-    ["#marketSortFilter", "sort", "change"]
+    ["#marketKeywordFilter", "keyword", "input", true],
+    ["#marketCompanyFilter", "company", "input", true],
+    ["#marketCareerFamilyFilter", "careerFamily", "change", false],
+    ["#marketIndustryFilter", "industry", "change", false],
+    ["#marketLocationFilter", "location", "change", false],
+    ["#marketStateFilter", "state", "change", false],
+    ["#marketWorkModeFilter", "workMode", "change", false],
+    ["#marketEmploymentTypeFilter", "employmentType", "change", false],
+    ["#marketLevelFilter", "level", "change", false],
+    ["#marketStageFilter", "stage", "change", false],
+    ["#marketSourceFilter", "source", "change", false],
+    ["#marketDatePostedFilter", "datePosted", "change", false],
+    ["#marketVerificationFilter", "verificationStatus", "change", false],
+    ["#marketSortFilter", "sort", "change", false]
   ];
 
-  filterBindings.forEach(([selector, key, eventName]) => {
+  filterBindings.forEach(([selector, key, eventName, debounce]) => {
     const element = $(selector);
     if (!element) return;
     element.addEventListener(eventName, () => {
-      state.marketFilters = {
-        ...state.marketFilters,
-        [key]: element.value
-      };
-      state.marketCurrentPage = 1;
-      renderOpportunityMarketplace();
+      if (debounce) {
+        if (marketDebounceTimer) clearTimeout(marketDebounceTimer);
+        marketDebounceTimer = setTimeout(() => {
+          state.marketFilters = { ...state.marketFilters, [key]: element.value };
+          state.marketCurrentPage = 1;
+          renderOpportunityMarketplace();
+        }, 200);
+      } else {
+        state.marketFilters = { ...state.marketFilters, [key]: element.value };
+        state.marketCurrentPage = 1;
+        renderOpportunityMarketplace();
+      }
     });
   });
 }
@@ -7219,6 +7226,24 @@ function matchesMarketStage(opportunity, stage) {
 
 function matchesPostedDate(opportunity, filterValue) {
   if (!filterValue) return true;
+
+function matchesMarketStage(opportunity, stage) {
+  if (!stage) return true;
+  const text = normalizeText([
+    opportunity.title,
+    opportunity.employmentType,
+    opportunity.seniority,
+    opportunity.experienceLevel,
+    opportunity.workMode
+  ].join(" "));
+  if (stage === "mid-level") return text.includes("mid");
+  if (stage === "part-time") return text.includes("part time") || text.includes("part-time");
+  if (stage === "full-time") return text.includes("full time") || text.includes("full-time");
+  return text.includes(normalizeText(stage));
+}
+
+function matchesPostedDate(opportunity, filterValue) {
+  if (!filterValue) return true;
   const postedAt = Date.parse(opportunity.postedAt || opportunity.datePosted || "");
   if (filterValue === "has-date") return !Number.isNaN(postedAt);
   if (Number.isNaN(postedAt)) return false;
@@ -7251,10 +7276,34 @@ function getFilteredMarketplaceEntries(signal, opportunities) {
     }));
 
   return entries.sort((a, b) => {
-    if (filters.sort === "newest") {
-      return (Date.parse(b.opportunity.postedAt || b.opportunity.fetchedAt) || 0) - (Date.parse(a.opportunity.postedAt || a.opportunity.fetchedAt) || 0);
+    const titleA = (a.opportunity.title || "").toLowerCase();
+    const titleB = (b.opportunity.title || "").toLowerCase();
+    const companyA = (a.opportunity.company || "").toLowerCase();
+    const companyB = (b.opportunity.company || "").toLowerCase();
+    const idA = String(a.opportunity.id || "");
+    const idB = String(b.opportunity.id || "");
+    const timeA = Date.parse(a.opportunity.postedAt || a.opportunity.fetchedAt) || 0;
+    const timeB = Date.parse(b.opportunity.postedAt || b.opportunity.fetchedAt) || 0;
+
+    if (filters.sort === "title-asc") {
+      return titleA.localeCompare(titleB) || companyA.localeCompare(companyB) || idA.localeCompare(idB);
     }
-    return b.fit.fitScore - a.fit.fitScore;
+    if (filters.sort === "title-desc") {
+      return titleB.localeCompare(titleA) || companyA.localeCompare(companyB) || idA.localeCompare(idB);
+    }
+    if (filters.sort === "company-asc") {
+      return companyA.localeCompare(companyB) || titleA.localeCompare(titleB) || idA.localeCompare(idB);
+    }
+    if (filters.sort === "newest") {
+      return (timeB - timeA) || titleA.localeCompare(titleB) || idA.localeCompare(idB);
+    }
+    if (filters.sort === "oldest") {
+      return (timeA - timeB) || titleA.localeCompare(titleB) || idA.localeCompare(idB);
+    }
+    if (filters.sort === "fit") {
+      return (b.fit.fitScore - a.fit.fitScore) || titleA.localeCompare(titleB) || idA.localeCompare(idB);
+    }
+    return titleA.localeCompare(titleB) || companyA.localeCompare(companyB) || idA.localeCompare(idB);
   });
 }
 
@@ -7705,15 +7754,22 @@ function updateMarketplaceModeControls(entries, totalJobs, pageInfo) {
 
   const summary = $("#marketModeSummary");
   if (!summary) return;
-  const highMatches = entries.filter((entry) => entry.fit.fitScore >= 75).length;
-  const goodMatches = entries.filter((entry) => entry.fit.fitScore >= 55 && entry.fit.fitScore < 75).length;
-  const mediumMatches = entries.filter((entry) => entry.fit.fitScore >= 35 && entry.fit.fitScore < 55).length;
   const showingRangeText = entries.length
     ? `Showing ${pageInfo.start + 1}–${pageInfo.end} of ${entries.length} jobs`
     : "Showing 0 jobs";
   const filteredSuffix = entries.length < totalJobs ? ` (filtered from ${totalJobs} active roles)` : "";
 
-  summary.innerHTML = state.marketMode === "match"
+  if (state.marketMode === "match") {
+    const highMatches = entries.filter((entry) => entry.fit.fitScore >= 75).length;
+    summary.innerHTML = `${showingRangeText}${filteredSuffix}. Best matches for your profile — ${highMatches} high fit signal${highMatches === 1 ? "" : "s"}.`;
+  } else {
+    summary.innerHTML = `${showingRangeText}${filteredSuffix}.`;
+  }
+}
+
+function getMarketplacePageInfo(entriesLength) {
+  const totalPages = Math.ceil(entriesLength / marketJobsPerPage) || 1;
+  const currentPage = Math.min(Math.max(state.marketCurrentPage || 1, 1), totalPages);
   state.marketCurrentPage = currentPage;
   const start = (currentPage - 1) * marketJobsPerPage;
   const end = Math.min(start + marketJobsPerPage, entriesLength);
@@ -7749,7 +7805,7 @@ function updateMarketplacePagination(entriesLength, pageInfo) {
   pagination.classList.remove("is-hidden");
   const pageNumbers = getMarketplacePageNumbers(pageInfo.currentPage, pageInfo.totalPages);
   const controls = [
-    renderPageButton("Prev", pageInfo.currentPage - 1, pageInfo, "Previous page")
+    renderPageButton("Previous", pageInfo.currentPage - 1, pageInfo, "Previous page")
   ];
 
   pageNumbers.forEach((page, index) => {
@@ -7760,6 +7816,7 @@ function updateMarketplacePagination(entriesLength, pageInfo) {
   });
 
   controls.push(renderPageButton("Next", pageInfo.currentPage + 1, pageInfo, "Next page"));
+  controls.push(`<span class="market-page-indicator">Page ${pageInfo.currentPage} of ${pageInfo.totalPages}</span>`);
   pagination.innerHTML = controls.join("");
 }
 
@@ -7811,7 +7868,17 @@ function renderOpportunityMarketplace() {
   `;
 
   if (!entries.length) {
-    cardContainer.innerHTML = `<div class="empty-state">No Malaysia roles match the current filters. Adjust the filters to explore the fixed snapshot.</div>`;
+    cardContainer.innerHTML = `
+      <div class="empty-state">
+        <p>No jobs match your current filters.</p>
+        <button class="secondary-action" id="clearMarketFilters" type="button">Clear filters</button>
+      </div>`;
+    $("#clearMarketFilters")?.addEventListener("click", () => {
+      state.marketFilters = getDefaultMarketFilters();
+      state.marketCurrentPage = 1;
+      populateMarketplaceFilters(opportunities);
+      renderOpportunityMarketplace();
+    });
     return;
   }
 

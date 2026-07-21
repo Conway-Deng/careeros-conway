@@ -2,12 +2,12 @@
 (function () {
   const key = "careeros.module-navigation.v1";
   const modules = {
-    candidate: [["profile-cv", "PC", "Profile & CV"], ["marketplace", "CM", "Career Marketplace"], ["career-coach", "AI", "AI Life & Career Coach"], ["career-services", "CS", "Career Services"], ["course-planner", "CP", "Course Planner"]],
+    candidate: [["profile-cv", "PC", "Profile & CV"], ["marketplace", "CM", "Career Marketplace"], ["career-coach", "AI", "AI Life & Career Coach"], ["career-services", "CS", "Consultation"], ["course-planner", "CP", "Course Planner"]],
     employer: [["applications", "AM", "Candidate Applications & Messages"], ["talent-discovery", "TD", "Talent Discovery"], ["university-partnerships", "UP", "University Partnerships & Co-op"]],
     university: [["guidance-inbox", "GI", "Guidance Inbox"], ["student-records", "SR", "Student Records"], ["internship-opportunities", "IO", "Internship Opportunities"]],
   };
   const defaults = { candidate: "profile-cv", employer: "applications", university: "guidance-inbox" };
-  const candidateAliases = { dashboard: "profile-cv", profile: "profile-cv", services: "career-services", requests: "career-services", recommendations: "course-planner", pathways: "career-coach", planner: "course-planner" };
+  const candidateAliases = { dashboard: "profile-cv", profile: "profile-cv", services: "career-services", requests: "career-services", consultation: "career-services", recommendations: "career-services", pathways: "career-coach", planner: "course-planner" };
   const universityAliases = { overview: "guidance-inbox", inbox: "guidance-inbox", profiles: "student-records", recommendations: "student-records", outcomes: "student-records", pathways: "student-records", analysis: "student-records", settings: "student-records" };
   let currentPortal = "";
   function read() { try { return { ...defaults, ...JSON.parse(sessionStorage.getItem(key) || "{}")} } catch { return { ...defaults }; } }
@@ -18,14 +18,12 @@
   function setHidden(selector, hidden) { document.querySelectorAll(selector).forEach((node) => node.classList.toggle("module-hidden", hidden)); }
   function applyCandidate(module) {
     const map = {
-      "profile-cv": ["#candidateProfileWorkspace"], "career-coach": ["#careerPathNavigator", "#careerTrajectoryCoach"], "career-services": ["#candidateCareerServices"], "course-planner": ["#candidateCourseCareerPlanner", "#candidateUniversityRecommendations"],
+      "profile-cv": ["#candidateProfileWorkspace"], "career-coach": ["#careerPathNavigator", "#careerTrajectoryCoach"], "career-services": ["#candidateCareerServices"], "course-planner": ["#candidateCourseCareerPlanner"],
     };
     const requestedView = module === "marketplace" ? "marketplace" : "student";
     const requestedPanel = document.querySelector(`#view-${requestedView}`);
     if (requestedPanel && !requestedPanel.classList.contains("is-active")) window.CareerOSSetView?.(requestedView);
     ["#careerPathNavigator", "#careerTrajectoryCoach", "#candidateCareerServices", "#candidateCourseCareerPlanner", "#candidateUniversityRecommendations", "#careerNavigatorProfilePanel", "#livingPortfolioPanel", "#candidateProfileWorkspace"].forEach((selector) => setHidden(selector, !(map[module] || []).includes(selector)));
-    const tab = { "career-services": "new", "course-planner": "analysis" }[module];
-    const button = tab && document.querySelector(`[data-guidance-tab="${tab}"]`); if (button) button.click();
     window.CareerOSConnectedPortals?.renderCandidate?.(module);
   }
   function applyEmployer(module) { window.CareerOSConnectedPortals?.renderEmployer?.(module); }

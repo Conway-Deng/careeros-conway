@@ -1139,18 +1139,7 @@
             </section>
           </section>
 
-          <section class="panel candidate-recommendation-inbox" id="candidateUniversityRecommendations">
-            <div class="section-title">
-              <div>
-                <p class="eyebrow">University guidance</p>
-                <h2>Recommendations from my university</h2>
-                <p class="panel-note">Course, career-direction, and employer-network guidance sent through the shared recommendation state.</p>
-              </div>
-              <span class="demo-badge is-hidden" id="candidateDemoRecommendationBadge">Demo student preview</span>
-            </div>
-            <div id="candidateSharedAdvisorNotes"></div>
-            <div id="candidateRecommendationInbox"></div>
-          </section>
+          <!-- Recommendations are integrated directly into Candidate -> Consultation -> University recommendations tab -->
 
           <section class="panel candidate-career-services" id="candidateCareerServices">
             <div id="candidateCareerServicesApp"></div>
@@ -1457,8 +1446,12 @@
                 <label>
                   Sort
                   <select id="marketSortFilter">
-                    <option value="fit">Highest CareerOS fit</option>
+                    <option value="title-asc" selected>Job title A–Z</option>
+                    <option value="title-desc">Job title Z–A</option>
+                    <option value="company-asc">Company A–Z</option>
                     <option value="newest">Newest</option>
+                    <option value="oldest">Oldest</option>
+                    <option value="fit">Highest CareerOS fit</option>
                   </select>
                 </label>
               </div>

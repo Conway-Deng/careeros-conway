@@ -323,19 +323,41 @@
   function renderRecommendationCard(recommendation) {
     const module = recommendation.moduleId ? getModule(recommendation.moduleId) : null;
     const employer = recommendation.employerNetworkId ? getEmployer(recommendation.employerNetworkId) : null;
+    const isPartnerOpp = recommendation.type === "employer" || Boolean(employer);
+
+    let actionsMarkup = "";
+    if (isPartnerOpp) {
+      actionsMarkup = `
+        <div class="form-actions compact-actions-row">
+          ${employer?.sourceUrl ? `<a class="secondary-action" href="${safe(employer.sourceUrl)}" target="_blank" rel="noopener">View company information</a>` : ""}
+          <button class="primary-action" data-contact-partner-employer="${safe(recommendation.id)}" type="button">Contact employer</button>
+          <button class="secondary-action" data-ask-advisor-recommendation="${safe(recommendation.id)}" type="button">Ask advisor</button>
+          <button class="text-action" data-recommendation-action="dismiss" data-recommendation-id="${safe(recommendation.id)}" type="button">Dismiss</button>
+        </div>`;
+    } else {
+      actionsMarkup = `
+        <div class="form-actions compact-actions-row">
+          <button class="primary-action" data-recommendation-action="plan" data-recommendation-id="${safe(recommendation.id)}" type="button">Add to plan</button>
+          <button class="secondary-action" data-ask-advisor-recommendation="${safe(recommendation.id)}" type="button">Ask advisor</button>
+          <button class="text-action" data-recommendation-action="dismiss" data-recommendation-id="${safe(recommendation.id)}" type="button">Dismiss</button>
+          ${module?.sourceUrl ? `<a class="text-action" href="${safe(module.sourceUrl)}" target="_blank" rel="noopener">View course details</a>` : ""}
+        </div>`;
+    }
+
     return `
       <article class="recommendation-card">
-        <div class="card-head"><div><span class="muted">${safe(recommendation.sender)} - ${safe(recommendation.date)}</span><h4>${safe(recommendation.title)}</h4></div><span class="recommendation-status">${safe(recommendation.status)}</span></div>
-        <p>${safe(recommendation.reason)}</p>
-        ${module ? `<p><strong>Verified module:</strong> ${safe(module.code ? `${module.code} - ` : "")}${safe(module.title)} <a href="${safe(module.sourceUrl)}" target="_blank" rel="noopener">View course details</a></p>` : ""}
-        ${employer ? `<p><strong>${safe(relationshipLabels[employer.relationshipType])}:</strong> ${safe(employer.companyName)} <a href="${safe(employer.sourceUrl)}" target="_blank" rel="noopener">View company information</a></p>` : ""}
-        ${recommendation.advisorNote ? `<p class="muted">${safe(recommendation.advisorNote)}</p>` : ""}
-        <div class="form-actions compact-actions-row">
-          <button class="secondary-action" data-recommendation-action="save" data-recommendation-id="${safe(recommendation.id)}" type="button">Save</button>
-          <button class="secondary-action" data-recommendation-action="interested" data-recommendation-id="${safe(recommendation.id)}" type="button">Interested</button>
-          <button class="primary-action" data-recommendation-action="plan" data-recommendation-id="${safe(recommendation.id)}" type="button">Add to plan</button>
-          <button class="text-action" data-recommendation-action="dismiss" data-recommendation-id="${safe(recommendation.id)}" type="button">Dismiss</button>
+        <div class="card-head">
+          <div>
+            <span class="muted">Recommended by your university advisor</span>
+            <h4>${safe(recommendation.title)}</h4>
+          </div>
+          <span class="recommendation-status">${safe(recommendation.status)}</span>
         </div>
+        <p><strong>Why it may help:</strong> ${safe(recommendation.reason)}</p>
+        ${module ? `<p><strong>Course:</strong> ${safe(module.code ? `${module.code} - ` : "")}${safe(module.title)}</p>` : ""}
+        ${employer ? `<p><strong>Employer network:</strong> ${safe(employer.companyName)}</p>` : ""}
+        ${recommendation.advisorNote ? `<p class="muted"><strong>Advisor note:</strong> ${safe(recommendation.advisorNote)}</p>` : ""}
+        ${actionsMarkup}
       </article>`;
   }
 
@@ -343,17 +365,11 @@
     const inbox = document.querySelector("#candidateRecommendationInbox");
     if (!inbox) return;
     const studentId = getCandidateRecipientId();
-    const student = getStudentRecord(studentId);
-    const badge = document.querySelector("#candidateDemoRecommendationBadge");
-    if (badge) {
-      badge.classList.toggle("is-hidden", studentId === "candidate-current");
-      if (studentId !== "candidate-current") badge.textContent = `Demo student preview - ${student?.name || ""}`;
-    }
     const recommendations = guidanceState.recommendations.filter((item) => item.studentId === studentId);
     const groups = [
-      ["course", "Courses"],
-      ["career", "Career directions"],
-      ["employer", "Employer opportunities"],
+      ["course", "Course recommendations"],
+      ["career", "Career recommendations"],
+      ["employer", "Partner opportunities"],
     ];
     inbox.innerHTML = groups.map(([type, label]) => {
       const items = recommendations.filter((item) => item.type === type);
@@ -362,7 +378,7 @@
     const notes = guidanceState.advisorNotes.filter((note) => note.studentId === studentId && note.visibility === "shared-with-student");
     const noteContainer = document.querySelector("#candidateSharedAdvisorNotes");
     if (noteContainer) noteContainer.innerHTML = notes.length ? `
-      <section class="shared-advisor-notes"><h3>Shared advisor notes</h3>${notes.map((note) => `<article><span>${safe(note.advisorName)} - ${safe(note.date)}</span><p>${safe(note.text)}</p></article>`).join("")}</section>` : "";
+      <section class="shared-advisor-notes"><h3>Advisor note</h3>${notes.map((note) => `<article><span>${safe(note.advisorName)} - ${safe(note.date)}</span><p>${safe(note.text)}</p></article>`).join("")}</section>` : "";
   }
 
   function renderCandidate() {
@@ -395,9 +411,57 @@
         note: event.target.value.trim(),
       });
     });
-    document.querySelector("#candidateRecommendationInbox")?.addEventListener("click", (event) => {
+    document.addEventListener("click", (event) => {
       const button = event.target.closest("[data-recommendation-action]");
       if (button) updateRecommendationStatus(button.dataset.recommendationId, button.dataset.recommendationAction);
+
+      const askAdvisorBtn = event.target.closest("[data-ask-advisor-recommendation]");
+      if (askAdvisorBtn) {
+        const recId = askAdvisorBtn.dataset.askAdvisorRecommendation;
+        const rec = guidanceState.recommendations.find((r) => r.id === recId);
+        if (rec) {
+          const typeMap = { course: "Course selection", career: "Career direction", employer: "University partner opportunities" };
+          const module = rec.moduleId ? getModule(rec.moduleId) : null;
+          const employer = rec.employerNetworkId ? getEmployer(rec.employerNetworkId) : null;
+          const itemTitle = module?.title || employer?.companyName || rec.title;
+          window.CareerOSGuidanceExtensions?.prefillConsultation?.({
+            type: typeMap[rec.type] || "Course selection",
+            title: `Question about the ${itemTitle} recommendation`,
+            question: `I would like to ask my advisor about the recommendation for ${itemTitle}.`,
+            notes: rec.reason ? `Advisor note: ${rec.reason}` : "",
+            opportunityContext: {
+              recommendationId: rec.id,
+              courseId: rec.moduleId || "",
+              courseTitle: module?.title || "",
+              companyId: employer?.id || "",
+              companyName: employer?.companyName || "",
+              opportunityId: rec.id,
+              opportunityTitle: rec.title,
+              universityId: rec.universityId || "apu"
+            }
+          });
+        }
+        return;
+      }
+
+      const contactEmployerBtn = event.target.closest("[data-contact-partner-employer]");
+      if (contactEmployerBtn) {
+        const recId = contactEmployerBtn.dataset.contactPartnerEmployer;
+        const rec = guidanceState.recommendations.find((r) => r.id === recId);
+        const employer = rec?.employerNetworkId ? getEmployer(rec.employerNetworkId) : null;
+        const companyName = employer?.companyName || rec?.title || "University Partner";
+        const companyId = employer?.id || rec?.employerNetworkId || "partner-employer";
+
+        if (window.CareerOSWorkflows?.applyJob) {
+          window.CareerOSWorkflows.applyJob(
+            { id: `partner-${recId}`, companyId, company: companyName, title: rec?.title || "Partner Opportunity Enquiry" },
+            "university-partner",
+            rec?.title || "Partner Opportunity Enquiry",
+            "Hello, I am interested in discussing this university partner opportunity with your team."
+          );
+        }
+        return;
+      }
     });
     ["universityDataset", "universityStudentYear", "universityProgramme", "universityCareerField", "universityCareerTrack"].forEach((id) => {
       document.getElementById(id)?.addEventListener("change", () => window.setTimeout(renderCandidateModules, 0));
