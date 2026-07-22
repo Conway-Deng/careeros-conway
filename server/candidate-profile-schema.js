@@ -130,17 +130,18 @@ function normalizeCandidateProfile(input = {}) {
 }
 
 function defaultCandidateProfile(input = {}) {
+  const isDemoCandidate = input.candidateId === "faris-hakim" || input.fictionalDemo === true;
   return normalizeCandidateProfile({
     candidateId:input.candidateId || "faris-hakim",
-    fictionalDemo:input.fictionalDemo === true,
+    fictionalDemo:input.fictionalDemo === true || isDemoCandidate,
     savedByUser:input.savedByUser === true,
     profileSource:input.profileSource === "demo" ? "demo" : "user",
-    fullName:input.fullName || input.name || "",
-    university:input.university || "",
-    universityId:input.universityId || "",
-    programme:input.programme || "",
-    studyLevel:input.studyLevel || "",
-    academicStage:input.academicStage || input.studyStage || "",
+    fullName:input.fullName || input.name || (isDemoCandidate ? "Faris Hakim" : ""),
+    university:input.university || (isDemoCandidate ? "UCSI University" : ""),
+    universityId:input.universityId || (isDemoCandidate ? "ucsi" : ""),
+    programme:input.programme || (isDemoCandidate ? "Computer Science" : ""),
+    studyLevel:input.studyLevel || (isDemoCandidate ? "Bachelor's Degree" : ""),
+    academicStage:input.academicStage || input.studyStage || (isDemoCandidate ? "Year 2" : ""),
     graduationYear:input.graduationYear || "",
     age:input.age || "",
     careerFields:clone(input.careerFields || []),

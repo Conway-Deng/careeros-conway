@@ -23,7 +23,18 @@
   const options = (items, selected = "") => items.map((item) => `<option${item === selected ? " selected" : ""}>${safe(item)}</option>`).join("");
   const context = (thread) => thread.opportunityContext || {};
   const ticket = (thread) => context(thread).supportTicket || {};
-  const origin = (thread) => ticket(thread).origin || (String(thread.createdBy || "").includes("advisor") ? "university_initiated" : "candidate_initiated");
+  const origin = (thread) => {
+    const s = ticket(thread);
+    if (s.origin) return s.origin;
+    if (thread.origin) return thread.origin;
+    const createdBy = String(thread.createdBy || "");
+    const type = String(thread.type || "");
+    const msgType = String(s.messageType || "");
+    if (createdBy.includes("advisor") || createdBy.includes("university") || type.toLowerCase().includes("recommendation") || type.toLowerCase().includes("opportunity") || msgType.toLowerCase().includes("recommendation") || msgType.toLowerCase().includes("opportunity")) {
+      return "university_initiated";
+    }
+    return "candidate_initiated";
+  };
   const isPolished = (thread) => !technicalFixture.test(`${thread.title || ""} ${thread.question || ""}`) && !dismissed.has(thread.id);
   const displayStatus = (value) => ({"Under review":"Assigned", "Advisor responded":"Staff replied", "Candidate action required":"Student reply needed", "Follow-up scheduled":"Appointment proposed", "Resolved":"Resolved", "Closed":"Resolved"})[value] || value;
   const reference = (thread) => ticket(thread).reference || `UT-${new Date(thread.createdAt || Date.now()).getFullYear()}-${String(thread.id || "").replace(/\D/g, "").slice(-4).padStart(4, "0")}`;
@@ -219,7 +230,15 @@
     const tab = event.target.closest("[data-support-tab]");
     if (tab) {activeTab = tab.dataset.supportTab;renderCandidate();return;}
     const open = event.target.closest("[data-support-open]");
-    if (open) {if(open.dataset.supportKind === "ticket")selectedTicketId=open.dataset.supportOpen;else if(open.dataset.supportKind === "message")selectedMessageId=open.dataset.supportOpen;else selectedUniversityId=open.dataset.supportOpen;renderCandidate();renderUniversity();return;}
+    if (open) {
+      const clickedId = open.dataset.supportOpen;
+      if (open.dataset.supportKind === "ticket") selectedTicketId = selectedTicketId === clickedId ? "" : clickedId;
+      else if (open.dataset.supportKind === "message") selectedMessageId = selectedMessageId === clickedId ? "" : clickedId;
+      else selectedUniversityId = selectedUniversityId === clickedId ? "" : clickedId;
+      renderCandidate();
+      renderUniversity();
+      return;
+    }
     const action = event.target.closest("[data-support-action]");
     const universityAction = event.target.closest("[data-university-support-action]");
     try {

@@ -26,6 +26,166 @@ function createPostgresCareerOSRepository(environment = process.env) {
   async function readGuidanceThread(actor,threadId) { const [row]=await sql`select * from guidance_threads where id=${threadId}`;if(!row||!guidanceAllowed(actor,row))throw Object.assign(Error("Not permitted."),{code:"FORBIDDEN"});const messages=actor.role==="candidate"?await sql`select * from guidance_messages where thread_id=${threadId} and visibility<>'internal' order by created_at`:await sql`select * from guidance_messages where thread_id=${threadId} order by created_at`;return{...mapGuidanceThread(row),messages:messages.map((message)=>({...message,threadId:message.thread_id,senderRole:message.sender_role,senderName:message.sender_name,createdBy:message.created_by,createdAt:message.created_at}))}; }
   async function mutate(actor, operation) { const candidateId=own(actor);const stored=await profile(candidateId)||defaultCandidateProfile({candidateId});const current=stored.savedByUser===true?normalizeCandidateProfile(stored):blankCandidateProfile(stored);const next=normalizeCandidateProfile(operation(current));next.savedByUser=true;next.version=(stored.version||0)+1;next.updatedAt=new Date().toISOString();return save(next); }
   return {
+    async ensureGuidanceDemoFixtures() {
+      const candidateId = "faris-hakim";
+      const stored = await profile(candidateId);
+      if (!stored) {
+        await save(defaultCandidateProfile({ candidateId: "faris-hakim", university: "UCSI University", universityId: "ucsi" }));
+      } else if (!stored.savedByUser && !stored.university) {
+        stored.university = "UCSI University";
+        stored.universityId = "ucsi";
+        await save(stored);
+      }
+      await sql`insert into student_profiles (id, university_id, programme_id, stage) values (${candidateId}, 'ucsi', 'Computer Science', 'Year 2') on conflict (id) do update set university_id=excluded.university_id where student_profiles.university_id is null or student_profiles.university_id = ''`;
+
+      const fixtures = [
+        {
+          id:"demo-ticket-analytics-se",
+          origin:"candidate_initiated",
+          type:"Career advice",
+          department:"Career Services",
+          title:"Choosing between Data Analytics and Software Engineering",
+          question:"I enjoy Python, SQL, and backend development. Which direction would be more realistic for my current skills and internship goals?",
+          staff:"Career Advisor",
+          status:"Advisor responded",
+          ref:"CS-2026-0001",
+          createdAt:"2026-07-14T09:00:00.000Z",
+          reply:"Your current profile is suitable for exploring both paths. Start with one portfolio project that combines a small backend API with data analysis, then compare which part you enjoy and explain more confidently."
+        },
+        {
+          id:"demo-ticket-data-engineering-modules",
+          origin:"candidate_initiated",
+          type:"Course selection",
+          department:"Course Advice Centre",
+          title:"Which modules should I choose for a data engineering pathway?",
+          question:"I am interested in data engineering. Should I prioritise Cloud Computing, Database Systems, or advanced software engineering modules?",
+          staff:"Course Advisor",
+          status:"Under review",
+          ref:"CA-2026-0002",
+          createdAt:"2026-07-16T10:30:00.000Z",
+          reply:"Your request has been assigned to a course advisor. Please include your current module plan before the review."
+        },
+        {
+          id:"demo-ticket-summer-internship",
+          origin:"candidate_initiated",
+          type:"Internship advice",
+          department:"Internship and Placement Team",
+          title:"How should I prepare for a summer internship?",
+          question:"I want to apply for data or software internships next summer. What should I prepare before applications open?",
+          staff:"Placement Coordinator",
+          status:"Follow-up scheduled",
+          ref:"IP-2026-0003",
+          createdAt:"2026-07-18T14:00:00.000Z",
+          reply:"Prepare one concise CV, two explainable projects, and a list of target roles. We have proposed a short appointment to review your internship plan.",
+          appointmentTime:"2026-07-25T10:00:00.000Z"
+        },
+        {
+          id:"demo-ticket-year-3-plan",
+          origin:"candidate_initiated",
+          type:"Academic planning",
+          department:"Personal Tutor",
+          title:"Review my Year 3 study and career plan",
+          question:"Can you help me check whether my Year 3 workload leaves enough time for applications, projects, and interview preparation?",
+          staff:"Personal Tutor",
+          status:"Closed",
+          ref:"PT-2026-0004",
+          createdAt:"2026-07-20T11:00:00.000Z",
+          reply:"Your plan is manageable if you complete the main portfolio project before the busiest assessment period. Keep one weekly block for applications and interview practice."
+        },
+        {
+          id:"demo-ticket-accenture-pathway",
+          origin:"university_initiated",
+          type:"Internship recommendation",
+          messageType:"Internship recommendation",
+          department:"Internship and Placement Team",
+          title:"Accenture data and cloud internship pathway",
+          question:"Based on your interest in data engineering and cloud systems, you may want to explore Accenture’s data and technology internship pathways.",
+          staff:"Placement Coordinator",
+          status:"Submitted",
+          ref:"IP-2026-0005",
+          createdAt:"2026-07-21T09:00:00.000Z",
+          context:{
+            companyId:"employer-accenture",
+            companyName:"Accenture",
+            opportunityId:"opp-accenture-data-cloud",
+            opportunityTitle:"Accenture Data & Cloud Internship Pathway",
+            reason:"Your Python, SQL, backend, and cloud-learning interests align with the type of project experience these roles commonly value.",
+            sourceUrl:"#"
+          }
+        },
+        {
+          id:"demo-ticket-cloud-computing",
+          origin:"university_initiated",
+          type:"Course recommendation",
+          messageType:"Course recommendation",
+          department:"Course Advice Centre",
+          title:"Consider Cloud Computing next semester",
+          question:"Cloud Computing may support your interest in backend services, deployment, and data infrastructure.",
+          staff:"Course Advisor",
+          status:"Advisor responded",
+          ref:"CA-2026-0006",
+          createdAt:"2026-07-19T14:15:00.000Z",
+          context:{
+            courseId:"demo-cloud-computing",
+            courseTitle:"Cloud Computing",
+            sourceUrl:"#"
+          }
+        },
+        {
+          id:"demo-ticket-project-compare",
+          origin:"university_initiated",
+          type:"Career recommendation",
+          messageType:"Career recommendation",
+          department:"Career Services",
+          title:"Use one project to compare data and backend roles",
+          question:"Build one project containing data processing, a database, and a small API. This will help you compare data engineering and backend development using real experience.",
+          staff:"Career Advisor",
+          status:"Advisor responded",
+          ref:"CS-2026-0007",
+          createdAt:"2026-07-17T16:45:00.000Z"
+        }
+      ];
+
+      for (const f of fixtures) {
+        const metadata = {
+          candidateName: "Faris Hakim",
+          universityName: "UCSI University",
+          consent: { courses: true, skills: true, experience: true, preferences: true },
+          programme: "Computer Science",
+          year: "Year 2",
+          urgency: "Normal",
+          additionalNotes: "",
+          opportunityContext: {
+            supportTicket: {
+              origin: f.origin,
+              category: f.type,
+              department: f.department,
+              assignedStaffId: f.staff.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+              assignedStaffName: f.staff,
+              messageType: f.messageType || f.type,
+              reference: f.ref
+            },
+            ...(f.context || {})
+          },
+          assignedAdvisor: f.staff,
+          followUpDate: f.appointmentTime ? "2026-07-25T10:00:00.000Z" : ""
+        };
+
+        const creator = f.origin === "candidate_initiated" ? candidateId : "apu-career-advisor";
+        await sql`insert into guidance_threads (id, student_id, university_id, status, consultation_type, title, question, consent_scope, created_by, created_at, updated_at) values (${f.id}, ${candidateId}, 'ucsi', ${f.status}, ${f.type}, ${f.title}, ${f.question}, ${sql.json(metadata)}, ${creator}, ${f.createdAt}, ${f.createdAt}) on conflict (id) do nothing`;
+
+        await sql`insert into guidance_messages (id, thread_id, sender_role, sender_name, body, visibility, created_by, created_at) values (${`${f.id}-question`}, ${f.id}, ${f.origin === 'candidate_initiated' ? 'candidate' : 'university'}, ${f.origin === 'candidate_initiated' ? 'Faris Hakim' : f.staff}, ${f.question}, 'shared', ${creator}, ${f.createdAt}) on conflict (id) do nothing`;
+
+        if (f.reply) {
+          const replyTime = new Date(Date.parse(f.createdAt) + 3600000).toISOString();
+          await sql`insert into guidance_messages (id, thread_id, sender_role, sender_name, body, visibility, created_by, created_at) values (${`${f.id}-reply`}, ${f.id}, 'university', ${f.staff}, ${f.reply}, 'shared', 'apu-career-advisor', ${replyTime}) on conflict (id) do nothing`;
+        }
+
+        if (f.appointmentTime) {
+          await sql`insert into appointments (id, thread_id, status, proposed_at, created_by, created_at) values (${`app-${f.id}`}, ${f.id}, 'Proposed', ${f.appointmentTime}, 'apu-career-advisor', ${f.createdAt}) on conflict (id) do nothing`;
+        }
+      }
+    },
     async createGuidanceThread(actor,input) {
       if(!["candidate","university"].includes(actor?.role)||actor.role==="candidate"&&actor.studentId!==input.studentId)throw Object.assign(Error("Not permitted."),{code:"FORBIDDEN"});
       const candidate=await profile(input.studentId);if(!candidate)throw Object.assign(Error("Unknown student."),{code:"NOT_FOUND"});const universityId=normalizeUniversityId(candidate.universityId||candidate.university);
