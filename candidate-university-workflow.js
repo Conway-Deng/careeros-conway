@@ -37,6 +37,7 @@
       if (!requests.some((request) => request.id === selectedRequestId)) selectedRequestId = requests[0]?.id || "";
       if (!universityRequests.some((request) => request.id === selectedUniversityRequestId)) selectedUniversityRequestId = universityRequests[0]?.id || "";
       requestError = "";
+      window.CareerOSSupportTickets?.setThreads?.(requests, universityRequests);
     } catch (error) {
       requestError = error.message;
     }
@@ -63,6 +64,7 @@
   }
 
   function prefillConsultation(data) {
+    if (window.CareerOSSupportTickets?.prefillRequest) return window.CareerOSSupportTickets.prefillRequest(data);
     activeTab = "new";
     prefilledData = data;
     renderCandidate();
@@ -71,6 +73,7 @@
   }
 
   function renderCandidate() {
+    if (window.CareerOSSupportTickets?.renderCandidate) return window.CareerOSSupportTickets.renderCandidate();
     const root = document.querySelector("#candidateCareerServicesApp");
     if (!root) return;
 
@@ -203,6 +206,7 @@
   }
 
   function renderUniversity() {
+    if (window.CareerOSSupportTickets?.renderUniversity) return window.CareerOSSupportTickets.renderUniversity();
     const root = document.querySelector("#universityGuidanceApp");
     if (!root) return;
     root.querySelector("#guidanceInboxPanel")?.remove();

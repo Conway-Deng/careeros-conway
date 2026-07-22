@@ -800,6 +800,9 @@
       ...recommendation,
     });
     persistGuidanceState();
+    window.CareerOSSupportTickets?.createUniversityMessage?.(recommendation).catch(() => {
+      setUniversityMessage("The recommendation was saved locally, but the Candidate message could not be sent.");
+    });
   }
 
   function sendCourseRecommendation(studentId) {
@@ -854,6 +857,7 @@
     const match = getEmployerMatches(student).find((item) => item.employer.id === employerId);
     addRecommendation({
       id: createRecommendationId("employer", studentId), studentId, type: "employer", employerNetworkId: employer.id,
+      companyId: employer.companyId || employer.id, companyName: employer.companyName, sourceUrl: employer.sourceUrl,
       title: `Explore ${employer.companyName} through university career channels`,
       reason: `Recommended because of ${match?.reasons.join(", ") || "official university-network evidence"}.`,
       priority: "Medium", advisorNote: `${relationshipLabels[employer.relationshipType]}; no current vacancy or guaranteed placement is claimed.`,
@@ -1068,6 +1072,7 @@
     renderCandidate,
     renderUniversity,
     getState: () => guidanceState,
+    getStudents: () => getConsentedStudents(),
   };
 
   document.addEventListener("DOMContentLoaded", initGuidance);

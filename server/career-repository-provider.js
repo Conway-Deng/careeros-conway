@@ -4,7 +4,10 @@ const { createPostgresCareerOSRepository } = require("./postgres-careeros-reposi
 let localRepository;
 let postgresRepository;
 function getSharedRepository() {
-  localRepository ||= createInMemoryRepository();
+  if (!localRepository) {
+    localRepository = createInMemoryRepository();
+    localRepository.ensureGuidanceDemoFixtures?.();
+  }
   return localRepository;
 }
 function getCareerRepository(environment = process.env) {
