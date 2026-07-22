@@ -839,19 +839,14 @@ const marketDataFiles = [
   }
 ];
 
-const opportunityFitWeights = {
-  professionalSkills: 26,
-  toolsAndPlatforms: 14,
-  portfolioEvidence: 16,
-  requiredCredentials: 8,
-  preferredCredentials: 5,
-  coreSkills: 8,
-  achievements: 4,
-  languageRequirements: 3,
-  careerAlignment: 8,
-  workMode: 4,
-  seniorityExperience: 3,
-  location: 1
+const opportunityFitWeights = window.CareerOSMarketplaceMatching?.WEIGHTS || {
+  careerAlignment: 30,
+  seniority: 25,
+  requiredSkills: 20,
+  degree: 10,
+  preferredSkills: 5,
+  evidence: 5,
+  preferences: 5
 };
 
 const marketJobsPerPage = 20;
@@ -6968,8 +6963,8 @@ function getBuiltInMarketJobs() {
     workMode: item.workMode === "Remote" ? "Remote within Malaysia" : item.workMode,
     employmentType: "Internship",
     experienceLevel: "Internship",
-    careerFamily: item.sector === "FinTech / Banking" ? "Finance / Banking" : item.role.includes("Data") ? "Data Analytics" : item.role.includes("API") ? "Backend Development" : item.role.includes("AI") ? "AI / Machine Learning" : "Frontend Development",
-    industry: item.sector,
+    careerFamily: item.sector === "FinTech / Banking" ? "Finance" : item.role.includes("Data") ? "Data / Analytics" : item.role.includes("AI") ? "AI / Machine Learning" : "Software Engineering",
+    industry: item.sector === "FinTech / Banking" ? "Financial Services" : "Technology",
     descriptionSummary: item.description,
     requiredSkills: item.requiredSkills,
     niceSkills: item.niceSkills,
@@ -7012,7 +7007,7 @@ function normalizeMarketJob(job) {
   const source = job.source || "Unknown source";
   const requiredSkills = toArrayValue(job.requiredSkills || job.skills);
   const niceSkills = toArrayValue(job.niceSkills || job.preferredSkills).filter((skill) => !requiredSkills.includes(skill));
-  const careerFamily = job.careerFamily || job.sector || job.industry || "General";
+  const careerFamily = job.careerFamily || "Other";
   const applyUrl = job.applyUrl || job.originalUrl || job.url || "";
   const sourceDomain = job.sourceDomain || getUrlHost(applyUrl);
   const seniority = job.seniority || job.experienceLevel || "Not specified";
@@ -7036,7 +7031,7 @@ function normalizeMarketJob(job) {
     experienceLevel: seniority,
     careerFamily,
     sector: careerFamily,
-    industry: job.industry || job.sector || careerFamily,
+    industry: job.industry || "Other",
     descriptionSummary: job.descriptionSummary || job.description || "",
     description: job.descriptionSummary || job.description || "",
     requiredSkills,
@@ -7045,6 +7040,7 @@ function normalizeMarketJob(job) {
     requiredCredentials: toArrayValue(job.requiredCredentials || job.mandatoryCredentials),
     preferredCredentials: toArrayValue(job.preferredCredentials || job.certifications),
     languageRequirements: toArrayValue(job.languageRequirements || job.languages),
+    experienceRequirements: job.experienceRequirements || "",
     preferredEvidence: toArrayValue(job.preferredEvidence).length ? toArrayValue(job.preferredEvidence) : derivePreferredEvidence(job),
     postedAt: job.postedAt || job.datePosted || "",
     datePosted: job.datePosted || job.postedAt || "",
@@ -7089,7 +7085,7 @@ function getLatestJobTimestamp(jobs) {
 
 function getMarketplaceSnapshotStats(jobs) {
   return {
-    industries: new Set(jobs.map((job) => job.careerFamily || job.industry).filter(Boolean)).size,
+    industries: new Set(jobs.map((job) => job.industry).filter(Boolean)).size,
     locations: new Set(jobs.map((job) => job.state || job.location).filter(Boolean)).size,
     verified: jobs.filter((job) => job.verificationStatus === "verified").length,
     likelyValid: jobs.filter((job) => job.verificationStatus === "likely valid").length
@@ -7369,6 +7365,9 @@ function getStudentCareerSignal() {
     degree: portfolioProfile.degree || profile.degree || "Degree not set",
     targetRole: portfolioProfile.targetRole || getResolvedIndustry(profile) || "Target role not set",
     targetIndustry: getResolvedIndustry(profile),
+    studentStatus: "Student",
+    year: profile.year || "",
+    graduationStage: profile.graduationStage || profile.educationLevel || "",
     workMode: profile.workMode || "Work mode not set",
     location: portfolioProfile.location || profile.location || "Location not set",
     experienceLength: profile.experienceLength || "Experience not set",
@@ -7633,12 +7632,8 @@ function calculateCredentialFit(studentSignal, requiredCredentials, preferredCre
   return {
     requiredMatches,
     preferredMatches,
-    requiredScore: requiredCredentials.length
-      ? getSkillOverlapScore(requiredMatches.length, requiredCredentials.length, opportunityFitWeights.requiredCredentials)
-      : opportunityFitWeights.requiredCredentials * 0.35,
-    preferredScore: preferredCredentials.length
-      ? getSkillOverlapScore(preferredMatches.length, preferredCredentials.length, opportunityFitWeights.preferredCredentials)
-      : opportunityFitWeights.preferredCredentials * 0.28
+    requiredScore: 0,
+    preferredScore: 0
   };
 }
 
@@ -7669,24 +7664,6 @@ function calculateLanguageFit(studentSignal, opportunity, maxScore = opportunity
 function calculateOpportunityFit(studentSignal, opportunity) {
   const requiredSkills = opportunity.requiredSkills || [];
   const niceSkills = opportunity.niceSkills || [];
-  const requiredGroups = splitOpportunitySkills(requiredSkills);
-  const niceGroups = splitOpportunitySkills(niceSkills);
-  const professionalTargets = uniqueStrings([...requiredGroups.professionalSkills, ...niceGroups.professionalSkills]);
-  const toolTargets = uniqueStrings([...requiredGroups.toolsAndPlatforms, ...niceGroups.toolsAndPlatforms]);
-  const coreTargets = uniqueStrings([...requiredGroups.coreSkills, ...niceGroups.coreSkills]);
-  const professionalMatches = professionalTargets.filter((skill) => hasSkillSignal(studentSignal.professionalSkills || [], skill));
-  const toolMatches = toolTargets.filter((skill) => hasSkillSignal(studentSignal.toolsAndPlatforms || [], skill));
-  const coreMatches = coreTargets.filter((skill) => hasSkillSignal(studentSignal.coreSkills || [], skill));
-  const requiredMatches = [
-    ...requiredGroups.professionalSkills.filter((skill) => hasSkillSignal(studentSignal.professionalSkills || [], skill)),
-    ...requiredGroups.toolsAndPlatforms.filter((skill) => hasSkillSignal(studentSignal.toolsAndPlatforms || [], skill)),
-    ...requiredGroups.coreSkills.filter((skill) => hasSkillSignal(studentSignal.coreSkills || [], skill))
-  ];
-  const niceMatches = [
-    ...niceGroups.professionalSkills.filter((skill) => hasSkillSignal(studentSignal.professionalSkills || [], skill)),
-    ...niceGroups.toolsAndPlatforms.filter((skill) => hasSkillSignal(studentSignal.toolsAndPlatforms || [], skill)),
-    ...niceGroups.coreSkills.filter((skill) => hasSkillSignal(studentSignal.coreSkills || [], skill))
-  ];
   const allStudentCapabilitySignals = uniqueStrings([
     ...(studentSignal.professionalSkills || []),
     ...(studentSignal.toolsAndPlatforms || []),
@@ -7699,44 +7676,29 @@ function calculateOpportunityFit(studentSignal, opportunity) {
   const missingProof = getMissingProof(opportunity);
   const credentialRequirements = getOpportunityCredentialRequirements(opportunity);
   const credentialFit = calculateCredentialFit(studentSignal, credentialRequirements.requiredCredentials, credentialRequirements.preferredCredentials);
-  const scoreBreakdown = {
-    professionalSkills: calculateProfileSignalOverlap(studentSignal.professionalSkills || [], professionalTargets, opportunityFitWeights.professionalSkills, 0.28),
-    toolsAndPlatforms: calculateProfileSignalOverlap(studentSignal.toolsAndPlatforms || [], toolTargets, opportunityFitWeights.toolsAndPlatforms, 0.28),
-    portfolioEvidence: calculateEvidenceScore(matchedEvidence, studentSignal, opportunityFitWeights.portfolioEvidence),
-    requiredCredentials: credentialFit.requiredScore,
-    preferredCredentials: credentialFit.preferredScore,
-    coreSkills: calculateProfileSignalOverlap(studentSignal.coreSkills || [], coreTargets, opportunityFitWeights.coreSkills, 0.35),
-    achievements: calculateAchievementFit(studentSignal, opportunity, opportunityFitWeights.achievements),
-    languageRequirements: calculateLanguageFit(studentSignal, opportunity, opportunityFitWeights.languageRequirements),
-    careerAlignment: calculateCareerAlignmentScore(studentSignal, opportunity, opportunityFitWeights.careerAlignment),
-    workMode: calculateWorkModeScore(studentSignal, opportunity, opportunityFitWeights.workMode),
-    seniorityExperience: calculateEducationExperienceScore(studentSignal, opportunity, opportunityFitWeights.seniorityExperience),
-    location: calculateLocationScore(studentSignal, opportunity, opportunityFitWeights.location)
-  };
-  const fitScore = clampScore(Object.values(scoreBreakdown).reduce((sum, score) => sum + score, 0));
-  const fitBand = getFitBandFromScore(fitScore);
+  const match = window.CareerOSMarketplaceMatching.calculateJobMatch(studentSignal, opportunity, {
+    matchedEvidenceCount: matchedEvidence.length
+  });
   const matchedEvidenceLabels = matchedEvidence
     .slice(0, 3)
     .map((match) => `${match.entry.title || "Untitled record"} (${match.reasons.slice(0, 2).join(", ")})`);
 
   return {
-    fitScore,
-    fitBand,
-    fitSignal: `${fitScore}/100 ${fitBand}`,
-    scoreBreakdown,
-    scoreWeights: opportunityFitWeights,
-    matchedSkills: uniqueStrings([...requiredMatches, ...niceMatches, ...professionalMatches, ...toolMatches, ...coreMatches]),
-    requiredMatches,
-    niceMatches,
-    professionalMatches,
-    toolMatches,
-    coreMatches,
+    fitScore: match.score,
+    fitBand: match.label,
+    fitSignal: `Match ${match.score}/100 - ${match.label}`,
+    scoreBreakdown: match.components,
+    scoreWeights: match.weights,
+    matchedSkills: uniqueStrings([...match.requiredMatches, ...match.preferredMatches]),
+    requiredMatches: match.requiredMatches,
+    niceMatches: match.preferredMatches,
     credentialMatches: uniqueStrings([...credentialFit.requiredMatches, ...credentialFit.preferredMatches]),
     missingSkills,
     matchedEvidence,
     matchedEvidenceLabels,
     missingProof,
-    why: buildOpportunityFitReason(opportunity, requiredMatches, matchedEvidence, missingSkills, credentialFit),
+    why: match.why,
+    gaps: match.gaps,
     growth: opportunity.growthValue
   };
 }
@@ -7834,27 +7796,6 @@ function updateMarketplacePagination(entriesLength, pageInfo) {
   pagination.innerHTML = controls.join("");
 }
 
-function renderFitScoreBreakdown(fit) {
-  const rows = [
-    ["Professional skills", "professionalSkills"],
-    ["Tools", "toolsAndPlatforms"],
-    ["Portfolio", "portfolioEvidence"],
-    ["Required credentials", "requiredCredentials"],
-    ["Preferred credentials", "preferredCredentials"],
-    ["Core skills", "coreSkills"],
-    ["Achievements", "achievements"],
-    ["Language", "languageRequirements"],
-    ["Career", "careerAlignment"],
-    ["Work mode", "workMode"],
-    ["Seniority", "seniorityExperience"],
-    ["Location", "location"]
-  ];
-
-  return rows
-    .map(([label, key]) => `${label} ${Math.round(fit.scoreBreakdown[key] || 0)}/${fit.scoreWeights[key]}`)
-    .join(", ");
-}
-
 function renderOpportunityMarketplace() {
   const signalContainer = $("#marketplaceCareerSignal");
   const cardContainer = $("#opportunityCards");
@@ -7934,8 +7875,8 @@ function renderOpportunityMarketplace() {
             <span>Missing or developing skills</span>
             <div class="tag-row">${renderSafeTags([...fit.missingSkills, ...fit.missingProof].slice(0, 5), "Gap", "is-gap")}</div>
           </div>
-          <p><strong>CareerOS fit signal:</strong> ${escapeHtml(fit.fitSignal)}. ${escapeHtml(renderFitScoreBreakdown(fit))}.</p>
-          <p><strong>Short matching explanation:</strong> ${escapeHtml(fit.why)}</p>
+          <p><strong>Why:</strong> ${escapeHtml(fit.why)}</p>
+          <p><strong>Gaps:</strong> ${escapeHtml(fit.gaps)}</p>
           <div class="opportunity-actions">
             <button class="primary-action" data-apply-job="${escapeHtml(opportunity.id)}" type="button">Apply with current CV</button>
             <button class="secondary-action" data-contact-job="${escapeHtml(opportunity.id)}" type="button">Contact employer</button>
