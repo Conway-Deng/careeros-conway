@@ -3,7 +3,7 @@ const { blankCandidateProfile, buildCvSnapshot, defaultCandidateProfile, publicP
 const { getVerifiedRelationship, normalizeUniversityId } = require("./verified-university-partners");
 const { canAccessCandidate, canAccessCompany, canAccessUniversity, isAggregateDemo, isDemoCandidateId, normalizeAccessActor } = require("./access-scope");
 function createInMemoryRepository(seed = {}) {
-  const state = { threads:[], messages:[], appointments:[], opportunities:[], interests:[], applications:[], applicationMessages:[], outreachThreads:[], outreachMessages:[], cvSnapshots:[], recommendations:[], events:[], publicProfiles:[{candidateId:"faris-hakim",universityId:"apu",name:"Faris Hakim",programme:"Computer Science",studyStage:"Year 2",careerField:"Software Engineering",skills:["JavaScript","SQL","Python"],preferredIndustries:["Technology","Financial services"],publicEmployerProfile:true}], students:[{id:"faris-hakim",universityId:"apu",name:"Faris Hakim",consent:{courses:true,skills:true,experience:true,cv:true,preferences:true,sharedNotes:true,applicationEvidence:true}},{id:"student-faris",universityId:"ucsi",name:"Faris Demo",consent:{courses:true,skills:true,experience:true,cv:true,preferences:true,sharedNotes:true,applicationEvidence:true}}], companies:[{id:"apu-accenture",universityId:"apu",employerId:"employer-accenture",relationshipType:"internship-placement-network"},{id:"ucsi-accenture",universityId:"ucsi",employerId:"employer-accenture",relationshipType:"internship-placement-network"}], ...clone(seed) };
+  const state = { threads:[], messages:[], appointments:[], opportunities:[], interests:[], applications:[], applicationMessages:[], outreachThreads:[], outreachMessages:[], cvSnapshots:[], recommendations:[], events:[], publicProfiles:[{candidateId:"faris-hakim",universityId:"ucsi",university:"UCSI University",name:"Faris Hakim",programme:"Computer Science",studyStage:"Year 2",careerField:"Software Engineering",skills:["JavaScript","SQL","Python"],preferredIndustries:["Technology","Financial services"],publicEmployerProfile:true}], students:[{id:"faris-hakim",universityId:"ucsi",name:"Faris Hakim",consent:{courses:true,skills:true,experience:true,cv:true,preferences:true,sharedNotes:true,applicationEvidence:true}},{id:"student-faris",universityId:"ucsi",name:"Faris Demo",consent:{courses:true,skills:true,experience:true,cv:true,preferences:true,sharedNotes:true,applicationEvidence:true}}], companies:[{id:"apu-accenture",universityId:"apu",employerId:"employer-accenture",relationshipType:"internship-placement-network"},{id:"ucsi-accenture",universityId:"ucsi",employerId:"employer-accenture",relationshipType:"internship-placement-network"}], ...clone(seed) };
   state.candidateProfiles = clone(seed.candidateProfiles || state.publicProfiles.map((profile) => defaultCandidateProfile(profile)));
   const actor = (value) => {
     if (typeof value === "string") return {id:value, role:value.startsWith("university")?"university":value.startsWith("employer")?"employer":"candidate", universityId:"ucsi", companyId:"ucsi-accenture"};
@@ -26,17 +26,199 @@ function createInMemoryRepository(seed = {}) {
     reset(){ Object.keys(state).forEach((key)=>{ if(Array.isArray(state[key]) && !["students","companies","candidateProfiles","publicProfiles"].includes(key)) state[key]=[]; }); }, snapshot(){return clone(state);},
     ensureGuidanceDemoFixtures(){
       if(state.threads.some((item)=>String(item.id).startsWith("demo-ticket-")))return;
-      const candidateId="faris-hakim";const profile=profileFor(candidateId);const universityId=candidateUniversity(candidateId);const universityName=profile?.university||"University not recorded";
+      const candidateId="faris-hakim";
+      let profile=profileFor(candidateId);
+      if (profile && !profile.savedByUser && !profile.university) {
+        profile.university = "UCSI University";
+        profile.universityId = "ucsi";
+      }
+      const existingStudent=student(candidateId);
+      if (existingStudent && !existingStudent.universityId) {
+        existingStudent.universityId = "ucsi";
+      }
+      const universityId=candidateUniversity(candidateId) || "ucsi";
+      const universityName=profile?.university || "UCSI University";
+
       const fixtures=[
-        ["demo-ticket-career","candidate_initiated","Career advice","Career Services","Career direction after graduation","How should I compare software engineering and product roles?","Career Advisor","Advisor responded"],
-        ["demo-ticket-cloud","candidate_initiated","Course selection","Course Advice Centre","Cloud Computing course question","How should I sequence Cloud Computing with my current modules?","Course Advisor","Under review"],
-        ["demo-ticket-internship","candidate_initiated","Internship advice","Internship and Placement Team","Preparing for internship interviews","Which portfolio examples should I prepare for interviews?","Placement Coordinator","Submitted"],
-        ["demo-ticket-study","candidate_initiated","Academic planning","Personal Tutor","Balancing project and study plans","Can we review my study workload for the next term?","Personal Tutor","Follow-up scheduled"],
-        ["demo-ticket-course-message","university_initiated","Course recommendation","Course Advice Centre","Consider Cloud Computing","Cloud Computing may support your backend and infrastructure interests.","Course Advisor","Advisor responded"],
-        ["demo-ticket-career-message","university_initiated","Career recommendation","Career Services","Explore software engineering pathways","Your project evidence supports exploring software engineering roles.","Career Advisor","Advisor responded"],
-        ["demo-ticket-partner-message","university_initiated","Partner opportunity","Internship and Placement Team","Accenture Co-Op opportunity","This partner opportunity aligns with your current skills and course plan.","Placement Coordinator","Advisor responded"],
+        {
+          id:"demo-ticket-analytics-se",
+          origin:"candidate_initiated",
+          type:"Career advice",
+          department:"Career Services",
+          title:"Choosing between Data Analytics and Software Engineering",
+          question:"I enjoy Python, SQL, and backend development. Which direction would be more realistic for my current skills and internship goals?",
+          staff:"Career Advisor",
+          status:"Advisor responded",
+          ref:"CS-2026-0001",
+          createdAt:"2026-07-14T09:00:00.000Z",
+          reply:"Your current profile is suitable for exploring both paths. Start with one portfolio project that combines a small backend API with data analysis, then compare which part you enjoy and explain more confidently."
+        },
+        {
+          id:"demo-ticket-data-engineering-modules",
+          origin:"candidate_initiated",
+          type:"Course selection",
+          department:"Course Advice Centre",
+          title:"Which modules should I choose for a data engineering pathway?",
+          question:"I am interested in data engineering. Should I prioritise Cloud Computing, Database Systems, or advanced software engineering modules?",
+          staff:"Course Advisor",
+          status:"Under review",
+          ref:"CA-2026-0002",
+          createdAt:"2026-07-16T10:30:00.000Z",
+          reply:"Your request has been assigned to a course advisor. Please include your current module plan before the review."
+        },
+        {
+          id:"demo-ticket-summer-internship",
+          origin:"candidate_initiated",
+          type:"Internship advice",
+          department:"Internship and Placement Team",
+          title:"How should I prepare for a summer internship?",
+          question:"I want to apply for data or software internships next summer. What should I prepare before applications open?",
+          staff:"Placement Coordinator",
+          status:"Follow-up scheduled",
+          ref:"IP-2026-0003",
+          createdAt:"2026-07-18T14:00:00.000Z",
+          reply:"Prepare one concise CV, two explainable projects, and a list of target roles. We have proposed a short appointment to review your internship plan.",
+          appointmentTime:"2026-07-25T10:00:00.000Z"
+        },
+        {
+          id:"demo-ticket-year-3-plan",
+          origin:"candidate_initiated",
+          type:"Academic planning",
+          department:"Personal Tutor",
+          title:"Review my Year 3 study and career plan",
+          question:"Can you help me check whether my Year 3 workload leaves enough time for applications, projects, and interview preparation?",
+          staff:"Personal Tutor",
+          status:"Closed",
+          ref:"PT-2026-0004",
+          createdAt:"2026-07-20T11:00:00.000Z",
+          reply:"Your plan is manageable if you complete the main portfolio project before the busiest assessment period. Keep one weekly block for applications and interview practice."
+        },
+        {
+          id:"demo-ticket-accenture-pathway",
+          origin:"university_initiated",
+          type:"Internship recommendation",
+          messageType:"Internship recommendation",
+          department:"Internship and Placement Team",
+          title:"Accenture data and cloud internship pathway",
+          question:"Based on your interest in data engineering and cloud systems, you may want to explore Accenture’s data and technology internship pathways.",
+          staff:"Placement Coordinator",
+          status:"Submitted",
+          ref:"IP-2026-0005",
+          createdAt:"2026-07-21T09:00:00.000Z",
+          context:{
+            companyId:"employer-accenture",
+            companyName:"Accenture",
+            opportunityId:"opp-accenture-data-cloud",
+            opportunityTitle:"Accenture Data & Cloud Internship Pathway",
+            reason:"Your Python, SQL, backend, and cloud-learning interests align with the type of project experience these roles commonly value.",
+            sourceUrl:"#"
+          }
+        },
+        {
+          id:"demo-ticket-cloud-computing",
+          origin:"university_initiated",
+          type:"Course recommendation",
+          messageType:"Course recommendation",
+          department:"Course Advice Centre",
+          title:"Consider Cloud Computing next semester",
+          question:"Cloud Computing may support your interest in backend services, deployment, and data infrastructure.",
+          staff:"Course Advisor",
+          status:"Advisor responded",
+          ref:"CA-2026-0006",
+          createdAt:"2026-07-19T14:15:00.000Z",
+          context:{
+            courseId:"demo-cloud-computing",
+            courseTitle:"Cloud Computing",
+            sourceUrl:"#"
+          }
+        },
+        {
+          id:"demo-ticket-project-compare",
+          origin:"university_initiated",
+          type:"Career recommendation",
+          messageType:"Career recommendation",
+          department:"Career Services",
+          title:"Use one project to compare data and backend roles",
+          question:"Build one project containing data processing, a database, and a small API. This will help you compare data engineering and backend development using real experience.",
+          staff:"Career Advisor",
+          status:"Advisor responded",
+          ref:"CS-2026-0007",
+          createdAt:"2026-07-17T16:45:00.000Z"
+        }
       ];
-      fixtures.forEach((item,index)=>{const [idValue,origin,type,department,title,question,staff,status]=item;const createdAt=`2026-07-${String(10+index).padStart(2,"0")}T09:00:00.000Z`;state.threads.push({id:idValue,studentId:candidateId,candidateName:profile?.fullName||profile?.name||"Faris Hakim",universityId,universityName,status,type,title,question,programme:profile?.programme||"",year:profile?.academicStage||"",urgency:"Normal",additionalNotes:"",consent:{courses:true,skills:true,experience:true,preferences:true},opportunityContext:{supportTicket:{origin,category:type,department,assignedStaffId:staff.toLowerCase().replace(/[^a-z0-9]+/g,"-"),assignedStaffName:staff,messageType:type,reference:`${department==="Career Services"?"CS":department==="Course Advice Centre"?"CA":department==="Personal Tutor"?"PT":department.includes("Internship")?"IP":"SS"}-2026-${String(index+14).padStart(4,"0")}`},...(type==="Course recommendation"?{courseId:"demo-cloud-computing",courseTitle:"Cloud Computing"}:{}),...(type==="Partner opportunity"?{companyId:"accenture",companyName:"Accenture",opportunityId:"demo-accenture-coop",opportunityTitle:"Accenture Co-Op opportunity"}:{})},assignedAdvisor:staff,followUpDate:status==="Follow-up scheduled"?"2026-07-24T10:00:00.000Z":"",createdBy:origin==="candidate_initiated"?candidateId:"apu-career-advisor",createdAt,updatedAt:createdAt});state.messages.push({id:`${idValue}-message`,threadId:idValue,senderRole:origin==="candidate_initiated"?"candidate":"university",senderName:origin==="candidate_initiated"?(profile?.fullName||"Faris Hakim"):staff,body:question,visibility:"shared",createdBy:origin==="candidate_initiated"?candidateId:"apu-career-advisor",createdAt});});
+
+      fixtures.forEach((f)=>{
+        const {id:idValue, origin, type, messageType, department, title, question, staff, status, ref, createdAt, reply, appointmentTime, context:ctx}=f;
+        state.threads.push({
+          id:idValue,
+          studentId:candidateId,
+          candidateName:profile?.fullName||profile?.name||"Faris Hakim",
+          universityId,
+          universityName,
+          status,
+          type,
+          title,
+          question,
+          programme:profile?.programme||"Computer Science",
+          year:profile?.academicStage||"Year 2",
+          urgency:"Normal",
+          additionalNotes:"",
+          consent:{courses:true,skills:true,experience:true,preferences:true},
+          opportunityContext:{
+            supportTicket:{
+              origin,
+              category:type,
+              department,
+              assignedStaffId:staff.toLowerCase().replace(/[^a-z0-9]+/g,"-"),
+              assignedStaffName:staff,
+              messageType:messageType||type,
+              reference:ref
+            },
+            ...(ctx||{})
+          },
+          assignedAdvisor:staff,
+          followUpDate:appointmentTime?"2026-07-25T10:00:00.000Z":"",
+          createdBy:origin==="candidate_initiated"?candidateId:"apu-career-advisor",
+          createdAt,
+          updatedAt:createdAt
+        });
+
+        state.messages.push({
+          id:`${idValue}-question`,
+          threadId:idValue,
+          senderRole:origin==="candidate_initiated"?"candidate":"university",
+          senderName:origin==="candidate_initiated"?(profile?.fullName||"Faris Hakim"):staff,
+          body:question,
+          visibility:"shared",
+          createdBy:origin==="candidate_initiated"?candidateId:"apu-career-advisor",
+          createdAt
+        });
+
+        if(reply){
+          const replyTime=new Date(Date.parse(createdAt)+3600000).toISOString();
+          state.messages.push({
+            id:`${idValue}-reply`,
+            threadId:idValue,
+            senderRole:"university",
+            senderName:staff,
+            body:reply,
+            visibility:"shared",
+            createdBy:"apu-career-advisor",
+            createdAt:replyTime
+          });
+        }
+
+        if(appointmentTime){
+          state.appointments.push({
+            id:`app-${idValue}`,
+            threadId:idValue,
+            studentId:candidateId,
+            status:"Proposed",
+            time:appointmentTime,
+            createdBy:"apu-career-advisor"
+          });
+        }
+      });
     },
     createGuidanceThread(a,input){a=actor(a);assertRole(a,["candidate","university"]);if(a.role==="candidate"&&a.studentId!==input.studentId)throw Error("Not permitted.");const profile=profileFor(input.studentId);if(!profile&&!student(input.studentId))throw Error("Unknown student.");const universityId=candidateUniversity(input.studentId);const universityName=profile?.university||"University not selected";const existingStudent=student(input.studentId);if(existingStudent)Object.assign(existingStudent,{universityId,name:profile?.fullName||existingStudent.name});else state.students.push({id:input.studentId,universityId,name:profile?.fullName||input.studentId,consent:clone(input.consent||{})});const timestamp=now();const row={id:input.id||id("thread",state.threads.length+1),studentId:input.studentId,candidateName:profile?.fullName||existingStudent?.name||input.studentId,universityId,universityName,status:"Submitted",type:input.type,title:input.title,question:input.question,programme:input.programme||profile?.programme||"",year:input.year||profile?.academicStage||"",urgency:input.urgency||"Normal",additionalNotes:input.additionalNotes||"",consent:clone(input.consent||{}),opportunityContext:clone(input.opportunityContext||{}),assignedAdvisor:"",followUpDate:"",createdBy:a.id,createdAt:timestamp,updatedAt:timestamp};if(state.threads.some((x)=>x.id===row.id))throw Object.assign(Error("Duplicate guidance request."),{code:"DUPLICATE"});state.threads.push(row);event("guidance",row.id,row.status,a.id);return clone(row);},
     listThreads(a){a=actor(a);assertRole(a,["candidate","university"]);return clone(state.threads.filter((x)=>allowedStudent(a,x.studentId)));}, getThread(a,threadId){a=actor(a);const row=thread(threadId);if(!row||!allowedStudent(a,row.studentId)||a.role==="employer") throw Error("Not permitted.");return clone({...row,messages:state.messages.filter((m)=>m.threadId===row.id&&(a.role!=="candidate"||m.visibility!=="internal"))});},

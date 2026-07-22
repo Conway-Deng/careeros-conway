@@ -87,19 +87,44 @@
   function relatedContext(thread) {
     const value = context(thread);
     const details = [value.courseTitle, value.companyName, value.opportunityTitle].filter(Boolean);
+    if (value.reason) {
+      details.push(`Why: ${value.reason}`);
+    }
     if (!details.length) return "";
-    return `<div class="support-related"><strong>Related details</strong><p>${safe(details.join(" · "))}</p>${value.sourceUrl ? `<a href="${safe(value.sourceUrl)}" target="_blank" rel="noopener">${value.companyId ? "View company information" : "View details"}</a>` : ""}</div>`;
+    const isCompany = Boolean(value.companyId || value.companyName);
+    const linkLabel = isCompany ? "View company information" : "View course details";
+    return `<div class="support-related"><strong>Related details</strong><p>${safe(details.join(" · "))}</p>${value.sourceUrl ? `<a href="${safe(value.sourceUrl)}" target="_blank" rel="noopener">${safe(linkLabel)}</a>` : ""}</div>`;
   }
 
   function candidateDetail(thread, kind) {
-    if (!thread) return '<div class="empty-state">Select an item to read the full conversation.</div>';
+    if (!thread) return '<div class="empty-state">Select an item to view the full conversation.</div>';
     const metadata = ticket(thread);
     const resolved = ["Resolved", "Closed"].includes(thread.status);
     const value = context(thread);
-    const canAdd = Boolean(value.courseId || value.courseTitle);
-    const canContact = Boolean(value.companyId && (value.opportunityId || value.companyName));
+    const type = metadata.messageType || metadata.category || thread.type;
+
+    const isCourseRec = type === "Course recommendation" || Boolean(value.courseId || value.courseTitle);
+    const isInternshipRec = type === "Internship recommendation" || type === "Partner opportunity" || Boolean(value.companyId);
+    const isCareerRec = type === "Career recommendation";
+
+    let extraActions = "";
+    if (kind === "message") {
+      if (isInternshipRec) {
+        extraActions = `
+          <button class="secondary-action" data-support-action="contact-employer" data-thread-id="${safe(thread.id)}" type="button">Contact employer</button>
+          <button class="secondary-action" data-support-action="ask-advisor" data-thread-id="${safe(thread.id)}" type="button">Ask advisor</button>`;
+      } else if (isCourseRec) {
+        extraActions = `
+          <button class="secondary-action" data-support-action="add-plan" data-thread-id="${safe(thread.id)}" type="button">Add to plan</button>`;
+      } else if (isCareerRec) {
+        extraActions = `
+          <button class="secondary-action" data-support-action="add-plan" data-thread-id="${safe(thread.id)}" type="button">Add to plan</button>
+          <button class="secondary-action" data-support-action="ask-advisor" data-thread-id="${safe(thread.id)}" type="button">Ask advisor</button>`;
+      }
+    }
+
     return `<article class="recommendation-card support-thread-detail">
-      <div class="card-head"><div><span>${kind === "ticket" ? safe(reference(thread)) : safe(metadata.messageType || thread.type)}</span><h3>${safe(thread.title)}</h3></div><strong>${safe(displayStatus(thread.status))}</strong></div>
+      <div class="card-head"><div><span>${kind === "ticket" ? safe(reference(thread)) : safe(type)}</span><h3>${safe(thread.title)}</h3></div><strong>${safe(displayStatus(thread.status))}</strong></div>
       <p>${safe(metadata.category || thread.type)} · ${safe(metadata.department || "Student Services")}</p>
       <p><strong>Assigned staff:</strong> ${safe(assignedStaff(thread))}</p>
       <p><strong>University:</strong> ${safe(thread.universityName || "University not recorded")}</p>
@@ -109,9 +134,8 @@
       <label>Reply<textarea data-support-reply="${safe(thread.id)}" placeholder="Write a reply"></textarea></label>
       <div class="compact-actions-row">
         <button class="primary-action" data-support-action="reply" data-thread-id="${safe(thread.id)}" type="button">Reply</button>
-        ${resolved ? `<button class="secondary-action" data-support-action="reopen" data-thread-id="${safe(thread.id)}" type="button">Reopen</button>` : `<button class="secondary-action" data-support-action="resolve" data-thread-id="${safe(thread.id)}" type="button">Resolve</button>`}
-        ${kind === "message" && canAdd ? `<button class="secondary-action" data-support-action="add-plan" data-thread-id="${safe(thread.id)}" type="button">Add to plan</button>` : ""}
-        ${kind === "message" && canContact ? `<button class="secondary-action" data-support-action="contact-employer" data-thread-id="${safe(thread.id)}" type="button">Contact employer</button><button class="secondary-action" data-support-action="ask-advisor" data-thread-id="${safe(thread.id)}" type="button">Ask advisor</button>` : ""}
+        ${kind === "ticket" ? (resolved ? `<button class="secondary-action" data-support-action="reopen" data-thread-id="${safe(thread.id)}" type="button">Reopen</button>` : `<button class="secondary-action" data-support-action="resolve" data-thread-id="${safe(thread.id)}" type="button">Resolve</button>`) : ""}
+        ${extraActions}
         ${kind === "message" ? `<button class="subtle-link" data-support-action="dismiss" data-thread-id="${safe(thread.id)}" type="button">Dismiss</button>` : ""}
       </div>
     </article>`;
@@ -137,7 +161,7 @@
   function mailbox(kind) {
     const source = candidateThreads.filter((thread) => isPolished(thread) && origin(thread) === (kind === "ticket" ? "candidate_initiated" : "university_initiated"));
     const selectedId = kind === "ticket" ? selectedTicketId : selectedMessageId;
-    const selected = source.find((thread) => thread.id === selectedId) || source[0] || null;
+    const selected = source.find((thread) => thread.id === selectedId) || null;
     if (selected && kind === "ticket") selectedTicketId = selected.id;
     if (selected && kind === "message") selectedMessageId = selected.id;
     return `<div class="connected-split"><div class="connected-list">${threadList(source, selected?.id || "", kind)}</div><div class="connected-detail">${candidateDetail(selected, kind)}</div></div>`;
