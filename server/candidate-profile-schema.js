@@ -129,6 +129,24 @@ function normalizeCandidateProfile(input = {}) {
   };
 }
 
+function sanitizeCoursePlanning(value = {}) {
+  const input = value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  const allowedStatuses = new Set(["Completed", "Current", "Planned", "Interested"]);
+  const seen = new Set();
+  const moduleSelections = (Array.isArray(input.moduleSelections) ? input.moduleSelections : []).slice(0, 80).map((item) => {
+    const moduleId = text(item?.moduleId, 220, true);
+    if (seen.has(moduleId)) return null;
+    seen.add(moduleId);
+    return { moduleId, status:allowedStatuses.has(item?.status) ? item.status : "Planned", note:text(item?.note, 300) };
+  }).filter(Boolean);
+  return {
+    universityId:text(input.universityId, 80),
+    programmeId:text(input.programmeId, 220),
+    year:text(input.year, 20),
+    moduleSelections
+  };
+}
+
 function defaultCandidateProfile(input = {}) {
   const isDemoCandidate = input.candidateId === "faris-hakim" || input.fictionalDemo === true;
   return normalizeCandidateProfile({
@@ -145,9 +163,12 @@ function defaultCandidateProfile(input = {}) {
     graduationYear:input.graduationYear || "",
     age:input.age || "",
     careerFields:clone(input.careerFields || []),
+    targetRoles:clone(input.targetRoles || []),
+    careerInterests:clone(input.careerInterests || input.careerFields || []),
     preferredIndustries:clone(input.preferredIndustries || []),
     preferredLocations:clone(input.preferredLocations || []),
     workMode:input.workMode || "",
+    workModePreferences:clone(input.workModePreferences || (input.workMode ? [input.workMode] : [])),
     internshipAvailability:input.internshipAvailability || "",
     skillInventory:Array.isArray(input.skillInventory) ? clone(input.skillInventory) : undefined,
     skills:clone(input.skills || []),
@@ -159,6 +180,8 @@ function defaultCandidateProfile(input = {}) {
     publicEmployerProfile:input.publicEmployerProfile === true,
     experiences:clone(input.experiences || []),
     credentials:clone(input.credentials || []),
+    coursePlanning:sanitizeCoursePlanning(input.coursePlanning),
+    demoFixtureVersion:input.demoFixtureVersion || "",
     cvSections:{ experience:true, research:true, projects:true, volunteering:true, awards:true, credentials:true, ...(input.cvSections || {}) },
     version:Number(input.version) || 1,
     updatedAt:input.updatedAt || "2026-07-18T00:00:00.000Z",
@@ -180,9 +203,12 @@ function blankCandidateProfile(input = {}) {
     graduationYear:"",
     age:"",
     careerFields:[],
+    targetRoles:[],
+    careerInterests:[],
     preferredIndustries:[],
     preferredLocations:[],
     workMode:"",
+    workModePreferences:[],
     internshipAvailability:"",
     skillInventory:[],
     skills:[],
@@ -206,7 +232,7 @@ function universityId(name) {
 }
 
 function sanitizeBasicProfile(input = {}, partial = true) {
-  const allowed = new Set(["fullName", "university", "universityId", "programme", "studyLevel", "academicStage", "graduationYear", "age", "careerFields", "preferredIndustries", "preferredLocations", "workMode", "internshipAvailability", "skillInventory", "skills", "tools", "languages", "careerSummary", "salaryGoal", "publicSalaryGoal", "publicEmployerProfile", "cvSections", "experiences", "credentials", "profileSource", "fictionalDemo"]);
+  const allowed = new Set(["fullName", "university", "universityId", "programme", "studyLevel", "academicStage", "graduationYear", "age", "careerFields", "targetRoles", "careerInterests", "preferredIndustries", "preferredLocations", "workMode", "workModePreferences", "internshipAvailability", "skillInventory", "skills", "tools", "languages", "careerSummary", "salaryGoal", "publicSalaryGoal", "publicEmployerProfile", "cvSections", "experiences", "credentials", "coursePlanning", "demoFixtureVersion", "profileSource", "fictionalDemo"]);
   for (const key of Object.keys(input)) if (!allowed.has(key)) validation("Unsupported profile field.");
   const output = {};
   const addText = (key, max, required = false) => { if (!partial || Object.hasOwn(input, key)) output[key] = text(input[key], max, required); };
@@ -218,7 +244,7 @@ function sanitizeBasicProfile(input = {}, partial = true) {
     if (!Object.hasOwn(input, "universityId")) output.universityId = universityId(output.university);
   }
   if (!partial || Object.hasOwn(input, "universityId")) output.universityId = text(input.universityId, 80) || universityId(output.university || "");
-  for (const key of ["careerFields", "preferredIndustries", "preferredLocations"]) if (!partial || Object.hasOwn(input, key)) output[key] = list(input[key]);
+  for (const key of ["careerFields", "targetRoles", "careerInterests", "preferredIndustries", "preferredLocations", "workModePreferences"]) if (!partial || Object.hasOwn(input, key)) output[key] = list(input[key]);
   if (!partial || Object.hasOwn(input, "skillInventory")) output.skillInventory = sanitizeSkillInventory(input.skillInventory, true);
   if (Object.hasOwn(input, "skills") || Object.hasOwn(input, "tools")) {
     if (Object.hasOwn(input, "skills")) output.skills = list(input.skills);
@@ -231,6 +257,8 @@ function sanitizeBasicProfile(input = {}, partial = true) {
   if (!partial || Object.hasOwn(input, "fictionalDemo")) output.fictionalDemo = input.fictionalDemo === true;
   if (!partial || Object.hasOwn(input, "experiences")) output.experiences = (Array.isArray(input.experiences) ? input.experiences : []).slice(0, 50).map((item) => sanitizeExperience(item));
   if (!partial || Object.hasOwn(input, "credentials")) output.credentials = (Array.isArray(input.credentials) ? input.credentials : []).slice(0, 50).map((item) => sanitizeCredential(item));
+  if (!partial || Object.hasOwn(input, "coursePlanning")) output.coursePlanning = sanitizeCoursePlanning(input.coursePlanning);
+  if (!partial || Object.hasOwn(input, "demoFixtureVersion")) output.demoFixtureVersion = text(input.demoFixtureVersion, 80);
   if (!partial || Object.hasOwn(input, "cvSections")) {
     const sections = input.cvSections && typeof input.cvSections === "object" ? input.cvSections : {};
     output.cvSections = Object.fromEntries(["experience", "research", "projects", "volunteering", "awards", "credentials"].map((key) => [key, sections[key] !== false]));

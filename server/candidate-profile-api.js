@@ -1,9 +1,10 @@
 const { getCareerRepository } = require("./career-repository-provider");
+const { loadCompleteDemoStudent } = require("./complete-demo-student");
 
 function send(res,status,payload){res.statusCode=status;res.setHeader("Content-Type","application/json; charset=utf-8");res.setHeader("Cache-Control","no-store");res.end(JSON.stringify(payload));return true;}
 async function body(req){let raw="";for await(const chunk of req){raw+=chunk;if(raw.length>100000)throw Object.assign(Error("Payload too large."),{code:"VALIDATION"});}return raw?JSON.parse(raw):{};}
 function actor(req){return req.headers["x-careeros-demo-role"]==="candidate"&&req.headers["x-careeros-demo-id"]==="faris-hakim"?{id:"faris-hakim",role:"candidate",studentId:"faris-hakim"}:null;}
-function failure(error){if(error?.code==="VALIDATION")return[400,error.message];if(error?.code==="DUPLICATE")return[409,error.message];if(error?.code==="NOT_FOUND")return[404,error.message];return[403,"Not permitted."];}
+function failure(error){if(error?.code==="VALIDATION")return[400,error.message,error.code];if(error?.code==="DUPLICATE")return[409,error.message,error.code];if(error?.code==="NOT_FOUND")return[404,error.message,error.code];if(error?.code==="CONFIRM_REPLACE"||error?.code==="NON_DEMO_PROFILE")return[409,error.message,error.code];return[403,"Not permitted.","FORBIDDEN"];}
 function filename(name){return `${String(name||"Candidate").normalize("NFKD").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-|-$/g,"")||"Candidate"}-CV.docx`;}
 
 async function handleCandidateProfileApi(req,res,pathname){
@@ -14,6 +15,7 @@ async function handleCandidateProfileApi(req,res,pathname){
   try{
     if(parts.length===3&&req.method==="GET")return send(res,200,{ok:true,profile:await repo.getCandidateProfile(currentActor)});
     if(parts.length===3&&req.method==="PATCH")return send(res,200,{ok:true,profile:await repo.updateCandidateProfile(currentActor,await body(req))});
+    if(collection==="complete-demo"&&req.method==="POST"){const input=await body(req);return send(res,200,{ok:true,...await loadCompleteDemoStudent(repo,currentActor,input.confirmReplace===true)});}
     if(collection==="visibility"&&req.method==="PATCH"){const input=await body(req);return send(res,200,{ok:true,profile:await repo.setCandidateVisibility(currentActor,input.publicEmployerProfile===true)});}
     if(collection==="experiences"&&parts.length===4&&req.method==="GET"){const profile=await repo.getCandidateProfile(currentActor);return send(res,200,{ok:true,experiences:profile.experiences});}
     if(collection==="experiences"&&parts.length===4&&req.method==="POST")return send(res,201,{ok:true,profile:await repo.addCandidateExperience(currentActor,await body(req))});
@@ -28,7 +30,7 @@ async function handleCandidateProfileApi(req,res,pathname){
       res.statusCode=200;res.setHeader("Content-Type","application/vnd.openxmlformats-officedocument.wordprocessingml.document");res.setHeader("Content-Disposition",`attachment; filename="${filename(profile.fullName)}"`);res.setHeader("Cache-Control","no-store");res.end(buffer);return true;
     }
     return send(res,404,{ok:false,message:"Profile route not found."});
-  }catch(error){const[status,message]=failure(error);return send(res,status,{ok:false,message});}
+  }catch(error){const[status,message,code]=failure(error);return send(res,status,{ok:false,code,message});}
 }
 
 module.exports={handleCandidateProfileApi};

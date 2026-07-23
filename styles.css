@@ -8871,6 +8871,36 @@ div.profile-signal-option select {
   font-size: 0.92rem;
 }
 
+.analysis-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 180px;
+  overflow: visible;
+}
+
+.analysis-chart text {
+  fill: currentColor;
+  font-size: 11px;
+}
+
+.course-analysis-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line, rgba(157, 135, 93, 0.22));
+}
+
+.course-analysis-row:last-child {
+  border-bottom: 0;
+}
+
+.course-analysis-row p {
+  margin: 4px 0 0;
+}
+
 @media (max-width: 700px) {
   .skill-search-controls,
   .skill-editor-grid {
@@ -8878,5 +8908,9 @@ div.profile-signal-option select {
   }
   .skill-search-results {
     max-height: 260px;
+  }
+  .course-analysis-row {
+    align-items: stretch;
+    flex-direction: column;
   }
 }

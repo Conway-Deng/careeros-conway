@@ -230,6 +230,50 @@
     persistStudentProfile();
   }
 
+  function hydrateFromCandidateProfile(profile) {
+    if (!profile || typeof profile !== "object") return false;
+    state.studentProfile = {
+      ...state.studentProfile,
+      ...profile,
+      coursePlanning: {
+        ...(profile.coursePlanning || {}),
+        moduleSelections: [...(profile.coursePlanning?.moduleSelections || [])],
+      },
+    };
+    persistStudentProfile();
+    renderCandidate();
+    return true;
+  }
+
+  async function addCourseToPlan(moduleId) {
+    if (!getModule(moduleId)) return false;
+    const headers = {
+      "Content-Type":"application/json",
+      "x-careeros-demo-role":"candidate",
+      "x-careeros-demo-id":"faris-hakim",
+    };
+    const currentResponse = await fetch("/api/candidate/profile", { headers });
+    const currentPayload = await currentResponse.json().catch(() => ({}));
+    if (!currentResponse.ok || !currentPayload.profile) throw new Error("Candidate profile is unavailable.");
+    const currentPlanning = currentPayload.profile.coursePlanning || { moduleSelections:[] };
+    const selections = [...(currentPlanning.moduleSelections || [])];
+    const index = selections.findIndex((item) => item.moduleId === moduleId);
+    const planned = { moduleId, status:"Planned", note:"Added from AI course analysis" };
+    if (index >= 0) selections[index] = { ...selections[index], ...planned };
+    else selections.push(planned);
+    const updateResponse = await fetch("/api/candidate/profile", {
+      method:"PATCH",
+      headers,
+      body:JSON.stringify({ coursePlanning:{ ...currentPlanning, moduleSelections:selections } }),
+    });
+    const updatePayload = await updateResponse.json().catch(() => ({}));
+    if (!updateResponse.ok || !updatePayload.profile) throw new Error("Course plan could not be saved.");
+    hydrateFromCandidateProfile(updatePayload.profile);
+    updateCandidateCourseSelection(moduleId, planned);
+    renderCandidateModules();
+    return true;
+  }
+
   function renderCandidateModules() {
     const container = document.querySelector("#candidateModuleStatusList");
     if (!container) return;
@@ -1069,6 +1113,8 @@
   }
 
   window.CareerOSGuidance = {
+    addCourseToPlan,
+    hydrateFromCandidateProfile,
     renderCandidate,
     renderUniversity,
     getState: () => guidanceState,

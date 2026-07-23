@@ -18,6 +18,7 @@
   let activeTab = sessionStorage.getItem("careeros.candidate.profile-tab") || "basic";
   let loadController = null;
   let saving = false;
+  let loadingDemo = false;
   let exporting = false;
   let editingExperience = "";
   let editingCredential = "";
@@ -197,7 +198,7 @@
   async function request(path, options = {}) {
     const response = await fetch(path, { ...options, headers:{"Content-Type":"application/json",...headers,...(options.headers||{})} });
     const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw Error(payload.message || "The Candidate profile is unavailable.");
+    if (!response.ok) { const error=Error(payload.message || "The Candidate profile is unavailable.");error.code=payload.code||"";throw error; }
     return payload;
   }
   
@@ -213,7 +214,7 @@
   
   function shell() {
     const node = root(); if (!node) return;
-    node.innerHTML = `<div class="section-title candidate-profile-heading"><div><p class="eyebrow">Profile & CV</p><h2>Candidate Profile</h2><p class="panel-note">${profileHeaderNote()}</p></div><div class="candidate-profile-header-actions"><span class="profile-save-state" data-profile-save-state>${safe(profileStateLabel())}</span><div class="compact-actions-row"><button class="secondary-action" data-load-demo-profile type="button">Load Demo Profile</button>${draftSource==="demo"?'<button class="secondary-action" data-clear-demo-profile type="button">Clear Demo Data</button><button class="primary-action" data-save-demo-profile type="button">Save Profile</button>':""}</div></div></div>
+    node.innerHTML = `<div class="section-title candidate-profile-heading"><div><p class="eyebrow">Profile & CV</p><h2>Candidate Profile</h2><p class="panel-note">${profileHeaderNote()}</p></div><div class="candidate-profile-header-actions"><span class="profile-save-state" data-profile-save-state>${safe(profileStateLabel())}</span><div class="compact-actions-row"><button class="secondary-action" data-load-demo-profile type="button" ${loadingDemo?"disabled":""}>${loadingDemo?"Loading complete Demo student...":"Load complete demo student"}</button></div></div></div>
       <div class="compact-actions-row connected-tabs" role="tablist">${tabs.map(([id,label])=>`<button class="${activeTab===id?"primary-action":"secondary-action"}" data-profile-tab="${id}" type="button" role="tab" aria-selected="${activeTab===id}">${label}</button>`).join("")}</div>
       <p class="save-message" data-profile-status role="status"></p><div data-profile-tab-content></div>`;
     renderTab();
@@ -715,14 +716,30 @@
   
   function formObject(form) { return Object.fromEntries(new FormData(form).entries()); }
   
-  function loadDemoProfile() {
-    if (profile?.savedByUser === true && !window.confirm("Replace the current unsaved draft with fictional Demo data? Your saved Profile will not be changed until you choose Save Profile.")) return;
-    draftProfile = demoProfile(profile);
-    draftSource = "demo";
-    editingExperience = "";
-    editingCredential = "";
+  async function loadDemoProfile() {
+    if (loadingDemo) return;
+    loadingDemo = true;
     shell();
-    status("Fictional demo data loaded as an unsaved draft.", "success");
+    status("Loading and saving the complete Demo student...", "");
+    const load = (confirmReplace) => request("/api/candidate/profile/complete-demo", {method:"POST",body:JSON.stringify({confirmReplace})});
+    try {
+      let payload;
+      try { payload=await load(false); }
+      catch(error) {
+        if(error.code!=="CONFIRM_REPLACE"||!window.confirm("This Demo profile contains manual changes. Replace them with the complete Demo student?")) throw error;
+        payload=await load(true);
+      }
+      profile=null;
+      await loadProfile(true);
+      draftProfile=null;draftSource="";editingExperience="";editingCredential="";
+      shell();status(payload.summary,"success");
+      window.dispatchEvent(new CustomEvent("careeros:demo-profile-loaded",{detail:{profile:structuredClone(profile)}}));
+    } catch(error) {
+      status(error.message==="A non-Demo Candidate profile cannot be replaced."?error.message:"The complete Demo student could not be loaded. Please retry.","error");
+    } finally {
+      loadingDemo=false;
+      const button=root()?.querySelector("[data-load-demo-profile]");if(button){button.disabled=false;button.textContent="Load complete demo student";}
+    }
   }
 
   function clearDemoProfile() {

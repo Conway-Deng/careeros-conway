@@ -9,6 +9,7 @@ const { handleConnectedWorkflowsApi } = require("./server/connected-workflows-ap
 const { handleCandidateLifePlan } = require("./server/candidate-life-plan-endpoint");
 const { handleEmployerCandidateAnalysis } = require("./server/employer-candidate-analysis-endpoint");
 const { handleCandidateProfileApi } = require("./server/candidate-profile-api");
+const { handleStudentAnalysis } = require("./server/student-analysis-endpoint");
 
 const HOST = "127.0.0.1";
 const PORT = 4173;
@@ -156,6 +157,10 @@ async function serveApi(req, res, pathname) {
   }
   if (req.method === "POST" && pathname === "/api/candidate/life-plan") {
     await handleCandidateLifePlan(req, res, getSiliconFlowConfig());
+    return true;
+  }
+  if (req.method === "POST" && pathname === "/api/ai/student-analysis") {
+    await handleStudentAnalysis(req, res, getSiliconFlowConfig());
     return true;
   }
   if (req.method === "POST" && pathname === "/api/employer/analyze-candidate") {

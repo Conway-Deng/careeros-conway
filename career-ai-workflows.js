@@ -8,6 +8,11 @@
   const employerControllers = new Map();
   const busyEmployers = new Set();
   let candidateBusy = false;
+  let courseBusy = false;
+  let careerAnalysis = null;
+  let courseAnalysis = null;
+  let selectedCareerPath = 0;
+  let selectedCourseDirection = "";
 
   async function post(path, body, headers, signal) {
     const response = await fetch(path, { method:"POST", headers:{"Content-Type":"application/json",...headers}, body:JSON.stringify(body), signal });
@@ -35,60 +40,28 @@
 
   function renderCoachShell() {
     const root = coachRoot();
-    if (!root || root.dataset.ready) return root;
+    if (!root) return null;
     root.dataset.ready = "true";
-    root.innerHTML = `<div class="section-title"><div><p class="eyebrow">AI Life & Career Coach</p><h2>Evidence-backed career scenarios</h2><p class="panel-note">Exploratory planning only. Career progression and salary are never guaranteed.</p></div></div>
-      <div class="compact-actions-row connected-tabs" role="tablist">
-        <button class="primary-action" data-coach-tab="diagnosis" type="button">Career Diagnosis</button>
-        <button class="secondary-action" data-coach-tab="scenarios" type="button">Pathway Scenarios</button>
-        <button class="secondary-action" data-coach-tab="evidence" type="button">Skills & Evidence Plan</button>
-        <button class="secondary-action" data-coach-tab="actions" type="button">Action Plan</button>
-      </div>
-      <div class="connected-filter-row">
-        <label>Age (optional)<input data-life-age inputmode="numeric" maxlength="3" placeholder="Only shared when entered"></label>
-        <label>Salary goal assumption (optional)<input data-life-salary placeholder="Example: MYR range and location"></label>
-        <label>Candidate notes<textarea data-life-notes placeholder="Direction, uncertainty, or trade-offs to explore"></textarea></label>
-      </div>
-      <label><input data-life-consent type="checkbox" checked> Use the listed profile evidence for this analysis</label>
-      <div class="compact-actions-row"><button class="primary-action" data-run-life-plan type="button">Run career analysis</button><button class="secondary-action" data-retry-life-plan type="button" hidden>Retry</button></div>
-      <p class="save-message" data-life-status role="status">Ready to analyse consented profile evidence.</p>
-      <div data-life-output><div class="empty-state">Run the analysis to build Foundation, Target, and Stretch scenarios.</div></div>`;
+    root.innerHTML = `<div class="section-title"><div><p class="eyebrow">AI Life & Career Coach</p><h2>Full-profile career analysis</h2><p class="panel-note">Structured guidance based on the saved server-backed Candidate profile.</p></div><button class="primary-action" data-run-life-plan type="button" ${candidateBusy?"disabled":""}>${candidateBusy?"Analysing profile...":"Analyse my full profile"}</button></div>
+      <p class="save-message" data-life-status role="status">${candidateBusy?"Building a career analysis...":"Run a new analysis after changing the saved profile."}</p>
+      <div data-life-output>${careerAnalysis?renderCareerAnalysis(careerAnalysis):'<div class="empty-state">Analyse the complete profile to compare career paths, readiness scenarios, and next actions.</div>'}</div>`;
     return root;
   }
 
   function skillLevel(value) {
     return ({ familiar:"Familiar", proficient:"Proficient", advanced:"Advanced" })[value] || "Self-reported";
   }
-  function candidatePayload(root) {
-    const age = root.querySelector("[data-life-age]").value.trim();
-    const salaryGoal = root.querySelector("[data-life-salary]").value.trim();
-    const currentProfile = window.CareerOSCandidateProfile?.getProfile?.();
-    const profileSkills = (currentProfile?.skillInventory || []).filter((item) => item.visibility === "public").map((item) => item.name + " (" + (skillLevel(item.proficiency)) + ")");
-    const activeSkills = profileSkills.length ? profileSkills : [...document.querySelectorAll('[data-context="student"][data-skill].is-active')].map((node) => node.dataset.skill);
-    const programme = document.querySelector("#studentDegree")?.selectedOptions?.[0]?.textContent?.trim() || "";
-    return {
-      consent:{careerCoach:root.querySelector("[data-life-consent]").checked,shareAge:Boolean(age),shareSalaryGoal:Boolean(salaryGoal)},
-      programme,studyStage:document.querySelector("#studentCareerStage")?.value || "",graduationYear:document.querySelector("#studentYear")?.value || "",age,
-      skills:activeSkills,experiences:[document.querySelector("#studentExperience")?.value || ""].filter(Boolean),projects:[],research:[],
-      credentials:[document.querySelector("#otherCredentialText")?.value || ""].filter(Boolean),courses:[],
-      careerInterests:[document.querySelector("#studentTargetRole")?.value || ""].filter(Boolean),
-      preferredIndustries:[document.querySelector("#studentSector")?.value || ""].filter(Boolean),
-      preferredLocations:[document.querySelector("#studentPreferredLocation")?.value || ""].filter(Boolean),
-      workModePreferences:[document.querySelector("#studentWorkMode")?.value || ""].filter(Boolean),salaryGoal,
-      notes:root.querySelector("[data-life-notes]").value.trim(),
-    };
+  function trajectorySvg(items) {
+    const points=(items||[]).map((item,index)=>`${35+index*92},${145-(Math.max(0,Math.min(100,item.readiness))/100)*110}`).join(" ");
+    return `<svg class="analysis-chart" viewBox="0 0 520 180" role="img" aria-label="Career readiness scenario line chart"><line x1="35" y1="145" x2="500" y2="145" stroke="currentColor" opacity=".25"/><polyline points="${points}" fill="none" stroke="currentColor" stroke-width="3"/>${(items||[]).map((item,index)=>{const x=35+index*92;const y=145-(item.readiness/100)*110;return `<circle cx="${x}" cy="${y}" r="5" fill="currentColor"/><text x="${x}" y="166" text-anchor="middle">${safe(item.label)}</text><text x="${x}" y="${y-10}" text-anchor="middle">${safe(item.readiness)}%</text>`;}).join("")}</svg>`;
   }
 
-  function renderLifePlan(root, payload) {
-    const analysis = payload.analysis;
-    const fallback = payload.mode !== "siliconflow";
-    root.querySelector("[data-life-output]").innerHTML = `<div class="recommendation-card"><div class="card-head"><div><span>${safe(analysis.label)}</span><h3>Career Diagnosis</h3></div><strong>${Math.round((analysis.confidence || 0) * 100)}% confidence</strong></div><p>${safe(analysis.profileSummary)}</p><h4>Evidence-backed strengths</h4>${listHtml(analysis.strengths)}<h4>Current gaps</h4>${listHtml(analysis.gaps)}</div>
-      <div class="connected-list-grid">${[analysis.scenarios?.foundation,analysis.scenarios?.target,analysis.scenarios?.stretch].filter(Boolean).map((item) => `<article class="recommendation-card"><h3>${safe(item.label)}</h3><p>${safe(item.direction)}</p>${listHtml(item.milestones)}<p><strong>Next action:</strong> ${safe(item.nextAction)}</p></article>`).join("")}</div>
-      <div class="recommendation-card"><h3>Skills & Evidence Plan</h3><h4>Learning areas</h4>${listHtml(analysis.learningAreas)}<h4>Projects to build</h4>${listHtml(analysis.projectsToBuild)}<h4>Experience to seek</h4>${listHtml(analysis.experienceToSeek)}</div>
-      <div class="recommendation-card"><h3>Action Plan</h3><h4>Networking</h4>${listHtml(analysis.networkingActions)}<h4>Application strategy</h4>${listHtml(analysis.applicationStrategy)}<h4>Risks and trade-offs</h4>${listHtml(analysis.risksAndTradeoffs)}${analysis.salaryGuidance?`<h4>${safe(analysis.salaryGuidance.label)}</h4><p>${safe(analysis.salaryGuidance.rangeOrAssumption)} | ${safe(analysis.salaryGuidance.location)}</p><p>${safe(analysis.salaryGuidance.uncertainty)}</p>`:"<p>Verified salary benchmark data is unavailable.</p>"}<h4>Limitations</h4>${listHtml(analysis.limitations)}<p><strong>Provider:</strong> ${safe(analysis.provider)}${analysis.model?` | ${safe(analysis.model)}`:""}</p></div>`;
-    const status = root.querySelector("[data-life-status]");
-    status.textContent = fallback ? "Rule-based fallback completed. No external AI result is being claimed." : "SiliconFlow analysis completed.";
-    status.dataset.tone = fallback ? "warning" : "success";
+  function renderCareerAnalysis(analysis) {
+    const path=analysis.careerPaths?.[selectedCareerPath]||analysis.careerPaths?.[0];
+    return `<div class="recommendation-card"><h3>Career profile summary</h3><p>${safe(analysis.summary)}</p><p><strong>Current readiness stage:</strong> ${safe(analysis.readinessStage)}</p><div class="connected-list-grid"><div><h4>Current strengths</h4>${listHtml(analysis.strengths)}</div><div><h4>Skills to strengthen</h4>${listHtml(analysis.priorityGaps)}</div></div></div>
+      <div class="recommendation-card"><h3>Career-path comparison</h3><div class="compact-actions-row">${(analysis.careerPaths||[]).map((item,index)=>`<button class="${index===selectedCareerPath?"primary-action":"secondary-action"}" data-career-path-index="${index}" type="button">${safe(item.name)} ${safe(item.fitScore)}/100</button>`).join("")}</div>${path?`<h4>${safe(path.name)} · ${safe(path.confidence)} confidence</h4><div class="connected-list-grid"><div><strong>Why it fits</strong>${listHtml(path.why)}</div><div><strong>Current gaps</strong>${listHtml(path.gaps)}</div></div><p><strong>Recommended focus:</strong> ${safe(path.nextAction)}</p>`:""}</div>
+      <div class="recommendation-card"><h3>Career readiness scenario</h3>${trajectorySvg(path?.trajectory||[])}<p class="panel-note">Scenario projection based on the current profile and suggested actions. It is not an employment guarantee.</p></div>
+      <div class="recommendation-card"><h3>Action plan</h3><div class="connected-list-grid">${(analysis.roadmap||[]).map((item)=>`<div><h4>${safe(item.period)}</h4>${listHtml(item.actions)}</div>`).join("")}</div></div>`;
   }
 
   async function runLifePlan() {
@@ -97,13 +70,61 @@
     candidateBusy = true;
     candidateController?.abort();
     candidateController = new AbortController();
-    const run = root.querySelector("[data-run-life-plan]");
-    const retry = root.querySelector("[data-retry-life-plan]");
-    run.disabled = true; retry.hidden = true;
-    root.querySelector("[data-life-status]").textContent = "Analysing consented evidence...";
-    try { renderLifePlan(root, await post("/api/candidate/life-plan", candidatePayload(root), candidateHeaders, candidateController.signal)); }
-    catch (error) { if (error.name !== "AbortError") { root.querySelector("[data-life-status]").textContent = error.message; root.querySelector("[data-life-status]").dataset.tone="error"; retry.hidden=false; } }
-    finally { candidateBusy=false;run.disabled=false; }
+    renderCoachShell();
+    try {
+      const payload=await post("/api/ai/student-analysis",{candidateId:"faris-hakim",mode:"career_coach"},candidateHeaders,candidateController.signal);
+      careerAnalysis=payload.analysis;selectedCareerPath=0;candidateBusy=false;renderCoachShell();
+      const status=coachRoot().querySelector("[data-life-status]");status.textContent=payload.mode==="demo-fallback"?"Profile analysis completed with the safe local fallback.":"Profile analysis completed.";status.dataset.tone=payload.mode==="demo-fallback"?"warning":"success";
+    } catch(error) {
+      if(error.name!=="AbortError"){candidateBusy=false;renderCoachShell();const status=coachRoot().querySelector("[data-life-status]");status.textContent="The profile analysis is temporarily unavailable. Please retry.";status.dataset.tone="error";}
+    } finally {candidateBusy=false;}
+  }
+
+  function coverageSvg(current,projected) {
+    const projectedMap=new Map((projected||[]).map((item)=>[item.area,item.score]));
+    return `<svg class="analysis-chart coverage-chart" viewBox="0 0 620 245" role="img" aria-label="Current and projected skill coverage comparison">${(current||[]).map((item,index)=>{const y=24+index*31;const after=projectedMap.get(item.area)||item.score;return `<text x="0" y="${y+10}">${safe(item.area)}</text><rect x="170" y="${y}" width="${Math.max(0,item.score)*3.6}" height="10" fill="currentColor" opacity=".35"/><rect x="170" y="${y+12}" width="${Math.max(0,after)*3.6}" height="10" fill="currentColor" opacity=".85"/><text x="540" y="${y+10}">${safe(item.score)} / ${safe(after)}</text>`;}).join("")}<text x="170" y="240">Current / after recommended courses</text></svg>`;
+  }
+
+  function renderCourseAnalysis(analysis) {
+    const priorities=["Take next","Take later","Optional","Not a priority for this direction"];
+    const nameById=new Map((analysis.recommendations||[]).map((item)=>[item.courseId,item.courseName]));
+    return `<div class="recommendation-card"><h3>Course-plan summary</h3><p>${safe(analysis.summary)}</p><div class="connected-list-grid"><div><h4>Current coverage</h4>${listHtml(analysis.currentStrengths)}</div><div><h4>Major missing areas</h4>${listHtml(analysis.missingAreas)}</div></div></div>
+      ${priorities.map((priority)=>{const rows=(analysis.recommendations||[]).filter((item)=>item.priority===priority);return rows.length?`<div class="recommendation-card"><h3>${priority}</h3>${rows.map((item)=>`<div class="course-analysis-row"><div><strong>${safe(item.courseName)}</strong><p>${safe(item.reason)}</p><p class="panel-note">${safe(item.skillsCovered.join(", "))} · ${safe(item.timing)} · ${safe(item.workloadNote)}</p></div>${priority!=="Not a priority for this direction"?`<button class="secondary-action" data-add-ai-course="${safe(item.courseId)}" type="button">Add to plan</button>`:""}</div>`).join("")}</div>`:"";}).join("")}
+      <div class="recommendation-card"><h3>Skill coverage comparison</h3>${coverageSvg(analysis.currentCoverage,analysis.projectedCoverage)}<p class="panel-note">This is a planning indicator, not a grade forecast.</p></div>
+      <div class="recommendation-card"><h3>Course sequence</h3><ol>${(analysis.sequence||[]).map((id)=>`<li>${safe(nameById.get(id)||id)}</li>`).join("")}</ol>${listHtml(analysis.cautions)}</div>`;
+  }
+
+  function renderCourseAnalysisShell() {
+    const planner=document.querySelector("#candidateCourseCareerPlanner");if(!planner)return null;
+    let root=planner.querySelector("#candidateCourseAiAnalysis");
+    if(!root){root=document.createElement("section");root.id="candidateCourseAiAnalysis";root.className="guidance-subsection course-ai-analysis";planner.append(root);}
+    const profile=window.CareerOSCandidateProfile?.getProfile?.();
+    const directions=[...new Set([...(profile?.targetRoles||[]),...(profile?.careerFields||[]), "Software Engineering","Data Engineering","Backend Development"].filter(Boolean))];
+    if(!selectedCourseDirection)selectedCourseDirection=directions[0]||"Software Engineering";
+    root.innerHTML=`<div class="panel-heading split"><div><p class="eyebrow">AI course planning</p><h3>Analyse the verified course plan</h3><p class="panel-note">Recommendations are restricted to the saved university's local course catalog.</p></div><button class="primary-action" data-run-course-analysis type="button" ${courseBusy?"disabled":""}>${courseBusy?"Analysing course plan...":"Analyse my course plan"}</button></div>
+      <label>Target career direction<select data-course-analysis-direction>${directions.map((item)=>`<option ${item===selectedCourseDirection?"selected":""}>${safe(item)}</option>`).join("")}</select></label>
+      <p class="save-message" data-course-analysis-status role="status">${courseAnalysis?.generatedAt?`Last analysed ${safe(courseAnalysis.generatedAt)}`:"Choose a direction and run the analysis."}</p>
+      <div data-course-analysis-output>${courseAnalysis?renderCourseAnalysis(courseAnalysis):'<div class="empty-state">Analyse the saved course plan to compare coverage and prioritise verified modules.</div>'}</div>`;
+    return root;
+  }
+
+  async function loadSavedCourseDirection() {
+    const current=window.CareerOSCandidateProfile?.getProfile?.();
+    if(current?.targetRoles?.[0]){selectedCourseDirection=current.targetRoles[0];return;}
+    try{
+      const response=await fetch("/api/candidate/profile",{headers:candidateHeaders});
+      const payload=await response.json();
+      selectedCourseDirection=payload.profile?.targetRoles?.[0]||selectedCourseDirection;
+    }catch{selectedCourseDirection=selectedCourseDirection||"Software Engineering";}
+  }
+
+  async function runCourseAnalysis() {
+    if(courseBusy)return;courseBusy=true;const root=renderCourseAnalysisShell();
+    try{
+      const payload=await post("/api/ai/student-analysis",{candidateId:"faris-hakim",mode:"course_planner",targetDirection:selectedCourseDirection},candidateHeaders);
+      courseAnalysis={...payload.analysis,generatedAt:new Date().toLocaleString("en-MY")};courseBusy=false;renderCourseAnalysisShell();
+      const status=document.querySelector("[data-course-analysis-status]");status.textContent=payload.mode==="demo-fallback"?"Course analysis completed with the safe local fallback.":`Last analysed ${courseAnalysis.generatedAt}`;status.dataset.tone=payload.mode==="demo-fallback"?"warning":"success";
+    }catch{courseBusy=false;renderCourseAnalysisShell();const status=document.querySelector("[data-course-analysis-status]");status.textContent="The course analysis is temporarily unavailable. Please retry.";status.dataset.tone="error";}
   }
 
   function decorateEmployerInsights(target) {
@@ -135,7 +156,9 @@
 
   async function renderCandidateModule(module) {
     await base.renderCandidateModule?.(module);
+    if(module==="course-planner"&&!selectedCourseDirection)await loadSavedCourseDirection();
     const root=renderCoachShell();if(root)root.classList.toggle("module-hidden",module!=="career-coach");
+    const courseRoot=renderCourseAnalysisShell();if(courseRoot)courseRoot.classList.toggle("module-hidden",module!=="course-planner");
     if(module!=="career-coach")candidateController?.abort();
   }
   async function renderEmployerModule(module,target) {
@@ -145,7 +168,34 @@
   }
   document.addEventListener("click",(event)=>{
     if(event.target.closest("[data-run-life-plan],[data-retry-life-plan]")){runLifePlan();return;}
+    const careerPath=event.target.closest("[data-career-path-index]");
+    if(careerPath){selectedCareerPath=Number(careerPath.dataset.careerPathIndex)||0;renderCoachShell();return;}
+    if(event.target.closest("[data-run-course-analysis]")){runCourseAnalysis();return;}
+    const addCourse=event.target.closest("[data-add-ai-course]");
+    if(addCourse){
+      const status=document.querySelector("[data-course-analysis-status]");
+      Promise.resolve(window.CareerOSGuidance?.addCourseToPlan?.(addCourse.dataset.addAiCourse))
+        .then((added)=>{if(status){status.textContent=added?"Course added to the existing plan.":"That verified course could not be added.";status.dataset.tone=added?"success":"error";}})
+        .catch(()=>{if(status){status.textContent="The course could not be added to the plan.";status.dataset.tone="error";}});
+      return;
+    }
     const employer=event.target.closest("[data-run-employer-insight],[data-retry-employer-insight]");if(employer)runEmployerInsight(employer.dataset.runEmployerInsight||employer.dataset.retryEmployerInsight);
+  });
+  document.addEventListener("change",(event)=>{
+    const direction=event.target.closest("[data-course-analysis-direction]");
+    if(!direction)return;
+    selectedCourseDirection=direction.value;
+    courseAnalysis=null;
+    renderCourseAnalysisShell();
+  });
+  window.addEventListener("careeros:demo-profile-loaded",(event)=>{
+    careerAnalysis=null;
+    courseAnalysis=null;
+    selectedCareerPath=0;
+    selectedCourseDirection=event.detail?.profile?.targetRoles?.[0]||"";
+    window.CareerOSGuidance?.hydrateFromCandidateProfile?.(event.detail?.profile);
+    renderCoachShell();
+    renderCourseAnalysisShell();
   });
   window.CareerOSWorkflows={...base,renderCandidateModule,renderEmployerModule};
 })();
