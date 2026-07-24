@@ -133,9 +133,19 @@
   }
 
   async function request(path, options = {}) {
-    const response = await fetch(path, { ...options, headers:{"Content-Type":"application/json",...headers,...(options.headers||{})} });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) { const error=Error(payload.message || "The Candidate profile is unavailable.");error.code=payload.code||"";throw error; }
+    const operation = async () => {
+      const response = await fetch(path, { ...options, headers:{"Content-Type":"application/json",...headers,...(options.headers||{})} });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) { const error=Error(payload.message || "The Candidate profile is unavailable.");error.code=payload.code||"";throw error; }
+      return payload;
+    };
+    const method = (options.method || "GET").toUpperCase();
+    if (method === "GET") return window.CareerOSDataLoader.load(`candidate:${path}`, operation, { ttl:60000, force:options.force === true });
+    const payload = await operation();
+    window.CareerOSDataLoader.invalidate("candidate:/api/candidate/profile");
+    if (path.endsWith("/complete-demo")) {
+      ["candidate:", "university:", "employer:"].forEach((key) => window.CareerOSDataLoader.invalidate(key));
+    }
     return payload;
   }
   
@@ -630,23 +640,9 @@
     if (activeTab === "cv") renderCv(target); 
   }
   
-  async function loadProfile(force = false, externalSignal = null) {
+  async function loadProfile(force = false) {
     if (profile && !force) return profile;
-    let signal;
-    if (externalSignal) {
-      signal = externalSignal;
-    } else {
-      loadController?.abort();
-      loadController = new AbortController();
-      signal = loadController.signal;
-    }
-    const activeController = loadController;
-    const payload = await request("/api/candidate/profile", { signal });
-    if (signal.aborted || (activeController && loadController !== activeController)) {
-      const abortErr = new Error("signal is aborted without reason");
-      abortErr.name = "AbortError";
-      throw abortErr;
-    }
+    const payload = await request("/api/candidate/profile", { force });
     profile = payload.profile;
     return profile;
   }
@@ -817,17 +813,15 @@
   }
   
   async function renderCandidateModule(module) {
-    await base.renderCandidateModule?.(module);const node=root();if(!node)return;node.classList.toggle("module-hidden",module!=="profile-cv");if(module!=="profile-cv"){loadController?.abort();return;}
-    if(!profile){node.innerHTML='<div class="empty-state">Loading server-backed Candidate profile...</div>';}
-    loadController?.abort();const controller=new AbortController();loadController=controller;const signal=controller.signal;
+    await base.renderCandidateModule?.(module);const node=root();if(!node)return;node.classList.toggle("module-hidden",module!=="profile-cv");if(module!=="profile-cv")return;
+    const scope="candidate:profile-module";const token=window.CareerOSDataLoader.begin(scope);
+    if(!profile)window.CareerOSDataLoader.renderState(node,"loading",{loadingText:"Loading Candidate profile...",retryKey:"candidate-profile"});
+    else window.CareerOSDataLoader.renderState(node,"refreshing",{preserveContent:true});
     try{
-      await loadProfile(true,signal);
-      if(signal.aborted||loadController!==controller)return;
-      shell();
+      await loadProfile(false);
+      window.CareerOSDataLoader.commit(scope,token,()=>{shell();window.CareerOSDataLoader.renderState(node,"ready");});
     }catch(error){
-      const isCancelled=signal.aborted||loadController!==controller||error?.name==="AbortError"||error?.message==="signal is aborted without reason"||(error?.message&&error.message.includes("aborted"));
-      if(isCancelled)return;
-      node.innerHTML=`<div class="empty-state"><p>The Candidate profile could not be loaded. Please check your connection and try again.</p><button class="secondary-action" data-retry-profile type="button">Retry</button></div>`;
+      window.CareerOSDataLoader.commit(scope,token,()=>window.CareerOSDataLoader.renderState(node,"error",{errorText:"We couldn't load this Candidate profile.",retryKey:"candidate-profile"}));
     }
   }
   
@@ -851,7 +845,7 @@
     const deleteCredential=event.target.closest("[data-delete-credential]");if(deleteCredential){remove("credentials",deleteCredential.dataset.deleteCredential);return;}
     if(event.target.closest("[data-print-cv]")){document.body.classList.add("printing-candidate-cv");window.print();return;}
     if(event.target.closest("[data-export-docx]")){exportDocx();return;}
-    if(event.target.closest("[data-retry-profile]")){renderCandidateModule("profile-cv");}
+    if(event.target.closest("[data-retry-profile],[data-loader-retry='candidate-profile']")){profile=null;window.CareerOSDataLoader.invalidate("candidate:/api/candidate/profile");renderCandidateModule("profile-cv");}
   });
   
   document.addEventListener("submit",(event)=>{

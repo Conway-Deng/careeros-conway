@@ -27,13 +27,14 @@
   }
 
   async function refreshRequests() {
+    if (window.CareerOSSupportTickets?.refresh) return window.CareerOSSupportTickets.refresh();
     try {
       const [candidateList, universityList] = await Promise.all([
         api(candidateHeaders, "/api/guidance/requests"),
         api(advisorHeaders, "/api/guidance/requests"),
       ]);
-      requests = await Promise.all((candidateList.requests || []).map(async (request) => (await api(candidateHeaders, `/api/guidance/requests/${encodeURIComponent(request.id)}`)).thread));
-      universityRequests = await Promise.all((universityList.requests || []).map(async (request) => (await api(advisorHeaders, `/api/guidance/requests/${encodeURIComponent(request.id)}`)).thread));
+      requests = candidateList.requests || [];
+      universityRequests = universityList.requests || [];
       if (!requests.some((request) => request.id === selectedRequestId)) selectedRequestId = requests[0]?.id || "";
       if (!universityRequests.some((request) => request.id === selectedUniversityRequestId)) selectedUniversityRequestId = universityRequests[0]?.id || "";
       requestError = "";

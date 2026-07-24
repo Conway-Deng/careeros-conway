@@ -19,9 +19,15 @@
   let filters = { search:"",university:"",programme:"",skill:"",careerField:"",graduationStage:"",availability:"",industry:"" };
 
   async function api(path, options = {}, company = companyId) {
-    const response = await fetch(path, { ...options, headers:{"Content-Type":"application/json",...headers,...(company?{"x-careeros-company-id":company}:{}),...(options.headers||{})} });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw Error(payload.message || "Talent Discovery is unavailable.");
+    const operation = async () => {
+      const response = await fetch(path, { ...options, headers:{"Content-Type":"application/json",...headers,...(company?{"x-careeros-company-id":company}:{}),...(options.headers||{})} });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw Error(payload.message || "Talent Discovery is unavailable.");
+      return payload;
+    };
+    if ((options.method || "GET").toUpperCase() === "GET") return window.CareerOSDataLoader.load(`employer:${company || "all"}:${path}`, operation, {ttl:path.includes("company-contexts") ? Infinity : 15000, force:options.force === true});
+    const payload = await operation();
+    window.CareerOSDataLoader.invalidate(`employer:${company || "all"}:/api/workflows/outreach`);
     return payload;
   }
   async function candidateApi(path, options = {}) {
@@ -55,14 +61,17 @@
     if(!target)return;target.innerHTML=`${companyControls()}${filterControls()}<p class="save-message" data-talent-status role="status">${total} public Candidate${total===1?"":"s"} matched.</p><div class="connected-split talent-discovery-split"><div class="connected-list">${candidates.length?candidates.map((candidate)=>`<button class="university-student-card${candidate.candidateId===selectedCandidateId?" is-selected":""}" data-select-public-candidate="${safe(candidate.candidateId)}" type="button"><strong>${safe(candidate.fullName)}</strong><span>${safe(candidate.programme)} | ${safe(candidate.academicStage)}</span></button>`).join(""):filters.search||Object.values(filters).some(Boolean)?'<div class="empty-state">No public Candidates match these filters.</div>':'<div class="empty-state">No Candidates have enabled Public employer profile.</div>'}</div><div class="connected-detail">${detailHtml()}</div></div>`;
   }
   async function loadDiscovery() {
-    controller?.abort();controller=new AbortController();if(target)target.innerHTML='<div class="empty-state">Loading public Candidate profiles...</div>';
+    const scope="employer:talent-discovery";const token=window.CareerOSDataLoader.begin(scope);
+    if(target)window.CareerOSDataLoader.renderState(target,candidates.length?"refreshing":"loading",{preserveContent:candidates.length>0,loadingText:"Loading student records...",retryKey:"talent-discovery"});
     try{
-      if(!companies.length){const [companyPayload,loadedJobs]=await Promise.all([api("/api/workflows/company-contexts",{signal:controller.signal},""),base.loadJobs?.()]);companies=companyPayload.companies||[];jobs=loadedJobs||base.getJobs?.()||[];companyId=companyId||companies[0]?.id||"";}
-      const payload=await api(`/api/workflows/public-candidates?${params()}`,{signal:controller.signal},"");candidates=payload.candidates||[];total=payload.total||0;
-      if(!candidates.some((item)=>item.candidateId===selectedCandidateId))selectedCandidateId=candidates[0]?.candidateId||"";
-      selectedCandidate=selectedCandidateId?(await api(`/api/workflows/public-candidates/${encodeURIComponent(selectedCandidateId)}`,{signal:controller.signal},"")).candidate:null;
-      outreach=companyId?(await api("/api/workflows/outreach",{signal:controller.signal})).threads||[]:[];render();
-    }catch(error){if(error.name!=="AbortError"&&target)target.innerHTML=`<div class="empty-state"><p>${safe(error.message)}</p><button class="secondary-action" data-retry-talent type="button">Retry</button></div>`;}
+      const [companyPayload,loadedJobs,payload]=await Promise.all([api("/api/workflows/company-contexts",{},""),base.loadJobs?.(),api(`/api/workflows/public-candidates?${params()}`,{},"")]);
+      if(!window.CareerOSDataLoader.isCurrent(scope,token))return;
+      companies=companyPayload.companies||[];jobs=loadedJobs||base.getJobs?.()||[];companyId=companyId||companies[0]?.id||"";
+      candidates=payload.candidates||[];total=payload.total||0;
+      if(!candidates.some((item)=>item.candidateId===selectedCandidateId)){selectedCandidateId="";selectedCandidate=null;}
+      render();window.CareerOSDataLoader.renderState(target,"ready");
+      if(companyId){outreach=(await api("/api/workflows/outreach")).threads||[];if(window.CareerOSDataLoader.isCurrent(scope,token))render();}
+    }catch(error){if(window.CareerOSDataLoader.isCurrent(scope,token))window.CareerOSDataLoader.renderState(target,"error",{retryKey:"talent-discovery"});}
   }
   async function chooseCandidate(id) { selectedCandidateId=id;status("Loading selected public profile...");try{selectedCandidate=(await api(`/api/workflows/public-candidates/${encodeURIComponent(id)}`,{},"")).candidate;render();}catch{selectedCandidate=null;render();status("This Candidate is private or unavailable.","error");} }
   async function sendOutreach(withJob) {
@@ -72,7 +81,7 @@
   async function renderEmployerModule(module,node) { if(module!=="talent-discovery")return base.renderEmployerModule?.(module,node);target=node;await loadDiscovery(); }
   document.addEventListener("click",(event)=>{
     const select=event.target.closest("[data-select-public-candidate]");if(select){chooseCandidate(select.dataset.selectPublicCandidate);return;}
-    if(event.target.closest("[data-send-talent-outreach]")){sendOutreach(false);return;}if(event.target.closest("[data-send-talent-invite]")){sendOutreach(true);return;}if(event.target.closest("[data-retry-talent]")){loadDiscovery();return;}
+    if(event.target.closest("[data-send-talent-outreach]")){sendOutreach(false);return;}if(event.target.closest("[data-send-talent-invite]")){sendOutreach(true);return;}if(event.target.closest("[data-retry-talent],[data-loader-retry='talent-discovery']")){loadDiscovery();return;}
     const viewJob=event.target.closest("[data-view-outreach-job]");if(viewJob){window.CareerOSModuleNavigation?.select("candidate","marketplace");Promise.resolve(base.openJob?.(viewJob.dataset.viewOutreachJob)).catch(candidateFailure);return;}
     const saveJob=event.target.closest("[data-save-outreach-job]");if(saveJob){candidateApi(`/api/workflows/outreach/${encodeURIComponent(saveJob.dataset.saveOutreachJob)}`,{method:"PATCH",body:JSON.stringify({action:"save-job"})}).then(()=>base.renderCandidateModule?.("marketplace")).catch(candidateFailure);return;}
     const dismiss=event.target.closest("[data-dismiss-outreach]");if(dismiss){candidateApi(`/api/workflows/outreach/${encodeURIComponent(dismiss.dataset.dismissOutreach)}`,{method:"PATCH",body:JSON.stringify({action:"dismiss"})}).then(()=>base.renderCandidateModule?.("marketplace")).catch(candidateFailure);return;}

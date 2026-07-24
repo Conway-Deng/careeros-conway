@@ -9,11 +9,12 @@
 
   let marketplaceTab = "public";
   let selectedJobId = "";
-  let jobsPromise;
   let jobs = [];
   let applications = [];
+  let selectedCandidateApplicationId = "";
   let conversations = [];
   let employerApplications = [];
+  let selectedEmployerApplicationId = "";
   let employerEnquiries = [];
   let employerCompanies = [];
   let employerCompanyFilter = "";
@@ -22,17 +23,32 @@
   let searchTimer;
 
   async function api(headers, path, options = {}) {
-    const response = await fetch(path, { ...options, headers:{ "Content-Type":"application/json", ...headers, ...(options.headers || {}) } });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw Error(payload.message || "The connected workflow is unavailable.");
-    return payload;
+    const request = async () => {
+      const response = await fetch(path, { ...options, headers:{ "Content-Type":"application/json", ...headers, ...(options.headers || {}) } });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw Error(payload.message || "The connected workflow is unavailable.");
+      return payload;
+    };
+    if ((options.method || "GET").toUpperCase() !== "GET") {
+      const payload = await request();
+      window.CareerOSDataLoader.invalidate(`${headers["x-careeros-demo-role"] || "shared"}:/api/workflows`);
+      return payload;
+    }
+    const role = headers["x-careeros-demo-role"] || "shared";
+    return window.CareerOSDataLoader.load(`${role}:${path}`, request, { ttl:15000, force:options.force === true });
   }
 
   async function loadJobs() {
-    if (!jobsPromise) jobsPromise = fetch("/data/market-jobs.json")
-      .then((response) => response.ok ? response.json() : [])
-      .then((value) => { jobs = value; return value; });
-    return jobsPromise;
+    try {
+      jobs = await window.CareerOSDataLoader.load("static:market-jobs:/data/market-jobs.json", async () => {
+        const response = await fetch("/data/market-jobs.json");
+        if (!response.ok) throw Error("Market snapshot is unavailable.");
+        return response.json();
+      }, { ttl:Infinity });
+    } catch {
+      jobs = jobs.length ? jobs : [];
+    }
+    return jobs;
   }
 
   async function cvSnapshot() {
@@ -82,9 +98,7 @@
       api(candidateHeaders, "/api/workflows/outreach"),
       loadJobs(),
     ]);
-    applications = await Promise.all((apps.applications || []).map(async (item) => (
-      await api(candidateHeaders, `/api/workflows/applications/${encodeURIComponent(item.id)}`)
-    ).application));
+    applications = apps.applications || [];
     conversations = [...(enquiries.enquiries || []), ...(outreach.threads || []).filter((item) => item.recordType !== "Enquiry")];
   }
 
@@ -93,13 +107,14 @@
   }
 
   function candidateApplicationCard(item) {
+    const isOpen = item.id === selectedCandidateApplicationId && Array.isArray(item.messages);
     return `<article class="recommendation-card">
       <div class="card-head"><div><span>Application | ${safe(item.companyName || item.companyId)}</span><h3>${safe(item.roleTitle)}</h3></div><strong>${safe(item.status)}</strong></div>
       <p>${safe(item.universityName || "University not selected")} | Submitted ${safe(formatTime(item.createdAt))}</p>
-      <p>Submitted CV version ${safe(item.cvSnapshot?.version || item.cvSnapshot?.data?.version || "recorded")}</p>
+      ${isOpen ? `<p>Submitted CV version ${safe(item.cvSnapshot?.version || item.cvSnapshot?.data?.version || "recorded")}</p>
       ${messageTimeline(item.messages)}
       <label>Reply<textarea data-candidate-application-reply="${safe(item.id)}"></textarea></label>
-      <button class="secondary-action" data-send-candidate-application-reply="${safe(item.id)}" type="button">Send message</button>
+      <button class="secondary-action" data-send-candidate-application-reply="${safe(item.id)}" type="button">Send message</button>` : `<button class="secondary-action" data-open-candidate-application="${safe(item.id)}" type="button">Open application</button>`}
     </article>`;
   }
 
@@ -135,10 +150,18 @@
     if (module !== "marketplace") return;
     const root = marketplaceRoot();
     if (!root) return;
+    const previousContent = root.dataset.marketplaceTab === marketplaceTab ? root.querySelector("[data-market-content]")?.innerHTML || "" : "";
     root.innerHTML = `<div class="section-title"><div><p class="eyebrow">Candidate Career Marketplace</p><h2>Jobs, partner opportunities, applications and messages</h2></div></div>${marketTabs()}<p class="save-message" data-workflow-status role="status"></p><div data-market-content></div>`;
+    root.dataset.marketplaceTab = marketplaceTab;
+    if (previousContent) root.querySelector("[data-market-content]").innerHTML = previousContent;
     document.querySelector(".marketplace-layout")?.classList.toggle("module-hidden", marketplaceTab !== "public");
     if (marketplaceTab === "partners") await renderPartners(root);
-    if (marketplaceTab === "applications") { await refreshCandidateRecords(); renderCandidateRecords(root); }
+    if (marketplaceTab === "applications") {
+      const content = root.querySelector("[data-market-content]");
+      window.CareerOSDataLoader.renderState(content, applications.length || conversations.length ? "refreshing" : "loading", {preserveContent:applications.length + conversations.length > 0, loadingText:"Loading applications...", retryKey:"candidate-applications"});
+      try { await refreshCandidateRecords(); renderCandidateRecords(root); window.CareerOSDataLoader.renderState(content, applications.length || conversations.length ? "ready" : "empty"); }
+      catch { window.CareerOSDataLoader.renderState(content, "error", {retryKey:"candidate-applications"}); }
+    }
   }
 
   async function applyJob(job, sourceType = "public-job", roleTitle = "") {
@@ -199,6 +222,7 @@
   }
 
   function employerApplicationCard(item) {
+    const isOpen = item.id === selectedEmployerApplicationId && Array.isArray(item.messages);
     const canReview = item.status === "Applied" || item.status === "University review" || item.status === "Referred";
     const canInterview = item.status === "Employer reviewing";
     return `<article class="recommendation-card">
@@ -206,15 +230,15 @@
       <p><strong>Candidate:</strong> ${safe(item.candidateName || item.cvSnapshot?.data?.name || item.candidateId)}</p>
       <p><strong>University:</strong> ${safe(item.universityName || item.universityId || "University not selected")}</p>
       <p><strong>Job ID:</strong> ${safe(item.jobId || item.opportunityId || "Not recorded")} | <strong>Updated:</strong> ${safe(formatTime(item.updatedAt || item.createdAt))}</p>
-      <p><strong>Submitted CV snapshot:</strong> ${safe(item.cvSnapshot?.data?.name || "Candidate")} | ${safe(item.cvSnapshot?.data?.programme || "Programme not selected")}</p>
+      ${isOpen ? `<p><strong>Submitted CV snapshot:</strong> ${safe(item.cvSnapshot?.data?.name || "Candidate")} | ${safe(item.cvSnapshot?.data?.programme || "Programme not selected")}</p>` : ""}
       <p>${safe(item.coverNote || "No Candidate note")}</p>
-      ${messageTimeline(item.messages)}
+      ${isOpen ? `${messageTimeline(item.messages)}
       <label>Reply<textarea data-employer-application-reply="${safe(item.id)}"></textarea></label>
       <div class="compact-actions-row">
         <button class="primary-action" data-send-employer-application-reply="${safe(item.id)}" type="button">Reply</button>
         ${canReview ? `<button class="secondary-action" data-employer-reviewing="${safe(item.id)}" type="button">Mark Employer reviewing</button>` : ""}
         ${canInterview ? `<button class="secondary-action" data-employer-interview="${safe(item.id)}" type="button">Request interview</button>` : ""}
-      </div><div data-employer-insight="${safe(item.id)}"></div>
+      </div><div data-employer-insight="${safe(item.id)}"></div>` : `<button class="secondary-action" data-open-employer-application="${safe(item.id)}" type="button">Open application</button>`}
     </article>`;
   }
 
@@ -240,25 +264,26 @@
 
   async function renderEmployerModule(module, target) {
     if (!target) return;
-    target.innerHTML = '<div class="empty-state">Loading connected records...</div>';
+    const hasContent = Boolean(target.innerHTML.trim());
+    window.CareerOSDataLoader.renderState(target, hasContent ? "refreshing" : "loading", {preserveContent:hasContent, loadingText:module === "applications" ? "Loading applications..." : "Loading data...", retryKey:`employer-${module}`});
     if (module === "applications") {
-      const [applicationResult, enquiryResult, companyResult] = await Promise.all([
-        api(employerHeaders, "/api/workflows/applications"),
-        api(employerHeaders, "/api/workflows/enquiries"),
-        api(employerHeaders, "/api/workflows/company-contexts"),
-      ]);
-      employerApplications = await Promise.all((applicationResult.applications || []).map(async (item) => (
-        await api(employerHeaders, `/api/workflows/applications/${encodeURIComponent(item.id)}`)
-      ).application));
-      employerEnquiries = enquiryResult.enquiries || [];
-      employerCompanies = companyResult.companies || [];
-      renderEmployerInbox(target);
+      try {
+        const [applicationResult, enquiryResult, companyResult] = await Promise.all([
+          api(employerHeaders, "/api/workflows/applications"),
+          api(employerHeaders, "/api/workflows/enquiries"),
+          api(employerHeaders, "/api/workflows/company-contexts"),
+        ]);
+        employerApplications = applicationResult.applications || [];
+        employerEnquiries = enquiryResult.enquiries || [];
+        employerCompanies = companyResult.companies || [];
+        renderEmployerInbox(target);
+        window.CareerOSDataLoader.renderState(target, "ready");
+      } catch { window.CareerOSDataLoader.renderState(target, "error", {retryKey:"employer-applications"}); }
     }
-    if (module === "talent-discovery") {
-      publicCandidates = (await api(employerHeaders, "/api/workflows/public-candidates")).candidates || [];
-      target.innerHTML = publicCandidates.length ? publicCandidates.map((candidate) => `<article class="recommendation-card"><span class="demo-badge">Public candidate profile</span><h3>${safe(candidate.name)}</h3><p>${safe(candidate.university || candidate.universityId || "University not selected")} | ${safe(candidate.programme)} | ${safe(candidate.studyStage)}</p><div class="tag-row">${candidate.skills.map((skill) => `<span class="tag">${safe(skill)}</span>`).join("")}</div><label>Company context<input data-outreach-company value="maybank"></label><label>Message<textarea data-outreach-body>We would like to invite you to review a relevant opportunity.</textarea></label><button class="primary-action" data-contact-public-candidate="${safe(candidate.candidateId)}" type="button">Contact Candidate</button></article>`).join("") : '<div class="empty-state">No Candidates have enabled Public employer profile.</div>';
+    if (module === "university-partnerships") {
+      try { await window.CareerOSPartnerOpportunities?.renderEmployer?.(target); }
+      catch { window.CareerOSDataLoader.renderState(target, "error", {retryKey:"employer-partners"}); }
     }
-    if (module === "university-partnerships") await window.CareerOSPartnerOpportunities?.renderEmployer?.(target);
   }
 
   async function findJob(jobId) {
@@ -270,6 +295,26 @@
   async function handleClick(event) {
     const tab = event.target.closest("[data-market-workflow-tab]");
     if (tab) { marketplaceTab = tab.dataset.marketWorkflowTab; await renderCandidateModule("marketplace"); return; }
+    const retry = event.target.closest("[data-loader-retry]");
+    if (retry?.dataset.loaderRetry === "candidate-applications") { window.CareerOSDataLoader.invalidate("candidate:/api/workflows"); await renderCandidateModule("marketplace"); return; }
+    if (retry?.dataset.loaderRetry === "employer-applications") { window.CareerOSDataLoader.invalidate("employer:/api/workflows"); window.CareerOSConnectedPortals?.renderEmployer?.("applications"); return; }
+    const openCandidateApplication = event.target.closest("[data-open-candidate-application]");
+    if (openCandidateApplication) {
+      selectedCandidateApplicationId = openCandidateApplication.dataset.openCandidateApplication;
+      const detail = (await api(candidateHeaders, `/api/workflows/applications/${encodeURIComponent(selectedCandidateApplicationId)}`)).application;
+      applications = applications.map((item) => item.id === detail.id ? detail : item);
+      renderCandidateRecords(marketplaceRoot());
+      return;
+    }
+    const openEmployerApplication = event.target.closest("[data-open-employer-application]");
+    if (openEmployerApplication) {
+      selectedEmployerApplicationId = openEmployerApplication.dataset.openEmployerApplication;
+      const detail = (await api(employerHeaders, `/api/workflows/applications/${encodeURIComponent(selectedEmployerApplicationId)}`)).application;
+      employerApplications = employerApplications.map((item) => item.id === detail.id ? detail : item);
+      const target = openEmployerApplication.closest("[data-employer-module]");
+      if (target) renderEmployerInbox(target);
+      return;
+    }
     const apply = event.target.closest("[data-apply-job]");
     if (apply) { const job = await findJob(apply.dataset.applyJob); if (job) await applyJob(job); return; }
     const contact = event.target.closest("[data-contact-job]");

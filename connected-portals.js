@@ -22,11 +22,15 @@
   function renderEmployer(module = "applications") {
     const root = employerRoot();
     if (!root) return;
+    const previousContent = root.dataset.employerModule === module ? root.querySelector("#connectedEmployerModuleContent")?.innerHTML || "" : "";
     const proof = document.querySelector("#employerProofView");
     if (proof) proof.classList.toggle("module-hidden", module !== "talent-discovery");
     const [title, note] = employerLabels[module] || employerLabels.applications;
     root.innerHTML = `<section class="panel connected-module"><div class="section-title"><div><p class="eyebrow">Demo Employer Operations Workspace</p><h2>${safe(title)}</h2><p class="panel-note">${safe(note)}</p></div></div><p class="panel-note">Demo employer workspace - applications and enquiries from multiple companies are combined here.</p><div id="connectedEmployerModuleContent" data-employer-module="${safe(module)}"></div></section>`;
-    window.CareerOSWorkflows?.renderEmployerModule?.(module, root.querySelector("#connectedEmployerModuleContent"));
+    root.dataset.employerModule = module;
+    const content = root.querySelector("#connectedEmployerModuleContent");
+    if (previousContent) content.innerHTML = previousContent;
+    window.CareerOSWorkflows?.renderEmployerModule?.(module, content);
   }
 
   function renderCandidate(module) {

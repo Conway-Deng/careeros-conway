@@ -3,10 +3,22 @@ const { createPostgresCareerOSRepository } = require("./postgres-careeros-reposi
 
 let localRepository;
 let postgresRepository;
+const fixtureInitializations = new WeakMap();
+function ensureCareerRepositoryFixtures(repository) {
+  if (!repository || typeof repository.ensureGuidanceDemoFixtures !== "function") return Promise.resolve();
+  if (!fixtureInitializations.has(repository)) {
+    const initialization = Promise.resolve().then(() => repository.ensureGuidanceDemoFixtures()).catch((error) => {
+      fixtureInitializations.delete(repository);
+      throw error;
+    });
+    fixtureInitializations.set(repository, initialization);
+  }
+  return fixtureInitializations.get(repository);
+}
 function getSharedRepository() {
   if (!localRepository) {
     localRepository = createInMemoryRepository();
-    localRepository.ensureGuidanceDemoFixtures?.();
+    void ensureCareerRepositoryFixtures(localRepository);
   }
   return localRepository;
 }
@@ -21,4 +33,4 @@ function getCareerRepository(environment = process.env) {
   return getSharedRepository();
 }
 
-module.exports = { getCareerRepository, getSharedRepository };
+module.exports = { ensureCareerRepositoryFixtures, getCareerRepository, getSharedRepository };

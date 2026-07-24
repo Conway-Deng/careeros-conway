@@ -252,9 +252,12 @@
       "x-careeros-demo-role":"candidate",
       "x-careeros-demo-id":"demo-ucsi-aisha-rahman",
     };
-    const currentResponse = await fetch("/api/candidate/profile", { headers });
-    const currentPayload = await currentResponse.json().catch(() => ({}));
-    if (!currentResponse.ok || !currentPayload.profile) throw new Error("Candidate profile is unavailable.");
+    const currentPayload = await window.CareerOSDataLoader.load("candidate:/api/candidate/profile", async () => {
+      const currentResponse = await fetch("/api/candidate/profile", { headers });
+      const payload = await currentResponse.json().catch(() => ({}));
+      if (!currentResponse.ok || !payload.profile) throw new Error("Candidate profile is unavailable.");
+      return payload;
+    }, {ttl:60000});
     const currentPlanning = currentPayload.profile.coursePlanning || { moduleSelections:[] };
     const selections = [...(currentPlanning.moduleSelections || [])];
     const index = selections.findIndex((item) => item.moduleId === moduleId);
@@ -268,6 +271,7 @@
     });
     const updatePayload = await updateResponse.json().catch(() => ({}));
     if (!updateResponse.ok || !updatePayload.profile) throw new Error("Course plan could not be saved.");
+    window.CareerOSDataLoader.invalidate("candidate:/api/candidate/profile");
     hydrateFromCandidateProfile(updatePayload.profile);
     updateCandidateCourseSelection(moduleId, planned);
     renderCandidateModules();
@@ -782,7 +786,6 @@
       root.innerHTML = "";
       bindUniversityEvents();
       window.CareerOSGuidanceExtensions?.renderUniversity?.();
-      window.CareerOSGuidanceExtensions?.refreshRequests?.();
       return;
     }
     if (activeModule === "internship-opportunities") {

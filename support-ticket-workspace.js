@@ -17,6 +17,7 @@
   let selectedUniversityId = "";
   let notice = "";
   let prefill = null;
+  let loadingState = "loading";
 
   const safe = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"}[character]));
   const formatTime = (value) => value ? new Date(value).toLocaleString("en-MY", {dateStyle:"medium", timeStyle:"short"}) : "Not recorded";
@@ -42,31 +43,58 @@
   const assignedStaff = (thread) => ticket(thread).assignedStaffName || thread.assignedAdvisor || "Awaiting assignment";
 
   async function api(headers, path, init = {}) {
-    const response = await fetch(path, {...init, headers:{"Content-Type":"application/json", ...headers, ...(init.headers || {})}});
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(payload.message || "University support is unavailable.");
+    const operation = async () => {
+      const response = await fetch(path, {...init, headers:{"Content-Type":"application/json", ...headers, ...(init.headers || {})}});
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.message || "University support is unavailable.");
+      return payload;
+    };
+    const role = headers["x-careeros-demo-role"];
+    if ((init.method || "GET").toUpperCase() === "GET") {
+      return window.CareerOSDataLoader.load(`${role}:${path}`, operation, {ttl:15000, force:init.force === true});
+    }
+    const payload = await operation();
+    window.CareerOSDataLoader.invalidate("candidate:/api/guidance");
+    window.CareerOSDataLoader.invalidate("university:/api/guidance");
     return payload;
   }
 
-  async function hydrate(headers, rows) {
-    return Promise.all((rows || []).map(async (row) => (await api(headers, `/api/guidance/requests/${encodeURIComponent(row.id)}`)).thread));
-  }
-
-  async function refresh() {
+  async function refresh(force = false) {
+    loadingState = candidateThreads.length || universityThreads.length ? "refreshing" : "loading";
+    renderCandidate();
+    renderUniversity();
     try {
-      const [candidateList, universityList] = await Promise.all([api(candidateHeaders, "/api/guidance/requests"), api(universityHeaders, "/api/guidance/requests")]);
-      [candidateThreads, universityThreads] = await Promise.all([hydrate(candidateHeaders, candidateList.requests), hydrate(universityHeaders, universityList.requests)]);
+      const [candidateList, universityList] = await Promise.all([
+        api(candidateHeaders, "/api/guidance/requests", {force}),
+        api(universityHeaders, "/api/guidance/requests", {force}),
+      ]);
+      candidateThreads = candidateList.requests || [];
+      universityThreads = universityList.requests || [];
       notice = "";
+      loadingState = "ready";
     } catch (error) {
-      notice = error.message;
+      notice = "We couldn't load this data.";
+      loadingState = "error";
     }
     renderCandidate();
     renderUniversity();
   }
 
+  async function loadThread(kind, id) {
+    const headers = kind === "university" ? universityHeaders : candidateHeaders;
+    const rows = kind === "university" ? universityThreads : candidateThreads;
+    const existing = rows.find((thread) => thread.id === id);
+    if (existing?.messages) return existing;
+    const detail = (await api(headers, `/api/guidance/requests/${encodeURIComponent(id)}`)).thread;
+    const index = rows.findIndex((thread) => thread.id === id);
+    if (index >= 0) rows[index] = detail;
+    return detail;
+  }
+
   function setThreads(candidateRows, universityRows) {
     candidateThreads = candidateRows || [];
     universityThreads = universityRows || [];
+    loadingState = "ready";
     renderCandidate();
     renderUniversity();
   }
@@ -186,7 +214,11 @@
     root.innerHTML = `<div class="section-title"><div><p class="eyebrow">Candidate Career OS</p><h2>Consultation</h2><p class="panel-note">Ask for support, follow your tickets, and reply to university messages.</p></div></div>
       <div class="compact-actions-row connected-tabs">${tab("new", "New request")}${tab("tickets", "My tickets")}${tab("messages", "University messages")}</div>
       ${notice ? `<p class="save-message">${safe(notice)}</p>` : ""}
-      <div class="guidance-workspace">${activeTab === "new" ? newRequest() : mailbox(activeTab === "tickets" ? "ticket" : "message")}</div>`;
+      <div class="guidance-workspace" data-support-candidate-content>${activeTab === "new" ? newRequest() : mailbox(activeTab === "tickets" ? "ticket" : "message")}</div>`;
+    const content = root.querySelector("[data-support-candidate-content]");
+    if (activeTab !== "new" && loadingState === "loading") window.CareerOSDataLoader.renderState(content, "loading", {loadingText:"Loading conversations...", retryKey:"guidance"});
+    if (activeTab !== "new" && loadingState === "refreshing") window.CareerOSDataLoader.renderState(content, "refreshing", {preserveContent:true});
+    if (activeTab !== "new" && loadingState === "error") window.CareerOSDataLoader.renderState(content, "error", {retryKey:"guidance"});
   }
 
   function universityDetail(thread) {
@@ -212,9 +244,13 @@
     const recordStudents = window.CareerOSGuidance?.getStudents?.() || [];
     const students = [...new Map([...rows.map((thread) => ({id:thread.studentId, name:thread.candidateName || thread.studentId, university:thread.universityName || "University not recorded"})), ...recordStudents.map((student) => ({id:student.id, name:student.name || student.profile?.name || student.id, university:student.education?.university || "University not recorded"}))].map((student) => [student.id, student])).values()];
     root.innerHTML = `<section class="panel" id="guidanceInboxPanel"><div class="panel-heading split"><div><p class="eyebrow">Advisor workspace</p><h2>Guidance Inbox</h2><p class="panel-note">Manage student tickets and university messages across Demo university contexts.</p></div><span class="demo-badge">${rows.length} items</span></div>
-      <div class="connected-split"><div class="connected-list">${threadList(rows, selected?.id || "", "university")}</div><div class="connected-detail">${universityDetail(selected)}</div></div>
+      <div data-support-university-content><div class="connected-split"><div class="connected-list">${threadList(rows, selected?.id || "", "university")}</div><div class="connected-detail">${universityDetail(selected)}</div></div></div>
       <details class="support-new-message"><summary>Create university message</summary><form id="universitySupportMessageForm" class="form-grid"><label>Student<select name="studentId">${students.map((student) => `<option value="${safe(student.id)}">${safe(student.name)} · ${safe(student.university)}</option>`).join("")}</select></label><label>Message type<select name="messageType">${options(messageTypes)}</select></label><label>Department<select name="department">${options(departments)}</select></label><label>Sender<select name="assignedStaffName">${options(staffChoices)}</select></label><label class="wide-field">Subject<input name="title" required></label><label class="wide-field">Message<textarea name="question" required></textarea></label><button class="primary-action" type="submit">Send university message</button></form></details>
     </section>`;
+    const content = root.querySelector("[data-support-university-content]");
+    if (loadingState === "loading") window.CareerOSDataLoader.renderState(content, "loading", {loadingText:"Loading conversations...", retryKey:"guidance"});
+    if (loadingState === "refreshing") window.CareerOSDataLoader.renderState(content, "refreshing", {preserveContent:true});
+    if (loadingState === "error") window.CareerOSDataLoader.renderState(content, "error", {retryKey:"guidance"});
   }
 
   function prefillRequest(data) { activeTab = "new";prefill = data;renderCandidate(); }
@@ -223,7 +259,7 @@
     const typeMap = {course:"Course recommendation", career:"Career recommendation", employer:"Partner opportunity"};
     const messageType = typeMap[recommendation.type] || "General advisor message";
     await api(universityHeaders, "/api/guidance/requests", {method:"POST", body:JSON.stringify({studentId:recommendation.studentId, category:messageType, messageType, department:recommendation.type === "course" ? "Course Advice Centre" : recommendation.type === "employer" ? "Internship and Placement Team" : "Career Services", assignedStaffName:recommendation.type === "course" ? "Course Advisor" : recommendation.type === "employer" ? "Placement Coordinator" : "Career Advisor", title:recommendation.title, question:recommendation.reason, opportunityContext:{recommendationId:recommendation.id, courseId:recommendation.moduleId || "", companyId:recommendation.companyId || "", companyName:recommendation.companyName || "", sourceUrl:recommendation.sourceUrl || "", employerNetworkId:recommendation.employerNetworkId || "", opportunityId:recommendation.id, opportunityTitle:recommendation.title}})});
-    await refresh();
+    await refresh(true);
   }
 
   document.addEventListener("click", async (event) => {
@@ -235,10 +271,13 @@
       if (open.dataset.supportKind === "ticket") selectedTicketId = selectedTicketId === clickedId ? "" : clickedId;
       else if (open.dataset.supportKind === "message") selectedMessageId = selectedMessageId === clickedId ? "" : clickedId;
       else selectedUniversityId = selectedUniversityId === clickedId ? "" : clickedId;
+      if ((open.dataset.supportKind === "ticket" && selectedTicketId) || (open.dataset.supportKind === "message" && selectedMessageId)) await loadThread("candidate", clickedId);
+      if (open.dataset.supportKind === "university" && selectedUniversityId) await loadThread("university", clickedId);
       renderCandidate();
       renderUniversity();
       return;
     }
+    if (event.target.closest("[data-loader-retry='guidance']")) { await refresh(true); return; }
     const action = event.target.closest("[data-support-action]");
     const universityAction = event.target.closest("[data-university-support-action]");
     try {
@@ -251,9 +290,9 @@
         if (action.dataset.supportAction === "add-plan") notice = "Recommendation added to your plan.";
         if (action.dataset.supportAction === "ask-advisor") prefillRequest({type:"Company or opportunity recommendation", department:"Career Services", title:`Question about ${thread.title}`, question:"I would like to discuss this recommendation.", opportunityContext:context(thread)});
         if (action.dataset.supportAction === "contact-employer") {const value=context(thread);window.CareerOSWorkflows?.contactEmployer?.({companyId:value.companyId,company:value.companyName||"Partner employer",title:value.opportunityTitle||thread.title},"Hello, I would like to ask about this university partner opportunity.",{jobId:"",opportunityId:value.opportunityId,roleTitle:value.opportunityTitle||thread.title});}
-        if (!['add-plan','ask-advisor','contact-employer'].includes(action.dataset.supportAction)) await refresh(); else renderCandidate();
+        if (!['add-plan','ask-advisor','contact-employer'].includes(action.dataset.supportAction)) await refresh(true); else renderCandidate();
       }
-      if (universityAction) {const id=universityAction.dataset.threadId;if(universityAction.dataset.universitySupportAction==="reply"){const input=document.querySelector(`[data-university-support-reply="${CSS.escape(id)}"]`);if(input?.value.trim())await api(universityHeaders,`/api/guidance/requests/${encodeURIComponent(id)}/messages`,{method:"POST",body:JSON.stringify({body:input.value.trim()})});}if(universityAction.dataset.universitySupportAction==="resolve")await api(universityHeaders,`/api/guidance/requests/${encodeURIComponent(id)}`,{method:"PATCH",body:JSON.stringify({status:"Closed"})});if(universityAction.dataset.universitySupportAction==="reopen")await api(universityHeaders,`/api/guidance/requests/${encodeURIComponent(id)}`,{method:"PATCH",body:JSON.stringify({status:"Submitted"})});await refresh();}
+      if (universityAction) {const id=universityAction.dataset.threadId;if(universityAction.dataset.universitySupportAction==="reply"){const input=document.querySelector(`[data-university-support-reply="${CSS.escape(id)}"]`);if(input?.value.trim())await api(universityHeaders,`/api/guidance/requests/${encodeURIComponent(id)}/messages`,{method:"POST",body:JSON.stringify({body:input.value.trim()})});}if(universityAction.dataset.universitySupportAction==="resolve")await api(universityHeaders,`/api/guidance/requests/${encodeURIComponent(id)}`,{method:"PATCH",body:JSON.stringify({status:"Closed"})});if(universityAction.dataset.universitySupportAction==="reopen")await api(universityHeaders,`/api/guidance/requests/${encodeURIComponent(id)}`,{method:"PATCH",body:JSON.stringify({status:"Submitted"})});await refresh(true);}
     } catch (error) {notice=error.message;renderCandidate();renderUniversity();}
   });
 
@@ -268,7 +307,7 @@
       if (form.matches("[data-support-assignment]")) await api(universityHeaders,`/api/guidance/requests/${encodeURIComponent(form.dataset.supportAssignment)}/assignment`,{method:"PATCH",body:JSON.stringify(data)});
       if (form.matches("[data-support-appointment]")) await api(universityHeaders,`/api/guidance/requests/${encodeURIComponent(form.dataset.supportAppointment)}/appointments`,{method:"POST",body:JSON.stringify(data)});
       if (form.matches("[data-support-status]")) await api(universityHeaders,`/api/guidance/requests/${encodeURIComponent(form.dataset.supportStatus)}`,{method:"PATCH",body:JSON.stringify(data)});
-      await refresh();
+      await refresh(true);
     } catch (error) {notice=error.message;renderCandidate();renderUniversity();}
   });
 

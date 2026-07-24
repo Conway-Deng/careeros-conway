@@ -7093,12 +7093,11 @@ function getMarketplaceSnapshotStats(jobs) {
 }
 
 async function fetchMarketDataFile(source) {
-  const response = await fetch(`${source.url}?v=${Date.now()}`, {
-    cache: "no-store",
-    headers: { Accept: "application/json" }
-  });
-  if (!response.ok) return null;
-  const payload = await response.json();
+  const payload = await window.CareerOSDataLoader.load(`static:market-jobs:/${source.url.replace(/^\/+/, "")}`, async () => {
+    const response = await fetch(source.url, { headers: { Accept: "application/json" } });
+    if (!response.ok) throw new Error("Market snapshot is unavailable.");
+    return response.json();
+  }, { ttl:Infinity });
   const rawJobs = Array.isArray(payload) ? payload : payload.jobs;
   if (!Array.isArray(rawJobs) || !rawJobs.length) return null;
   const jobs = rawJobs.map(normalizeMarketJob).filter(isUsableMarketJob);

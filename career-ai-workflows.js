@@ -112,8 +112,11 @@
     const current=window.CareerOSCandidateProfile?.getProfile?.();
     if(current?.targetRoles?.[0]){selectedCourseDirection=current.targetRoles[0];return;}
     try{
-      const response=await fetch("/api/candidate/profile",{headers:candidateHeaders});
-      const payload=await response.json();
+      const payload=await window.CareerOSDataLoader.load("candidate:/api/candidate/profile",async()=>{
+        const response=await fetch("/api/candidate/profile",{headers:candidateHeaders});
+        if(!response.ok)throw Error("Candidate profile is unavailable.");
+        return response.json();
+      },{ttl:60000});
       selectedCourseDirection=payload.profile?.targetRoles?.[0]||selectedCourseDirection;
     }catch{selectedCourseDirection=selectedCourseDirection||"Software Engineering";}
   }
@@ -144,8 +147,11 @@
     const run = root.querySelector("[data-run-employer-insight]"); const retry=root.querySelector("[data-retry-employer-insight]");
     run.disabled=true;retry.hidden=true;root.querySelector("[data-employer-insight-status]").textContent="Analysing application-shared evidence...";
     try {
-      const response=await fetch(`/api/workflows/applications/${encodeURIComponent(id)}`,{headers:employerHeaders,signal:controller.signal});
-      if(!response.ok)throw Error("Application evidence is unavailable.");const application=(await response.json()).application;const cv=application.cvSnapshot?.data||{};
+      const application=(await window.CareerOSDataLoader.load(`employer:/api/workflows/applications/${encodeURIComponent(id)}`,async()=>{
+        const response=await fetch(`/api/workflows/applications/${encodeURIComponent(id)}`,{headers:employerHeaders,signal:controller.signal});
+        if(!response.ok)throw Error("Application evidence is unavailable.");
+        return response.json();
+      },{ttl:15000})).application;const cv=application.cvSnapshot?.data||{};
       const body={consent:{applicationEvidence:true},sharedCvSnapshot:{programme:cv.programme,studyStage:cv.studyStage,careerSummary:cv.careerSummary,skills:(cv.skillInventory||[]).length?cv.skillInventory.map((item)=>item.name+" ("+skillLevel(item.proficiency)+")"):(cv.skills||[]),experience:cv.experience||[],projects:cv.projects||[],credentials:cv.credentials||[],careerInterests:cv.careerInterests||[],workPreferences:cv.workPreferences||[],courses:cv.courses||[]},roleRequirements:{title:application.roleTitle,requiredSkills:[],preferredSkills:[],summary:""}};
       const payload=await post("/api/employer/analyze-candidate",body,employerHeaders,controller.signal);const analysis=payload.analysis;
       root.querySelector("[data-employer-insight-output]").innerHTML=`<div class="recommendation-card"><span>${safe(analysis.label)}</span><h4>Demonstrated evidence</h4>${listHtml(analysis.strengths)}<h4>Relevant experience</h4>${listHtml(analysis.relevantExperience)}<h4>Insufficient evidence / areas to explore</h4>${listHtml([...(analysis.missingEvidence||[]),...(analysis.interviewAreas||[])])}<h4>Development and support</h4>${listHtml([...(analysis.developmentAreas||[]),...(analysis.supportSuggestions||[])])}<p><strong>Confidence:</strong> ${Math.round((analysis.confidence||0)*100)}%</p><h4>Limitations</h4>${listHtml(analysis.limitations)}<p><strong>Provider:</strong> ${safe(analysis.provider)}${analysis.model?` | ${safe(analysis.model)}`:""}</p></div>`;
