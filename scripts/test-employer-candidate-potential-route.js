@@ -64,7 +64,10 @@ async function run() {
     recruiterGuidance:undefined
   },["Data Analyst Intern"]);
   assert.deepEqual(snakeCase,analysis,"normalizer should preserve the frontend-compatible contract");
-  assert.throws(()=>normalizeCandidatePotential({summary:"Incomplete"},["Data Analyst Intern"]),/invalid schema/);
+  assert.throws(
+    ()=>normalizeCandidatePotential({summary:"Incomplete"},["Data Analyst Intern"]),
+    (error)=>error.name==="CandidateValidationError"&&error.path==="confidence"&&error.issue==="missing"
+  );
   const originalFetch=global.fetch;
   const originalLog=console.log;
   console.log=()=>{};
