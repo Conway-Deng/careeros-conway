@@ -13,16 +13,136 @@ class ProviderError extends Error {
   }
 }
 
-function parseModelJson(content) {
-  const text = typeof content === "string" ? content.trim().slice(0, 30000) : "";
-  const start = text.indexOf("{");
-  const end = text.lastIndexOf("}");
-  if (start < 0 || end < start) throw new ProviderError("provider_json_parse_failed");
-  try {
-    return JSON.parse(text.slice(start, end + 1));
-  } catch {
-    throw new ProviderError("provider_json_parse_failed");
+function valueType(value) {
+  if (value === null) return "null";
+  if (Array.isArray(value)) return "array";
+  return typeof value;
+}
+
+function textFromParts(value) {
+  if (typeof value === "string") return value;
+  if (!Array.isArray(value)) return "";
+  return value.map((part) => {
+    if (typeof part === "string") return part;
+    if (!part || typeof part !== "object") return "";
+    if (typeof part.text === "string") return part.text;
+    if (typeof part.text?.value === "string") return part.text.value;
+    if (typeof part.content === "string") return part.content;
+    return "";
+  }).join("");
+}
+
+function parseJsonCandidate(candidate) {
+  let parsed = candidate;
+  for (let depth = 0; depth < 3; depth += 1) {
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
+    if (typeof parsed !== "string") return null;
+    try {
+      parsed = JSON.parse(parsed.trim());
+    } catch {
+      return null;
+    }
   }
+  return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : null;
+}
+
+function objectCandidates(text) {
+  const candidates = [];
+  let start = -1;
+  let depth = 0;
+  let quoted = false;
+  let escaped = false;
+  for (let index = 0; index < text.length; index += 1) {
+    const character = text[index];
+    if (quoted) {
+      if (escaped) escaped = false;
+      else if (character === "\\") escaped = true;
+      else if (character === "\"") quoted = false;
+      continue;
+    }
+    if (character === "\"") {
+      quoted = true;
+      continue;
+    }
+    if (character === "{") {
+      if (depth === 0) start = index;
+      depth += 1;
+    } else if (character === "}" && depth > 0) {
+      depth -= 1;
+      if (depth === 0 && start >= 0) candidates.push(text.slice(start, index + 1));
+    }
+  }
+  return candidates;
+}
+
+function parseModelJson(content) {
+  if (content && typeof content === "object" && !Array.isArray(content)) return content;
+  const text = textFromParts(content).trim().slice(0, 30000);
+  if (!text) throw new ProviderError("provider_empty_content");
+
+  const direct = parseJsonCandidate(text);
+  if (direct) return direct;
+
+  const fenced = [...text.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)].map((match) => match[1]);
+  for (const candidate of [...fenced, ...objectCandidates(text)]) {
+    const parsed = parseJsonCandidate(candidate);
+    if (parsed) return parsed;
+  }
+  throw new ProviderError("provider_json_parse_failed");
+}
+
+function safeKeys(value) {
+  return value && typeof value === "object"
+    ? Object.keys(value).filter((key) => /^[A-Za-z0-9_-]{1,60}$/.test(key)).slice(0, 30)
+    : [];
+}
+
+function responseShape(payload) {
+  const choices = Array.isArray(payload?.choices) ? payload.choices : [];
+  const choice = choices[0];
+  const message = choice?.message;
+  const content = message?.content;
+  const reasoning = message?.reasoning_content;
+  const contentText = textFromParts(content);
+  const reasoningText = textFromParts(reasoning);
+  return {
+    topLevelKeys:safeKeys(payload),
+    choicesPresent:Array.isArray(payload?.choices),
+    choicesCount:choices.length,
+    choiceKeys:safeKeys(choice),
+    messageKeys:safeKeys(message),
+    finishReason:typeof choice?.finish_reason === "string" ? choice.finish_reason.slice(0, 60) : "",
+    contentType:valueType(content),
+    contentLength:contentText.length,
+    contentNull:content === null,
+    contentEmpty:contentText.trim().length === 0,
+    reasoningType:valueType(reasoning),
+    reasoningLength:reasoningText.length,
+    reasoningNull:reasoning === null,
+    reasoningEmpty:reasoningText.trim().length === 0,
+    toolCallsPresent:Array.isArray(message?.tool_calls) && message.tool_calls.length > 0,
+  };
+}
+
+function logResponseShape(scope, model, attempt, status, payload) {
+  console.log(JSON.stringify({
+    event:"siliconflow_response_shape",
+    scope,
+    model,
+    attempt,
+    upstreamStatus:status,
+    ...responseShape(payload),
+  }));
+}
+
+function modelOutput(payload) {
+  const message = payload?.choices?.[0]?.message;
+  if (!message || typeof message !== "object") throw new ProviderError("provider_empty_content");
+  const content = textFromParts(message.content);
+  if (content.trim()) return message.content;
+  const reasoning = textFromParts(message.reasoning_content);
+  if (reasoning.trim()) return message.reasoning_content;
+  throw new ProviderError("provider_empty_content");
 }
 
 function categoryForStatus(status) {
@@ -119,10 +239,9 @@ async function requestStructuredCareerAnalysis({
       }
       let payload;
       try { payload = await response.json(); } catch { throw new ProviderError("provider_json_parse_failed", response.status); }
-      const content = payload?.choices?.[0]?.message?.content;
-      if (typeof content !== "string" || !content.trim()) throw new ProviderError("provider_empty_content", response.status);
+      logResponseShape(scope, model, attempt, response.status, payload);
       let result;
-      try { result = normalize(parseModelJson(content), model); }
+      try { result = normalize(parseModelJson(modelOutput(payload)), model); }
       catch (error) {
         if (error instanceof ProviderError) throw error;
         throw new ProviderError("provider_invalid_schema", response.status);
@@ -150,6 +269,8 @@ module.exports = {
   SILICONFLOW_RETRY_BACKOFF_MS,
   SILICONFLOW_TIMEOUT_MS,
   networkDetails,
+  modelOutput,
   parseModelJson,
+  responseShape,
   requestStructuredCareerAnalysis,
 };

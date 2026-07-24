@@ -13,6 +13,12 @@ const CONFIDENCE=new Map(["Low","Medium","High"].map((value)=>[value.toLowerCase
 function send(res,status,payload){res.statusCode=status;res.setHeader("Content-Type","application/json; charset=utf-8");res.setHeader("Cache-Control","no-store");res.end(JSON.stringify(payload));}
 function objectList(value,count,normalizer){return Array.isArray(value)?value.slice(0,count).map(normalizer).filter(Boolean):[];}
 function score(value){const number=Number(value);if(!Number.isInteger(number)||number<0||number>100)throw Error("invalid schema");return number;}
+function field(value,...names){
+  if(!value||typeof value!=="object")return undefined;
+  const fields=new Map(Object.entries(value).map(([key,item])=>[key.toLowerCase().replace(/[^a-z0-9]/g,""),item]));
+  for(const name of names){const match=fields.get(name.toLowerCase().replace(/[^a-z0-9]/g,""));if(match!==undefined)return match;}
+  return undefined;
+}
 function safeOutput(value){
   const joined=JSON.stringify(value);
   if(/\b(?:should|recommend(?:ed|s|ing)?)\s+(?:hire|reject)\b|\b(?:hire|reject)\s+the candidate\b|\bhiring probability\b|\bguaranteed career success\b/i.test(joined))throw Error("invalid schema");
@@ -21,14 +27,15 @@ function safeOutput(value){
 function normalizeCandidatePotential(value,allowedRoles){
   if(!value||typeof value!=="object"||Array.isArray(value))throw Error("invalid schema");
   const allowed=new Map(allowedRoles.map((role)=>[role.toLowerCase(),role]));
-  const summary=text(value.summary,700);const confidence=CONFIDENCE.get(text(value.confidence,20).toLowerCase());const currentStage=STAGES.get(text(value.currentStage,40).toLowerCase());
+  const summary=text(field(value,"summary","overallSummary"),700);const confidence=CONFIDENCE.get(text(field(value,"confidence","confidenceLevel"),20).toLowerCase());const currentStage=STAGES.get(text(field(value,"currentStage","stage"),40).toLowerCase());
   if(!summary||!confidence||!currentStage)throw Error("invalid schema");
-  const strengths=objectList(value.strengths,6,(item)=>{const title=text(item?.title,120),evidence=text(item?.evidence,300);return title&&evidence?{title,evidence}:null;});
-  const developmentAreas=objectList(value.developmentAreas,6,(item)=>{const title=text(item?.title,120),reason=text(item?.reason,300),suggestion=text(item?.suggestion,300);return title&&reason&&suggestion?{title,reason,suggestion}:null;});
-  const roleFit=objectList(value.roleFit,3,(item)=>{const requested=text(item?.role,140);const role=allowed.get(requested.toLowerCase());const reason=text(item?.reason,300);return role&&reason?{role,fitScore:score(item.fitScore),reason}:null;});
-  if(!Array.isArray(value.trajectory)||value.trajectory.length!==5)throw Error("invalid schema");
-  const trajectory=objectList(value.trajectory,5,(item,index)=>{const label=text(item?.label,30),expected=TRAJECTORY_LABELS[index],milestone=text(item?.milestone,180);if(label.toLowerCase()!==expected.toLowerCase()||!milestone)throw Error("invalid schema");return{label:expected,score:score(item.score),milestone};});
-  const result={summary,confidence,currentStage,strengths,developmentAreas,roleFit,trajectory,recruiterGuidance:list(value.recruiterGuidance,260,8),assumptions:list(value.assumptions,260,8)};
+  const strengths=objectList(field(value,"strengths"),6,(item)=>{const title=text(field(item,"title"),120),evidence=text(field(item,"evidence"),300);return title&&evidence?{title,evidence}:null;});
+  const developmentAreas=objectList(field(value,"developmentAreas"),6,(item)=>{const title=text(field(item,"title"),120),reason=text(field(item,"reason"),300),suggestion=text(field(item,"suggestion"),300);return title&&reason&&suggestion?{title,reason,suggestion}:null;});
+  const roleFit=objectList(field(value,"roleFit"),3,(item)=>{const requested=text(field(item,"role","targetRole"),140);const role=allowed.get(requested.toLowerCase());const reason=text(field(item,"reason"),300);return role&&reason?{role,fitScore:score(field(item,"fitScore","score")),reason}:null;});
+  const rawTrajectory=field(value,"trajectory");
+  if(!Array.isArray(rawTrajectory)||rawTrajectory.length!==5)throw Error("invalid schema");
+  const trajectory=objectList(rawTrajectory,5,(item,index)=>{const label=text(field(item,"label"),30),expected=TRAJECTORY_LABELS[index],milestone=text(field(item,"milestone"),180);if(label.toLowerCase()!==expected.toLowerCase()||!milestone)throw Error("invalid schema");return{label:expected,score:score(field(item,"score")),milestone};});
+  const result={summary,confidence,currentStage,strengths,developmentAreas,roleFit,trajectory,recruiterGuidance:list(field(value,"recruiterGuidance"),260,8),assumptions:list(field(value,"assumptions"),260,8)};
   safeOutput(result);
   return result;
 }
@@ -38,7 +45,7 @@ function promptFor(snapshot,reference){
     "This is limited-data scenario guidance, not a hiring recommendation, hiring probability, scientific prediction, or guarantee.",
     "Use only supplied Profile facts. Never invent experience, qualifications, modules, employers, or outcomes. Distinguish evidence from assumptions.",
     "Do not analyse protected characteristics. Do not use hire, reject, or ranking language.",
-    `Return strict JSON with summary, confidence (Low|Medium|High), currentStage (Early profile|Developing profile|Internship-ready|Graduate-ready), strengths [{title,evidence}], developmentAreas [{title,reason,suggestion}], roleFit [{role,fitScore,reason}], trajectory with exactly ${TRAJECTORY_LABELS.join(", ")}, recruiterGuidance, and assumptions. Scores must be integers from 0 to 100.`,
+    `Return only one final JSON object in message.content, with no Markdown fences, explanation, or reasoning text. Use these exact camelCase keys: summary, confidence (Low|Medium|High), currentStage (Early profile|Developing profile|Internship-ready|Graduate-ready), strengths [{title,evidence}], developmentAreas [{title,reason,suggestion}], roleFit [{role,fitScore,reason}], trajectory with exactly ${TRAJECTORY_LABELS.join(", ")}, recruiterGuidance, and assumptions. Scores must be integers from 0 to 100.`,
     `Public Candidate Profile: ${JSON.stringify(snapshot)}`,
     `${reference.label} Compact reference context: ${JSON.stringify(reference)}`
   ].join("\n\n");

@@ -52,6 +52,19 @@ async function run() {
   assert.equal(normalized.confidence,"Medium");
   assert.equal(normalized.currentStage,"Developing profile");
   assert.deepEqual(normalized.trajectory.map((item)=>item.label),["Now","6 months","12 months","24 months","36 months"]);
+  const snakeCase=normalizeCandidatePotential({
+    ...analysis,
+    current_stage:"Developing profile",
+    currentStage:undefined,
+    development_areas:analysis.developmentAreas,
+    developmentAreas:undefined,
+    role_fit:analysis.roleFit.map(({role,fitScore,reason})=>({target_role:role,score:fitScore,reason})),
+    roleFit:undefined,
+    recruiter_guidance:analysis.recruiterGuidance,
+    recruiterGuidance:undefined
+  },["Data Analyst Intern"]);
+  assert.deepEqual(snakeCase,analysis,"normalizer should preserve the frontend-compatible contract");
+  assert.throws(()=>normalizeCandidatePotential({summary:"Incomplete"},["Data Analyst Intern"]),/invalid schema/);
   const originalFetch=global.fetch;
   const originalLog=console.log;
   console.log=()=>{};

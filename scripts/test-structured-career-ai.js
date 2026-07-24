@@ -1,6 +1,8 @@
 const assert = require("node:assert/strict");
 const {
+  parseModelJson,
   requestStructuredCareerAnalysis,
+  responseShape,
   SILICONFLOW_MAX_ATTEMPTS,
 } = require("../server/structured-career-ai");
 
@@ -32,6 +34,26 @@ async function run() {
     let calls = 0;
     assert.deepEqual(await requestStructuredCareerAnalysis(options(async()=>{calls+=1;return success();})), { result:"ok" });
     assert.equal(calls, 1, "normal success should use one attempt");
+
+    assert.deepEqual(parseModelJson("```json\n{\"result\":\"fenced\"}\n```"), {result:"fenced"});
+    assert.deepEqual(parseModelJson("Analysis follows: {\"result\":\"surrounded\"} End."), {result:"surrounded"});
+    assert.deepEqual(parseModelJson(JSON.stringify(JSON.stringify({result:"encoded"}))), {result:"encoded"});
+
+    assert.deepEqual(await requestStructuredCareerAnalysis(options(async()=>({
+      ok:true,status:200,async json(){return{choices:[{message:{content:[{type:"text",text:"{\"result\":"},{type:"text",text:"\"parts\"}"}]}}]};}
+    }))), {result:"parts"});
+
+    assert.deepEqual(await requestStructuredCareerAnalysis(options(async()=>({
+      ok:true,status:200,async json(){return{choices:[{message:{content:"",reasoning_content:"{\"result\":\"reasoning\"}"},finish_reason:"stop"}]};}
+    }))), {result:"reasoning"});
+
+    const shape=responseShape({id:"safe",choices:[{finish_reason:"stop",message:{content:null,reasoning_content:"12345",tool_calls:[]}}]});
+    assert.deepEqual(shape.topLevelKeys,["id","choices"]);
+    assert.equal(shape.choicesCount,1);
+    assert.equal(shape.contentType,"null");
+    assert.equal(shape.contentNull,true);
+    assert.equal(shape.reasoningLength,5);
+    assert.equal(shape.toolCallsPresent,false);
 
     calls = 0;
     assert.deepEqual(await requestStructuredCareerAnalysis(options(async()=>{calls+=1;if(calls===1)throw networkError();return success();})), { result:"ok" });
@@ -71,8 +93,20 @@ async function run() {
     assert.equal(calls,1,"malformed provider JSON must not retry");
 
     calls = 0;
+    await rejectedCategory(()=>requestStructuredCareerAnalysis(options(async()=>{calls+=1;return{ok:true,status:200,async json(){return{choices:[{message:{content:"not JSON"}}]};}};})), "provider_json_parse_failed");
+    assert.equal(calls,1,"malformed model JSON must not retry");
+
+    calls = 0;
     await rejectedCategory(()=>requestStructuredCareerAnalysis(options(async()=>{calls+=1;return{ok:true,status:200,async json(){return{choices:[]};}};})), "provider_empty_content");
     assert.equal(calls,1,"empty provider content must not retry");
+
+    calls = 0;
+    await rejectedCategory(()=>requestStructuredCareerAnalysis(options(async()=>{calls+=1;return{ok:true,status:200,async json(){return{choices:[{message:{content:"",reasoning_content:""}}]};}};})), "provider_empty_content");
+    assert.equal(calls,1,"empty content and reasoning must not retry");
+
+    calls = 0;
+    await rejectedCategory(()=>requestStructuredCareerAnalysis(options(async()=>{calls+=1;return success({wrong:"domain"});},{normalize:()=>{throw Error("wrong domain schema");}})), "provider_invalid_schema");
+    assert.equal(calls,1,"wrong domain schema must not retry");
   } finally {
     console.log = originalLog;
   }
