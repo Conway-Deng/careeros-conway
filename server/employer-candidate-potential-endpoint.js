@@ -7,27 +7,27 @@ const { CANDIDATE_ID } = require("./single-ucsi-demo-scenario");
 const text=(value,length=500)=>typeof value==="string"?value.trim().slice(0,length):"";
 const list=(value,length=180,count=12)=>[...new Set(Array.isArray(value)?value.map((item)=>text(item,length)).filter(Boolean).slice(0,count):[])];
 const TRAJECTORY_LABELS=["Now","6 months","12 months","24 months","36 months"];
-const STAGES=new Set(["Early profile","Developing profile","Internship-ready","Graduate-ready"]);
-const CONFIDENCE=new Set(["Low","Medium","High"]);
+const STAGES=new Map(["Early profile","Developing profile","Internship-ready","Graduate-ready"].map((value)=>[value.toLowerCase(),value]));
+const CONFIDENCE=new Map(["Low","Medium","High"].map((value)=>[value.toLowerCase(),value]));
 
 function send(res,status,payload){res.statusCode=status;res.setHeader("Content-Type","application/json; charset=utf-8");res.setHeader("Cache-Control","no-store");res.end(JSON.stringify(payload));}
 function objectList(value,count,normalizer){return Array.isArray(value)?value.slice(0,count).map(normalizer).filter(Boolean):[];}
 function score(value){const number=Number(value);if(!Number.isInteger(number)||number<0||number>100)throw Error("invalid schema");return number;}
 function safeOutput(value){
   const joined=JSON.stringify(value);
-  if(/\b(?:hire|reject|hiring probability|guaranteed career success)\b/i.test(joined))throw Error("invalid schema");
+  if(/\b(?:should|recommend(?:ed|s|ing)?)\s+(?:hire|reject)\b|\b(?:hire|reject)\s+the candidate\b|\bhiring probability\b|\bguaranteed career success\b/i.test(joined))throw Error("invalid schema");
   if(/\b(?:race|religion|gender|ethnicity|disability|marital status|sexual orientation)\b/i.test(joined))throw Error("invalid schema");
 }
 function normalizeCandidatePotential(value,allowedRoles){
   if(!value||typeof value!=="object"||Array.isArray(value))throw Error("invalid schema");
   const allowed=new Map(allowedRoles.map((role)=>[role.toLowerCase(),role]));
-  const summary=text(value.summary,700);const confidence=text(value.confidence,20);const currentStage=text(value.currentStage,40);
-  if(!summary||!CONFIDENCE.has(confidence)||!STAGES.has(currentStage))throw Error("invalid schema");
+  const summary=text(value.summary,700);const confidence=CONFIDENCE.get(text(value.confidence,20).toLowerCase());const currentStage=STAGES.get(text(value.currentStage,40).toLowerCase());
+  if(!summary||!confidence||!currentStage)throw Error("invalid schema");
   const strengths=objectList(value.strengths,6,(item)=>{const title=text(item?.title,120),evidence=text(item?.evidence,300);return title&&evidence?{title,evidence}:null;});
   const developmentAreas=objectList(value.developmentAreas,6,(item)=>{const title=text(item?.title,120),reason=text(item?.reason,300),suggestion=text(item?.suggestion,300);return title&&reason&&suggestion?{title,reason,suggestion}:null;});
   const roleFit=objectList(value.roleFit,3,(item)=>{const requested=text(item?.role,140);const role=allowed.get(requested.toLowerCase());const reason=text(item?.reason,300);return role&&reason?{role,fitScore:score(item.fitScore),reason}:null;});
-  const trajectory=objectList(value.trajectory,5,(item,index)=>{const label=text(item?.label,30),milestone=text(item?.milestone,180);if(label!==TRAJECTORY_LABELS[index]||!milestone)throw Error("invalid schema");return{label,score:score(item.score),milestone};});
-  if(trajectory.length!==5)throw Error("invalid schema");
+  if(!Array.isArray(value.trajectory)||value.trajectory.length!==5)throw Error("invalid schema");
+  const trajectory=objectList(value.trajectory,5,(item,index)=>{const label=text(item?.label,30),expected=TRAJECTORY_LABELS[index],milestone=text(item?.milestone,180);if(label.toLowerCase()!==expected.toLowerCase()||!milestone)throw Error("invalid schema");return{label:expected,score:score(item.score),milestone};});
   const result={summary,confidence,currentStage,strengths,developmentAreas,roleFit,trajectory,recruiterGuidance:list(value.recruiterGuidance,260,8),assumptions:list(value.assumptions,260,8)};
   safeOutput(result);
   return result;

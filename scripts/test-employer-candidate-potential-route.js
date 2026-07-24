@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const { handleEmployerCandidatePotential } = require("../server/employer-candidate-potential-endpoint");
+const { handleEmployerCandidatePotential, normalizeCandidatePotential } = require("../server/employer-candidate-potential-endpoint");
 const { publicProfile } = require("../server/candidate-profile-schema");
 const { buildCanonicalProfile } = require("../server/single-ucsi-demo-scenario");
 
@@ -47,6 +47,11 @@ async function invoke(action) {
 }
 
 async function run() {
+  const variant={...analysis,confidence:"medium",currentStage:"developing profile",trajectory:analysis.trajectory.map((item)=>({...item,label:item.label.toUpperCase()}))};
+  const normalized=normalizeCandidatePotential(variant,["Data Analyst Intern"]);
+  assert.equal(normalized.confidence,"Medium");
+  assert.equal(normalized.currentStage,"Developing profile");
+  assert.deepEqual(normalized.trajectory.map((item)=>item.label),["Now","6 months","12 months","24 months","36 months"]);
   const originalFetch=global.fetch;
   const originalLog=console.log;
   console.log=()=>{};
