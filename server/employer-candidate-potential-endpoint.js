@@ -52,10 +52,10 @@ function publicRecord(record,currentHash){
     profileUpdatedAt:record.profileUpdatedAt||""
   };
 }
-async function handleEmployerCandidatePotential(req,res,body,config){
+async function handleEmployerCandidatePotential(req,res,body,config,dependencies={}){
   const actor=demoActorFromRequest(req);const candidateId=text(body.candidateId,120);const action=text(body.action,20);
   if(actor?.role!=="employer"||candidateId!==CANDIDATE_ID||!["load","analyze"].includes(action))return send(res,403,{ok:false,message:"Candidate analysis is unavailable."});
-  const repository=getCareerRepository();
+  const repository=dependencies.repository||getCareerRepository();
   if(!repository||typeof repository.getEmployerCandidateAnalysis!=="function"||typeof repository.saveEmployerCandidateAnalysis!=="function")return send(res,503,{ok:false,message:"We couldn't complete the analysis. Please try again."});
   let built;
   try{built=await buildEmployerCandidateAnalysisSnapshot(candidateId,repository,actor);}catch{return send(res,404,{ok:false,message:"Candidate analysis is unavailable."});}
