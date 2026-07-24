@@ -31,7 +31,13 @@ function createInMemoryRepository(seed = {}) {
   const ownProfile = (a) => { a=actor(a);assertRole(a,["candidate"]);const profile=profileFor(a.studentId);if(!profile)throw Object.assign(Error("Profile not found."),{code:"NOT_FOUND"});return profile; };
   const mutateProfile = (a, change) => { const profile=ownProfile(a);if(profile.savedByUser!==true)Object.assign(profile,blankCandidateProfile(profile));change(profile);Object.assign(profile,normalizeCandidateProfile(profile));profile.savedByUser=true;profile.version=(profile.version||0)+1;profile.updatedAt=new Date().toISOString();return clone(profile); };
   const outreachAllowed = (a,row) => a.role==="candidate" ? row.candidateId===a.studentId : canAccessCompany(a,row.companyId);
-  const coopAllowed = (a,row) => a.role==="employer" ? companyOwned(a,row.companyId) : a.role==="university" && canAccessUniversity(a,row.universityId);
+  const coopAllowed = (a,row) => {
+    if(a.role==="employer")return companyOwned(a,row.companyId);
+    if(a.role!=="university")return false;
+    const recipients=row.recipientUniversityIds?.length?row.recipientUniversityIds:[row.universityId];
+    const selected=a.displayUniversityId||a.universityId||"";
+    return (!selected||recipients.includes(selected))&&recipients.some((universityId)=>canAccessUniversity(a,universityId));
+  };
   const coopThread = (threadId) => state.threads.find((item)=>item.id===threadId&&item.channel===COOP_CHANNEL);
   const coopView = (a,row) => {
     const messages=state.messages.filter((message)=>message.threadId===row.id);
@@ -44,7 +50,7 @@ function createInMemoryRepository(seed = {}) {
     ensureGuidanceDemoFixtures(){
       const canonicalProfile=profileFor(CANDIDATE_ID);
       if(!canonicalProfile?.demoScenarioId)return;
-      if(!state.threads.some((item)=>item.id===GUIDANCE_FIXTURES[0].id)||!state.threads.some((item)=>item.id==="ucsi-demo-coop-dhl-intake")||!state.outreachThreads.some((item)=>item.id==="ucsi-demo-cv-expression")||!state.applications.some((item)=>item.id==="ucsi-demo-public-job-application"))return this.initializeSingleUcsiDemoScenario({id:CANDIDATE_ID,role:"candidate",studentId:CANDIDATE_ID},buildConnectedFixtures(canonicalProfile));
+      if(!state.threads.some((item)=>item.id===GUIDANCE_FIXTURES[0].id)||!state.threads.some((item)=>item.id==="ucsi-demo-coop-accenture-referral")||!state.outreachThreads.some((item)=>item.id==="ucsi-demo-cv-expression")||!state.applications.some((item)=>item.id==="ucsi-demo-public-job-application"))return this.initializeSingleUcsiDemoScenario({id:CANDIDATE_ID,role:"candidate",studentId:CANDIDATE_ID},buildConnectedFixtures(canonicalProfile));
       return;
       if(state.threads.some((item)=>String(item.id).startsWith("demo-ticket-")))return;
       const candidateId="faris-hakim";
@@ -319,7 +325,8 @@ function createInMemoryRepository(seed = {}) {
       const relationship=listVerifiedRelationships({universityId:UNIVERSITY_ID,companyId:input.companyId})[0];
       if(!relationship||a.role==="employer"&&!companyOwned(a,relationship.companyId)||a.role==="university"&&!canAccessUniversity(a,UNIVERSITY_ID))throw Error("Not permitted.");
       const timestamp=now();const threadId=input.id||`university-coop-${Date.now()}`;const reference=input.reference||`UCSI-COOP-${new Date().getFullYear()}-${String(state.threads.filter((item)=>item.channel===COOP_CHANNEL).length+1).padStart(4,"0")}`;
-      const row={id:threadId,reference,channel:COOP_CHANNEL,studentId:CANDIDATE_ID,candidateName:DISPLAY_NAME,companyId:relationship.companyId,companyName:relationship.companyName,universityId:UNIVERSITY_ID,universityName:UNIVERSITY_NAME,threadType:input.threadType,subject:input.subject,roleTitle:input.roleTitle||"",requestedStudentCount:Number(input.requestedStudentCount)||0,intakePeriod:input.intakePeriod||"",location:input.location||"",workMode:input.workMode||"",requestedSkills:clone(input.requestedSkills||[]),description:input.description||"",status:"New request",candidateReferral:null,cvSnapshotId:"",readAt:{employer:"",university:""},createdBy:a.id,createdAt:timestamp,updatedAt:timestamp};
+      const recipientUniversityIds=clone(input.recipientUniversityIds||[UNIVERSITY_ID]);const recipientUniversityNames=clone(input.recipientUniversityNames||[UNIVERSITY_NAME]);
+      const row={id:threadId,reference,channel:COOP_CHANNEL,studentId:CANDIDATE_ID,candidateName:DISPLAY_NAME,companyId:relationship.companyId,companyName:relationship.companyName,recipientUniversityIds,recipientUniversityNames,universityId:recipientUniversityIds[0],universityName:recipientUniversityNames[0],threadType:input.threadType,category:input.category||input.threadType,subject:input.subject,roleTitle:input.roleTitle||"",requestedStudentCount:Number(input.requestedStudentCount)||0,intakePeriod:input.intakePeriod||"",location:input.location||"",workMode:input.workMode||"",requestedSkills:clone(input.requestedSkills||[]),description:input.description||"",originalMessage:input.message||input.description||"",status:a.role==="employer"?"Awaiting university reply":"New",candidateReferral:null,cvSnapshotId:"",readAt:{employer:"",university:""},createdBy:a.id,createdAt:timestamp,updatedAt:timestamp};
       state.threads.push(row);
       state.messages.push({id:`${threadId}-opening`,threadId,senderRole:a.role,senderName:a.role==="university"?"UCSI Career Services":`${relationship.companyName} Demo Employer`,organisation:a.role==="university"?UNIVERSITY_NAME:relationship.companyName,body:input.message||input.description,visibility:"shared",createdBy:a.id,createdAt:timestamp});
       return clone(coopView(a,row));
@@ -329,7 +336,7 @@ function createInMemoryRepository(seed = {}) {
     addUniversityCoopMessage(a,input){a=actor(a);assertRole(a,["employer","university"]);const row=coopThread(input.threadId);if(!row||!coopAllowed(a,row))throw Error("Not permitted.");const timestamp=now();const message={id:input.id||id("coop-message",state.messages.length+1),threadId:row.id,senderRole:a.role,senderName:a.role==="university"?"UCSI Career Services":`${row.companyName} Demo Employer`,organisation:a.role==="university"?UNIVERSITY_NAME:row.companyName,body:input.body,visibility:"shared",createdBy:a.id,createdAt:timestamp};state.messages.push(message);row.status=a.role==="university"?"University replied":"Employer follow-up";row.updatedAt=timestamp;return clone(message);},
     updateUniversityCoopStatus(a,threadId,status){a=actor(a);assertRole(a,["university"]);const row=coopThread(threadId);if(!row||!coopAllowed(a,row)||!COOP_STATUSES.has(status))throw Object.assign(Error("Invalid co-op status."),{code:"VALIDATION"});row.status=status;row.updatedAt=now();return clone(coopView(a,row));},
     referCandidateToUniversityCoop(a,threadId,input={}){
-      a=actor(a);assertRole(a,["university"]);const row=coopThread(threadId);if(!row||!coopAllowed(a,row))throw Error("Not permitted.");
+      a=actor(a);assertRole(a,["university"]);const row=coopThread(threadId);if(!row||!coopAllowed(a,row)||!(row.recipientUniversityIds||[row.universityId]).includes(UNIVERSITY_ID))throw Error("Not permitted.");
       const profile=profileFor(CANDIDATE_ID);const snapshotId=input.shareCv?`coop-cv-${row.id}`:row.cvSnapshotId||"";
       row.candidateReferral=buildCandidateReferral(profile,snapshotId);
       if(input.shareCv&&!state.cvSnapshots.some((snapshot)=>snapshot.id===snapshotId))state.cvSnapshots.push({id:snapshotId,candidateId:CANDIDATE_ID,version:profile?.version||1,data:buildCvSnapshot(profile),createdAt:now()});

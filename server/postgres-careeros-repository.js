@@ -60,7 +60,13 @@ function createPostgresCareerOSRepository(environment = process.env) {
   const mapGuidanceThread = (row) => { const metadata=row.consent_scope||{};return{id:row.id,channel:metadata.channel||"",studentId:row.student_id,candidateName:metadata.candidateName||row.student_id,universityId:row.university_id,universityName:metadata.universityName||"University not selected",status:row.status,type:row.consultation_type,title:row.title,question:row.question,programme:metadata.programme||"",year:metadata.year||"",urgency:metadata.urgency||"Normal",additionalNotes:metadata.additionalNotes||"",consent:metadata.consent||{},opportunityContext:metadata.opportunityContext||{},assignedAdvisor:metadata.assignedAdvisor||"",followUpDate:metadata.followUpDate||"",createdBy:row.created_by,createdAt:row.created_at,updatedAt:row.updated_at}; };
   const guidanceAllowed = (actor,row) => {const scoped=normalizeAccessActor(actor);return scoped?.role==="candidate"?row.student_id===scoped.studentId:scoped?.role==="university"?canAccessUniversity(scoped,row.university_id):false;};
   async function readGuidanceThread(actor,threadId) { const [row]=await sql`select * from guidance_threads where id=${threadId}`;if(!row||row.consent_scope?.channel===COOP_CHANNEL||!guidanceAllowed(actor,row))throw Object.assign(Error("Not permitted."),{code:"FORBIDDEN"});const messages=actor.role==="candidate"?await sql`select * from guidance_messages where thread_id=${threadId} and visibility<>'internal' order by created_at`:await sql`select * from guidance_messages where thread_id=${threadId} order by created_at`;return{...mapGuidanceThread(row),messages:messages.map((message)=>({...message,threadId:message.thread_id,senderRole:message.sender_role,senderName:message.sender_name,createdBy:message.created_by,createdAt:message.created_at}))}; }
-  const coopAllowed = (actor,row) => actor?.role==="employer"?canAccessCompany(actor,row.companyId):actor?.role==="university"&&canAccessUniversity(actor,row.universityId);
+  const coopAllowed = (actor,row) => {
+    if(actor?.role==="employer")return canAccessCompany(actor,row.companyId);
+    if(actor?.role!=="university")return false;
+    const recipients=row.recipientUniversityIds?.length?row.recipientUniversityIds:[row.universityId];
+    const selected=actor.displayUniversityId||actor.universityId||"";
+    return (!selected||recipients.includes(selected))&&recipients.some((universityId)=>canAccessUniversity(actor,universityId));
+  };
   const mapCoopMessage = (message) => ({...message,threadId:message.thread_id,senderRole:message.sender_role,senderName:message.sender_name,createdBy:message.created_by,createdAt:message.created_at});
   async function readCoopThread(actor,row) {
     const metadata=row.consent_scope||{};const context=metadata.coop||{};
@@ -77,7 +83,7 @@ function createPostgresCareerOSRepository(environment = process.env) {
       const canonical = await profile(CANDIDATE_ID);
       if (!canonical?.demoScenarioId) return;
       const [existingCanonical] = await sql`select id from guidance_threads where id=${GUIDANCE_FIXTURES[0].id}`;
-      const [existingCoop] = await sql`select id from guidance_threads where id='ucsi-demo-coop-dhl-intake'`;
+      const [existingCoop] = await sql`select id from guidance_threads where id='ucsi-demo-coop-accenture-referral'`;
       const [existingMessaging] = await sql`select id from employer_outreach_threads where id='ucsi-demo-cv-expression'`;
       const [existingApplication] = await sql`select id from career_job_applications where id='ucsi-demo-public-job-application'`;
       if (!existingCanonical||!existingCoop||!existingMessaging||!existingApplication) return this.initializeSingleUcsiDemoScenario({id:CANDIDATE_ID,role:"candidate",studentId:CANDIDATE_ID},buildConnectedFixtures(canonical));
@@ -403,14 +409,16 @@ function createPostgresCareerOSRepository(environment = process.env) {
       const relationship=listVerifiedRelationships({universityId:UNIVERSITY_ID,companyId:input.companyId})[0];
       if(!relationship||actor.role==="employer"&&!canAccessCompany(actor,relationship.companyId)||actor.role==="university"&&!canAccessUniversity(actor,UNIVERSITY_ID))throw Object.assign(Error("Not permitted."),{code:"FORBIDDEN"});
       const threadId=input.id||`university-coop-${Date.now()}`;const reference=input.reference||`UCSI-COOP-${new Date().getFullYear()}-${String(Date.now()).slice(-6)}`;
-      const context={reference,companyId:relationship.companyId,companyName:relationship.companyName,universityId:UNIVERSITY_ID,universityName:UNIVERSITY_NAME,threadType:input.threadType,subject:input.subject,roleTitle:input.roleTitle||"",requestedStudentCount:Number(input.requestedStudentCount)||0,intakePeriod:input.intakePeriod||"",location:input.location||"",workMode:input.workMode||"",requestedSkills:input.requestedSkills||[],description:input.description||"",candidateReferral:null,cvSnapshotId:""};
+      const recipientUniversityIds=input.recipientUniversityIds||[UNIVERSITY_ID];const recipientUniversityNames=input.recipientUniversityNames||[UNIVERSITY_NAME];
+      const context={reference,companyId:relationship.companyId,companyName:relationship.companyName,recipientUniversityIds,recipientUniversityNames,universityId:recipientUniversityIds[0],universityName:recipientUniversityNames[0],threadType:input.threadType,category:input.category||input.threadType,subject:input.subject,roleTitle:input.roleTitle||"",requestedStudentCount:Number(input.requestedStudentCount)||0,intakePeriod:input.intakePeriod||"",location:input.location||"",workMode:input.workMode||"",requestedSkills:input.requestedSkills||[],description:input.description||"",originalMessage:input.message||input.description||"",candidateReferral:null,cvSnapshotId:""};
       const metadata={channel:COOP_CHANNEL,coop:context,readAt:{employer:"",university:""}};const senderName=actor.role==="university"?"UCSI Career Services":`${relationship.companyName} Demo Employer`;
-      try{await sql.begin(async(tx)=>{await tx`insert into guidance_threads (id,student_id,university_id,status,consultation_type,title,question,consent_scope,created_by) values (${threadId},${CANDIDATE_ID},${UNIVERSITY_ID},'New request',${input.threadType},${input.subject},${input.description||input.message},${tx.json(metadata)},${actor.id})`;await tx`insert into guidance_messages (id,thread_id,sender_role,sender_name,body,visibility,created_by) values (${`${threadId}-opening`},${threadId},${actor.role},${senderName},${input.message||input.description},'shared',${actor.id})`;});}catch(error){if(String(error?.code)==="23505")throw Object.assign(Error("Duplicate co-op thread."),{code:"DUPLICATE"});throw error;}
+      const status=actor.role==="employer"?"Awaiting university reply":"New";
+      try{await sql.begin(async(tx)=>{await tx`insert into guidance_threads (id,student_id,university_id,status,consultation_type,title,question,consent_scope,created_by) values (${threadId},${CANDIDATE_ID},${recipientUniversityIds[0]},${status},${input.threadType},${input.subject},${input.description||input.message},${tx.json(metadata)},${actor.id})`;await tx`insert into guidance_messages (id,thread_id,sender_role,sender_name,body,visibility,created_by) values (${`${threadId}-opening`},${threadId},${actor.role},${senderName},${input.message||input.description},'shared',${actor.id})`;});}catch(error){if(String(error?.code)==="23505")throw Object.assign(Error("Duplicate co-op thread."),{code:"DUPLICATE"});throw error;}
       return this.getUniversityCoopThread(actor,threadId);
     },
     async listUniversityCoopThreads(actor) {
       if(!["employer","university"].includes(actor?.role))throw Object.assign(Error("Not permitted."),{code:"FORBIDDEN"});
-      const rows=await sql`select * from guidance_threads where university_id=${UNIVERSITY_ID} order by updated_at desc limit 200`;
+      const rows=await sql`select * from guidance_threads order by updated_at desc limit 200`;
       const allowed=rows.filter((row)=>row.consent_scope?.channel===COOP_CHANNEL&&coopAllowed(actor,row.consent_scope.coop||{}));
       return Promise.all(allowed.map((row)=>readCoopThread(actor,row)));
     },
@@ -432,7 +440,7 @@ function createPostgresCareerOSRepository(environment = process.env) {
     },
     async referCandidateToUniversityCoop(actor,threadId,input={}) {
       if(actor?.role!=="university")throw Object.assign(Error("Not permitted."),{code:"FORBIDDEN"});const[row]=await sql`select * from guidance_threads where id=${threadId}`;if(!row)throw Object.assign(Error("Not permitted."),{code:"FORBIDDEN"});
-      const thread=await readCoopThread(actor,row);const candidate=await profile(CANDIDATE_ID);const metadata=row.consent_scope||{};const context=metadata.coop||{};const snapshotId=input.shareCv?(context.cvSnapshotId||`coop-cv-${threadId}`):context.cvSnapshotId||"";
+      const thread=await readCoopThread(actor,row);if(!(thread.recipientUniversityIds||[thread.universityId]).includes(UNIVERSITY_ID))throw Object.assign(Error("Not permitted."),{code:"FORBIDDEN"});const candidate=await profile(CANDIDATE_ID);const metadata=row.consent_scope||{};const context=metadata.coop||{};const snapshotId=input.shareCv?(context.cvSnapshotId||`coop-cv-${threadId}`):context.cvSnapshotId||"";
       context.candidateReferral=buildCandidateReferral(candidate,snapshotId);if(input.shareCv)context.cvSnapshotId=snapshotId;metadata.coop=context;
       const messageId=`${threadId}-${input.shareCv?"cv-referral":"candidate-referral"}`;const messageBody=input.shareCv?"Aisha Rahman's current fictional Demo CV has been shared with this referral. No formal application was created.":"Aisha Rahman's fictional Demo Candidate card has been shared for review. This is not a job application.";
       await sql.begin(async(tx)=>{if(input.shareCv)await tx`insert into career_cv_snapshots (id,candidate_id,profile_version,snapshot_data) values (${snapshotId},${CANDIDATE_ID},${candidate?.version||1},${tx.json(buildCvSnapshot(candidate))}) on conflict (id) do nothing`;await tx`update guidance_threads set status='Candidate referred',consent_scope=${tx.json(metadata)},updated_at=now() where id=${threadId}`;await tx`insert into guidance_messages (id,thread_id,sender_role,sender_name,body,visibility,created_by) values (${messageId},${threadId},'university','UCSI Career Services',${messageBody},'shared',${actor.id}) on conflict (id) do nothing`;});

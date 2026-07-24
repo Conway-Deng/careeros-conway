@@ -279,6 +279,11 @@
 
   async function renderEmployerModule(module, target) {
     if (!target) return;
+    if (module === "university-partnerships") {
+      try { await window.CareerOSPartnerOpportunities?.renderEmployer?.(target); }
+      catch { window.CareerOSDataLoader.renderState(target, "error", {retryKey:"employer-partners"}); }
+      return;
+    }
     const hasContent = Boolean(target.innerHTML.trim());
     window.CareerOSDataLoader.renderState(target, hasContent ? "refreshing" : "loading", {preserveContent:hasContent, loadingText:module === "applications" ? "Loading applications..." : "Loading data...", retryKey:`employer-${module}`});
     if (module === "applications") {
@@ -294,10 +299,6 @@
         renderEmployerInbox(target);
         window.CareerOSDataLoader.renderState(target, "ready");
       } catch { window.CareerOSDataLoader.renderState(target, "error", {retryKey:"employer-applications"}); }
-    }
-    if (module === "university-partnerships") {
-      try { await window.CareerOSPartnerOpportunities?.renderEmployer?.(target); }
-      catch { window.CareerOSDataLoader.renderState(target, "error", {retryKey:"employer-partners"}); }
     }
   }
 
