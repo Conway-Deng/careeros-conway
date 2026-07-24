@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const headers = { "x-careeros-demo-role":"candidate", "x-careeros-demo-id":"faris-hakim" };
+  const headers = { "x-careeros-demo-role":"candidate", "x-careeros-demo-id":"demo-ucsi-aisha-rahman" };
   const tabs = [["basic","Basic Information"],["skills","Skills & Tools"],["experience","Experience & Research"],["credentials","Awards & Credentials"],["cv","CV Preview & Export"]];
   const base = window.CareerOSWorkflows || {};
   const skillCategories = window.CAREEROS_CANDIDATE_SKILL_CATEGORIES || [];
@@ -67,69 +67,6 @@
       internshipAvailability:"", skillInventory:[], skills:[], tools:[], languages:[],
       careerSummary:"", salaryGoal:"", publicSalaryGoal:false,
       publicEmployerProfile:false, experiences:[], credentials:[]
-    };
-  }
-
-  function demoProfile(source) {
-    return {
-      ...blankProfile(source),
-      profileSource:"demo",
-      fictionalDemo:true,
-      fullName:"Faris Hakim",
-      university:"Asia Pacific University",
-      universityId:"apu",
-      programme:"Computer Science",
-      studyLevel:"Undergraduate",
-      academicStage:"Year 2",
-      graduationYear:"2028",
-      careerFields:["Software Engineering", "Data Analytics"],
-      preferredIndustries:["Technology", "Financial services"],
-      preferredLocations:["Kuala Lumpur"],
-      workMode:"Hybrid",
-      internshipAvailability:"Available from June 2027",
-      skillInventory:[
-        { id:"python", name:"Python", categoryId:"programming-languages", categoryLabel:"Programming Languages", kind:"programming-language", proficiency:"advanced", visibility:"public" },
-        { id:"javascript", name:"JavaScript", categoryId:"programming-languages", categoryLabel:"Programming Languages", kind:"programming-language", proficiency:"proficient", visibility:"public" },
-        { id:"sql", name:"SQL", categoryId:"programming-languages", categoryLabel:"Programming Languages", kind:"programming-language", proficiency:"proficient", visibility:"public" },
-        { id:"git", name:"Git", categoryId:"software-engineering", categoryLabel:"Software Engineering & Development", kind:"tool-platform", proficiency:"proficient", visibility:"public" },
-        { id:"power-bi", name:"Power BI", categoryId:"data-analytics", categoryLabel:"Data & Analytics", kind:"tool-platform", proficiency:"proficient", visibility:"public" },
-        { id:"microsoft-excel", name:"Microsoft Excel", categoryId:"data-analytics", categoryLabel:"Data & Analytics", kind:"tool-platform", proficiency:"advanced", visibility:"public" },
-        { id:"figma", name:"Figma", categoryId:"design-creative", categoryLabel:"Design & Creative", kind:"tool-platform", proficiency:"familiar", visibility:"private" }
-      ],
-      skills:["Python", "JavaScript", "SQL"],
-      tools:["Git", "Power BI", "Microsoft Excel", "Figma"],
-      languages:[
-        { id:"language-english", name:"English", proficiency:"fluent", visibility:"public" },
-        { id:"language-malay", name:"Malay", proficiency:"fluent", visibility:"public" }
-      ],
-      careerSummary:"Fictional Computer Science student exploring software engineering and data analytics through university projects.",
-      publicEmployerProfile:true,
-      experiences:[
-        {
-          id:"demo-software-project", type:"university-project", organisation:"Fictional University Project",
-          title:"Student Insights Dashboard (Demo)", startDate:"2026-01", endDate:"2026-05",
-          currentlyActive:false, summary:"Built a fictional dashboard prototype for learning and portfolio demonstration.",
-          responsibilities:["Prepared sample data", "Built dashboard views"], skills:["JavaScript", "SQL"],
-          tools:["Git", "Power BI"], outcomes:["Presented the fictional prototype in class"],
-          evidenceUrl:"", visibility:"public", order:0
-        },
-        {
-          id:"demo-research-project", type:"research", organisation:"Fictional Student Research Lab",
-          title:"Responsible Recommendation Study (Demo)", startDate:"2026-06", endDate:"",
-          currentlyActive:true, summary:"Exploring transparent recommendation methods using fictional data.",
-          responsibilities:["Reviewed academic literature", "Documented evaluation criteria"], skills:["Python"],
-          tools:["Microsoft Excel"], outcomes:["Prepared a fictional research poster"],
-          evidenceUrl:"", visibility:"public", order:1
-        }
-      ],
-      credentials:[
-        {
-          id:"demo-credential", category:"online-course", title:"Data Visualisation Foundations (Demo)",
-          issuer:"Fictional Learning Provider", date:"2026-04", expiryDate:"",
-          description:"Fictional sample credential for demonstrating Candidate Profile workflows.",
-          evidenceUrl:"", visibility:"public", order:0
-        }
-      ]
     };
   }
 
@@ -214,7 +151,7 @@
   
   function shell() {
     const node = root(); if (!node) return;
-    node.innerHTML = `<div class="section-title candidate-profile-heading"><div><p class="eyebrow">Profile & CV</p><h2>Candidate Profile</h2><p class="panel-note">${profileHeaderNote()}</p></div><div class="candidate-profile-header-actions"><span class="profile-save-state" data-profile-save-state>${safe(profileStateLabel())}</span><div class="compact-actions-row"><button class="secondary-action" data-load-demo-profile type="button" ${loadingDemo?"disabled":""}>${loadingDemo?"Loading complete Demo student...":"Load complete demo student"}</button></div></div></div>
+    node.innerHTML = `<div class="section-title candidate-profile-heading"><div><p class="eyebrow">Profile & CV</p><h2>Candidate Profile</h2><p class="panel-note">${profileHeaderNote()}</p></div><div class="candidate-profile-header-actions"><span class="profile-save-state" data-profile-save-state>${safe(profileStateLabel())}</span><div class="compact-actions-row"><button class="primary-action" data-load-demo-profile type="button" ${loadingDemo?"disabled":""}>${loadingDemo?"Loading complete UCSI Demo...":"Load complete UCSI Demo"}</button></div></div></div>
       <div class="compact-actions-row connected-tabs" role="tablist">${tabs.map(([id,label])=>`<button class="${activeTab===id?"primary-action":"secondary-action"}" data-profile-tab="${id}" type="button" role="tab" aria-selected="${activeTab===id}">${label}</button>`).join("")}</div>
       <p class="save-message" data-profile-status role="status"></p><div data-profile-tab-content></div>`;
     renderTab();
@@ -249,7 +186,7 @@
     `;
 
     target.innerHTML = `<form data-basic-profile-form><div class="profile-form-grid">
-      ${field("Full name","fullName",eff.fullName,"e.g., Faris Hakim")}${comboboxHtml}
+      ${field("Full name","fullName",eff.fullName,"e.g., Aisha Rahman")}${comboboxHtml}
       ${field("Programme","programme",eff.programme,"e.g., Computer Science")}${field("Study level","studyLevel",eff.studyLevel,"e.g., Undergraduate")}${field("Academic stage","academicStage",eff.academicStage,"e.g., Year 2")}${field("Expected graduation year","graduationYear",eff.graduationYear,"e.g., 2028","number",'min="2026" max="2100"')}
       ${field("Age (optional)","age",eff.age,"e.g., 21","number",'min="15" max="100"')}${field("Preferred career fields","careerFields",eff.careerFields.join(", "),"e.g., Software Engineering, Data Science")}${field("Preferred industries","preferredIndustries",eff.preferredIndustries.join(", "),"e.g., Technology, Financial Services")}${field("Preferred job locations","preferredLocations",eff.preferredLocations.join(", "),"e.g., Kuala Lumpur, Penang")}
       ${field("Preferred work mode","workMode",eff.workMode,"e.g., Hybrid")}${field("Internship availability","internshipAvailability",eff.internshipAvailability,"e.g., Available from June 2027")}${field("Salary goal (optional)","salaryGoal",eff.salaryGoal,"e.g., RM 4,000 to RM 5,000 per month")}
@@ -734,11 +671,12 @@
       draftProfile=null;draftSource="";editingExperience="";editingCredential="";
       shell();status(payload.summary,"success");
       window.dispatchEvent(new CustomEvent("careeros:demo-profile-loaded",{detail:{profile:structuredClone(profile)}}));
+      window.dispatchEvent(new CustomEvent("careeros:demo-scenario-loaded",{detail:{profile:structuredClone(profile),activity:payload.activity}}));
     } catch(error) {
       status(error.message==="A non-Demo Candidate profile cannot be replaced."?error.message:"The complete Demo student could not be loaded. Please retry.","error");
     } finally {
       loadingDemo=false;
-      const button=root()?.querySelector("[data-load-demo-profile]");if(button){button.disabled=false;button.textContent="Load complete demo student";}
+      const button=root()?.querySelector("[data-load-demo-profile]");if(button){button.disabled=false;button.textContent="Load complete UCSI Demo";}
     }
   }
 

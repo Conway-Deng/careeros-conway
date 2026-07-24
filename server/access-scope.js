@@ -5,7 +5,8 @@ const ACCESS_SCOPES = Object.freeze({
   UNIVERSITY_SCOPED: "university-scoped",
 });
 
-const DEMO_CANDIDATE_IDS = new Set(["faris-hakim", "student-faris"]);
+const { CANDIDATE_ID } = require("./single-ucsi-demo-scenario");
+const DEMO_CANDIDATE_IDS = new Set([CANDIDATE_ID]);
 const DEMO_UNIVERSITY_ACTOR_IDS = new Set([
   "apu-career-advisor",
   "ucsi-career-advisor",
@@ -38,7 +39,7 @@ function normalizeAccessActor(value) {
 function demoActorFromRequest(req) {
   const role = String(req.headers["x-careeros-demo-role"] || "");
   const id = String(req.headers["x-careeros-demo-id"] || "");
-  if (role === "candidate" && id === "faris-hakim") {
+  if (role === "candidate" && id === CANDIDATE_ID) {
     return { id, role, studentId: id, accessScope: ACCESS_SCOPES.CANDIDATE_OWNED };
   }
   if (role === "employer" && id === "demo-employer-operations") {

@@ -5,6 +5,7 @@ const {
   CAREEROS_LANGUAGE_PROFICIENCIES,
   findCandidateSkill,
 } = require("../data/candidate-skills-catalog");
+const { CANDIDATE_ID, DISPLAY_NAME, UNIVERSITY_ID, UNIVERSITY_NAME } = require("./single-ucsi-demo-scenario");
 
 const EXPERIENCE_TYPES = new Set(["internship", "employment", "research", "university-project", "personal-project", "volunteering", "leadership"]);
 const CREDENTIAL_CATEGORIES = new Set(["award", "competition", "scholarship", "certification", "online-course", "academic-achievement", "language-credential"]);
@@ -148,15 +149,15 @@ function sanitizeCoursePlanning(value = {}) {
 }
 
 function defaultCandidateProfile(input = {}) {
-  const isDemoCandidate = input.candidateId === "faris-hakim" || input.fictionalDemo === true;
+  const isDemoCandidate = input.candidateId === CANDIDATE_ID || input.fictionalDemo === true;
   return normalizeCandidateProfile({
-    candidateId:input.candidateId || "faris-hakim",
+    candidateId:input.candidateId || CANDIDATE_ID,
     fictionalDemo:input.fictionalDemo === true || isDemoCandidate,
     savedByUser:input.savedByUser === true,
     profileSource:input.profileSource === "demo" ? "demo" : "user",
-    fullName:input.fullName || input.name || (isDemoCandidate ? "Faris Hakim" : ""),
-    university:input.university || (isDemoCandidate ? "UCSI University" : ""),
-    universityId:input.universityId || (isDemoCandidate ? "ucsi" : ""),
+    fullName:input.fullName || input.name || (isDemoCandidate ? DISPLAY_NAME : ""),
+    university:input.university || (isDemoCandidate ? UNIVERSITY_NAME : ""),
+    universityId:input.universityId || (isDemoCandidate ? UNIVERSITY_ID : ""),
     programme:input.programme || (isDemoCandidate ? "Computer Science" : ""),
     studyLevel:input.studyLevel || (isDemoCandidate ? "Bachelor's Degree" : ""),
     academicStage:input.academicStage || input.studyStage || (isDemoCandidate ? "Year 2" : ""),
@@ -181,6 +182,7 @@ function defaultCandidateProfile(input = {}) {
     experiences:clone(input.experiences || []),
     credentials:clone(input.credentials || []),
     coursePlanning:sanitizeCoursePlanning(input.coursePlanning),
+    demoScenarioId:input.demoScenarioId || "",
     demoFixtureVersion:input.demoFixtureVersion || "",
     cvSections:{ experience:true, research:true, projects:true, volunteering:true, awards:true, credentials:true, ...(input.cvSections || {}) },
     version:Number(input.version) || 1,
@@ -219,7 +221,8 @@ function blankCandidateProfile(input = {}) {
     publicSalaryGoal:false,
     publicEmployerProfile:false,
     experiences:[],
-    credentials:[]
+    credentials:[],
+    demoScenarioId:""
   });
 }
 
@@ -232,7 +235,7 @@ function universityId(name) {
 }
 
 function sanitizeBasicProfile(input = {}, partial = true) {
-  const allowed = new Set(["fullName", "university", "universityId", "programme", "studyLevel", "academicStage", "graduationYear", "age", "careerFields", "targetRoles", "careerInterests", "preferredIndustries", "preferredLocations", "workMode", "workModePreferences", "internshipAvailability", "skillInventory", "skills", "tools", "languages", "careerSummary", "salaryGoal", "publicSalaryGoal", "publicEmployerProfile", "cvSections", "experiences", "credentials", "coursePlanning", "demoFixtureVersion", "profileSource", "fictionalDemo"]);
+  const allowed = new Set(["fullName", "university", "universityId", "programme", "studyLevel", "academicStage", "graduationYear", "age", "careerFields", "targetRoles", "careerInterests", "preferredIndustries", "preferredLocations", "workMode", "workModePreferences", "internshipAvailability", "skillInventory", "skills", "tools", "languages", "careerSummary", "salaryGoal", "publicSalaryGoal", "publicEmployerProfile", "cvSections", "experiences", "credentials", "coursePlanning", "demoScenarioId", "demoFixtureVersion", "profileSource", "fictionalDemo"]);
   for (const key of Object.keys(input)) if (!allowed.has(key)) validation("Unsupported profile field.");
   const output = {};
   const addText = (key, max, required = false) => { if (!partial || Object.hasOwn(input, key)) output[key] = text(input[key], max, required); };
@@ -258,6 +261,7 @@ function sanitizeBasicProfile(input = {}, partial = true) {
   if (!partial || Object.hasOwn(input, "experiences")) output.experiences = (Array.isArray(input.experiences) ? input.experiences : []).slice(0, 50).map((item) => sanitizeExperience(item));
   if (!partial || Object.hasOwn(input, "credentials")) output.credentials = (Array.isArray(input.credentials) ? input.credentials : []).slice(0, 50).map((item) => sanitizeCredential(item));
   if (!partial || Object.hasOwn(input, "coursePlanning")) output.coursePlanning = sanitizeCoursePlanning(input.coursePlanning);
+  if (!partial || Object.hasOwn(input, "demoScenarioId")) output.demoScenarioId = text(input.demoScenarioId, 100);
   if (!partial || Object.hasOwn(input, "demoFixtureVersion")) output.demoFixtureVersion = text(input.demoFixtureVersion, 80);
   if (!partial || Object.hasOwn(input, "cvSections")) {
     const sections = input.cvSections && typeof input.cvSections === "object" ? input.cvSections : {};

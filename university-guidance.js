@@ -250,7 +250,7 @@
     const headers = {
       "Content-Type":"application/json",
       "x-careeros-demo-role":"candidate",
-      "x-careeros-demo-id":"faris-hakim",
+      "x-careeros-demo-id":"demo-ucsi-aisha-rahman",
     };
     const currentResponse = await fetch("/api/candidate/profile", { headers });
     const currentPayload = await currentResponse.json().catch(() => ({}));

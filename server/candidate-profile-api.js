@@ -1,10 +1,11 @@
 const { getCareerRepository } = require("./career-repository-provider");
 const { loadCompleteDemoStudent } = require("./complete-demo-student");
+const { CANDIDATE_ID } = require("./single-ucsi-demo-scenario");
 
 function send(res,status,payload){res.statusCode=status;res.setHeader("Content-Type","application/json; charset=utf-8");res.setHeader("Cache-Control","no-store");res.end(JSON.stringify(payload));return true;}
 async function body(req){let raw="";for await(const chunk of req){raw+=chunk;if(raw.length>100000)throw Object.assign(Error("Payload too large."),{code:"VALIDATION"});}return raw?JSON.parse(raw):{};}
-function actor(req){return req.headers["x-careeros-demo-role"]==="candidate"&&req.headers["x-careeros-demo-id"]==="faris-hakim"?{id:"faris-hakim",role:"candidate",studentId:"faris-hakim"}:null;}
-function failure(error){if(error?.code==="VALIDATION")return[400,error.message,error.code];if(error?.code==="DUPLICATE")return[409,error.message,error.code];if(error?.code==="NOT_FOUND")return[404,error.message,error.code];if(error?.code==="CONFIRM_REPLACE"||error?.code==="NON_DEMO_PROFILE")return[409,error.message,error.code];return[403,"Not permitted.","FORBIDDEN"];}
+function actor(req){return req.headers["x-careeros-demo-role"]==="candidate"&&req.headers["x-careeros-demo-id"]===CANDIDATE_ID?{id:CANDIDATE_ID,role:"candidate",studentId:CANDIDATE_ID}:null;}
+function failure(error){if(error?.code==="VALIDATION")return[400,error.message,error.code];if(error?.code==="DUPLICATE")return[409,error.message,error.code];if(error?.code==="NOT_FOUND")return[404,error.message,error.code];if(error?.code==="SERVER_SYNC_NOT_CONFIGURED")return[503,error.message,error.code];if(error?.code==="CONFIRM_REPLACE"||error?.code==="NON_DEMO_PROFILE")return[409,error.message,error.code];return[403,"Not permitted.","FORBIDDEN"];}
 function filename(name){return `${String(name||"Candidate").normalize("NFKD").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-|-$/g,"")||"Candidate"}-CV.docx`;}
 
 async function handleCandidateProfileApi(req,res,pathname){

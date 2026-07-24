@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const candidateHeaders = { "x-careeros-demo-role":"candidate", "x-careeros-demo-id":"faris-hakim" };
+  const candidateHeaders = { "x-careeros-demo-role":"candidate", "x-careeros-demo-id":"demo-ucsi-aisha-rahman" };
   const employerHeaders = { "x-careeros-demo-role":"employer", "x-careeros-demo-id":"demo-employer-operations" };
   const safe = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[char]));
   const base = window.CareerOSWorkflows || {};
@@ -72,7 +72,7 @@
     candidateController = new AbortController();
     renderCoachShell();
     try {
-      const payload=await post("/api/ai/student-analysis",{candidateId:"faris-hakim",mode:"career_coach"},candidateHeaders,candidateController.signal);
+      const payload=await post("/api/ai/student-analysis",{candidateId:"demo-ucsi-aisha-rahman",mode:"career_coach"},candidateHeaders,candidateController.signal);
       careerAnalysis=payload.analysis;selectedCareerPath=0;candidateBusy=false;renderCoachShell();
       const status=coachRoot().querySelector("[data-life-status]");status.textContent=payload.mode==="demo-fallback"?"Profile analysis completed with the safe local fallback.":"Profile analysis completed.";status.dataset.tone=payload.mode==="demo-fallback"?"warning":"success";
     } catch(error) {
@@ -121,7 +121,7 @@
   async function runCourseAnalysis() {
     if(courseBusy)return;courseBusy=true;const root=renderCourseAnalysisShell();
     try{
-      const payload=await post("/api/ai/student-analysis",{candidateId:"faris-hakim",mode:"course_planner",targetDirection:selectedCourseDirection},candidateHeaders);
+      const payload=await post("/api/ai/student-analysis",{candidateId:"demo-ucsi-aisha-rahman",mode:"course_planner",targetDirection:selectedCourseDirection},candidateHeaders);
       courseAnalysis={...payload.analysis,generatedAt:new Date().toLocaleString("en-MY")};courseBusy=false;renderCourseAnalysisShell();
       const status=document.querySelector("[data-course-analysis-status]");status.textContent=payload.mode==="demo-fallback"?"Course analysis completed with the safe local fallback.":`Last analysed ${courseAnalysis.generatedAt}`;status.dataset.tone=payload.mode==="demo-fallback"?"warning":"success";
     }catch{courseBusy=false;renderCourseAnalysisShell();const status=document.querySelector("[data-course-analysis-status]");status.textContent="The course analysis is temporarily unavailable. Please retry.";status.dataset.tone="error";}
