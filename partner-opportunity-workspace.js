@@ -109,22 +109,7 @@
       <div class="tag-row">${(opportunity.requiredSkills || []).map((skill) => `<span class="tag">${safe(skill)}</span>`).join("")}</div>`;
   }
 
-  function candidateQuery() {
-    const params = new URLSearchParams({limit:"12"});
-    Object.entries(state.candidateFilters).forEach(([key, value]) => value && params.set(key, value));
-    return params.toString();
-  }
-  function candidateFilters() {
-    const filters = state.candidateFilters;
-    return `<div class="connected-filter-row">
-      <label>Search<input data-partner-filter="search" type="search" value="${safe(filters.search)}" placeholder="Title, company, or keyword"></label>
-      <label>Company<input data-partner-filter="company" value="${safe(filters.company)}" placeholder="Company"></label>
-      <label>Career field<input data-partner-filter="careerField" value="${safe(filters.careerField)}" placeholder="Career field"></label>
-      <label>Location<input data-partner-filter="location" value="${safe(filters.location)}" placeholder="Location"></label>
-      <label>Work mode<select data-partner-filter="workMode"><option value="">All modes</option>${["On-site","Hybrid","Remote"].map((value) => `<option${filters.workMode === value ? " selected" : ""}>${value}</option>`).join("")}</select></label>
-      <label>Status<select data-partner-filter="status"><option value="Open">Open</option><option value="">All available</option></select></label>
-    </div>`;
-  }
+
   function candidateOpportunityDetail(opportunity, records) {
     if (!opportunity) return '<div class="empty-state">No current Demo opportunities have been published for this university.</div>';
     const recommendation = records.recommendations.find((row) => row.opportunityId === opportunity.id);
@@ -182,13 +167,12 @@
       if (state.candidateRelationshipId && !relationships.some((row) => row.id === state.candidateRelationshipId)) state.candidateRelationshipId = "";
       content.innerHTML = `<div class="section-title"><div><p class="eyebrow">${safe(universityNames[partners.universityId])}</p><h3>University Partner Opportunities</h3><p class="panel-note">These opportunities come from UCSI's employer and internship network. Availability may vary.</p></div><span>${safe(relationships.length)} company channel${relationships.length === 1 ? "" : "s"}</span></div>
         <p class="save-message" data-partner-status role="status"></p>
-        ${candidateFilters()}
         <div data-candidate-partner-opportunities></div>`;
       const opportunityContent = content.querySelector("[data-candidate-partner-opportunities]");
       opportunityContent.innerHTML = candidateWorkspaceMarkup(relationships, []);
       window.CareerOSDataLoader.renderState(opportunityContent, "refreshing", {preserveContent:true, refreshingText:"Refreshing..."});
       const [opportunities, recommendations, interests, applications] = await Promise.all([
-        api(candidateHeaders(), `/api/workflows/partner-opportunities?${candidateQuery()}`),
+        api(candidateHeaders(), "/api/workflows/partner-opportunities?limit=20"),
         api(candidateHeaders(), "/api/workflows/partner-recommendations"),
         api(candidateHeaders(), "/api/workflows/partner-interests"),
         api(candidateHeaders(), "/api/workflows/school-channel/applications"),
@@ -345,12 +329,6 @@
   document.addEventListener("change", (event) => {
     if (event.target.matches("[data-university-partner-context]")) { state.universityId=event.target.value;state.universityRelationshipId="";state.universityOpportunityId="";renderUniversity(event.target.closest("#universityGuidanceApp")); }
     if (event.target.matches("[data-employer-partner-company]")) { state.employerCompanyId=event.target.value;state.employerRelationshipId="";state.employerOpportunityId="";state.employerEditing=false;renderEmployer(event.target.closest("[data-employer-module]")); }
-    if (event.target.matches("[data-partner-filter]:not([type='search']):not([type='text'])")) { state.candidateFilters[event.target.dataset.partnerFilter]=event.target.value;renderCandidate(event.target.closest("#connectedMarketplaceWorkspace")); }
-  });
-  document.addEventListener("input", (event) => {
-    if (!event.target.matches("[data-partner-filter]")) return;
-    state.candidateFilters[event.target.dataset.partnerFilter]=event.target.value;
-    clearTimeout(searchTimer);searchTimer=setTimeout(()=>renderCandidate(event.target.closest("#connectedMarketplaceWorkspace")),250);
   });
   document.addEventListener("click", (event) => {
     const button = event.target.closest("button"); if (!button) return;
