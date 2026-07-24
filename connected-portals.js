@@ -4,7 +4,7 @@
   const employerLabels = {
     applications:["Candidate Applications & Messages", "Review applications and enquiries, continue conversations, and record human decisions."],
     "talent-discovery":["Talent Discovery", "Explore only fictional Candidates who enabled a public employer profile."],
-    "university-partnerships":["University Partnerships & Co-op", "Inspect verified university relationship evidence without inventing partnerships."],
+    "university-partnerships":["University Partnerships & Co-op", "Coordinate internship needs, student referrals and university-employer conversations."],
   };
 
   function employerRoot() {

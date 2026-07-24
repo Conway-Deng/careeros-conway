@@ -126,7 +126,7 @@
     const isEnquiry = item.sourceType !== "employer_outreach";
     const isOpen = item.id === selectedCandidateConversationId;
     const latest = item.latestMessage || item.messages?.at(-1);
-    const typeLabel = item.sourceType === "cv_expression_of_interest" ? "CV expression of interest" : item.sourceType === "university_opportunity" ? "University opportunity enquiry" : item.sourceType === "public_job" ? "Employer enquiry" : item.recordType || "Employer outreach";
+    const typeLabel = item.sourceType === "cv_expression_of_interest" ? "CV expression of interest" : item.sourceType === "university_opportunity" ? "University opportunity enquiry" : item.sourceType === "university_referral" ? "University referral conversation" : item.sourceType === "public_job" ? "Employer enquiry" : item.recordType || "Employer outreach";
     return `<article class="recommendation-card">
       <div class="card-head"><div><span>${safe(typeLabel)} | ${safe(item.companyName || item.companyId)}</span><h3>${safe(item.roleTitle || item.subject)}</h3></div><strong>${safe(item.status)}</strong></div>
       <p>${safe(latest?.body || "Conversation started.")}</p>
@@ -256,7 +256,7 @@
   function employerEnquiryCard(item) {
     const isOpen = item.id === selectedEmployerEnquiryId;
     const latest = item.latestMessage || item.messages?.at(-1);
-    const typeLabel = item.sourceType === "cv_expression_of_interest" ? "CV expression of interest" : item.sourceType === "university_opportunity" ? "University opportunity enquiry" : item.sourceType === "public_job" ? "Employer enquiry" : "Employer outreach";
+    const typeLabel = item.sourceType === "cv_expression_of_interest" ? "CV expression of interest" : item.sourceType === "university_opportunity" ? "University opportunity enquiry" : item.sourceType === "university_referral" ? "University referral conversation" : item.sourceType === "public_job" ? "Employer enquiry" : "Employer outreach";
     return `<article class="recommendation-card">
       <div class="card-head"><div><span>${safe(typeLabel)} | ${safe(item.companyName || item.companyId)}</span><h3>${safe(item.roleTitle || item.subject)}</h3></div><strong>${safe(item.status)}</strong></div>
       <p><strong>Candidate:</strong> ${safe(item.candidateName || item.candidateId)}</p>
