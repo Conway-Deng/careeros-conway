@@ -71,32 +71,33 @@
   }
   function relationshipCard(relationship, selectedId, attribute) {
     return `<button class="university-student-card${relationship.id === selectedId ? " is-selected" : ""}" ${attribute}="${safe(relationship.id)}" type="button">
-      <div class="card-head"><div><span>${safe(relationship.universityName)}</span><h3>${safe(relationship.companyName)}</h3></div><strong>Verified</strong></div>
-      <p>${safe(relationship.relationshipType)} | ${safe((relationship.opportunityTypes || []).join(", "))}</p>
+      <div class="card-head"><div><span>${safe(relationship.sourceType || "University opportunity")}</span><h3>${safe(relationship.companyName)}</h3></div></div>
+      <p>${safe(relationship.pathwaySummary || relationship.evidenceSummary)}</p>
+      <p>${safe((relationship.relevantCareerTracks || []).join(", "))}${(relationship.locations || []).length ? ` | ${safe(relationship.locations.join(", "))}` : ""}</p>
+      <p class="panel-note">Company opportunity${relationship.verifiedAt ? ` | Verified ${safe(relationship.verifiedAt)}` : ""}</p>
     </button>`;
   }
   function relationshipDetail(relationship) {
-    if (!relationship) return '<div class="empty-state">Select a relationship.</div>';
+    if (!relationship) return '<div class="empty-state">Select an opportunity to view its details.</div>';
     return `<section class="panel">
-      <span class="demo-badge">Partner programme</span>
       <h3>${safe(relationship.companyName)}</h3>
-      <p><strong>Company information</strong></p>
-      <p>${safe(relationship.companyName)} is listed in the verified ${safe(relationship.universityName)} relationship data.</p>
-      <p><strong>Opportunity details:</strong> ${safe(relationship.relationshipType)}</p>
-      <p>${safe(relationship.evidenceSummary)}</p>
-      <p><strong>Internship pathway:</strong> ${safe((relationship.opportunityTypes || []).join(", ") || "Not listed")}</p>
-      <p><strong>Relevant career tracks:</strong> ${safe((relationship.relevantCareerTracks || []).join(", ") || "Not listed")}</p>
-      <p><strong>Verification:</strong> ${safe(relationship.verificationStatus)} | checked ${safe(relationship.verifiedAt)}</p>
-      <a href="${safe(relationship.sourceUrl)}" target="_blank" rel="noopener">View source</a>
-      <p class="panel-note">This verified relationship does not claim a current vacancy.</p>
+      <p>${safe(relationship.companyOverview || relationship.evidenceSummary)}</p>
+      <p><strong>Internship pathway</strong></p>
+      <p>${safe(relationship.pathwaySummary || relationship.evidenceSummary)}</p>
+      <p><strong>Relevant career areas:</strong> ${safe((relationship.relevantCareerTracks || []).join(", ") || "Not listed")}</p>
+      ${(relationship.locations || []).length ? `<p><strong>Location:</strong> ${safe(relationship.locations.join(", "))}</p>` : ""}
+      ${relationship.eligibilitySummary ? `<p><strong>Eligibility:</strong> ${safe(relationship.eligibilitySummary)}</p>` : ""}
+      <p><strong>Information checked:</strong> ${safe(relationship.verifiedAt || "Date not recorded")}</p>
+      <p class="panel-note">This is a company channel, not a current vacancy.</p>
     </section>`;
   }
   function demoLabel() {
-    return '<p class="panel-note">Demo opportunity linked to university partner.</p>';
+    return '<p class="panel-note">Fictional role published for the Demo workflow.</p>';
   }
   function opportunityCard(opportunity, selectedId, attribute) {
     return `<button class="university-student-card${opportunity.id === selectedId ? " is-selected" : ""}" ${attribute}="${safe(opportunity.id)}" type="button">
-      <div class="card-head"><div><span>${safe(opportunity.companyName)}</span><h3>${safe(opportunity.title)}</h3></div><strong>${safe(opportunity.status)}</strong></div>
+      <div class="card-head"><div><span>Live role | ${safe(opportunity.companyName)}</span><h3>${safe(opportunity.title)}</h3></div><strong>${safe(opportunity.status)}</strong></div>
+      <p>${safe(opportunity.description)}</p>
       <p>${safe(opportunity.location)} | ${safe(opportunity.workMode)} | ${safe(opportunity.careerField)}</p>
     </button>`;
   }
@@ -104,7 +105,7 @@
     return `<p><strong>Location:</strong> ${safe(opportunity.location)} | <strong>Work mode:</strong> ${safe(opportunity.workMode)}</p>
       <p><strong>Internship period:</strong> ${safe(opportunity.internshipDuration)} | ${safe(opportunity.startPeriod)}</p>
       <p><strong>Application deadline:</strong> ${safe(opportunity.applicationDeadline)} | <strong>Status:</strong> ${safe(opportunity.status)}</p>
-      <p><strong>Source channel:</strong> University partner</p>
+      <p><strong>Source:</strong> University-introduced company</p>
       <div class="tag-row">${(opportunity.requiredSkills || []).map((skill) => `<span class="tag">${safe(skill)}</span>`).join("")}</div>`;
   }
 
@@ -127,22 +128,41 @@
   function candidateOpportunityDetail(opportunity, records) {
     if (!opportunity) return '<div class="empty-state">No current Demo opportunities have been published for this university.</div>';
     const recommendation = records.recommendations.find((row) => row.opportunityId === opportunity.id);
-    const interest = records.interests.find((row) => row.opportunityId === opportunity.id);
     const application = records.applications.find((row) => row.opportunityId === opportunity.id);
-    const saved = state.savedOpportunityIds.has(opportunity.id);
-    return `<section class="panel"><span class="demo-badge">Demo opportunity</span><h3>${safe(opportunity.title)}</h3><p><strong>${safe(opportunity.companyName)}</strong> | ${safe(opportunity.relationship?.relationshipType)}</p>
+    return `<section class="panel"><h3>${safe(opportunity.title)}</h3><p><strong>${safe(opportunity.companyName)}</strong> | Live role</p>
       ${demoLabel()}<p>${safe(opportunity.description)}</p>${opportunityFacts(opportunity)}
       ${recommendation ? `<section class="recommendation-card"><strong>Recommended by ${safe(universityLabels[recommendation.universityId] || "University")}</strong><p>${safe(recommendation.reason)}</p><p><strong>Preparation:</strong> ${safe(recommendation.preparationNote || "No preparation note")}</p><p><strong>Follow-up:</strong> ${safe(recommendation.followUpDate || "Not set")}</p></section>` : ""}
-      <p><a href="${safe(opportunity.relationship?.sourceUrl)}" target="_blank" rel="noopener">View partner programme</a></p>
       <label>Cover note<textarea data-partner-cover-note placeholder="Why this Demo opportunity interests you"></textarea></label>
-      <label>Advisor question<textarea data-partner-advisor-question placeholder="What would you like your university advisor to help with?"></textarea></label>
       <div class="compact-actions-row">
-        <button class="secondary-action" data-save-partner-opportunity="${safe(opportunity.id)}" type="button">${saved ? "Saved" : "Save"}</button>
-        <button class="secondary-action" data-interest-partner-opportunity="${safe(opportunity.id)}" type="button"${interest ? " disabled" : ""}>${interest ? "Interested" : "Express interest"}</button>
-        <button class="primary-action" data-apply-partner-opportunity="${safe(opportunity.id)}" data-recommendation-id="${safe(recommendation?.id || "")}" type="button"${application ? " disabled" : ""}>${application ? "Applied" : "Apply with current CV"}</button>
-        <button class="text-action" data-ask-partner-advisor="${safe(opportunity.id)}" type="button">Ask university advisor</button>
+        <button class="primary-action" data-apply-partner-opportunity="${safe(opportunity.id)}" data-recommendation-id="${safe(recommendation?.id || "")}" type="button"${application ? " disabled" : ""}>${application ? "Submitted" : "Apply with current CV"}</button>
         <button class="text-action" data-contact-partner-employer="${safe(opportunity.id)}" type="button">Contact employer</button>
+        <button class="text-action" data-view-opportunity-details="${safe(opportunity.id)}" type="button">View opportunity details</button>
+        <a class="text-action" href="${safe(opportunity.originalUrl || opportunity.applyUrl || opportunity.relationship?.companyCareerUrl || opportunity.relationship?.sourceUrl)}" target="_blank" rel="noopener">View original posting</a>
+        <button class="text-action" data-ask-partner-advisor="${safe(opportunity.id)}" type="button">Ask university advisor</button>
       </div></section>`;
+  }
+  function relationshipActions(relationship) {
+    return `<div class="compact-actions-row">
+      <button class="primary-action" data-share-cv-partner-relationship="${safe(relationship.id)}" type="button">Share CV with employer</button>
+      <button class="secondary-action" data-contact-partner-relationship="${safe(relationship.id)}" type="button">Contact employer</button>
+      <a class="text-action" href="${safe(relationship.companyCareerUrl || relationship.applicationUrl || relationship.sourceUrl)}" target="_blank" rel="noopener">View company information</a>
+      <a class="text-action" href="${safe(relationship.sourceUrl)}" target="_blank" rel="noopener">View information source</a>
+      <button class="text-action" data-ask-relationship-advisor="${safe(relationship.id)}" type="button">Ask university advisor</button>
+    </div>`;
+  }
+  function candidateWorkspaceMarkup(relationships, opportunities, records = {recommendations:[],applications:[]}) {
+    const selectedRelationship = relationships.find((row) => row.id === state.candidateRelationshipId) || null;
+    const selectedOpportunity = opportunities.find((row) => row.id === state.candidateOpportunityId) || null;
+    const detail = selectedOpportunity
+      ? candidateOpportunityDetail(selectedOpportunity, records)
+      : selectedRelationship
+        ? `${relationshipDetail(selectedRelationship)}${relationshipActions(selectedRelationship)}`
+        : '<div class="empty-state">Select an opportunity to view company details and actions.</div>';
+    const cards = [
+      ...relationships.map((row) => relationshipCard(row, state.candidateRelationshipId, "data-candidate-relationship")),
+      ...opportunities.map((row) => opportunityCard(row, state.candidateOpportunityId, "data-candidate-opportunity")),
+    ].join("");
+    return `<div class="connected-split"><div class="connected-list">${cards || '<div class="empty-state">No data available yet.</div>'}</div><div class="connected-detail">${detail}</div></div>`;
   }
   async function renderCandidate(root) {
     const content = root.querySelector("[data-market-content]");
@@ -159,15 +179,14 @@
       }
       const relationships = partners.relationships || [];
       state.candidateRelationships = relationships;
-      if (!state.candidateRelationshipId || !relationships.some((row) => row.id === state.candidateRelationshipId)) state.candidateRelationshipId = relationships[0]?.id || "";
-      const selectedRelationship = relationships.find((row) => row.id === state.candidateRelationshipId) || null;
-      content.innerHTML = `<div class="section-title"><div><p class="eyebrow">${safe(universityNames[partners.universityId])}</p><h3>University Partner Opportunities</h3><p class="panel-note">Review verified partner information and any separately published application opportunities.</p></div><span>${safe(relationships.length)} verified partner${relationships.length === 1 ? "" : "s"}</span></div>
+      if (state.candidateRelationshipId && !relationships.some((row) => row.id === state.candidateRelationshipId)) state.candidateRelationshipId = "";
+      content.innerHTML = `<div class="section-title"><div><p class="eyebrow">${safe(universityNames[partners.universityId])}</p><h3>University Partner Opportunities</h3><p class="panel-note">These opportunities come from UCSI's employer and internship network. Availability may vary.</p></div><span>${safe(relationships.length)} company channel${relationships.length === 1 ? "" : "s"}</span></div>
         <p class="save-message" data-partner-status role="status"></p>
-        <div class="connected-split"><div class="connected-list"><h3>Partner programmes</h3>${relationships.map((row) => relationshipCard(row,state.candidateRelationshipId,"data-candidate-relationship")).join("") || '<div class="empty-state">No data available yet.</div>'}</div><div class="connected-detail">${relationshipDetail(selectedRelationship)}${selectedRelationship ? `<div class="compact-actions-row"><button class="secondary-action" data-contact-partner-relationship="${safe(selectedRelationship.id)}" type="button">Contact employer</button></div>` : ""}</div></div>
-        <div class="section-title"><div><h3>Application opportunities</h3><p class="panel-note">Apply is available only for an actual published opportunity.</p></div></div>
+        ${candidateFilters()}
         <div data-candidate-partner-opportunities></div>`;
       const opportunityContent = content.querySelector("[data-candidate-partner-opportunities]");
-      window.CareerOSDataLoader.renderState(opportunityContent, "loading", {loadingText:"Loading opportunities...", retryKey:"candidate-partners"});
+      opportunityContent.innerHTML = candidateWorkspaceMarkup(relationships, []);
+      window.CareerOSDataLoader.renderState(opportunityContent, "refreshing", {preserveContent:true, refreshingText:"Refreshing..."});
       const [opportunities, recommendations, interests, applications] = await Promise.all([
         api(candidateHeaders(), `/api/workflows/partner-opportunities?${candidateQuery()}`),
         api(candidateHeaders(), "/api/workflows/partner-recommendations"),
@@ -177,11 +196,9 @@
       if (!window.CareerOSDataLoader.isCurrent(scope, token)) return;
       const rows = opportunities.opportunities || [];
       state.candidateOpportunities = rows;
-      if (!state.candidateOpportunityId || !rows.some((row) => row.id === state.candidateOpportunityId)) state.candidateOpportunityId = rows[0]?.id || "";
-      const selected = rows.find((row) => row.id === state.candidateOpportunityId) || null;
-      opportunityContent.innerHTML = `<div class="section-title"><span>${safe(opportunities.total)} result${opportunities.total === 1 ? "" : "s"}</span></div>${candidateFilters()}
-        <div class="connected-split"><div class="connected-list">${rows.map((row) => opportunityCard(row, state.candidateOpportunityId, "data-candidate-opportunity")).join("") || '<div class="empty-state">No data available yet.</div>'}</div><div class="connected-detail">${candidateOpportunityDetail(selected,{recommendations:recommendations.recommendations||[],interests:interests.interests||[],applications:applications.applications||[]})}</div></div>`;
-      window.CareerOSDataLoader.renderState(opportunityContent, rows.length ? "ready" : "empty");
+      if (state.candidateOpportunityId && !rows.some((row) => row.id === state.candidateOpportunityId)) state.candidateOpportunityId = "";
+      opportunityContent.innerHTML = candidateWorkspaceMarkup(relationships, rows, {recommendations:recommendations.recommendations||[],applications:applications.applications||[]});
+      window.CareerOSDataLoader.renderState(opportunityContent, "ready");
       window.CareerOSDataLoader.renderState(content, "ready");
     } catch (error) {
       if (window.CareerOSDataLoader.isCurrent(scope, token)) window.CareerOSDataLoader.renderState(content, "error", {retryKey:"candidate-partners"});
@@ -193,7 +210,7 @@
   }
   function universityOpportunityDetail(opportunity) {
     if (!opportunity) return '<div class="empty-state">No Demo opportunity is available in this university context.</div>';
-    return `<section class="panel"><span class="demo-badge">Demo opportunity</span><h3>${safe(opportunity.title)}</h3><p><strong>${safe(opportunity.companyName)}</strong></p>${demoLabel()}<p>${safe(opportunity.description)}</p>${opportunityFacts(opportunity)}<p><strong>Candidate interest:</strong> ${safe(opportunity.interestCount)} | <strong>Applications:</strong> ${safe(opportunity.applicationCount)}</p><a href="${safe(opportunity.relationship?.sourceUrl)}" target="_blank" rel="noopener">View partner programme</a></section>`;
+    return `<section class="panel"><span class="demo-badge">Demo opportunity</span><h3>${safe(opportunity.title)}</h3><p><strong>${safe(opportunity.companyName)}</strong></p>${demoLabel()}<p>${safe(opportunity.description)}</p>${opportunityFacts(opportunity)}<p><strong>Candidate interest:</strong> ${safe(opportunity.interestCount)} | <strong>Applications:</strong> ${safe(opportunity.applicationCount)}</p><a href="${safe(opportunity.relationship?.sourceUrl)}" target="_blank" rel="noopener">View information source</a></section>`;
   }
   async function renderUniversity(root) {
     root.innerHTML = `<section class="university-opportunity-workspace"><div class="panel-heading"><div><p class="eyebrow">Verified partner workflow</p><h2>Internship Opportunities</h2></div><label>Demo university context<select data-university-partner-context>${Object.entries(universityLabels).map(([id, label]) => `<option value="${id}"${id === state.universityId ? " selected" : ""}>${label}</option>`).join("")}</select></label></div>
@@ -284,7 +301,7 @@
     if (!relationships.length) { content.innerHTML = '<div class="empty-state">This company has no verified APU, UCSI, or UTP relationship in the committed source data.</div>'; return; }
     const details = applications.applications || [];
     content.innerHTML = `<div class="connected-split"><div class="connected-list"><h3>Verified relationships</h3>${relationships.map((row) => relationshipCard(row,state.employerRelationshipId,"data-employer-relationship")).join("")}<h3>Demo opportunities</h3>${rows.map((row) => opportunityCard(row,state.employerOpportunityId,"data-employer-opportunity")).join("") || '<div class="empty-state">No Demo opportunities created.</div>'}</div><div class="connected-detail">${relationshipDetail(relationship)}${opportunityForm(relationship,state.employerEditing?selected:null)}${selected ? `<section class="panel"><span class="demo-badge">Demo opportunity</span><h3>${safe(selected.title)}</h3>${demoLabel()}${opportunityFacts(selected)}${statusActions(selected)}</section>` : ""}</div></div>
-      <section><h3>School recommendations and applications</h3><div class="connected-list-grid">${details.map((row) => `<article class="recommendation-card"><div class="card-head"><div><span>${safe(row.companyId)}</span><h3>${safe(row.roleTitle)}</h3></div><strong>${safe(row.status)}</strong></div><p><strong>Candidate:</strong> ${safe(row.candidateId || row.studentId)}</p><p>${safe(row.coverNote || "No Candidate note")}</p><div class="compact-actions-row">${row.status === "Applied" ? `<button class="secondary-action" data-school-application-status="Employer reviewing" data-application-id="${safe(row.id)}" type="button">Mark Employer reviewing</button>` : ""}${row.status === "Employer reviewing" ? `<button class="primary-action" data-school-application-status="Interview requested" data-application-id="${safe(row.id)}" type="button">Request interview</button>` : ""}</div></article>`).join("") || '<div class="empty-state">No data available yet.</div>'}</div></section>`;
+      <section><h3>School recommendations and applications</h3><div class="connected-list-grid">${details.map((row) => `<article class="recommendation-card"><div class="card-head"><div><span>${safe(row.companyId)}</span><h3>${safe(row.roleTitle)}</h3></div><strong>${safe(row.status)}</strong></div><p><strong>Candidate:</strong> ${safe(row.candidateId || row.studentId)}</p><p>${safe(row.coverNote || "No Candidate note")}</p><div class="compact-actions-row">${["Submitted","Applied"].includes(row.status) ? `<button class="secondary-action" data-school-application-status="Employer reviewing" data-application-id="${safe(row.id)}" type="button">Mark Employer reviewing</button>` : ""}${row.status === "Employer reviewing" ? `<button class="primary-action" data-school-application-status="Interview requested" data-application-id="${safe(row.id)}" type="button">Request interview</button>` : ""}</div></article>`).join("") || '<div class="empty-state">No data available yet.</div>'}</div></section>`;
     window.CareerOSDataLoader.renderState(content, "ready");
   }
 
@@ -298,6 +315,18 @@
     const university = element.closest("#universityGuidanceApp"); if (university) return renderUniversity(university);
     const employer = element.closest("[data-employer-module]"); if (employer) return renderEmployer(employer);
     return Promise.resolve();
+  }
+  function openAdvisorRequest(item, isLiveRole = false) {
+    const companyName = item.companyName || "Company";
+    const title = item.title || `${companyName} student opportunities`;
+    window.CareerOSModuleNavigation?.select?.("candidate", "career-services", "push");
+    window.CareerOSGuidanceExtensions?.prefillConsultation?.({
+      type:"Company or opportunity recommendation",
+      title:`Question about ${title}`,
+      question:`Could you advise me on preparing to contact ${companyName} about this ${isLiveRole ? "opportunity" : "internship pathway"}?`,
+      notes:"",
+      opportunityContext:{opportunityId:item.id,opportunityTitle:title,companyId:item.companyId,companyName,sourceUrl:item.sourceUrl || item.originalUrl || ""},
+    });
   }
 
   document.addEventListener("submit", (event) => {
@@ -329,8 +358,8 @@
     if (retry === "candidate-partners") { renderCandidate(button.closest("#connectedMarketplaceWorkspace")); return; }
     if (retry === "university-partners") { renderUniversity(button.closest("#universityGuidanceApp")); return; }
     if (retry === "employer-partners") { renderEmployer(button.closest("[data-employer-module]")); return; }
-    const candidateOpportunity=button.closest("[data-candidate-opportunity]");if(candidateOpportunity){state.candidateOpportunityId=candidateOpportunity.dataset.candidateOpportunity;renderCandidate(candidateOpportunity.closest("#connectedMarketplaceWorkspace"));return;}
-    const candidateRelationship=button.closest("[data-candidate-relationship]");if(candidateRelationship){state.candidateRelationshipId=candidateRelationship.dataset.candidateRelationship;renderCandidate(candidateRelationship.closest("#connectedMarketplaceWorkspace"));return;}
+    const candidateOpportunity=button.closest("[data-candidate-opportunity]");if(candidateOpportunity){const id=candidateOpportunity.dataset.candidateOpportunity;state.candidateOpportunityId=state.candidateOpportunityId===id?"":id;state.candidateRelationshipId="";renderCandidate(candidateOpportunity.closest("#connectedMarketplaceWorkspace"));return;}
+    const candidateRelationship=button.closest("[data-candidate-relationship]");if(candidateRelationship){const id=candidateRelationship.dataset.candidateRelationship;state.candidateRelationshipId=state.candidateRelationshipId===id?"":id;state.candidateOpportunityId="";renderCandidate(candidateRelationship.closest("#connectedMarketplaceWorkspace"));return;}
     const universityRelationship=button.closest("[data-university-relationship]");if(universityRelationship){state.universityRelationshipId=universityRelationship.dataset.universityRelationship;renderUniversity(universityRelationship.closest("#universityGuidanceApp"));return;}
     const universityOpportunity=button.closest("[data-university-opportunity]");if(universityOpportunity){state.universityOpportunityId=universityOpportunity.dataset.universityOpportunity;renderUniversity(universityOpportunity.closest("#universityGuidanceApp"));return;}
     const view=button.closest("[data-university-partner-view]");if(view){state.universityView=view.dataset.universityPartnerView;renderUniversity(view.closest("#universityGuidanceApp"));return;}
@@ -339,9 +368,12 @@
     if(button.matches("[data-save-partner-opportunity]")){const id=button.dataset.savePartnerOpportunity;state.savedOpportunityIds.has(id)?state.savedOpportunityIds.delete(id):state.savedOpportunityIds.add(id);renderCandidate(button.closest("#connectedMarketplaceWorkspace"));return;}
     if(button.matches("[data-interest-partner-opportunity]"))once(`interest-${button.dataset.interestPartnerOpportunity}`,button,async()=>{await post(candidateHeaders(),`/api/workflows/partner-opportunities/${encodeURIComponent(button.dataset.interestPartnerOpportunity)}/interest`);await rerenderFor(button);}).catch((error)=>setStatus(button.closest("#connectedMarketplaceWorkspace"),error.message,"error"));
     if(button.matches("[data-apply-partner-opportunity]"))once(`apply-${button.dataset.applyPartnerOpportunity}`,button,async()=>{const root=button.closest("#connectedMarketplaceWorkspace");await post(candidateHeaders(),`/api/workflows/partner-opportunities/${encodeURIComponent(button.dataset.applyPartnerOpportunity)}/apply`,{coverNote:root.querySelector("[data-partner-cover-note]")?.value||"",recommendationId:button.dataset.recommendationId||""});await rerenderFor(button);}).catch((error)=>setStatus(button.closest("#connectedMarketplaceWorkspace"),error.message,"error"));
-    if(button.matches("[data-ask-partner-advisor]"))once(`advisor-${button.dataset.askPartnerAdvisor}`,button,async()=>{const root=button.closest("#connectedMarketplaceWorkspace");const body=root.querySelector("[data-partner-advisor-question]")?.value.trim()||"Could you advise me on preparing for this partner opportunity?";await post(candidateHeaders(),`/api/workflows/partner-opportunities/${encodeURIComponent(button.dataset.askPartnerAdvisor)}/advisor-question`,{body});setStatus(root,"Question sent to your university guidance thread.");}).catch((error)=>setStatus(button.closest("#connectedMarketplaceWorkspace"),error.message,"error"));
-    if(button.matches("[data-contact-partner-employer]")){const root=button.closest("#connectedMarketplaceWorkspace");const opportunity=state.candidateOpportunities.find((item)=>item.id===button.dataset.contactPartnerEmployer);if(!opportunity){setStatus(root,"This opportunity is no longer available.","error");return;}once(`contact-${opportunity.id}`,button,async()=>{await post(candidateHeaders(),"/api/workflows/enquiries",{companyId:opportunity.companyId,companyName:opportunity.companyName,jobId:"",opportunityId:opportunity.id,roleTitle:opportunity.title,subject:`Enquiry about ${opportunity.title}`,body:"I would like to discuss this university partner opportunity with your team."});setStatus(root,"Employer enquiry sent. No application was created.");}).catch((error)=>setStatus(root,error.message,"error"));}
-    if(button.matches("[data-contact-partner-relationship]")){const root=button.closest("#connectedMarketplaceWorkspace");const relationship=state.candidateRelationships.find((item)=>item.id===button.dataset.contactPartnerRelationship);if(!relationship){setStatus(root,"This verified relationship is no longer available.","error");return;}once(`contact-relationship-${relationship.id}`,button,async()=>{await post(candidateHeaders(),"/api/workflows/enquiries",{companyId:relationship.companyId,companyName:relationship.companyName,jobId:"",opportunityId:relationship.id,roleTitle:"Partner programme",subject:`Question about the ${relationship.universityName} partner programme`,body:"I would like general information about student engagement through this verified partner relationship. I understand this is not a vacancy application."});setStatus(root,"Employer enquiry sent. No application or CV snapshot was created.");}).catch((error)=>setStatus(root,error.message,"error"));}
+    if(button.matches("[data-view-opportunity-details]")){button.closest(".connected-detail")?.scrollIntoView({behavior:"smooth",block:"nearest"});return;}
+    if(button.matches("[data-ask-partner-advisor]")){const opportunity=state.candidateOpportunities.find((item)=>item.id===button.dataset.askPartnerAdvisor);if(opportunity)openAdvisorRequest(opportunity,true);return;}
+    if(button.matches("[data-ask-relationship-advisor]")){const relationship=state.candidateRelationships.find((item)=>item.id===button.dataset.askRelationshipAdvisor);if(relationship)openAdvisorRequest(relationship,false);return;}
+    if(button.matches("[data-contact-partner-employer]")){const root=button.closest("#connectedMarketplaceWorkspace");const opportunity=state.candidateOpportunities.find((item)=>item.id===button.dataset.contactPartnerEmployer);if(!opportunity){setStatus(root,"This opportunity is no longer available.","error");return;}once(`contact-${opportunity.id}`,button,async()=>{await post(candidateHeaders(),"/api/workflows/enquiries",{companyId:opportunity.companyId,companyName:opportunity.companyName,jobId:"",opportunityId:opportunity.id,roleTitle:opportunity.title,subject:`Enquiry about ${opportunity.title}`,body:"Hello, I found this role through UCSI University. Could you share any additional information that would help me prepare?",sourceType:"university_opportunity"});setStatus(root,"Employer enquiry sent. No application was created.");}).catch((error)=>setStatus(root,error.message,"error"));}
+    if(button.matches("[data-contact-partner-relationship]")){const root=button.closest("#connectedMarketplaceWorkspace");const relationship=state.candidateRelationships.find((item)=>item.id===button.dataset.contactPartnerRelationship);if(!relationship){setStatus(root,"This company opportunity is no longer available.","error");return;}once(`contact-relationship-${relationship.id}`,button,async()=>{await post(candidateHeaders(),"/api/workflows/enquiries",{companyId:relationship.companyId,companyName:relationship.companyName,jobId:"",opportunityId:relationship.id,roleTitle:`${relationship.companyName} student opportunities`,subject:`Question about ${relationship.companyName} student opportunities`,body:"Hello, I found your company through UCSI's employer network. May I ask whether you offer internship or student engagement opportunities related to data, technology or business systems?",sourceType:"university_opportunity"});setStatus(root,"Employer enquiry sent. No application or CV snapshot was created.");}).catch((error)=>setStatus(root,error.message,"error"));}
+    if(button.matches("[data-share-cv-partner-relationship]")){const root=button.closest("#connectedMarketplaceWorkspace");const relationship=state.candidateRelationships.find((item)=>item.id===button.dataset.shareCvPartnerRelationship);if(!relationship){setStatus(root,"This company opportunity is no longer available.","error");return;}once(`share-cv-${relationship.id}`,button,async()=>{await post(candidateHeaders(),"/api/workflows/enquiries",{companyId:relationship.companyId,companyName:relationship.companyName,jobId:"",opportunityId:relationship.id,roleTitle:`${relationship.companyName} future student opportunities`,subject:"CV expression of interest",body:"Hello, I would like to share my CV for consideration for future student or internship opportunities in data analytics, software quality or business systems.",sourceType:"cv_expression_of_interest",attachCurrentCv:true});setStatus(root,"CV shared as an expression of interest. No application was created.");}).catch((error)=>setStatus(root,error.message,"error"));}
     if(button.matches("[data-employer-opportunity-status]"))once(`opportunity-status-${button.dataset.opportunityId}`,button,async()=>{await patch(employerHeaders(),`/api/workflows/partner-opportunities/${encodeURIComponent(button.dataset.opportunityId)}`,{status:button.dataset.employerOpportunityStatus});await rerenderFor(button);}).catch((error)=>setStatus(button.closest("[data-employer-module]"),error.message,"error"));
     if(button.matches("[data-share-partner-opportunity]")){setStatus(button.closest("[data-employer-module]"),"Open Demo opportunity shared with the linked University workspace.");}
     if(button.matches("[data-edit-partner-opportunity]")){state.employerOpportunityId=button.dataset.editPartnerOpportunity;state.employerEditing=true;renderEmployer(button.closest("[data-employer-module]"));}

@@ -11,6 +11,7 @@ const DEMO_VERSION = "single-ucsi-aisha-v1";
 const PROGRAMME_ID = "ucsi-kuala-lumpur-bachelor-of-computer-science-honours";
 const PARTNER_RELATIONSHIP_ID = "ucsi-cimb";
 const APPLICATION_JOB_ID = "hiredly-8da80d97-4cef-40cf-bf73-60298ee5b751-142ce68ae84a";
+const ENQUIRY_JOB_ID = "hiredly-be3e6ffb-b429-47eb-9eed-c8ebc5daef96-16924b3d40a4";
 const LEGACY_DEMO_CANDIDATE_IDS = new Set([
   "faris-hakim",
   "student-faris",
@@ -193,10 +194,16 @@ const GUIDANCE_FIXTURES = [
 
 function buildConnectedFixtures(profile) {
   const relationship = getVerifiedRelationship(PARTNER_RELATIONSHIP_ID);
+  const cvRelationship = getVerifiedRelationship("ucsi-accenture");
   if (!relationship || relationship.universityId !== UNIVERSITY_ID) throw new Error("Verified UCSI partner relationship is unavailable.");
+  if (!cvRelationship || cvRelationship.universityId !== UNIVERSITY_ID) throw new Error("Verified UCSI CV channel is unavailable.");
   const job = getJob(APPLICATION_JOB_ID);
+  const enquiryJob = getJob(ENQUIRY_JOB_ID);
   if (!job || /senior|lead|manager|head/i.test(job.title) || !/intern|entry|junior|graduate/i.test(`${job.title} ${job.seniority} ${job.employmentType}`)) {
     throw new Error("Suitable fictional Demo job is unavailable.");
+  }
+  if (!enquiryJob || /senior|lead|manager|director|head/i.test(enquiryJob.title) || !/intern|entry|junior|graduate/i.test(`${enquiryJob.title} ${enquiryJob.seniority} ${enquiryJob.employmentType}`)) {
+    throw new Error("Suitable fictional Demo enquiry job is unavailable.");
   }
   const threads = GUIDANCE_FIXTURES.map((fixture) => ({
     ...fixture,
@@ -208,33 +215,64 @@ function buildConnectedFixtures(profile) {
     year:profile.academicStage,
     demoScenarioId:DEMO_SCENARIO_ID,
   }));
+  const employerThreads = [
+    {
+      id:"ucsi-demo-public-job-enquiry", recordType:"Employer enquiry", sourceType:"public_job",
+      candidateId:CANDIDATE_ID, companyId:enquiryJob.companyId, companyName:enquiryJob.company,
+      jobId:enquiryJob.id, roleTitle:enquiryJob.title, opportunityId:"",
+      subject:`Question about ${enquiryJob.title}`, status:"Open", createdAt:"2026-07-22T10:00:00.000Z",
+      messages:[
+        {id:"ucsi-demo-public-job-enquiry-candidate",senderRole:"candidate",body:"Hello, I am a Year 2 Computer Science student at UCSI University. Could you share whether applicants should include a portfolio or academic project examples for this role?",createdAt:"2026-07-22T10:00:00.000Z"},
+        {id:"ucsi-demo-public-job-enquiry-employer",senderRole:"employer",body:"Thank you for your interest. A short CV is required, and including one or two relevant project examples would help us understand your experience.",createdAt:"2026-07-22T11:00:00.000Z"},
+      ],
+    },
+    {
+      id:"ucsi-demo-partner-enquiry", recordType:"Employer enquiry", sourceType:"university_opportunity",
+      candidateId:CANDIDATE_ID, companyId:relationship.companyId, companyName:relationship.companyName,
+      jobId:"", opportunityId:relationship.id, roleTitle:"CIMB internship and student pathways",
+      subject:"Question about CIMB student opportunities", status:"Open", createdAt:"2026-07-22T14:00:00.000Z",
+      messages:[
+        {id:"ucsi-demo-partner-enquiry-candidate",senderRole:"candidate",body:"Hello, I found your company through UCSI's employer network. May I ask whether you offer internship or student engagement opportunities related to data, technology or business systems?",createdAt:"2026-07-22T14:00:00.000Z"},
+        {id:"ucsi-demo-partner-enquiry-employer",senderRole:"employer",body:"Thank you for reaching out. Opportunities vary during the year. Please monitor our official careers page and share your area of interest so the relevant team can review your enquiry.",createdAt:"2026-07-22T15:00:00.000Z"},
+      ],
+    },
+    {
+      id:"ucsi-demo-cv-expression", recordType:"CV expression of interest", sourceType:"cv_expression_of_interest",
+      candidateId:CANDIDATE_ID, companyId:cvRelationship.companyId, companyName:cvRelationship.companyName,
+      jobId:"", opportunityId:cvRelationship.id, roleTitle:"Accenture future student opportunities",
+      subject:"CV expression of interest", status:"Open", snapshotId:"ucsi-demo-cv-expression-snapshot", createdAt:"2026-07-23T09:00:00.000Z",
+      messages:[
+        {id:"ucsi-demo-cv-expression-candidate",senderRole:"candidate",body:"Hello, I would like to share my CV for consideration for future student or internship opportunities in data analytics, software quality or business systems.",createdAt:"2026-07-23T09:00:00.000Z"},
+        {id:"ucsi-demo-cv-expression-employer",senderRole:"employer",body:"Thank you for sharing your profile. We have recorded your areas of interest. Please continue checking our official career channels for suitable openings.",createdAt:"2026-07-23T10:00:00.000Z"},
+      ],
+    },
+  ];
+  const application = {
+    id:"ucsi-demo-public-job-application",
+    snapshotId:"ucsi-demo-public-job-application-cv",
+    candidateId:CANDIDATE_ID,
+    jobId:job.id,
+    companyId:job.companyId,
+    companyName:job.company,
+    roleTitle:job.title,
+    coverNote:"I am interested in this opportunity because it aligns with my experience in SQL, data visualisation and university software projects.",
+    sourceType:"application",
+    sourceChannel:"public-job",
+    status:"Under review",
+    createdAt:"2026-07-23T12:00:00.000Z",
+    messages:[
+      {id:"ucsi-demo-public-job-application-candidate",senderRole:"candidate",body:"I am interested in this opportunity because it aligns with my experience in SQL, data visualisation and university software projects.",createdAt:"2026-07-23T12:00:00.000Z"},
+      {id:"ucsi-demo-public-job-application-employer",senderRole:"employer",body:"Thank you for your application. Please confirm your expected internship availability and preferred start period.",createdAt:"2026-07-23T13:00:00.000Z"},
+      {id:"ucsi-demo-public-job-application-follow-up",senderRole:"candidate",body:"I am available during the next university break and can confirm the exact dates after receiving the programme schedule.",createdAt:"2026-07-23T14:00:00.000Z"},
+    ],
+    demoScenarioId:DEMO_SCENARIO_ID,
+  };
   return {
     relationship,
     threads,
-    enquiry:{
-      id:"ucsi-demo-employer-enquiry",
-      candidateId:CANDIDATE_ID,
-      companyId:relationship.companyId,
-      companyName:relationship.companyName,
-      opportunityId:relationship.id,
-      roleTitle:"Company information",
-      subject:"Question about the UCSI partner programme",
-      body:"I am a fictional UCSI Demo student. Could you share general information about student engagement through this partner programme? I understand this is not a vacancy application.",
-      demoScenarioId:DEMO_SCENARIO_ID,
-    },
-    application:{
-      id:"ucsi-demo-formal-application",
-      snapshotId:"ucsi-demo-formal-application-cv",
-      candidateId:CANDIDATE_ID,
-      jobId:job.id,
-      companyId:job.companyId,
-      companyName:job.company,
-      roleTitle:job.title,
-      coverNote:"Fictional Demo application highlighting classroom dashboard work, requirements analysis, and software-testing practice.",
-      sourceType:"public-job",
-      sourceChannel:"public-job",
-      demoScenarioId:DEMO_SCENARIO_ID,
-    },
+    employerThreads,
+    enquiry:employerThreads[1],
+    application,
   };
 }
 
@@ -249,6 +287,7 @@ function isKnownDemoFixtureId(value) {
 
 module.exports = {
   APPLICATION_JOB_ID,
+  ENQUIRY_JOB_ID,
   CANDIDATE_ID,
   COURSE_IDS,
   DEMO_SCENARIO_ID,

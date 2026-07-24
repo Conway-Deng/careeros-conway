@@ -78,15 +78,15 @@ async function run() {
 
   const enquiries = repository.listOutreach(employer);
   const applications = repository.listApplications(employer);
-  assert.equal(enquiries.length, 1);
-  assert.equal(enquiries[0].recordType, "Enquiry");
-  assert.equal(enquiries[0].candidateId, CANDIDATE_ID);
+  assert.equal(enquiries.length, 3);
+  assert.ok(enquiries.every((row) => row.candidateId === CANDIDATE_ID));
+  assert.deepEqual(enquiries.map((row) => row.sourceType).sort(), ["cv_expression_of_interest","public_job","university_opportunity"]);
   assert.equal(applications.length, 1);
   assert.equal(applications[0].candidateId, CANDIDATE_ID);
   assert.equal(applications[0].jobId, APPLICATION_JOB_ID);
-  assert.equal(applications[0].status, "Applied");
-  assert.equal(secondSnapshot.cvSnapshots.filter((row) => row.candidateId === CANDIDATE_ID).length, 1);
-  assert.equal(applications[0].cvSnapshotId, secondSnapshot.cvSnapshots.find((row) => row.candidateId === CANDIDATE_ID).id);
+  assert.equal(applications[0].status, "Under review");
+  assert.equal(secondSnapshot.cvSnapshots.filter((row) => row.candidateId === CANDIDATE_ID).length, 2);
+  assert.ok(secondSnapshot.cvSnapshots.some((row) => row.id === applications[0].cvSnapshotId));
 
   assert.ok(secondSnapshot.outreachThreads.some((row) => row.id === "real-record"), "non-Demo records must be preserved");
   assert.ok(!repository.listOutreach(employer).some((row) => row.candidateId !== CANDIDATE_ID));
@@ -121,9 +121,10 @@ async function run() {
     companyId:connected.relationship.companyId,
     companyName:connected.relationship.companyName,
     opportunityId:connected.relationship.id,
-    roleTitle:"Partner programme",
-    subject:"Question about the UCSI partner programme",
+    roleTitle:"University opportunity",
+    subject:"Question about student opportunities",
     body:"Fictional Demo enquiry about general company information.",
+    sourceType:"university_opportunity",
   });
   const afterEnquiry = enquiryOnlyRepository.snapshot();
   assert.equal(afterEnquiry.applications.length, beforeEnquiry.applications.length, "an enquiry must not create an application");

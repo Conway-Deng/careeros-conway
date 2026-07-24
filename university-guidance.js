@@ -498,13 +498,13 @@
         const rec = guidanceState.recommendations.find((r) => r.id === recId);
         const employer = rec?.employerNetworkId ? getEmployer(rec.employerNetworkId) : null;
         const companyName = employer?.companyName || rec?.title || "University Partner";
-        const companyId = employer?.id || rec?.employerNetworkId || "partner-employer";
+        const companyId = employer?.companyId || rec?.companyId || "partner-employer";
 
         if (window.CareerOSWorkflows?.contactEmployer) {
           window.CareerOSWorkflows.contactEmployer(
-            { companyId: companyId.replace(/[^a-z0-9]+/gi, "-").toLowerCase(), company: companyName, title: rec?.title || "Partner Opportunity Enquiry" },
+            { companyId, company: companyName, title: rec?.title || "University opportunity enquiry" },
             "Hello, I am interested in discussing this university partner opportunity with your team.",
-            { jobId:"", opportunityId:recId, roleTitle:rec?.title || "Partner Opportunity Enquiry" }
+            { jobId:"", opportunityId:employer?.id || recId, roleTitle:rec?.title || "University opportunity enquiry", sourceType:"university_opportunity" }
           );
         }
         return;
@@ -720,7 +720,7 @@
       <section class="panel university-employer-matches" data-student-record-section="academic">
         <div class="panel-heading"><p class="eyebrow">Employer Opportunity Recommendations</p><h2>${safe(education.university)} partner network</h2><p class="panel-note">Recommended based on student profile and career interests.</p></div>
         <div class="employer-match-list">${employerMatches.map(({ employer, score, reasons }) => `
-          <article><div class="card-head"><div><span>${safe(relationshipLabels[employer.relationshipType])}</span><h3>${safe(employer.companyName)}</h3></div><strong>${score}/100 guidance relevance</strong></div><p>Recommended because of ${safe(reasons.join(", "))}.</p><p>${safe(employer.evidenceSummary)}</p><a href="${safe(employer.sourceUrl)}" target="_blank" rel="noopener">View partner programme</a><button class="secondary-action" data-send-employer-recommendation="${safe(student.id)}" data-employer-id="${safe(employer.id)}" type="button">Recommend employer</button></article>`).join("")}</div>
+          <article><div class="card-head"><div><span>${safe(relationshipLabels[employer.relationshipType])}</span><h3>${safe(employer.companyName)}</h3></div><strong>${score}/100 guidance relevance</strong></div><p>Recommended because of ${safe(reasons.join(", "))}.</p><p>${safe(employer.evidenceSummary)}</p><a href="${safe(employer.sourceUrl)}" target="_blank" rel="noopener">View information source</a><button class="secondary-action" data-send-employer-recommendation="${safe(student.id)}" data-employer-id="${safe(employer.id)}" type="button">Recommend employer</button></article>`).join("")}</div>
       </section>
 
       <section class="panel university-advisor-note-form" data-student-record-section="guidance">
@@ -1050,7 +1050,7 @@
       addRecommendation({ id: createRecommendationId("course", student.id), studentId: student.id, type: "course", moduleId: courseId, title: "Consider Cloud Computing", reason: "Supports data-platform and backend infrastructure interests using a verified UCSI module.", priority: "High", advisorNote: "Discuss programme sequencing before adding it to the plan.", universityId: "ucsi", sender: "UCSI demo advisor" });
     }
     if (!guidanceState.recommendations.some((item) => item.studentId === student.id && item.employerNetworkId === "ucsi-accenture")) {
-      addRecommendation({ id: createRecommendationId("employer", student.id), studentId: student.id, type: "employer", employerNetworkId: "ucsi-accenture", title: "Explore Accenture through UCSI Co-Op channels", reason: "Data-engineering direction, database modules, and Python/SQL project evidence align with an organisation documented in UCSI's placement network.", priority: "Medium", advisorNote: "Internship placement network evidence; no current vacancy is claimed.", universityId: "ucsi", sender: "UCSI demo advisor" });
+      addRecommendation({ id: createRecommendationId("employer", student.id), studentId: student.id, type: "employer", employerNetworkId: "ucsi-accenture", title: "Explore Accenture through UCSI Co-Op channels", reason: "Data-engineering direction, database modules, and Python/SQL project evidence align with an organisation documented in UCSI's employer network.", priority: "Medium", advisorNote: "University-introduced company; no current vacancy is claimed.", universityId: "ucsi", sender: "UCSI demo advisor" });
     }
     guidanceState.demoScenarioActive = true;
     persistGuidanceState();

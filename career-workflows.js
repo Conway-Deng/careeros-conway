@@ -13,9 +13,11 @@
   let applications = [];
   let selectedCandidateApplicationId = "";
   let conversations = [];
+  let selectedCandidateConversationId = "";
   let employerApplications = [];
   let selectedEmployerApplicationId = "";
   let employerEnquiries = [];
+  let selectedEmployerEnquiryId = "";
   let employerCompanies = [];
   let employerCompanyFilter = "";
   let publicCandidates = [];
@@ -92,14 +94,13 @@
   }
 
   async function refreshCandidateRecords() {
-    const [apps, enquiries, outreach] = await Promise.all([
+    const [apps, outreach] = await Promise.all([
       api(candidateHeaders, "/api/workflows/applications"),
-      api(candidateHeaders, "/api/workflows/enquiries"),
       api(candidateHeaders, "/api/workflows/outreach"),
       loadJobs(),
     ]);
     applications = apps.applications || [];
-    conversations = [...(enquiries.enquiries || []), ...(outreach.threads || []).filter((item) => item.recordType !== "Enquiry")];
+    conversations = outreach.threads || [];
   }
 
   function messageTimeline(messages = []) {
@@ -108,29 +109,36 @@
 
   function candidateApplicationCard(item) {
     const isOpen = item.id === selectedCandidateApplicationId && Array.isArray(item.messages);
+    const latest = item.messages?.at(-1);
     return `<article class="recommendation-card">
       <div class="card-head"><div><span>Application | ${safe(item.companyName || item.companyId)}</span><h3>${safe(item.roleTitle)}</h3></div><strong>${safe(item.status)}</strong></div>
-      <p>${safe(item.universityName || "University not selected")} | Submitted ${safe(formatTime(item.createdAt))}</p>
+      <p>${safe(latest?.body || item.coverNote || "Application submitted.")}</p>
+      <p>Updated ${safe(formatTime(item.updatedAt || latest?.createdAt || item.createdAt))}${item.unread ? " | Unread" : ""}</p>
       ${isOpen ? `<p>Submitted CV version ${safe(item.cvSnapshot?.version || item.cvSnapshot?.data?.version || "recorded")}</p>
       ${messageTimeline(item.messages)}
       <label>Reply<textarea data-candidate-application-reply="${safe(item.id)}"></textarea></label>
-      <button class="secondary-action" data-send-candidate-application-reply="${safe(item.id)}" type="button">Send message</button>` : `<button class="secondary-action" data-open-candidate-application="${safe(item.id)}" type="button">Open application</button>`}
+      <div class="compact-actions-row"><button class="secondary-action" data-send-candidate-application-reply="${safe(item.id)}" type="button">Send message</button><button class="text-action" data-open-candidate-application="${safe(item.id)}" type="button">Close</button></div>` : `<button class="secondary-action" data-open-candidate-application="${safe(item.id)}" type="button">Open application</button>`}
     </article>`;
   }
 
   function candidateConversationCard(item) {
     const job = jobs.find((record) => record.id === item.jobId || record.externalId === item.jobId);
-    const isEnquiry = item.recordType === "Enquiry";
+    const isEnquiry = item.sourceType !== "employer_outreach";
+    const isOpen = item.id === selectedCandidateConversationId;
+    const latest = item.latestMessage || item.messages?.at(-1);
+    const typeLabel = item.sourceType === "cv_expression_of_interest" ? "CV expression of interest" : item.sourceType === "university_opportunity" ? "University opportunity enquiry" : item.sourceType === "public_job" ? "Employer enquiry" : item.recordType || "Employer outreach";
     return `<article class="recommendation-card">
-      <div class="card-head"><div><span>${safe(item.recordType || "Employer outreach")} | ${safe(item.companyName || item.companyId)}</span><h3>${safe(item.subject)}</h3></div><strong>${safe(item.status)}</strong></div>
-      <p>${safe(item.universityName || "University not selected")} | Updated ${safe(formatTime(item.updatedAt || item.createdAt))}</p>
-      ${job ? `<p><strong>${isEnquiry ? "Job context" : "Proposed job"}:</strong> ${safe(job.title)} | ${safe(job.company)}</p>` : ""}
-      ${messageTimeline(item.messages)}
-      ${item.status !== "Dismissed" ? `<label>Reply<textarea data-conversation-reply="${safe(item.id)}"></textarea></label><div class="compact-actions-row">
+      <div class="card-head"><div><span>${safe(typeLabel)} | ${safe(item.companyName || item.companyId)}</span><h3>${safe(item.roleTitle || item.subject)}</h3></div><strong>${safe(item.status)}</strong></div>
+      <p>${safe(latest?.body || "Conversation started.")}</p>
+      <p>Updated ${safe(formatTime(item.updatedAt || latest?.createdAt || item.createdAt))}${item.unread ? " | Unread" : ""}</p>
+      ${isOpen && job ? `<p><strong>${isEnquiry ? "Job context" : "Proposed job"}:</strong> ${safe(job.title)} | ${safe(job.company)}</p>` : ""}
+      ${isOpen ? messageTimeline(item.messages) : ""}
+      ${isOpen && item.status !== "Dismissed" ? `<label>Reply<textarea data-conversation-reply="${safe(item.id)}"></textarea></label><div class="compact-actions-row">
         <button class="secondary-action" data-send-conversation-reply="${safe(item.id)}" data-conversation-type="${isEnquiry ? "enquiry" : "outreach"}" type="button">Reply</button>
         ${!isEnquiry && job ? `<button class="secondary-action" data-view-outreach-job="${safe(item.jobId)}" type="button">View job</button><button class="secondary-action" data-save-outreach-job="${safe(item.id)}" type="button">${item.savedJob ? "Job saved" : "Save job"}</button><button class="primary-action" data-apply-outreach-job="${safe(item.jobId)}" type="button">Apply</button>` : ""}
         ${!isEnquiry ? `<button class="text-action" data-dismiss-outreach="${safe(item.id)}" type="button">Dismiss</button>` : ""}
-      </div>` : "<p>This outreach has been dismissed.</p>"}
+        <button class="text-action" data-open-candidate-conversation="${safe(item.id)}" type="button">Close</button>
+      </div>` : isOpen ? "<p>This outreach has been dismissed.</p>" : `<button class="secondary-action" data-open-candidate-conversation="${safe(item.id)}" type="button">Open conversation</button>`}
     </article>`;
   }
 
@@ -205,6 +213,7 @@
           roleTitle:context.roleTitle || job.title || "Opportunity enquiry",
           subject:context.subject || `Enquiry about ${context.roleTitle || job.title || "an opportunity"}`,
           body:message,
+          sourceType:context.sourceType || (context.opportunityId ? "university_opportunity" : "public_job"),
         }),
       });
       marketplaceTab = "applications";
@@ -223,13 +232,14 @@
 
   function employerApplicationCard(item) {
     const isOpen = item.id === selectedEmployerApplicationId && Array.isArray(item.messages);
-    const canReview = item.status === "Applied" || item.status === "University review" || item.status === "Referred";
+    const canReview = ["Submitted","Under review","Applied","University review","Referred"].includes(item.status);
     const canInterview = item.status === "Employer reviewing";
+    const latest = item.messages?.at(-1);
     return `<article class="recommendation-card">
       <div class="card-head"><div><span>Application | ${safe(item.companyName || item.companyId)}</span><h3>${safe(item.roleTitle)}</h3></div><strong>${safe(item.status)}</strong></div>
       <p><strong>Candidate:</strong> ${safe(item.candidateName || item.cvSnapshot?.data?.name || item.candidateId)}</p>
       <p><strong>University:</strong> ${safe(item.universityName || item.universityId || "University not selected")}</p>
-      <p><strong>Job ID:</strong> ${safe(item.jobId || item.opportunityId || "Not recorded")} | <strong>Updated:</strong> ${safe(formatTime(item.updatedAt || item.createdAt))}</p>
+      <p><strong>Application:</strong> ${safe(item.roleTitle)} | <strong>Updated:</strong> ${safe(formatTime(item.updatedAt || latest?.createdAt || item.createdAt))}${item.unread ? " | Unread" : ""}</p>
       ${isOpen ? `<p><strong>Submitted CV snapshot:</strong> ${safe(item.cvSnapshot?.data?.name || "Candidate")} | ${safe(item.cvSnapshot?.data?.programme || "Programme not selected")}</p>` : ""}
       <p>${safe(item.coverNote || "No Candidate note")}</p>
       ${isOpen ? `${messageTimeline(item.messages)}
@@ -238,19 +248,24 @@
         <button class="primary-action" data-send-employer-application-reply="${safe(item.id)}" type="button">Reply</button>
         ${canReview ? `<button class="secondary-action" data-employer-reviewing="${safe(item.id)}" type="button">Mark Employer reviewing</button>` : ""}
         ${canInterview ? `<button class="secondary-action" data-employer-interview="${safe(item.id)}" type="button">Request interview</button>` : ""}
+        <button class="text-action" data-open-employer-application="${safe(item.id)}" type="button">Close</button>
       </div><div data-employer-insight="${safe(item.id)}"></div>` : `<button class="secondary-action" data-open-employer-application="${safe(item.id)}" type="button">Open application</button>`}
     </article>`;
   }
 
   function employerEnquiryCard(item) {
+    const isOpen = item.id === selectedEmployerEnquiryId;
+    const latest = item.latestMessage || item.messages?.at(-1);
+    const typeLabel = item.sourceType === "cv_expression_of_interest" ? "CV expression of interest" : item.sourceType === "university_opportunity" ? "University opportunity enquiry" : item.sourceType === "public_job" ? "Employer enquiry" : "Employer outreach";
     return `<article class="recommendation-card">
-      <div class="card-head"><div><span>Enquiry | ${safe(item.companyName || item.companyId)}</span><h3>${safe(item.roleTitle || item.subject)}</h3></div><strong>${safe(item.status)}</strong></div>
+      <div class="card-head"><div><span>${safe(typeLabel)} | ${safe(item.companyName || item.companyId)}</span><h3>${safe(item.roleTitle || item.subject)}</h3></div><strong>${safe(item.status)}</strong></div>
       <p><strong>Candidate:</strong> ${safe(item.candidateName || item.candidateId)}</p>
-      <p><strong>University:</strong> ${safe(item.universityName || item.universityId || "University not selected")}</p>
-      <p><strong>Job/opportunity:</strong> ${safe(item.jobId || item.opportunityId || "General enquiry")} | <strong>Updated:</strong> ${safe(formatTime(item.updatedAt || item.createdAt))}</p>
-      ${messageTimeline(item.messages)}
+      <p>${safe(latest?.body || "Conversation started.")}</p>
+      <p><strong>Updated:</strong> ${safe(formatTime(item.updatedAt || latest?.createdAt || item.createdAt))}${item.unread ? " | Unread" : ""}</p>
+      ${isOpen ? messageTimeline(item.messages) : ""}
+      ${isOpen ? `
       <label>Reply<textarea data-employer-enquiry-reply="${safe(item.id)}"></textarea></label>
-      <button class="primary-action" data-send-employer-enquiry-reply="${safe(item.id)}" type="button">Reply</button>
+      <div class="compact-actions-row"><button class="primary-action" data-send-employer-enquiry-reply="${safe(item.id)}" type="button">Reply</button><button class="text-action" data-open-employer-enquiry="${safe(item.id)}" type="button">Close</button></div>` : `<button class="secondary-action" data-open-employer-enquiry="${safe(item.id)}" type="button">Open conversation</button>`}
     </article>`;
   }
 
@@ -300,7 +315,9 @@
     if (retry?.dataset.loaderRetry === "employer-applications") { window.CareerOSDataLoader.invalidate("employer:/api/workflows"); window.CareerOSConnectedPortals?.renderEmployer?.("applications"); return; }
     const openCandidateApplication = event.target.closest("[data-open-candidate-application]");
     if (openCandidateApplication) {
-      selectedCandidateApplicationId = openCandidateApplication.dataset.openCandidateApplication;
+      const id = openCandidateApplication.dataset.openCandidateApplication;
+      if (selectedCandidateApplicationId === id) { selectedCandidateApplicationId = ""; renderCandidateRecords(marketplaceRoot()); return; }
+      selectedCandidateApplicationId = id;
       const detail = (await api(candidateHeaders, `/api/workflows/applications/${encodeURIComponent(selectedCandidateApplicationId)}`)).application;
       applications = applications.map((item) => item.id === detail.id ? detail : item);
       renderCandidateRecords(marketplaceRoot());
@@ -308,19 +325,23 @@
     }
     const openEmployerApplication = event.target.closest("[data-open-employer-application]");
     if (openEmployerApplication) {
-      selectedEmployerApplicationId = openEmployerApplication.dataset.openEmployerApplication;
+      const id = openEmployerApplication.dataset.openEmployerApplication;
+      const target = openEmployerApplication.closest("[data-employer-module]");
+      if (selectedEmployerApplicationId === id) { selectedEmployerApplicationId = ""; if (target) renderEmployerInbox(target); return; }
+      selectedEmployerApplicationId = id;
       const detail = (await api(employerHeaders, `/api/workflows/applications/${encodeURIComponent(selectedEmployerApplicationId)}`)).application;
       employerApplications = employerApplications.map((item) => item.id === detail.id ? detail : item);
-      const target = openEmployerApplication.closest("[data-employer-module]");
       if (target) renderEmployerInbox(target);
       return;
     }
+    const openCandidateConversation = event.target.closest("[data-open-candidate-conversation]");
+    if (openCandidateConversation) { const id=openCandidateConversation.dataset.openCandidateConversation;selectedCandidateConversationId=selectedCandidateConversationId===id?"":id;renderCandidateRecords(marketplaceRoot());return; }
+    const openEmployerEnquiry = event.target.closest("[data-open-employer-enquiry]");
+    if (openEmployerEnquiry) { const id=openEmployerEnquiry.dataset.openEmployerEnquiry;selectedEmployerEnquiryId=selectedEmployerEnquiryId===id?"":id;const target=openEmployerEnquiry.closest("[data-employer-module]");if(target)renderEmployerInbox(target);return; }
     const apply = event.target.closest("[data-apply-job]");
     if (apply) { const job = await findJob(apply.dataset.applyJob); if (job) await applyJob(job); return; }
     const contact = event.target.closest("[data-contact-job]");
     if (contact) { const job = await findJob(contact.dataset.contactJob); if (job) await contactEmployer(job); return; }
-    const partner = event.target.closest("[data-apply-partner],[data-interest-partner]");
-    if (partner) { const id = partner.dataset.applyPartner || partner.dataset.interestPartner; const record = (window.CAREEROS_UNIVERSITY_EMPLOYER_NETWORK || []).find((item) => item.id === id); if (record) await applyJob({ id:`demo-${id}`, companyId:slug(record.companyName), company:record.companyName, title:record.opportunityTypes?.[0] || "Partner opportunity" }, "university-partner"); return; }
     const candidateReply = event.target.closest("[data-send-candidate-application-reply]");
     if (candidateReply) { const input = document.querySelector(`[data-candidate-application-reply="${CSS.escape(candidateReply.dataset.sendCandidateApplicationReply)}"]`); if (input?.value.trim()) await api(candidateHeaders, `/api/workflows/applications/${candidateReply.dataset.sendCandidateApplicationReply}/messages`, { method:"POST", body:JSON.stringify({ body:input.value.trim(), clientMessageId:`candidate-${Date.now()}` }) }); await renderCandidateModule("marketplace"); return; }
     const conversationReply = event.target.closest("[data-send-conversation-reply]");
