@@ -121,7 +121,9 @@ async function handleEmployerCandidatePotential(req,res,body,config,dependencies
     const record=await repository.saveEmployerCandidateAnalysis(actor,{candidateId,profileHash:built.profileHash,profileUpdatedAt:built.profileUpdatedAt,analysisJson:analysis,createdAt:new Date().toISOString(),status:"ready"});
     return send(res,200,{ok:true,...publicRecord(record,built.profileHash),currentProfileUpdatedAt:built.profileUpdatedAt});
   }catch{
-    try{await repository.saveEmployerCandidateAnalysis(actor,{candidateId,profileHash:saved?.profileHash||built.profileHash,profileUpdatedAt:saved?.profileUpdatedAt||built.profileUpdatedAt,analysisJson:saved?.analysisJson||null,createdAt:saved?.createdAt||new Date().toISOString(),status:"failed"});}catch{}
+    if(!saved?.analysisJson){
+      try{await repository.saveEmployerCandidateAnalysis(actor,{candidateId,profileHash:built.profileHash,profileUpdatedAt:built.profileUpdatedAt,analysisJson:null,createdAt:new Date().toISOString(),status:"failed"});}catch{}
+    }
     return send(res,503,{ok:false,message:"We couldn't complete the analysis. Please try again."});
   }
 }

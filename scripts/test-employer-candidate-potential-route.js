@@ -82,6 +82,7 @@ async function run() {
     assert.equal(success.status,200);
     assert.equal(success.payload.analysisState,"ready");
     assert.equal(success.payload.analysis.summary,analysis.summary);
+    const lastSuccessfulRecord=stored;
 
     const privateSentinel="PRIVATE_CANDIDATE_VALUE";
     const diagnosticLines=[];
@@ -92,6 +93,7 @@ async function run() {
     });
     const invalid=await invoke("analyze");
     assert.equal(invalid.status,503);
+    assert.equal(stored,lastSuccessfulRecord,"a failed refresh must not replace the last successful persisted analysis");
     const validationDiagnostic=diagnosticLines.find((item)=>item.event==="candidate_analysis_validation");
     assert.equal(validationDiagnostic.path,"trajectory");
     assert.equal(validationDiagnostic.issue,"invalid_type");
@@ -104,6 +106,14 @@ async function run() {
     assert.equal(failure.status,503);
     assert.equal(failure.payload.message,"We couldn't complete the analysis. Please try again.");
     assert.equal(calls,2,"route should stop after one retry");
+    assert.equal(stored,lastSuccessfulRecord,"a failed retry must preserve the saved analysis version and date");
+
+    stored=null;
+    calls=0;
+    const firstFailure=await invoke("analyze");
+    assert.equal(firstFailure.status,503);
+    assert.equal(stored.status,"failed","an initial failure remains persistable when no successful analysis exists");
+    assert.equal(stored.analysisJson,null);
   } finally {
     global.fetch=originalFetch;
     console.log=originalLog;
