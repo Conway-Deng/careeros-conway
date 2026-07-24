@@ -64,6 +64,11 @@ async function run() {
     recruiterGuidance:undefined
   },["Data Analyst Intern"]);
   assert.deepEqual(snakeCase,analysis,"normalizer should preserve the frontend-compatible contract");
+  const keyedTrajectory=normalizeCandidatePotential({
+    ...analysis,
+    trajectory:Object.fromEntries(analysis.trajectory.map(({label,...item})=>[label,item]))
+  },["Data Analyst Intern"]);
+  assert.deepEqual(keyedTrajectory,analysis,"known time-keyed trajectory objects should normalize to the frontend array");
   assert.throws(
     ()=>normalizeCandidatePotential({summary:"Incomplete"},["Data Analyst Intern"]),
     (error)=>error.name==="CandidateValidationError"&&error.path==="confidence"&&error.issue==="missing"
@@ -78,7 +83,22 @@ async function run() {
     assert.equal(success.payload.analysisState,"ready");
     assert.equal(success.payload.analysis.summary,analysis.summary);
 
+    const privateSentinel="PRIVATE_CANDIDATE_VALUE";
+    const diagnosticLines=[];
+    console.log=(line)=>{try{diagnosticLines.push(JSON.parse(line));}catch{}};
+    global.fetch=async()=>({
+      ok:true,status:200,
+      async json(){return{choices:[{message:{content:JSON.stringify({...analysis,summary:privateSentinel,trajectory:{unexpected:{}}})}}]};}
+    });
+    const invalid=await invoke("analyze");
+    assert.equal(invalid.status,503);
+    const validationDiagnostic=diagnosticLines.find((item)=>item.event==="candidate_analysis_validation");
+    assert.equal(validationDiagnostic.path,"trajectory");
+    assert.equal(validationDiagnostic.issue,"invalid_type");
+    assert.equal(JSON.stringify(diagnosticLines).includes(privateSentinel),false,"diagnostics must not contain private field values");
+
     let calls=0;
+    console.log=()=>{};
     global.fetch=async()=>{calls+=1;throw Object.assign(new TypeError("fetch failed"),{cause:{code:"ECONNRESET"}});};
     const failure=await invoke("analyze");
     assert.equal(failure.status,503);

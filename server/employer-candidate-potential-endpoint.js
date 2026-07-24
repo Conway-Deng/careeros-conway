@@ -34,6 +34,15 @@ function field(value,...names){
   for(const name of names){const match=fields.get(name.toLowerCase().replace(/[^a-z0-9]/g,""));if(match!==undefined)return match;}
   return undefined;
 }
+function trajectoryItems(value){
+  if(Array.isArray(value))return value;
+  if(!value||typeof value!=="object")return value;
+  const keys=Object.keys(value);
+  if(keys.length!==TRAJECTORY_LABELS.length)return value;
+  const items=TRAJECTORY_LABELS.map((label)=>field(value,label));
+  if(items.some((item)=>item===undefined))return value;
+  return items.map((item,index)=>item&&typeof item==="object"&&!Array.isArray(item)?{...item,label:TRAJECTORY_LABELS[index]}:item);
+}
 function safeOutput(value){
   const joined=JSON.stringify(value);
   if(/\b(?:should|recommend(?:ed|s|ing)?)\s+(?:hire|reject)\b|\b(?:hire|reject)\s+the candidate\b|\bhiring probability\b|\bguaranteed career success\b/i.test(joined))invalid("$","unsafe_decision_language","analysis without hiring decisions",value);
@@ -61,7 +70,7 @@ function normalizeCandidatePotential(value,allowedRoles){
   const strengths=objectList(field(value,"strengths"),6,(item)=>{const title=text(field(item,"title"),120),evidence=text(field(item,"evidence"),300);return title&&evidence?{title,evidence}:null;});
   const developmentAreas=objectList(field(value,"developmentAreas"),6,(item)=>{const title=text(field(item,"title"),120),reason=text(field(item,"reason"),300),suggestion=text(field(item,"suggestion"),300);return title&&reason&&suggestion?{title,reason,suggestion}:null;});
   const roleFit=objectList(field(value,"roleFit"),3,(item,index)=>{const requested=text(field(item,"role","targetRole"),140);const role=allowed.get(requested.toLowerCase());const reason=text(field(item,"reason"),300);return role&&reason?{role,fitScore:score(field(item,"fitScore","score"),`roleFit[${index}].fitScore`),reason}:null;});
-  const rawTrajectory=field(value,"trajectory");
+  const rawTrajectory=trajectoryItems(field(value,"trajectory"));
   if(!Array.isArray(rawTrajectory))invalid("trajectory",rawTrajectory==null?absenceIssue(rawTrajectory):"invalid_type","array with exactly 5 items",rawTrajectory);
   if(rawTrajectory.length!==5)invalid("trajectory","invalid_length","array with exactly 5 items",rawTrajectory);
   const trajectory=objectList(rawTrajectory,5,(item,index)=>{
@@ -82,7 +91,7 @@ function promptFor(snapshot,reference){
     "This is limited-data scenario guidance, not a hiring recommendation, hiring probability, scientific prediction, or guarantee.",
     "Use only supplied Profile facts. Never invent experience, qualifications, modules, employers, or outcomes. Distinguish evidence from assumptions.",
     "Do not analyse protected characteristics. Do not use hire, reject, or ranking language.",
-    `Return only one final JSON object in message.content, with no Markdown fences, explanation, or reasoning text. Use these exact camelCase keys: summary, confidence (Low|Medium|High), currentStage (Early profile|Developing profile|Internship-ready|Graduate-ready), strengths [{title,evidence}], developmentAreas [{title,reason,suggestion}], roleFit [{role,fitScore,reason}], trajectory with exactly ${TRAJECTORY_LABELS.join(", ")}, recruiterGuidance, and assumptions. Scores must be integers from 0 to 100.`,
+    `Return only one final JSON object in message.content, with no Markdown fences, explanation, or reasoning text. Required schema: {"summary":string,"confidence":"Low"|"Medium"|"High","currentStage":"Early profile"|"Developing profile"|"Internship-ready"|"Graduate-ready","strengths":[{"title":string,"evidence":string}],"developmentAreas":[{"title":string,"reason":string,"suggestion":string}],"roleFit":[{"role":string,"fitScore":integer 0..100,"reason":string}],"trajectory":[{"label":"Now","score":integer 0..100,"milestone":string},{"label":"6 months","score":integer 0..100,"milestone":string},{"label":"12 months","score":integer 0..100,"milestone":string},{"label":"24 months","score":integer 0..100,"milestone":string},{"label":"36 months","score":integer 0..100,"milestone":string}],"recruiterGuidance":[string],"assumptions":[string]}. All properties are required; arrays may be empty except trajectory, which must be an ordered array with exactly five items. Use the exact camelCase property names and do not return trajectory as an object keyed by labels.`,
     `Public Candidate Profile: ${JSON.stringify(snapshot)}`,
     `${reference.label} Compact reference context: ${JSON.stringify(reference)}`
   ].join("\n\n");
