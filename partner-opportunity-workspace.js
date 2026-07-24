@@ -327,6 +327,261 @@
     if(summary)summary.textContent=selected.length?selected.map((item)=>item.name).join(", "):"Select universities";
     if(chips)chips.innerHTML=selected.map((item)=>`<span class="tag">${safe(item.name)}</span>`).join("");
   }
+  const VERIFIED_INTERNSHIP_OPPORTUNITIES = [
+    {
+      id: "ucsi-oppstar-premier-coop",
+      title: "Technology and Engineering Premier Co-Op Pathway",
+      company: "Oppstar",
+      university: "UCSI University",
+      universityShortName: "UCSI",
+      opportunityType: "Premier Co-Op Industry Leadership Programme",
+      verificationType: "Verified university partner",
+      statusLabel: "Applications typically Jan–Jul",
+      industry: "Technology and engineering services",
+      relevantStudyAreas: "Information Technology, Engineering, Business and related programmes",
+      location: "Malaysia",
+      workMode: "Depends on employer placement",
+      duration: "Determined through the UCSI Co-Op placement process",
+      applicationTiming: "UCSI states that Industry Leadership Programme applications run from January to July.",
+      summary: "Oppstar is listed by UCSI as a Premier Co-Op Industry Leadership Programme partner. The programme connects selected students with industry mentorship, training and potential employment pathways.",
+      evidence: "UCSI lists Oppstar among its Premier Co-Op Industry Leadership Programme partners. Undergraduate students from Business, IT, Engineering, Mass Communication and related courses are encouraged to apply, with a stated minimum CGPA of 3.0.",
+      availabilityNote: "This is a verified partner pathway, not confirmation of a currently open Oppstar vacancy. Students should confirm availability with UCSI’s Co-Op Placement Centre.",
+      sourceLabel: "UCSI Premier Co-Op — Industry Leadership Programme",
+      sourceUrl: "https://apps.ucsiuniversity.edu.my/coop/industry-leadership-programme.html"
+    },
+    {
+      id: "ucsi-maersk-premier-coop",
+      title: "Supply Chain and Digital Operations Premier Co-Op Pathway",
+      company: "Maersk",
+      university: "UCSI University",
+      universityShortName: "UCSI",
+      opportunityType: "Premier Co-Op Industry Leadership Programme",
+      verificationType: "Verified university partner",
+      statusLabel: "Applications typically Jan–Jul",
+      industry: "Logistics and supply chain",
+      relevantStudyAreas: "Business, Supply Chain, Information Technology, Engineering and related programmes",
+      location: "Depends on employer placement",
+      workMode: "Depends on employer placement",
+      duration: "Determined through the UCSI Co-Op placement process",
+      applicationTiming: "UCSI states that Industry Leadership Programme applications run from January to July.",
+      summary: "Maersk is listed as a UCSI Premier Co-Op Industry Leadership Programme partner. The pathway is designed to expose selected students to industry training, mentorship and possible early-career opportunities.",
+      evidence: "Maersk appears on UCSI’s official list of Premier Co-Op Industry Leadership Programme partners.",
+      availabilityNote: "The official source confirms the partnership, not a currently open Maersk role.",
+      sourceLabel: "UCSI Premier Co-Op — Industry Leadership Programme",
+      sourceUrl: "https://apps.ucsiuniversity.edu.my/coop/industry-leadership-programme.html"
+    },
+    {
+      id: "ucsi-accenture-coop-network",
+      title: "Technology Consulting Co-Op Placement Network",
+      company: "Accenture",
+      university: "UCSI University",
+      universityShortName: "UCSI",
+      opportunityType: "Co-Operative Placement partner network",
+      verificationType: "Verified Co-Op network company",
+      statusLabel: "Check UCSI myCo-Op",
+      industry: "Technology and consulting",
+      relevantStudyAreas: "Computer Science, Information Technology, Business, Data and related programmes",
+      location: "Depends on available placement",
+      workMode: "Depends on available placement",
+      duration: "UCSI states that students undertake at least two months of internship each academic year.",
+      applicationTiming: "Vacancies are advertised through UCSI’s myCo-Op portal.",
+      summary: "Accenture is named by UCSI as one of the global companies in its Co-Operative Placement network.",
+      evidence: "UCSI states that its Co-Op programme works with thousands of companies and provides students with at least two months of internship exposure each academic year.",
+      availabilityNote: "The official page confirms Accenture’s inclusion in the Co-Op network but does not confirm a currently open vacancy.",
+      sourceLabel: "UCSI Industrial Training — Co-Op network",
+      sourceUrl: "https://www.ucsiuniversity.edu.my/industrial-training"
+    },
+    {
+      id: "ucsi-deloitte-coop-network",
+      title: "Technology and Business Advisory Co-Op Placement Network",
+      company: "Deloitte",
+      university: "UCSI University",
+      universityShortName: "UCSI",
+      opportunityType: "Co-Operative Placement partner network",
+      verificationType: "Verified Co-Op network company",
+      statusLabel: "Check UCSI myCo-Op",
+      industry: "Professional services and consulting",
+      relevantStudyAreas: "Business, Accounting, Finance, Information Technology, Data and related programmes",
+      location: "Depends on available placement",
+      workMode: "Depends on available placement",
+      duration: "UCSI states that students undertake at least two months of internship each academic year.",
+      applicationTiming: "Vacancies are advertised through UCSI’s myCo-Op portal.",
+      summary: "Deloitte is named by UCSI as one of the global companies in its Co-Operative Placement network.",
+      evidence: "The UCSI official industrial-training page identifies Deloitte as part of its wider university–industry network.",
+      availabilityNote: "This record represents a verified company relationship, not a live Deloitte vacancy.",
+      sourceLabel: "UCSI Industrial Training — Co-Op network",
+      sourceUrl: "https://www.ucsiuniversity.edu.my/industrial-training"
+    },
+    {
+      id: "apu-finterra-internship-partner",
+      title: "Blockchain and FinTech Industrial Training Pathway",
+      company: "Finterra Technologies",
+      university: "Asia Pacific University of Technology & Innovation",
+      universityShortName: "APU",
+      opportunityType: "Industrial training and internship placement partnership",
+      verificationType: "Verified internship partner",
+      statusLabel: "Check APU Career Centre",
+      industry: "Blockchain, financial technology and software",
+      relevantStudyAreas: "Computer Science, Software Engineering, Information Technology, FinTech and related programmes",
+      location: "Malaysia",
+      workMode: "Depends on available placement",
+      duration: "Depends on the placement approved through APU",
+      applicationTiming: "Confirm through the APU Career Centre.",
+      summary: "APU and Finterra Technologies collaborate on blockchain capability development, industrial training and internship placements.",
+      evidence: "The official APU industrial-partners page explicitly states that the partnership includes industrial training and internship placements, programme development, project supervision and research and development.",
+      availabilityNote: "The relationship is verified, but the source does not confirm that a vacancy is currently open.",
+      sourceLabel: "APU Collaborative Industrial Partners",
+      sourceUrl: "https://apu.edu.my/index.php/collaborative-industrial-partners"
+    },
+    {
+      id: "apu-experian-gbs-internship-2026",
+      title: "GBS Data and Digital Internship Opportunities",
+      company: "Experian Malaysia",
+      university: "Asia Pacific University of Technology & Innovation",
+      universityShortName: "APU",
+      opportunityType: "GBS Internship Fair recruitment pathway",
+      verificationType: "2026 internship fair participant",
+      statusLabel: "2026 fair participant",
+      industry: "Data, technology and global business services",
+      relevantStudyAreas: "Data Analytics, Information Technology, Finance, Business and Process Improvement",
+      location: "Malaysia",
+      workMode: "Depends on employer opportunity",
+      duration: "Depends on employer opportunity",
+      applicationTiming: "The official event took place on 25 June 2026.",
+      summary: "Experian Malaysia participated in the TalentCorp-led GBS Internship Fair 2026 hosted at APU.",
+      evidence: "The fair brought together more than 40 GBS employers offering over 500 internships in areas including finance and accounting, IT and digital, data analytics, process improvement and AI-enabled services.",
+      availabilityNote: "This confirms participation in the 2026 internship fair. It does not mean an Experian internship is still open today.",
+      sourceLabel: "APU GBS Internship Fair 2026",
+      sourceUrl: "https://new.apu.edu.my/news/talentcorp-spurs-malaysias-future-talent-pipeline-through-gbs-internship-fair-2026-apu"
+    },
+    {
+      id: "apu-standard-chartered-gbs-2026",
+      title: "Banking and Global Business Services Internship Opportunities",
+      company: "Standard Chartered Bank",
+      university: "Asia Pacific University of Technology & Innovation",
+      universityShortName: "APU",
+      opportunityType: "GBS Internship Fair recruitment pathway",
+      verificationType: "2026 internship fair participant",
+      statusLabel: "2026 fair participant",
+      industry: "Banking and global business services",
+      relevantStudyAreas: "Finance, Accounting, Data Analytics, Information Technology and Business",
+      location: "Malaysia",
+      workMode: "Depends on employer opportunity",
+      duration: "Depends on employer opportunity",
+      applicationTiming: "The official event took place on 25 June 2026.",
+      summary: "Standard Chartered Bank participated in the TalentCorp-led GBS Internship Fair 2026 hosted at APU.",
+      evidence: "The event offered over 500 internship opportunities across finance, accounting, IT, digital operations, analytics and AI-enabled services.",
+      availabilityNote: "This confirms recruitment-fair participation, not a currently open Standard Chartered vacancy.",
+      sourceLabel: "APU GBS Internship Fair 2026",
+      sourceUrl: "https://new.apu.edu.my/news/talentcorp-spurs-malaysias-future-talent-pipeline-through-gbs-internship-fair-2026-apu"
+    },
+    {
+      id: "apu-huawei-career-fair-2026",
+      title: "Technology Internship and Graduate Opportunities",
+      company: "Huawei",
+      university: "Asia Pacific University of Technology & Innovation",
+      universityShortName: "APU",
+      opportunityType: "Mega Career Fair recruitment pathway",
+      verificationType: "2026 career fair participant",
+      statusLabel: "2026 fair participant",
+      industry: "Telecommunications and digital technology",
+      relevantStudyAreas: "Computer Science, Information Technology, Networking, Cybersecurity, Cloud and Engineering",
+      location: "Malaysia",
+      workMode: "Depends on employer opportunity",
+      duration: "Depends on employer opportunity",
+      applicationTiming: "Huawei participated in the APU Mega Career Fair held on 7 May 2026.",
+      summary: "Huawei was one of the major employers participating in APU’s 2026 Mega Career Fair.",
+      evidence: "APU reported more than 120 participating companies and 5,090 internship placements across sectors including telecommunications, AI, cybersecurity, digital technology and engineering.",
+      availabilityNote: "The official source confirms Huawei’s participation in the fair, not an individual vacancy that remains open today.",
+      sourceLabel: "APU Mega Career Fair 2026",
+      sourceUrl: "https://www.apu.edu.my/news/apu-mega-career-fair-2026-connects-future-talent-over-11000-career-internship-opportunities"
+    },
+    {
+      id: "utp-top-glove-eight-month-internship",
+      title: "Eight-Month Structured Industrial Internship",
+      company: "Top Glove",
+      university: "Universiti Teknologi PETRONAS",
+      universityShortName: "UTP",
+      opportunityType: "Student Industrial Internship Programme",
+      verificationType: "Verified structured internship partner",
+      statusLabel: "Structured internship",
+      industry: "Manufacturing, technology and business operations",
+      relevantStudyAreas: "Engineering, Computer Science, Information Technology and Information Systems",
+      location: "Malaysia",
+      workMode: "Primarily on-site, subject to the confirmed placement",
+      duration: "Eight months, according to the UTP–Top Glove partnership announcement",
+      applicationTiming: "Confirm through UTP’s Career Development Office or UCareer portal.",
+      summary: "Top Glove hosts UTP students through a structured internship programme designed to provide comprehensive industry training.",
+      evidence: "UTP states that Top Glove has welcomed its students for eight months of training, including students from Engineering, Computer Science, Information Technology and Information Systems.",
+      availabilityNote: "This is a verified internship programme. Current intake availability must be confirmed through UTP.",
+      sourceLabel: "UTP–Top Glove partnership announcement",
+      sourceUrl: "https://www.utp.edu.my/Pages/Media/Press-Release/2023/UTP-and-Top-Glove-Forge-Partnership-to-Empower-Talent-and-Drive-Research-Advancements-.aspx"
+    },
+    {
+      id: "utp-shell-industry-pathway",
+      title: "Shell Ambassador and Pre-Employment Pathway",
+      company: "Shell",
+      university: "Universiti Teknologi PETRONAS",
+      universityShortName: "UTP",
+      opportunityType: "Industry collaboration and pre-employment programme",
+      verificationType: "Verified industry pathway",
+      statusLabel: "Partner pathway",
+      industry: "Energy and technology",
+      relevantStudyAreas: "Engineering, Computing, Science and Business",
+      location: "Depends on programme activity",
+      workMode: "Depends on programme activity",
+      duration: "Not specified by the official source",
+      applicationTiming: "Confirm with UTP Career Development.",
+      summary: "UTP lists the Shell Ambassador Programme as an industry collaboration supporting pre-employment programmes and job placement.",
+      evidence: "Shell is named in UTP’s official list of university–industry collaboration and partnership programmes.",
+      availabilityNote: "This is an industry talent pathway, not confirmation of a currently open Shell internship.",
+      sourceLabel: "UTP Career Services — Programmes and Initiatives",
+      sourceUrl: "https://www.utp.edu.my/Pages/Students/Student%20Development%20and%20Services/Career%20Services/Programmes-and-Initiatives-Carried-Out.aspx"
+    },
+    {
+      id: "utp-schlumberger-industry-pathway",
+      title: "Technical Exposure and Talent Placement Pathway",
+      company: "Schlumberger",
+      university: "Universiti Teknologi PETRONAS",
+      universityShortName: "UTP",
+      opportunityType: "Technical exposure and job-placement programme",
+      verificationType: "Verified industry pathway",
+      statusLabel: "Partner pathway",
+      industry: "Energy technology and engineering services",
+      relevantStudyAreas: "Engineering, Geoscience, Computer Science and Technology",
+      location: "Depends on programme activity",
+      workMode: "Depends on programme activity",
+      duration: "Not specified by the official source",
+      applicationTiming: "Confirm with UTP Career Development.",
+      summary: "UTP identifies Schlumberger as an industry collaborator supporting technical exposure programmes and job placement.",
+      evidence: "Schlumberger appears on UTP’s official university–industry collaboration list.",
+      availabilityNote: "This is a verified collaboration pathway, not a live Schlumberger job advertisement.",
+      sourceLabel: "UTP Career Services — Programmes and Initiatives",
+      sourceUrl: "https://www.utp.edu.my/Pages/Students/Student%20Development%20and%20Services/Career%20Services/Programmes-and-Initiatives-Carried-Out.aspx"
+    },
+    {
+      id: "utp-huawei-technical-pathway",
+      title: "Huawei Technical and Industry Talent Pathway",
+      company: "Huawei",
+      university: "Universiti Teknologi PETRONAS",
+      universityShortName: "UTP",
+      opportunityType: "Technical development partnership",
+      verificationType: "Verified industry pathway",
+      statusLabel: "Partner pathway",
+      industry: "Telecommunications and digital technology",
+      relevantStudyAreas: "Computer Science, Information Technology, Networking, Cybersecurity and Engineering",
+      location: "Depends on programme activity",
+      workMode: "Depends on programme activity",
+      duration: "Not specified by the official source",
+      applicationTiming: "Confirm with UTP Career Development.",
+      summary: "UTP lists a Huawei Technical Course as part of its industry collaboration and student career-development initiatives.",
+      evidence: "Huawei is named in UTP’s official university–industry partnership programme list.",
+      availabilityNote: "This record represents a verified technical and talent-development pathway, not a currently open Huawei vacancy.",
+      sourceLabel: "UTP Career Services — Programmes and Initiatives",
+      sourceUrl: "https://www.utp.edu.my/Pages/Students/Student%20Development%20and%20Services/Career%20Services/Programmes-and-Initiatives-Carried-Out.aspx"
+    }
+  ];
+
   function universityCoopActions(relationships) {
     return `<button class="secondary-action" data-new-general-coop type="button">New general partnership message</button>
       ${state.universityCoopFormOpen ? `<form class="panel" data-general-coop-form><h3>General partnership message</h3><label>Company<select name="companyId" required><option value="">Select company</option>${companyOptions(relationships)}</select></label><label>Subject<input name="subject" required></label><label>Message<textarea name="description" required></textarea></label><button class="primary-action" type="submit">Send message</button></form>` : ""}`;
@@ -335,13 +590,69 @@
   function universityTabs() {
     return `<div class="compact-actions-row connected-tabs">${[["opportunities","Partner opportunities"],["conversations","Employer conversations"]].map(([id, label]) => `<button class="${state.universityView === id ? "primary-action" : "secondary-action"}" data-university-partner-view="${id}" type="button">${label}</button>`).join("")}</div>`;
   }
-  function universityOpportunityDetail(opportunity) {
-    if (!opportunity) return '<div class="empty-state">No Demo opportunity is available in this university context.</div>';
-    return `<section class="panel"><span class="demo-badge">Demo opportunity</span><h3>${safe(opportunity.title)}</h3><p><strong>${safe(opportunity.companyName)}</strong></p>${demoLabel()}<p>${safe(opportunity.description)}</p>${opportunityFacts(opportunity)}<p><strong>Candidate interest:</strong> ${safe(opportunity.interestCount)} | <strong>Applications:</strong> ${safe(opportunity.applicationCount)}</p><a href="${safe(opportunity.relationship?.sourceUrl)}" target="_blank" rel="noopener">View information source</a></section>`;
+  function universityOpportunityCard(item, selectedId) {
+    const isSelected = item.id === selectedId;
+    const typeLabel = item.opportunityType || item.verificationType || "Verified partner";
+    const statusText = item.statusLabel || item.status || "Check official portal";
+    return `<button class="university-student-card${isSelected ? " is-selected" : ""}" data-university-opportunity="${safe(item.id)}" type="button" aria-selected="${isSelected ? "true" : "false"}">
+      <div class="card-head">
+        <div>
+          <span>${safe(typeLabel)}</span>
+          <h3>${safe(item.title)}</h3>
+        </div>
+        <strong class="status-badge">${safe(statusText)}</strong>
+      </div>
+      <p><strong>${safe(item.company || item.companyName)}</strong></p>
+      <p><span class="badge secondary-badge">${safe(item.universityShortName || "Partner")}</span> · ${safe(item.industry || item.careerField || "Industry")}${item.duration ? ` · ${safe(item.duration)}` : ""}</p>
+    </button>`;
+  }
+  function universityOpportunityDetail(item) {
+    if (!item) return '<div class="empty-state">Select an opportunity to view full details.</div>';
+    const sourceLabelText = item.sourceLabel || "Official Portal";
+    return `<section class="panel opportunity-detail-panel">
+      <div class="card-head">
+        <div>
+          <span class="badge secondary-badge">${safe(item.universityShortName || "Partner")} · ${safe(item.university || item.universityName)}</span>
+          <h3>${safe(item.title)}</h3>
+        </div>
+        <strong class="status-badge">${safe(item.statusLabel || item.status || "Verified")}</strong>
+      </div>
+      <p class="company-heading"><strong>${safe(item.company || item.companyName)}</strong></p>
+      <p class="opportunity-summary">${safe(item.summary || item.description)}</p>
+      <div class="structured-metadata-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin: 12px 0;">
+        ${item.opportunityType ? `<p><strong>Opportunity type:</strong> ${safe(item.opportunityType)}</p>` : ""}
+        ${item.verificationType ? `<p><strong>Verification:</strong> ${safe(item.verificationType)}</p>` : ""}
+        ${item.industry ? `<p><strong>Industry:</strong> ${safe(item.industry)}</p>` : ""}
+        ${item.relevantStudyAreas ? `<p><strong>Relevant study areas:</strong> ${safe(item.relevantStudyAreas)}</p>` : ""}
+        ${item.location ? `<p><strong>Location:</strong> ${safe(item.location)}</p>` : ""}
+        ${item.workMode ? `<p><strong>Work mode:</strong> ${safe(item.workMode)}</p>` : ""}
+        ${item.duration ? `<p><strong>Duration:</strong> ${safe(item.duration)}</p>` : ""}
+        ${item.applicationTiming ? `<p><strong>Application timing:</strong> ${safe(item.applicationTiming)}</p>` : ""}
+      </div>
+      ${item.evidence ? `<div class="evidence-box panel" style="margin-top:12px;">
+        <h4>Official evidence</h4>
+        <p>${safe(item.evidence)}</p>
+        <p class="panel-note" style="margin-top:6px;">Source verified from the university’s official website.</p>
+      </div>` : ""}
+      ${item.availabilityNote ? `<div class="availability-note-box" style="margin-top:12px;"><p><strong>Availability note:</strong> ${safe(item.availabilityNote)}</p></div>` : ""}
+      ${item.sourceUrl ? `<div class="compact-actions-row" style="margin-top:16px;">
+        <a class="primary-action" href="${safe(item.sourceUrl)}" target="_blank" rel="noopener noreferrer">View official source (${safe(sourceLabelText)})</a>
+      </div>` : ""}
+    </section>`;
   }
   async function renderUniversity(root) {
-    root.innerHTML = `<section class="university-opportunity-workspace"><div class="panel-heading"><div><p class="eyebrow">Demo partnership workspace</p><h2>Internship Opportunities</h2></div><label>Demo university context<select data-university-partner-context>${catalogUniversities().map((university) => `<option value="${safe(university.id)}"${university.id === state.universityId ? " selected" : ""}>${safe(university.name)}</option>`).join("")}</select></label></div>
-      <p class="panel-note">Coordinate internship needs, student referrals and university-employer conversations.</p>${universityTabs()}<p class="save-message" data-partner-status role="status"></p><div data-university-partner-content></div></section>`;
+    root.innerHTML = `<section class="university-opportunity-workspace">
+      <div class="panel-heading">
+        <div>
+          <h2>Internship Opportunities</h2>
+          <p class="panel-note">Review verified university–industry partners, structured internship programmes and recent recruitment pathways.</p>
+          <p class="panel-note subtle-note" style="font-size:0.85rem; opacity:0.85; margin-top:2px;">Availability may change. Confirm current vacancies through the official university or employer portal.</p>
+        </div>
+      </div>
+      ${universityTabs()}
+      <p class="save-message" data-partner-status role="status"></p>
+      <div data-university-partner-content></div>
+    </section>`;
     const content = root.querySelector("[data-university-partner-content]");
     const scope = "partner:university";
     const token = window.CareerOSDataLoader.begin(scope);
@@ -361,12 +672,13 @@
         window.CareerOSDataLoader.renderState(content, "ready");
         return;
       }
-      const opportunities = await api(universityHeaders(), "/api/workflows/partner-opportunities?limit=20");
+      const opportunityRows = (typeof window !== "undefined" && window.VERIFIED_INTERNSHIP_OPPORTUNITIES) || VERIFIED_INTERNSHIP_OPPORTUNITIES;
       if (!window.CareerOSDataLoader.isCurrent(scope, token)) return;
-      const opportunityRows = opportunities.opportunities || [];
-      if (!state.universityOpportunityId || !opportunityRows.some((row) => row.id === state.universityOpportunityId)) state.universityOpportunityId = opportunityRows.find((row) => row.status === "Open")?.id || opportunityRows[0]?.id || "";
-      const selectedOpportunity = opportunityRows.find((row) => row.id === state.universityOpportunityId) || null;
-      content.innerHTML = `<div class="university-student-layout"><div class="university-student-list">${opportunityRows.map((row) => opportunityCard(row,state.universityOpportunityId,"data-university-opportunity")).join("") || '<div class="empty-state">No data available yet.</div>'}</div><div class="university-student-detail">${universityOpportunityDetail(selectedOpportunity)}</div></div>`;
+      if (!state.universityOpportunityId || !opportunityRows.some((row) => row.id === state.universityOpportunityId)) {
+        state.universityOpportunityId = opportunityRows[0]?.id || "";
+      }
+      const selectedOpportunity = opportunityRows.find((row) => row.id === state.universityOpportunityId) || opportunityRows[0] || null;
+      content.innerHTML = `<div class="university-student-layout"><div class="university-student-list">${opportunityRows.map((row) => universityOpportunityCard(row,state.universityOpportunityId)).join("") || '<div class="empty-state">No data available yet.</div>'}</div><div class="university-student-detail">${universityOpportunityDetail(selectedOpportunity)}</div></div>`;
       window.CareerOSDataLoader.renderState(content, opportunityRows.length ? "ready" : "empty");
     } catch (error) {
       if (window.CareerOSDataLoader.isCurrent(scope, token)) window.CareerOSDataLoader.renderState(content, "error", {retryKey:"university-partners"});

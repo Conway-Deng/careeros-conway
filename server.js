@@ -53,6 +53,9 @@ function resolveStaticPath(pathname) {
   }  if (pathname === "/data/university-guidance-demo.js") {
     return { filePath: path.join(DATA_DIR, "university-guidance-demo.js"), root: DATA_DIR };
   }
+  if (pathname === "/data/university-partner-opportunities.js") {
+    return { filePath: path.join(DATA_DIR, "university-partner-opportunities.js"), root: DATA_DIR };
+  }
   if (pathname === "/data/nottingham-malaysia-curricula.js") {
     return { filePath: path.join(DATA_DIR, "nottingham-malaysia-curricula.js"), root: DATA_DIR };
   }
