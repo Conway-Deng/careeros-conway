@@ -3,7 +3,7 @@
   const safe = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;", "'":"&#39;" }[char]));
   const employerLabels = {
     applications:["Candidate Applications & Messages", "Review applications and enquiries, continue conversations, and record human decisions."],
-    "talent-discovery":["Talent Discovery", "Explore only fictional Candidates who enabled a public employer profile."],
+    "talent-discovery":["Talent Discovery", "Review Candidates whose Profile visibility or sharing settings allow Employer access."],
     "university-partnerships":["University Partnerships & Co-op", "Coordinate internship needs, student referrals and university-employer conversations."],
   };
 
@@ -24,7 +24,7 @@
     if (!root) return;
     const previousContent = root.dataset.employerModule === module ? root.querySelector("#connectedEmployerModuleContent")?.innerHTML || "" : "";
     const proof = document.querySelector("#employerProofView");
-    if (proof) proof.classList.toggle("module-hidden", module !== "talent-discovery");
+    if (proof) proof.classList.add("module-hidden");
     const [title, note] = employerLabels[module] || employerLabels.applications;
     const aggregateNote = module === "university-partnerships" ? "" : '<p class="panel-note">Demo employer workspace - applications and enquiries from multiple companies are combined here.</p>';
     root.innerHTML = `<section class="panel connected-module"><div class="section-title"><div><p class="eyebrow">Demo Employer Operations Workspace</p><h2>${safe(title)}</h2><p class="panel-note">${safe(note)}</p></div></div>${aggregateNote}<div id="connectedEmployerModuleContent" data-employer-module="${safe(module)}"></div></section>`;

@@ -83,4 +83,4 @@ async function buildStudentAnalysisSnapshot(candidateId, repository) {
   return { snapshot, hash, allowedCourses };
 }
 
-module.exports = { buildStudentAnalysisSnapshot, courseCatalogFor };
+module.exports = { buildStudentAnalysisSnapshot, compactMarket, courseCatalogFor };

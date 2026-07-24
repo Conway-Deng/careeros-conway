@@ -303,18 +303,24 @@ function publicProfile(profile) {
   const normalized = normalizeCandidateProfile(profile);
   const skillInventory = normalized.skillInventory.filter((item) => item.visibility === "public");
   const languages = normalized.languages.filter((item) => item.visibility === "public");
+  const { moduleById } = require("./verified-guidance-data").getVerifiedGuidanceData();
+  const courses = (normalized.coursePlanning?.moduleSelections || []).map((selection) => {
+    const course = moduleById.get(selection.moduleId);
+    return course ? { title:course.title, code:course.code || "", status:selection.status } : null;
+  }).filter(Boolean);
   return {
     candidateId:normalized.candidateId, fictionalDemo:normalized.fictionalDemo === true, fullName:normalized.fullName, name:normalized.fullName,
     university:normalized.university, universityId:normalized.universityId, programme:normalized.programme, studyLevel:normalized.studyLevel,
     academicStage:normalized.academicStage, studyStage:normalized.academicStage, graduationYear:normalized.graduationYear,
-    careerFields:clone(normalized.careerFields), careerField:normalized.careerFields[0] || "", preferredIndustries:clone(normalized.preferredIndustries),
+    careerFields:clone(normalized.careerFields), careerField:normalized.careerFields[0] || "", targetRoles:clone(normalized.targetRoles),
+    careerInterests:clone(normalized.careerInterests), preferredIndustries:clone(normalized.preferredIndustries),
     preferredLocations:clone(normalized.preferredLocations), workMode:normalized.workMode, internshipAvailability:normalized.internshipAvailability,
     skillInventory:clone(skillInventory), skills:skillNames(skillInventory), tools:skillInventory.filter((item) => item.kind === "tool-platform").map((item) => item.name),
     languages:clone(languages), languageNames:languages.map((item) => item.name), careerSummary:normalized.careerSummary,
     salaryGoal:normalized.publicSalaryGoal ? normalized.salaryGoal : "",
     experiences:clone(normalized.experiences.filter((item) => item.visibility === "public")),
     credentials:clone(normalized.credentials.filter((item) => item.visibility === "public")),
-    version:normalized.version,
+    courses, updatedAt:normalized.updatedAt, version:normalized.version,
   };
 }
 

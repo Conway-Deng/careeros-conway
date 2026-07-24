@@ -1,0 +1,83 @@
+{
+  "label": "Synthetic Demo reference data – not real graduate outcomes.",
+  "examples": [
+    {
+      "degreeArea": "Computing",
+      "studyStage": "Year 2",
+      "skillCoverage": "Strong technical foundations",
+      "projectEvidenceLevel": "Limited",
+      "internshipEvidence": "None",
+      "courseCoverage": "Core computing modules",
+      "startingReadiness": 43,
+      "milestone6Months": "One documented project",
+      "milestone12Months": "Portfolio evidence improved",
+      "milestone24Months": "Graduate-role preparation",
+      "milestone36Months": "Early-career skill growth"
+    },
+    {
+      "degreeArea": "Information Systems",
+      "studyStage": "Final year",
+      "skillCoverage": "Strong academic coverage",
+      "projectEvidenceLevel": "Moderate",
+      "internshipEvidence": "None",
+      "courseCoverage": "Broad",
+      "startingReadiness": 55,
+      "milestone6Months": "Interview examples prepared",
+      "milestone12Months": "Entry-level role exposure",
+      "milestone24Months": "Applied systems experience",
+      "milestone36Months": "Broader delivery ownership"
+    },
+    {
+      "degreeArea": "Software Engineering",
+      "studyStage": "Year 3",
+      "skillCoverage": "Balanced",
+      "projectEvidenceLevel": "Strong",
+      "internshipEvidence": "Short placement",
+      "courseCoverage": "Core and applied modules",
+      "startingReadiness": 68,
+      "milestone6Months": "Project outcomes quantified",
+      "milestone12Months": "Graduate-ready evidence",
+      "milestone24Months": "Production contribution",
+      "milestone36Months": "Independent feature delivery"
+    },
+    {
+      "degreeArea": "Data Analytics",
+      "studyStage": "Year 2",
+      "skillCoverage": "Data-focused",
+      "projectEvidenceLevel": "Moderate",
+      "internshipEvidence": "None",
+      "courseCoverage": "Statistics and data tools",
+      "startingReadiness": 51,
+      "milestone6Months": "Dashboard case study",
+      "milestone12Months": "Internship-ready portfolio",
+      "milestone24Months": "Applied analysis experience",
+      "milestone36Months": "Broader analytical ownership"
+    },
+    {
+      "degreeArea": "Computer Science",
+      "studyStage": "Year 3",
+      "skillCoverage": "Improving",
+      "projectEvidenceLevel": "Moderate",
+      "internshipEvidence": "Completed placement",
+      "courseCoverage": "Broad technical modules",
+      "startingReadiness": 63,
+      "milestone6Months": "Placement evidence documented",
+      "milestone12Months": "Graduate-ready examples",
+      "milestone24Months": "Workplace capability growth",
+      "milestone36Months": "Specialist direction emerging"
+    },
+    {
+      "degreeArea": "Computing",
+      "studyStage": "Final year",
+      "skillCoverage": "Mixed after direction change",
+      "projectEvidenceLevel": "Limited in new direction",
+      "internshipEvidence": "Unrelated placement",
+      "courseCoverage": "General computing modules",
+      "startingReadiness": 39,
+      "milestone6Months": "New-direction project started",
+      "milestone12Months": "Transferable evidence clarified",
+      "milestone24Months": "Entry-level transition",
+      "milestone36Months": "New career foundation established"
+    }
+  ]
+}

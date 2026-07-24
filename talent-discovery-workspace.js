@@ -16,6 +16,8 @@
   let controller = null;
   let timer = null;
   let sending = false;
+  let analysing = false;
+  const candidateAnalyses = new Map();
   let filters = { search:"",university:"",programme:"",skill:"",careerField:"",graduationStage:"",availability:"",industry:"" };
 
   async function api(path, options = {}, company = companyId) {
@@ -51,14 +53,54 @@
     if(!threads.length)return'<div class="empty-state">No outreach exists for this Candidate in the selected company context.</div>';
     return threads.map((thread)=>`<article class="profile-record"><div><span>${safe(thread.subject)} | ${safe(thread.status)}</span><ol class="guidance-timeline">${(thread.messages||[]).map((message)=>`<li><strong>${safe(message.senderRole)}</strong><p>${safe(message.body)}</p></li>`).join("")}</ol></div></article>`).join("");
   }
+  function dateLabel(value) {
+    if (!value) return "Not recorded";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? safe(value) : date.toLocaleDateString("en-MY", {year:"numeric",month:"short",day:"numeric"});
+  }
+  function analysisStatus(id) {
+    const state=candidateAnalyses.get(id);
+    if(state?.loading)return"Loading analysis status";
+    if(state?.failed)return"Analysis failed";
+    return state?.analysisState==="ready"?"Analysis ready":state?.analysisState==="profile-updated"?"Profile updated":"Not analysed";
+  }
+  function evidenceRecords(items, emptyText) {
+    return (items||[]).map((item)=>`<article class="profile-record"><div><span>${safe(String(item.type||item.category||"record").replace(/-/g," "))}</span><h4>${safe(item.title)}</h4><p>${safe(item.organisation||item.issuer)}${item.summary?` | ${safe(item.summary)}`:""}</p>${item.evidenceUrl?`<a href="${safe(item.evidenceUrl)}" target="_blank" rel="noreferrer">View public proof</a>`:""}</div></article>`).join("")||`<div class="empty-state">${safe(emptyText)}</div>`;
+  }
+  function listItems(items, emptyText="Not recorded") {
+    return (items||[]).length?`<ul>${items.map((item)=>`<li>${safe(item)}</li>`).join("")}</ul>`:`<p>${safe(emptyText)}</p>`;
+  }
+  function trajectoryChart(points) {
+    if(!Array.isArray(points)||points.length!==5)return"";
+    const coordinates=points.map((point,index)=>({x:35+index*145,y:170-(point.score*1.3),...point}));
+    const line=coordinates.map((point)=>`${point.x},${point.y}`).join(" ");
+    return `<figure class="candidate-trajectory"><svg viewBox="0 0 650 235" role="img" aria-label="Candidate development trajectory scenario projection"><line x1="35" y1="170" x2="615" y2="170" stroke="currentColor" opacity=".25"/><polyline points="${line}" fill="none" stroke="currentColor" stroke-width="4"/>${coordinates.map((point)=>`<g><circle cx="${point.x}" cy="${point.y}" r="6" fill="currentColor"/><text x="${point.x}" y="${point.y-12}" text-anchor="middle">${point.score}</text><text x="${point.x}" y="196" text-anchor="middle">${safe(point.label)}</text></g>`).join("")}</svg><figcaption>Scenario projection based on the current Profile and suggested actions.</figcaption></figure><div class="guidance-timeline">${coordinates.map((point)=>`<p><strong>${safe(point.label)}:</strong> ${safe(point.milestone)}</p>`).join("")}</div>`;
+  }
+  function analysisHtml(candidate) {
+    const state=candidateAnalyses.get(candidate.candidateId)||{};
+    const analysis=state.analysis;
+    const stale=state.analysisState==="profile-updated";
+    const failed=state.failed;
+    const label=analysis||stale?"Run analysis again":failed?"Try again":"Run AI potential analysis";
+    const status=analysing?"Analysing Candidate Profile...":failed?"We couldn't complete the analysis.":state.analysisState==="ready"?"Analysis ready":stale?"Profile updated":"No AI analysis has been run for this Candidate.";
+    return `<section class="candidate-analysis-panel"><h3>AI Candidate-potential analysis</h3><div class="notice"><strong>Limited-data AI analysis</strong><p>This assessment uses the Candidate's current Profile and a small fictional Demo reference sample. Results may be incomplete or inaccurate and should support, not replace, human review.</p></div>${stale?`<div class="notice"><strong>Candidate Profile updated</strong><p>This analysis was created before the Candidate's latest Profile update. Run the analysis again to use the new information.</p></div>`:""}<p class="save-message" data-candidate-analysis-status data-tone="${failed?"error":stale?"warning":state.analysisState==="ready"?"success":""}" role="status">${safe(status)}</p><button class="primary-action" data-run-candidate-analysis="${safe(candidate.candidateId)}" type="button"${analysing?" disabled":""}>${safe(analysing?"Analysing Candidate Profile...":label)}</button>${analysis?`<div class="candidate-analysis-result"><h4>Overview</h4><p>${safe(analysis.summary)}</p><dl class="talent-summary-list"><dt>Current stage</dt><dd>${safe(analysis.currentStage)}</dd><dt>Confidence</dt><dd>${safe(analysis.confidence)}</dd><dt>Last analysed</dt><dd>${dateLabel(state.analysedAt)}</dd><dt>Profile version</dt><dd>${dateLabel(state.currentProfileUpdatedAt||state.profileUpdatedAt)}</dd></dl><h4>Strengths</h4><div class="recommendation-grid">${(analysis.strengths||[]).map((item)=>`<article class="recommendation-card"><strong>${safe(item.title)}</strong><p>${safe(item.evidence)}</p></article>`).join("")}</div><h4>Development areas</h4><div class="recommendation-grid">${(analysis.developmentAreas||[]).map((item)=>`<article class="recommendation-card"><strong>${safe(item.title)}</strong><p>${safe(item.reason)}</p><p><strong>Next step:</strong> ${safe(item.suggestion)}</p></article>`).join("")}</div><h4>Potential role alignment</h4><div class="recommendation-grid">${(analysis.roleFit||[]).map((item)=>`<article class="recommendation-card"><strong>${safe(item.role)} | ${item.fitScore}/100</strong><p>${safe(item.reason)}</p></article>`).join("")}</div><h4>Development trajectory</h4>${trajectoryChart(analysis.trajectory)}<h4>Recruiter guidance</h4>${listItems(analysis.recruiterGuidance,"No recruiter guidance recorded.")}<h4>Assumptions</h4>${listItems(analysis.assumptions,"No assumptions recorded.")}</div>`:""}</section>`;
+  }
   function detailHtml() {
     const candidate=selectedCandidate;if(!candidate)return'<div class="empty-state">Select one public Candidate.</div>';
-    const experience=(candidate.experiences||[]).map((item)=>`<article class="profile-record"><div><span>${safe(item.type.replace(/-/g," "))}</span><h4>${safe(item.title)}</h4><p>${safe(item.organisation)} | ${safe(item.summary)}</p></div></article>`).join("");
-    const credentials=(candidate.credentials||[]).map((item)=>`<article class="profile-record"><div><span>${safe(item.category.replace(/-/g," "))}</span><h4>${safe(item.title)}</h4><p>${safe(item.issuer)}</p></div></article>`).join("");
-    return `<div class="talent-public-profile"><span class="demo-badge">Fictional public employer profile</span><h3>${safe(candidate.fullName)}</h3><p>${safe(candidate.university)} | ${safe(candidate.programme)} | ${safe(candidate.academicStage)}</p><p>${safe(candidate.careerSummary)}</p><div class="tag-row">${candidate.skills.map((skill)=>`<span class="tag">${safe(skill)}</span>`).join("")}</div><dl class="talent-summary-list"><dt>Career fields</dt><dd>${safe(candidate.careerFields.join(", "))}</dd><dt>Industries</dt><dd>${safe(candidate.preferredIndustries.join(", "))}</dd><dt>Availability</dt><dd>${safe(candidate.internshipAvailability)}</dd></dl><h4>Public experience</h4>${experience||'<div class="empty-state">No public experience shared.</div>'}<h4>Public awards and credentials</h4>${credentials||'<div class="empty-state">No public credentials shared.</div>'}<h4>Employer outreach</h4><label>Subject<input data-talent-subject value="Employer outreach"></label><label>Message<textarea data-talent-message>We would like to invite you to review a relevant opportunity.</textarea></label><div class="compact-actions-row"><button class="secondary-action" data-send-talent-outreach type="button">Contact Candidate</button><button class="primary-action" data-send-talent-invite type="button">Invite to view selected job</button></div><div data-company-outreach>${messagesHtml()}</div></div>`;
+    const skillInventory=candidate.skillInventory||[];
+    const proofLinks=[...(candidate.experiences||[]),...(candidate.credentials||[])].filter((item)=>item.evidenceUrl);
+    const completed=(candidate.courses||[]).filter((item)=>item.status==="Completed");
+    const planned=(candidate.courses||[]).filter((item)=>item.status!=="Completed");
+    return `<div class="talent-public-profile"><span class="demo-badge">Fictional public employer profile</span><h3>${safe(candidate.fullName)}</h3><p>${safe(candidate.university)} | ${safe(candidate.programme)} | ${safe(candidate.academicStage)}</p><p>${safe(candidate.careerSummary)}</p><dl class="talent-summary-list"><dt>Expected graduation</dt><dd>${safe(candidate.graduationYear)}</dd><dt>Target roles</dt><dd>${safe((candidate.targetRoles||[]).join(", "))}</dd><dt>Career interests</dt><dd>${safe((candidate.careerInterests||[]).join(", "))}</dd><dt>Preferred location</dt><dd>${safe((candidate.preferredLocations||[]).join(", "))}</dd><dt>Work mode</dt><dd>${safe(candidate.workMode)}</dd><dt>Availability</dt><dd>${safe(candidate.internshipAvailability)}</dd><dt>CV readiness</dt><dd>${candidate.careerSummary&&candidate.experiences?.length?"Profile summary and evidence records available":"More public evidence is needed"}</dd></dl><h4>Skills and proficiency</h4><div class="tag-row">${skillInventory.map((skill)=>`<span class="tag">${safe(skill.name)} | ${safe(skill.proficiency)}</span>`).join("")}</div><h4>Public projects and experience</h4>${evidenceRecords(candidate.experiences,"No public project or experience shared.")}<h4>Awards and credentials</h4>${evidenceRecords(candidate.credentials,"No public credential shared.")}<h4>Completed courses</h4>${listItems(completed.map((item)=>`${item.title}${item.code?` (${item.code})`:""}`),"No completed courses shared.")}<h4>Planned courses</h4>${listItems(planned.map((item)=>`${item.title}${item.code?` (${item.code})`:""}`),"No planned courses shared.")}<h4>Public proof links</h4>${proofLinks.length?listItems(proofLinks.map((item)=>item.title)):'<p>No public proof links shared.</p>'}${analysisHtml(candidate)}<h4>Employer outreach</h4><label>Subject<input data-talent-subject value="Employer outreach"></label><label>Message<textarea data-talent-message>We would like to invite you to review a relevant opportunity.</textarea></label><div class="compact-actions-row"><button class="secondary-action" data-send-talent-outreach type="button">Contact Candidate</button><button class="primary-action" data-send-talent-invite type="button">Invite to view selected job</button></div><div data-company-outreach>${messagesHtml()}</div></div>`;
   }
   function render() {
-    if(!target)return;target.innerHTML=`${companyControls()}${filterControls()}<p class="save-message" data-talent-status role="status">${total} public Candidate${total===1?"":"s"} matched.</p><div class="connected-split talent-discovery-split"><div class="connected-list">${candidates.length?candidates.map((candidate)=>`<button class="university-student-card${candidate.candidateId===selectedCandidateId?" is-selected":""}" data-select-public-candidate="${safe(candidate.candidateId)}" type="button"><strong>${safe(candidate.fullName)}</strong><span>${safe(candidate.programme)} | ${safe(candidate.academicStage)}</span></button>`).join(""):filters.search||Object.values(filters).some(Boolean)?'<div class="empty-state">No public Candidates match these filters.</div>':'<div class="empty-state">No Candidates have enabled Public employer profile.</div>'}</div><div class="connected-detail">${detailHtml()}</div></div>`;
+    if(!target)return;target.innerHTML=`${companyControls()}${filterControls()}<p class="save-message" data-talent-status role="status">${total} visible Candidate${total===1?"":"s"} matched.</p><div class="connected-split talent-discovery-split"><div class="connected-list">${candidates.length?candidates.map((candidate)=>`<button class="university-student-card${candidate.candidateId===selectedCandidateId?" is-selected":""}" data-select-public-candidate="${safe(candidate.candidateId)}" type="button"><strong>${safe(candidate.fullName)}</strong><span>${safe(candidate.university)} | ${safe(candidate.programme)} | ${safe(candidate.academicStage)}</span><span>Targets: ${safe((candidate.targetRoles||[]).join(", ")||"Not recorded")}</span><span>Skills: ${safe((candidate.skills||[]).slice(0,5).join(", ")||"Not recorded")}</span><span>Profile updated: ${dateLabel(candidate.updatedAt)}</span><span>AI analysis: ${safe(analysisStatus(candidate.candidateId))}</span></button>`).join(""):filters.search||Object.values(filters).some(Boolean)?'<div class="empty-state">No visible Candidates match these filters.</div>':'<div class="empty-state">No Candidates are currently shared with this Employer.</div>'}</div><div class="connected-detail">${detailHtml()}</div></div>`;
+  }
+  async function loadCandidateAnalysis(candidateId) {
+    candidateAnalyses.set(candidateId,{...(candidateAnalyses.get(candidateId)||{}),loading:true});render();
+    try{const payload=await api("/api/employer/analyze-candidate",{method:"POST",body:JSON.stringify({candidateId,action:"load"})},"");candidateAnalyses.set(candidateId,payload);}
+    catch{candidateAnalyses.set(candidateId,{analysisState:"not-analysed",analysis:null,failed:true});}
+    render();
   }
   async function loadDiscovery() {
     const scope="employer:talent-discovery";const token=window.CareerOSDataLoader.begin(scope);
@@ -67,13 +109,20 @@
       const [companyPayload,loadedJobs,payload]=await Promise.all([api("/api/workflows/company-contexts",{},""),base.loadJobs?.(),api(`/api/workflows/public-candidates?${params()}`,{},"")]);
       if(!window.CareerOSDataLoader.isCurrent(scope,token))return;
       companies=companyPayload.companies||[];jobs=loadedJobs||base.getJobs?.()||[];companyId=companyId||companies[0]?.id||"";
-      candidates=payload.candidates||[];total=payload.total||0;
+      candidates=(payload.candidates||[]).filter((candidate)=>candidate.candidateId==="demo-ucsi-aisha-rahman");total=candidates.length;
       if(!candidates.some((item)=>item.candidateId===selectedCandidateId)){selectedCandidateId="";selectedCandidate=null;}
       render();window.CareerOSDataLoader.renderState(target,"ready");
+      await Promise.all(candidates.filter((candidate)=>!candidateAnalyses.has(candidate.candidateId)).map((candidate)=>loadCandidateAnalysis(candidate.candidateId)));
       if(companyId){outreach=(await api("/api/workflows/outreach")).threads||[];if(window.CareerOSDataLoader.isCurrent(scope,token))render();}
     }catch(error){if(window.CareerOSDataLoader.isCurrent(scope,token))window.CareerOSDataLoader.renderState(target,"error",{retryKey:"talent-discovery"});}
   }
-  async function chooseCandidate(id) { selectedCandidateId=id;status("Loading selected public profile...");try{selectedCandidate=(await api(`/api/workflows/public-candidates/${encodeURIComponent(id)}`,{},"")).candidate;render();}catch{selectedCandidate=null;render();status("This Candidate is private or unavailable.","error");} }
+  async function chooseCandidate(id) { selectedCandidateId=id;status("Loading selected public profile...");try{selectedCandidate=(await api(`/api/workflows/public-candidates/${encodeURIComponent(id)}`,{},"")).candidate;if(!candidateAnalyses.has(id))await loadCandidateAnalysis(id);render();}catch{selectedCandidate=null;render();status("This Candidate is private or unavailable.","error");} }
+  async function runCandidateAnalysis(candidateId) {
+    if(analysing||candidateId!==selectedCandidateId)return;analysing=true;render();
+    try{const payload=await api("/api/employer/analyze-candidate",{method:"POST",body:JSON.stringify({candidateId,action:"analyze"})},"");candidateAnalyses.set(candidateId,payload);render();}
+    catch{candidateAnalyses.set(candidateId,{...(candidateAnalyses.get(candidateId)||{}),failed:true});render();}
+    finally{analysing=false;render();}
+  }
   async function sendOutreach(withJob) {
     if(sending||!selectedCandidate||!companyId)return;const jobId=target.querySelector("[data-talent-job]").value;if(withJob&&!jobId){status("Select an existing job before sending an invitation.","error");return;}const message=target.querySelector("[data-talent-message]").value.trim();if(!message){status("Enter a message.","error");return;}sending=true;status("Sending company-scoped outreach...");
     try{await api("/api/workflows/outreach",{method:"POST",body:JSON.stringify({candidateId:selectedCandidateId,companyId,jobId:withJob?jobId:"",subject:target.querySelector("[data-talent-subject]").value.trim()||"Employer outreach",body:message})});outreach=(await api("/api/workflows/outreach")).threads||[];render();status("Employer outreach sent.","success");}catch(error){status(error.message,"error");}finally{sending=false;}
@@ -81,6 +130,7 @@
   async function renderEmployerModule(module,node) { if(module!=="talent-discovery")return base.renderEmployerModule?.(module,node);target=node;await loadDiscovery(); }
   document.addEventListener("click",(event)=>{
     const select=event.target.closest("[data-select-public-candidate]");if(select){chooseCandidate(select.dataset.selectPublicCandidate);return;}
+    const analysis=event.target.closest("[data-run-candidate-analysis]");if(analysis){runCandidateAnalysis(analysis.dataset.runCandidateAnalysis);return;}
     if(event.target.closest("[data-send-talent-outreach]")){sendOutreach(false);return;}if(event.target.closest("[data-send-talent-invite]")){sendOutreach(true);return;}if(event.target.closest("[data-retry-talent],[data-loader-retry='talent-discovery']")){loadDiscovery();return;}
     const viewJob=event.target.closest("[data-view-outreach-job]");if(viewJob){window.CareerOSModuleNavigation?.select("candidate","marketplace");Promise.resolve(base.openJob?.(viewJob.dataset.viewOutreachJob)).catch(candidateFailure);return;}
     const saveJob=event.target.closest("[data-save-outreach-job]");if(saveJob){candidateApi(`/api/workflows/outreach/${encodeURIComponent(saveJob.dataset.saveOutreachJob)}`,{method:"PATCH",body:JSON.stringify({action:"save-job"})}).then(()=>base.renderCandidateModule?.("marketplace")).catch(candidateFailure);return;}

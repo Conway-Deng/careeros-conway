@@ -8655,6 +8655,9 @@ div.profile-signal-option select {
 .talent-public-profile input { width: 100%; min-width: 0; }
 .talent-company-context { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(260px, 2fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border-color, #d7dee8); }
 .talent-discovery-split { align-items: start; }
+.candidate-trajectory { margin: 1rem 0; }
+.candidate-trajectory svg { display: block; width: 100%; height: auto; }
+.candidate-trajectory text { fill: currentColor; font-size: 12px; }
 .talent-public-profile h4 { margin: 18px 0 8px; }
 .talent-summary-list { display: grid; grid-template-columns: 120px 1fr; gap: 6px 12px; }
 .talent-summary-list dt { font-weight: 700; }
