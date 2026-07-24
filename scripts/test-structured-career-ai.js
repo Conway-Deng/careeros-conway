@@ -1,9 +1,11 @@
 const assert = require("node:assert/strict");
 const {
   parseModelJson,
+  parseStructuredModelContent,
   requestStructuredCareerAnalysis,
   responseShape,
   SILICONFLOW_MAX_ATTEMPTS,
+  SILICONFLOW_STRUCTURED_MAX_TOKENS,
 } = require("../server/structured-career-ai");
 
 const config = { baseUrl:"https://example.test/v1", apiKey:"test-only", model:"Qwen/Qwen3-8B" };
@@ -32,12 +34,28 @@ async function run() {
   console.log = (line) => diagnostics.push(JSON.parse(line));
   try {
     let calls = 0;
-    assert.deepEqual(await requestStructuredCareerAnalysis(options(async()=>{calls+=1;return success();})), { result:"ok" });
+    let requestBody;
+    assert.deepEqual(await requestStructuredCareerAnalysis(options(async(_url,request)=>{
+      calls+=1;
+      requestBody=JSON.parse(request.body);
+      return success();
+    })), { result:"ok" });
     assert.equal(calls, 1, "normal success should use one attempt");
+    assert.deepEqual(requestBody.response_format,{type:"json_object"});
+    assert.equal(requestBody.enable_thinking,false);
+    assert.equal(requestBody.stream,false);
+    assert.equal(requestBody.n,1);
+    assert.equal(requestBody.temperature,0);
+    assert.equal(requestBody.max_tokens,SILICONFLOW_STRUCTURED_MAX_TOKENS);
+    assert.equal(requestBody.messages[0].role,"system");
+    assert.match(requestBody.messages[0].content,/JSON object/);
 
+    assert.deepEqual(parseStructuredModelContent("\uFEFF  {\"result\":\"direct\"}  "), {result:"direct"});
     assert.deepEqual(parseModelJson("```json\n{\"result\":\"fenced\"}\n```"), {result:"fenced"});
     assert.deepEqual(parseModelJson("Analysis follows: {\"result\":\"surrounded\"} End."), {result:"surrounded"});
     assert.deepEqual(parseModelJson(JSON.stringify(JSON.stringify({result:"encoded"}))), {result:"encoded"});
+    assert.throws(()=>parseStructuredModelContent(""),(error)=>error.category==="provider_empty_content");
+    assert.throws(()=>parseStructuredModelContent("first {\"a\":1} second {\"b\":2}"),(error)=>error.category==="provider_json_parse_failed");
 
     assert.deepEqual(await requestStructuredCareerAnalysis(options(async()=>({
       ok:true,status:200,async json(){return{choices:[{message:{content:[{type:"text",text:"{\"result\":"},{type:"text",text:"\"parts\"}"}]}}]};}

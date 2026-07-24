@@ -1,6 +1,8 @@
 const SILICONFLOW_TIMEOUT_MS = 45000;
 const SILICONFLOW_MAX_ATTEMPTS = 2;
 const SILICONFLOW_RETRY_BACKOFF_MS = 500;
+const SILICONFLOW_STRUCTURED_MAX_TOKENS = 3200;
+const STRUCTURED_SYSTEM_PROMPT = "Return exactly one valid JSON object matching the requested schema. Output JSON only, with no Markdown, commentary, or text before or after the object.";
 
 class ProviderError extends Error {
   constructor(category, status = null, options = {}) {
@@ -75,21 +77,31 @@ function objectCandidates(text) {
   return candidates;
 }
 
-function parseModelJson(content) {
-  if (content && typeof content === "object" && !Array.isArray(content)) return content;
-  const text = textFromParts(content).trim().slice(0, 30000);
+function parseStructuredModelContent(content, options = {}) {
+  if (typeof content !== "string") throw new ProviderError("provider_empty_content");
+  const maxLength = Number.isInteger(options.maxLength) && options.maxLength > 0 ? options.maxLength : 50000;
+  const text = content.replace(/^\uFEFF/, "").trim();
   if (!text) throw new ProviderError("provider_empty_content");
+  if (text.length > maxLength) throw new ProviderError("provider_json_parse_failed");
 
   const direct = parseJsonCandidate(text);
   if (direct) return direct;
 
-  const fenced = [...text.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)].map((match) => match[1]);
-  for (const candidate of [...fenced, ...objectCandidates(text)]) {
-    const parsed = parseJsonCandidate(candidate);
+  const fenced = text.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
+  if (fenced) {
+    const parsed = parseJsonCandidate(fenced[1]);
+    if (parsed) return parsed;
+  }
+
+  const candidates = objectCandidates(text);
+  if (candidates.length === 1) {
+    const parsed = parseJsonCandidate(candidates[0]);
     if (parsed) return parsed;
   }
   throw new ProviderError("provider_json_parse_failed");
 }
+
+const parseModelJson = parseStructuredModelContent;
 
 function safeKeys(value) {
   return value && typeof value === "object"
@@ -139,9 +151,9 @@ function modelOutput(payload) {
   const message = payload?.choices?.[0]?.message;
   if (!message || typeof message !== "object") throw new ProviderError("provider_empty_content");
   const content = textFromParts(message.content);
-  if (content.trim()) return message.content;
+  if (content.trim()) return content;
   const reasoning = textFromParts(message.reasoning_content);
-  if (reasoning.trim()) return message.reasoning_content;
+  if (reasoning.trim()) return reasoning;
   throw new ProviderError("provider_empty_content");
 }
 
@@ -225,11 +237,16 @@ async function requestStructuredCareerAnalysis({
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${config.apiKey}` },
         body: JSON.stringify({
           model,
-          messages: [{ role: "user", content: prompt }],
-          temperature: 0.2,
-          max_tokens: 1600,
+          messages: [
+            { role: "system", content:STRUCTURED_SYSTEM_PROMPT },
+            { role: "user", content:prompt },
+          ],
+          response_format: { type:"json_object" },
+          temperature: 0,
+          max_tokens: SILICONFLOW_STRUCTURED_MAX_TOKENS,
           stream: false,
           enable_thinking: false,
+          n: 1,
         }),
         signal: controller.signal,
       });
@@ -267,10 +284,12 @@ module.exports = {
   ProviderError,
   SILICONFLOW_MAX_ATTEMPTS,
   SILICONFLOW_RETRY_BACKOFF_MS,
+  SILICONFLOW_STRUCTURED_MAX_TOKENS,
   SILICONFLOW_TIMEOUT_MS,
   networkDetails,
   modelOutput,
   parseModelJson,
+  parseStructuredModelContent,
   responseShape,
   requestStructuredCareerAnalysis,
 };
