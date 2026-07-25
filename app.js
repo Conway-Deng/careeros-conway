@@ -2910,16 +2910,10 @@ function bindUniversityDemo() {
   const customCareerTrack = $("#universityCustomCareerTrack");
   if (customCareerTrack) customCareerTrack.addEventListener("input", renderUniversityPlannerViews);
 
-  ["#universityDataset", "#universityStudentYear", "#universityLearningGoal"].forEach((selector) => {
+  ["#universityDataset", "#universityStudentYear", "#universityProgramme"].forEach((selector) => {
     const control = $(selector);
-    if (control) control.addEventListener("change", () => {
-      renderUniversityDemo();
-      saveUniversitySelectionState();
-    });
+    if (control) control.addEventListener("change", refreshCoursePlannerSelection);
   });
-
-  const programme = $("#universityProgramme");
-  if (programme) programme.addEventListener("change", handleUniversityProgrammeChange);
 
   const universitySearch = $("#universitySearch");
   if (universitySearch) {
@@ -7960,16 +7954,19 @@ function selectUniversityCatalog(catalogId) {
   if (programmeSelect) programmeSelect.value = "";
   syncUniversityComboboxValue(true);
   closeUniversityCombobox();
-  renderUniversityDemo();
-  saveUniversitySelectionState();
+  refreshCoursePlannerSelection();
 }
 
 function getSelectedUniversityYear() {
   return Number($("#universityStudentYear")?.value || 2);
 }
 
-function getSelectedUniversityProgramme() {
+function getSelectedUniversityProgrammeId() {
   return $("#universityProgramme")?.value || "";
+}
+
+function getSelectedUniversityProgramme() {
+  return getUniversityProgrammeLabel(getSelectedUniversityProgrammeRecord());
 }
 
 function getUniversityProgrammeCoverage(programme) {
@@ -7981,8 +7978,8 @@ function getUniversityProgrammeCoverage(programme) {
 }
 
 function getSelectedUniversityProgrammeRecord(catalog = getSelectedUniversityCatalog()) {
-  const selectedProgramme = getSelectedUniversityProgramme();
-  return (catalog?.programmes || []).find((programme) => getUniversityProgrammeLabel(programme) === selectedProgramme) || null;
+  const selectedProgrammeId = getSelectedUniversityProgrammeId();
+  return (catalog?.programmes || []).find((programme) => programme.programmeId === selectedProgrammeId) || null;
 }
 
 function getUniversityProgrammeConfirmedYears(programme) {
@@ -8029,7 +8026,7 @@ function saveUniversitySelectionState() {
   const selection = {
     universityId: $("#universityDataset")?.value || "",
     year: $("#universityStudentYear")?.value || "",
-    programme: getSelectedUniversityProgramme(),
+    programme: getSelectedUniversityProgrammeId(),
   };
   localStorage.setItem(storageKeys.universitySelection, JSON.stringify(selection));
 }
@@ -8052,7 +8049,7 @@ function restoreUniversitySelectionState() {
     const migrated = migrateUniversityProgrammeSelection(catalog, saved.programme);
     const selectedYear = getSelectedUniversityYear();
     const available = getAvailableUniversityProgrammes(catalog, selectedYear);
-    programmeSelect.value = available.includes(migrated) ? migrated : "";
+    programmeSelect.value = available.some((programme) => programme.programmeId === migrated) ? migrated : "";
   }
 
   renderUniversityDemo();
@@ -8098,9 +8095,8 @@ function getAvailableUniversityProgrammes(catalog, year) {
       const coverage = getUniversityProgrammeCoverage(programme);
       return moduleCount > 0 && coverage !== "programme-only";
     })
-    .map(getUniversityProgrammeLabel)
-    .filter(Boolean)
-    .sort((a, b) => a.localeCompare(b));
+    .filter((programme) => programme.programmeId && getUniversityProgrammeLabel(programme))
+    .sort((a, b) => getUniversityProgrammeLabel(a).localeCompare(getUniversityProgrammeLabel(b)));
 }
 
 function getUniversityProgrammeLabel(programme) {
@@ -8111,15 +8107,17 @@ function migrateUniversityProgrammeSelection(catalog, value) {
   const normalizedValue = normalizeText(value);
   if (!normalizedValue) return "";
   const programmes = catalog?.programmes || [];
+  const idMatch = programmes.find((programme) => programme.programmeId === value);
+  if (idMatch) return idMatch.programmeId;
   const exactLabelMatch = programmes.find((programme) =>
     normalizeText(getUniversityProgrammeLabel(programme)) === normalizedValue
   );
-  if (exactLabelMatch) return getUniversityProgrammeLabel(exactLabelMatch);
+  if (exactLabelMatch) return exactLabelMatch.programmeId;
   const matches = programmes.filter((programme) =>
     [programme.officialName, ...(programme.aliases || [])]
       .some((candidate) => normalizeText(candidate) === normalizedValue)
   );
-  return matches.length === 1 ? getUniversityProgrammeLabel(matches[0]) : "";
+  return matches.length === 1 ? matches[0].programmeId : "";
 }
 
 function findUniversityCareerTrack(trackId) {
@@ -8133,9 +8131,31 @@ function getProgrammeCareerSuggestions(programme) {
   return universityProgrammeCareerSuggestions.find((suggestion) => suggestion.pattern.test(programme)) || null;
 }
 
-function handleUniversityProgrammeChange() {
-  renderUniversityDemo();
+function refreshCoursePlannerSelection() {
+  const universitySelect = $("#universityDataset");
+  const yearSelect = $("#universityStudentYear");
+  const programmeSelect = $("#universityProgramme");
+  if (!universitySelect || !yearSelect || !programmeSelect) return;
+
+  if (!universityCourseCatalogs.some((catalog) => catalog.id === universitySelect.value)) universitySelect.value = "";
+  if (!["1", "2", "3", "4", "5"].includes(yearSelect.value)) yearSelect.value = "2";
+
+  renderUniversityCatalogControls();
+  const catalog = getSelectedUniversityCatalog();
+  const availableIds = new Set(getAvailableUniversityProgrammes(catalog, getSelectedUniversityYear()).map((programme) => programme.programmeId));
+  if (!availableIds.has(programmeSelect.value)) programmeSelect.value = "";
+
+  const programme = getSelectedUniversityProgrammeRecord(catalog);
+  state.studentProfile.coursePlanning = {
+    ...(state.studentProfile.coursePlanning || {}),
+    universityId: catalog?.id || "",
+    programmeId: programme?.programmeId || "",
+    year: yearSelect.value,
+  };
+  persistStudentProfile();
   saveUniversitySelectionState();
+  renderUniversityDbSummary();
+  renderUniversityPlannerViews();
 }
 
 function renderUniversityCareerControls({ preserveTrackId = "", requireNewTrack = false } = {}) {
@@ -8276,10 +8296,10 @@ function renderUniversityCatalogControls() {
     const previousProgramme = programmeSelect.value;
     programmeSelect.innerHTML = `
       <option value="" disabled hidden>Select a programme / major</option>
-      ${programmes.map((programme) => `<option value="${escapeHtml(programme)}">${escapeHtml(programme)}</option>`).join("")}
+      ${programmes.map((programme) => `<option value="${escapeHtml(programme.programmeId)}">${escapeHtml(getUniversityProgrammeLabel(programme))}</option>`).join("")}
     `;
     const migrated = migrateUniversityProgrammeSelection(catalog, previousProgramme);
-    programmeSelect.value = programmes.includes(migrated) ? migrated : "";
+    programmeSelect.value = programmes.some((programme) => programme.programmeId === migrated) ? migrated : "";
   }
 
   renderUniversitySearchResults();
@@ -8348,6 +8368,7 @@ function getCurrentVerifiedPlannerModules() {
 
 window.CareerOSUniversityPlanner = {
   getCurrentVerifiedModules: getCurrentVerifiedPlannerModules,
+  refreshSelection: refreshCoursePlannerSelection,
 };
 
 function getRecommendedUniversityCourses() {
@@ -8400,7 +8421,7 @@ function renderCoursePlanner() {
       <article class="university-planner-brief">
         <div>
           <span class="muted">${escapeHtml(catalog.university)} - Year ${escapeHtml(String(selectedYear))} - ${escapeHtml(selectedProgramme)}</span>
-          <h3>No verified modules found for the selected year or level.</h3>
+          <h3>No verified modules found for this programme and year.</h3>
           <p>${escapeHtml(emptyState.title)} ${escapeHtml(emptyState.detail)}</p>
         </div>
         <span class="score-pill">No modules</span>

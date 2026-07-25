@@ -88,6 +88,15 @@ function validModel(evidence) {
   assert.doesNotMatch(guidance, /careerFieldId:\s*"data-ai-mathematics"/, "8. Aisha loader must not set careerFieldId");
   assert.doesNotMatch(guidance, /careerTrackId:\s*"data-analytics"/, "9. Aisha loader must not set careerTrackId");
   assert.doesNotMatch(guidance, /planningGoal:\s*"career-proof"/, "10. Aisha loader must not set planningGoal");
+  assert.match(app, /function refreshCoursePlannerSelection\(\)/, "10a. Selectors must share one synchronous refresh path");
+  assert.match(app, /refreshSelection:\s*refreshCoursePlannerSelection/, "10b. Demo loader must use the shared refresh path");
+  assert.match(guidance, /programmeSelect\.value = programme\.programmeId/, "10c. Demo loader must select the stable programme ID");
+  assert.match(guidance, /CareerOSUniversityPlanner\?\.refreshSelection\?\.\(\)/, "10d. Demo loader must trigger the shared refresh path");
+  assert.doesNotMatch(guidance, /setTimeout\(renderCandidateModules/, "10e. Selector rendering must not be deferred");
+  assert.equal((app.match(/addEventListener\("change", refreshCoursePlannerSelection\)/g) || []).length, 1, "10f. Selector binding must be declared once");
+  assert.match(app, /programmeId:\s*programme\?\.programmeId \|\| ""/, "10g. Shared refresh must synchronize the selected programme ID");
+  assert.match(app, /renderUniversityPlannerViews\(\);/, "10h. Shared refresh must rerender both module sections");
+  assert.match(app, /option value="\\?\$\{escapeHtml\(programme\.programmeId\)\}/, "10i. Programme options must use stable IDs");
 
   // 4. AI payload tests
   assert.doesNotMatch(frontend, /careerFieldId/, "11. Frontend AI payload must not include careerFieldId");
@@ -124,7 +133,7 @@ function validModel(evidence) {
   assert.equal(success.body.resultType, "provider_success");
   assert.equal(success.body.fallbackUsed, false);
 
-  console.log(`✓ All Course Planner simplification tests passed cleanly; prompt bytes: ${promptBytes}`);
+  console.log(`✓ Course Planner checks passed; Aisha Year 2 verified modules: ${verifiedModules.length}; prompt bytes: ${promptBytes}`);
 })().catch((error) => {
   console.error("Test failed:", error);
   process.exit(1);

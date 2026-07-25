@@ -289,7 +289,7 @@
     }
     const modules = window.CareerOSUniversityPlanner?.getCurrentVerifiedModules?.() || [];
     if (!modules.length) {
-      container.innerHTML = '<div class="empty-state">No verified modules found for this selection.</div>';
+      container.innerHTML = '<div class="empty-state">No verified modules found for this programme and year.</div>';
       document.querySelector("#candidateCoursePlanCount").textContent = "0 selected";
       return;
     }
@@ -325,7 +325,7 @@
     const catalog = getSelectedUniversityCatalog();
     const programme = catalog?.programmes.find((item) => item.programmeId === demo.education.programmeId);
     const programmeSelect = document.querySelector("#universityProgramme");
-    if (programmeSelect && programme) programmeSelect.value = getUniversityProgrammeLabel(programme);
+    if (programmeSelect && programme) programmeSelect.value = programme.programmeId;
 
     state.studentProfile = {
       ...state.studentProfile,
@@ -352,10 +352,8 @@
       },
     };
     persistStudentProfile();
-    saveUniversitySelectionState();
-    renderUniversityDemo();
+    window.CareerOSUniversityPlanner?.refreshSelection?.();
     hydrateCandidateFields();
-    renderCandidateModules();
     setCandidateMessage("Aisha's demo course-planning profile is ready.");
     window.dispatchEvent(new CustomEvent("careeros:course-planner-demo-loaded"));
   }
@@ -554,9 +552,6 @@
         }
         return;
       }
-    });
-    ["universityDataset", "universityStudentYear", "universityProgramme", "universityCareerField", "universityCareerTrack", "universityLearningGoal"].forEach((id) => {
-      document.getElementById(id)?.addEventListener("change", () => window.setTimeout(renderCandidateModules, 0));
     });
   }
 
