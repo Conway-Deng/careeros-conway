@@ -117,6 +117,7 @@
       const unread = kind === "message" && latest?.senderRole === "university";
       const detailHtml = kind === "university" ? universityDetail(thread) : candidateDetail(thread, kind);
       const displayTitle = context(thread).type === "partner_opportunity_recommendation" ? context(thread).title || thread.title : thread.title;
+      const statusLabel = context(thread).type === "alumni_outreach" ? "Alumni outreach" : displayStatus(thread.status);
       return `<article class="university-student-card support-thread-card${isExpanded ? " is-selected" : ""}" data-thread-id="${safe(thread.id)}">
         <button class="support-thread-header-btn" data-support-open="${safe(thread.id)}" data-support-kind="${kind}" type="button" aria-expanded="${isExpanded ? "true" : "false"}" aria-controls="support-detail-${safe(thread.id)}" style="background:none; border:none; padding:0; width:100%; text-align:left; font:inherit; color:inherit; cursor:pointer;">
           <div class="card-head">
@@ -125,7 +126,7 @@
               <h3>${safe(displayTitle)}</h3>
             </div>
             <div style="display:flex; align-items:center; gap:8px;">
-              <strong class="status-badge">${safe(displayStatus(thread.status))}${unread ? ' <span class="status-badge">Unread</span>' : ""}</strong>
+              <strong class="status-badge">${safe(statusLabel)}${unread ? ' <span class="status-badge">Unread</span>' : ""}</strong>
               <span class="accordion-chevron" aria-hidden="true" style="font-size:0.85rem; font-weight:bold; transition:transform 0.2s;">${isExpanded ? "▲" : "▼"}</span>
             </div>
           </div>
@@ -145,7 +146,9 @@
 
   function relatedContext(thread) {
     const value = context(thread);
-    const details = [value.courseTitle, value.companyName, value.opportunityTitle].filter(Boolean);
+    const details = value.type === "alumni_outreach"
+      ? [value.anonymousId || value.graduateName, value.currentRole, value.organisation, value.topic].filter(Boolean)
+      : [value.courseTitle, value.companyName, value.opportunityTitle].filter(Boolean);
     if (value.reason) {
       details.push(`Why: ${value.reason}`);
     }
@@ -256,7 +259,9 @@
   function renderUniversity() {
     const root = document.querySelector("#universityGuidanceApp");
     if (!root || window.CareerOSModuleNavigation?.active?.("university") !== "guidance-inbox") return;
-    const rows = universityThreads.filter(isPolished);
+    const rows = universityThreads
+      .filter(isPolished)
+      .sort((left, right) => new Date(right.updatedAt || right.createdAt || 0) - new Date(left.updatedAt || left.createdAt || 0));
     const recordStudents = window.CareerOSGuidance?.getStudents?.() || [];
     const students = [...new Map([...rows.map((thread) => ({id:thread.studentId, name:thread.candidateName || thread.studentId, university:thread.universityName || "University not recorded"})), ...recordStudents.map((student) => ({id:student.id, name:student.name || student.profile?.name || student.id, university:student.education?.university || "University not recorded"}))].map((student) => [student.id, student])).values()];
     root.innerHTML = `<section class="panel" id="guidanceInboxPanel"><div class="panel-heading split"><div><p class="eyebrow">Advisor workspace</p><h2>Student Support Inbox</h2><p class="panel-note">Manage student guidance requests, appointments, course advice and internship support in one place.</p></div><span class="demo-badge">${rows.length} items</span></div>
@@ -274,10 +279,12 @@
   async function createUniversityMessage(recommendation) {
     const typeMap = {course:"Course recommendation", career:"Career recommendation", employer:"Partner opportunity"};
     const isPartnerOpportunity = recommendation.type === "partner_opportunity_recommendation";
-    const messageType = isPartnerOpportunity ? "Partner opportunity" : typeMap[recommendation.type] || "General advisor message";
+    const isAlumniOutreach = recommendation.type === "alumni_outreach";
+    const messageType = isAlumniOutreach ? "Alumni outreach" : isPartnerOpportunity ? "Partner opportunity" : typeMap[recommendation.type] || "General advisor message";
     const department = isPartnerOpportunity || recommendation.type === "employer" ? "Internship and Placement Team" : recommendation.type === "course" ? "Course Advice Centre" : "Career Services";
     const senderName = isPartnerOpportunity ? "Placement Coordinator" : recommendation.type === "course" ? "Course Advisor" : recommendation.type === "employer" ? "Placement Coordinator" : "Career Advisor";
     const result = await api(universityHeaders, "/api/guidance/requests", {method:"POST", body:JSON.stringify({
+      id:recommendation.id || undefined,
       type:recommendation.type,
       studentId:recommendation.studentId,
       category:isPartnerOpportunity ? "Company or opportunity recommendation" : messageType,
@@ -307,6 +314,11 @@
         senderName:recommendation.senderName || senderName,
         subject:recommendation.subject || recommendation.title,
         status:recommendation.status || "Staff replied",
+        graduateName:recommendation.graduateName || "",
+        anonymousId:recommendation.anonymousId || "",
+        currentRole:recommendation.currentRole || "",
+        organisation:recommendation.organisation || "",
+        topic:recommendation.topic || "",
       },
     })});
     await refresh(true);

@@ -9,7 +9,7 @@
   }[char]));
 
   const state = {
-    activeTab: "build", // "build" | "evidence" | "shared"
+    activeTab: "build", // "build" | "outcomes"
     selectedStudentId: "std-001",
     selectedScopes: new Set(["course", "skill", "career", "internship"]),
     isGenerating: false,
@@ -21,10 +21,13 @@
     reportError: "",
     staleWarning: "",
     sharedReports: [],
-    expandedSharedReportId: "",
     sharedSuccessMessage: "",
     createdMessageId: "",
-    evidenceFilterTrack: "All"
+    evidenceFilterTrack: "All",
+    activeAlumniOutreachKey: "",
+    alumniOutreachDraft: null,
+    alumniOutreachError: "",
+    alumniOutreachSentId: ""
   };
 
   const pending = new Set();
@@ -106,22 +109,10 @@
     return (typeof window !== "undefined" && window.ALUMNI_OUTCOME_RECORDS) || [];
   }
 
-  function getAlumniMetadata() {
-    return (typeof window !== "undefined" && window.ALUMNI_DATASET_METADATA) || {
-      datasetType: "demo_anonymised_outcome",
-      datasetVersion: "1.0",
-      label: "Anonymised Demo alumni outcome sample",
-      disclaimer: "Anonymised Demo alumni outcome sample — dataset version 1.0.",
-      totalRecords: 18,
-      latestGraduationYear: 2023
-    };
-  }
-
   function pathwayTabs() {
     const tabs = [
       ["build", "Build report"],
-      ["evidence", "Alumni evidence"],
-      ["shared", `Shared reports${state.sharedReports.length ? ` (${state.sharedReports.length})` : ""}`]
+      ["outcomes", "Graduate outcomes"]
     ];
     return `<div class="compact-actions-row connected-tabs" style="margin-bottom:16px;">
       ${tabs.map(([id, label]) => `<button class="${state.activeTab === id ? "primary-action" : "secondary-action"}" data-pathway-tab="${id}" type="button">${label}</button>`).join("")}
@@ -294,8 +285,36 @@
     </div>`;
   }
 
-  function renderEvidenceTab(studentProfile) {
-    const meta = getAlumniMetadata();
+  const alumniInvitationMessage = "We would like to invite you to share your study and early-career experience with current students and help them understand possible course and career pathways.";
+
+  function alumniOutreachTopic(record) {
+    return `Study choices and the pathway to ${record.firstRole || "an early-career role"}`;
+  }
+
+  function renderAlumniOutreach(record, surface) {
+    const key = `${surface}:${record.id}`;
+    const isOpen = state.activeAlumniOutreachKey === key;
+    const isSent = state.alumniOutreachSentId === record.id;
+    if (!isOpen && !isSent) {
+      return `<button class="secondary-action" data-invite-alumni="${safe(record.id)}" data-alumni-surface="${safe(surface)}" type="button">Invite alumni to share experience</button>`;
+    }
+    if (isSent && !isOpen) return '<p class="save-message" role="status">Alumni outreach invitation sent.</p>';
+    const draft = state.alumniOutreachDraft || {topic:alumniOutreachTopic(record), message:alumniInvitationMessage};
+    const isSending = pending.has(`alumni-outreach-${record.id}`);
+    return `<form class="panel alumni-outreach-composer" data-alumni-outreach-form="${safe(record.id)}" data-alumni-surface="${safe(surface)}" style="margin-top:10px;">
+      <h4>Invite alumni to share experience</h4>
+      <p><strong>Selected graduate:</strong> ${safe(record.id)}</p>
+      <label>Suggested topic<input name="topic" value="${safe(draft.topic)}" required></label>
+      <label>Optional message<textarea name="message">${safe(draft.message)}</textarea></label>
+      ${state.alumniOutreachError ? `<p class="save-message" data-tone="error" role="alert">${safe(state.alumniOutreachError)}</p>` : ""}
+      <div class="compact-actions-row">
+        <button class="primary-action" type="submit"${isSending ? " disabled" : ""}>${isSending ? "Sending..." : "Send invitation"}</button>
+        <button class="secondary-action" data-cancel-alumni-outreach type="button"${isSending ? " disabled" : ""}>Cancel</button>
+      </div>
+    </form>`;
+  }
+
+  function renderGraduateOutcomesTab(studentProfile) {
     const records = getAlumniDataset();
     const engine = getEvidenceEngine();
     const evidence = engine.buildPathwayEvidence(studentProfile, records);
@@ -307,23 +326,17 @@
       : records.filter(r => r.studyTrack === state.evidenceFilterTrack);
 
     return `<div class="pathway-evidence-tab" style="display:flex; flex-direction:column; gap:16px;">
-      <div class="panel" style="padding:16px; background:#f8fafc; border:1px solid #cbd5e1;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <div>
-            <h3 style="margin:0;">${safe(meta.label)}</h3>
-            <p class="panel-note" style="margin-top:2px;">Dataset version: <strong>${safe(meta.datasetVersion)}</strong> · Total records: <strong>${meta.totalRecords}</strong> · Latest graduation year: <strong>${meta.latestGraduationYear}</strong></p>
-          </div>
-          <span class="status-badge" style="background:#e0f2fe; color:#0369a1;">Demo Sample Dataset</span>
-        </div>
-        <p style="margin-top:8px; font-size:0.85rem; color:#475569; background:#ffffff; padding:8px 12px; border:1px solid #e2e8f0; border-radius:4px;">
-          <strong>Notice:</strong> ${safe(meta.disclaimer)}
-        </p>
+      <div class="panel" style="padding:16px;">
+        <h2 style="margin:0 0 8px;">Graduate Outcomes and Career Pathways</h2>
+        <p>Explore where previous graduates progressed after university. Their course choices, early-career roles and development paths can help current students plan their own studies and careers. Course and job recommendations in this demo are informed by anonymised alumni outcomes. Because the current records are simulated and the sample is small, the results are illustrative and may not always be fully accurate.</p>
       </div>
 
       <div class="panel" style="padding:16px;">
-        <h3 style="margin-bottom:12px;">Top 5 Comparable Alumni Outcomes for ${safe(studentProfile.fullName)}</h3>
+        <h3 style="margin-bottom:12px;">Top 5 Comparable Graduate Outcomes for ${safe(studentProfile.fullName)}</h3>
         <div style="display:grid; gap:10px;">
-          ${topOutcomes.map(a => `
+          ${topOutcomes.map(a => {
+            const record = records.find((item) => item.id === a.alumniId) || {...a, id:a.alumniId};
+            return `
             <div style="padding:12px; background:#ffffff; border:1px solid #e2e8f0; border-radius:6px; border-left:4px solid var(--teal, #0d9488);">
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                 <div>
@@ -335,14 +348,15 @@
               <p style="margin:6px 0; font-size:0.9rem;"><strong>Matched factors:</strong> ${safe(a.matchedFactors.join(" · "))}</p>
               ${a.missingFactors?.length ? `<p style="margin:2px 0; font-size:0.85rem; color:#9a3412;"><strong>Missing factors:</strong> ${safe(a.missingFactors.join(" · "))}</p>` : ""}
               <p class="panel-note" style="margin-top:4px;">${safe(a.outcomeSummary)}</p>
+              ${renderAlumniOutreach(record, "comparable")}
             </div>
-          `).join("")}
+          `;}).join("")}
         </div>
       </div>
 
       <div class="panel" style="padding:16px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
-          <h3 style="margin:0;">Full Alumni Outcome Library (${filteredRecords.length})</h3>
+          <h3 style="margin:0;">Graduate Outcome Library (${filteredRecords.length})</h3>
           <div style="display:flex; align-items:center; gap:8px;">
             <label style="font-size:0.9rem;">Filter Track:</label>
             <select data-pathway-filter-track style="font:inherit;">
@@ -360,57 +374,11 @@
               <p style="margin:2px 0;"><strong>Track:</strong> ${safe(r.studyTrack)}</p>
               <p style="margin:2px 0;"><strong>Destination:</strong> ${safe(r.firstRole)} (${safe(r.employerSector)})</p>
               <p style="margin:2px 0;"><strong>Key Skills:</strong> ${safe((r.skills || []).slice(0, 4).join(", "))}</p>
+              ${renderAlumniOutreach(r, "library")}
             </div>
           `).join("")}
         </div>
       </div>
-    </div>`;
-  }
-
-  function renderSharedTab() {
-    const reports = state.sharedReports;
-
-    return `<div class="pathway-shared-tab" style="display:flex; flex-direction:column; gap:14px;">
-      <div class="panel-heading">
-        <h2>Shared Pathway Insight Reports</h2>
-        <p class="panel-note">Immutable record of reports shared with students via Student Support Inbox.</p>
-      </div>
-
-      ${reports.length ? `
-        <div style="display:grid; gap:12px;">
-          ${reports.map(r => {
-            const isExpanded = r.id === state.expandedSharedReportId;
-            return `<article class="university-student-card support-thread-card${isExpanded ? " is-selected" : ""}" data-shared-report-id="${safe(r.id)}">
-              <button class="support-thread-header-btn" data-pathway-open-shared="${safe(r.id)}" type="button" aria-expanded="${isExpanded ? "true" : "false"}" style="background:none; border:none; padding:0; width:100%; text-align:left; font:inherit; color:inherit; cursor:pointer;">
-                <div class="card-head">
-                  <div>
-                    <span>Report v${safe(r.reportVersion)} · ${safe(r.studentName)}</span>
-                    <h3>Your personalised course and career pathway report</h3>
-                  </div>
-                  <div style="display:flex; align-items:center; gap:8px;">
-                    <strong class="status-badge">${safe(r.status)}</strong>
-                    <span class="accordion-chevron" aria-hidden="true">${isExpanded ? "▲" : "▼"}</span>
-                  </div>
-                </div>
-                <p>Shared by <strong>${safe(r.sharedBy)}</strong> on ${safe(new Date(r.sharedAt).toLocaleDateString())}</p>
-                <p class="panel-note">${r.staffNote ? "Includes staff commentary" : "No staff note attached"} · Profile v${safe(r.studentProfileVersion)} · Dataset v${safe(r.alumniDatasetVersion)}</p>
-              </button>
-              ${isExpanded ? `
-                <hr class="card-divider" style="margin:12px 0; border:0; border-top:1px solid #e2e8f0;" />
-                <div class="support-inline-detail">
-                  ${r.staffNote ? `
-                    <div style="padding:10px; background:#f0f9ff; border:1px solid #bae6fd; border-radius:4px; margin-bottom:12px;">
-                      <strong>University Staff Note:</strong>
-                      <p style="margin:4px 0 0 0;">${safe(r.staffNote)}</p>
-                    </div>
-                  ` : ""}
-                  ${renderReportDetails(r.reportData)}
-                </div>
-              ` : ""}
-            </article>`;
-          }).join("")}
-        </div>
-      ` : '<div class="empty-state">No pathway insight reports shared yet. Generate a report under "Build report" and click "Share with student".</div>'}
     </div>`;
   }
 
@@ -460,7 +428,7 @@
       </div>
       ${pathwayTabs()}
       <div data-pathway-insights-content>
-        ${state.activeTab === "build" ? renderBuildTab(studentProfile) : state.activeTab === "evidence" ? renderEvidenceTab(studentProfile) : renderSharedTab()}
+        ${state.activeTab === "build" ? renderBuildTab(studentProfile) : renderGraduateOutcomesTab(studentProfile)}
       </div>
     </section>`;
   }
@@ -579,6 +547,25 @@
       return;
     }
 
+    if (button.matches("[data-invite-alumni]")) {
+      const record = getAlumniDataset().find((item) => item.id === button.dataset.inviteAlumni);
+      if (!record) return;
+      state.activeAlumniOutreachKey = `${button.dataset.alumniSurface}:${record.id}`;
+      state.alumniOutreachDraft = {topic:alumniOutreachTopic(record), message:alumniInvitationMessage};
+      state.alumniOutreachError = "";
+      state.alumniOutreachSentId = "";
+      renderUniversity(root);
+      return;
+    }
+
+    if (button.matches("[data-cancel-alumni-outreach]")) {
+      state.activeAlumniOutreachKey = "";
+      state.alumniOutreachDraft = null;
+      state.alumniOutreachError = "";
+      renderUniversity(root);
+      return;
+    }
+
     if (button.matches("[data-pathway-generate]")) {
       generateAnalysis(root);
       return;
@@ -600,12 +587,48 @@
       return;
     }
 
-    if (button.matches("[data-pathway-open-shared]")) {
-      const id = button.dataset.pathwayOpenShared;
-      state.expandedSharedReportId = state.expandedSharedReportId === id ? "" : id;
-      renderUniversity(root);
+  });
+
+  document.addEventListener("submit", (event) => {
+    const form = event.target.closest("[data-alumni-outreach-form]");
+    if (!form) return;
+    event.preventDefault();
+    const record = getAlumniDataset().find((item) => item.id === form.dataset.alumniOutreachForm);
+    if (!record || typeof window.CareerOSSupportTickets?.createUniversityMessage !== "function") {
+      state.alumniOutreachError = "We couldn't send this invitation. Try again.";
+      renderUniversity(form.closest("#universityGuidanceApp"));
       return;
     }
+    const topic = form.elements.topic.value.trim();
+    const message = form.elements.message.value.trim();
+    const students = getConsentedStudents();
+    const selectedStudent = students.find((student) => student.id === state.selectedStudentId) || students[0];
+    state.alumniOutreachDraft = {topic, message};
+    state.alumniOutreachError = "";
+    const root = form.closest("#universityGuidanceApp");
+    once(`alumni-outreach-${record.id}`,form.querySelector('[type="submit"]'),async()=>{
+      renderUniversity(root);
+      await window.CareerOSSupportTickets.createUniversityMessage({
+        id:`alumni-outreach-${record.id.toLowerCase()}`,
+        type:"alumni_outreach",
+        studentId:selectedStudent.id,
+        title:`Alumni outreach: ${record.id}`,
+        graduateName:record.id,
+        anonymousId:record.id,
+        currentRole:record.firstRole || "",
+        organisation:record.employerSector || "",
+        topic,
+        message,
+        status:"Alumni outreach",
+      });
+      state.activeAlumniOutreachKey = "";
+      state.alumniOutreachDraft = null;
+      state.alumniOutreachSentId = record.id;
+      renderUniversity(root);
+    }).catch(()=>{
+      state.alumniOutreachError = "We couldn't send this invitation. It may already have been sent.";
+      renderUniversity(root);
+    });
   });
 
   document.addEventListener("change", (event) => {

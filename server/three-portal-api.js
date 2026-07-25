@@ -1,6 +1,6 @@
 const { ensureCareerRepositoryFixtures, getCareerRepository, getSharedRepository } = require("./career-repository-provider");
 const { demoActorFromRequest } = require("./access-scope");
-const CATEGORIES = new Set(["Career advice", "Course selection", "Internship advice", "Company or opportunity recommendation", "Skills and development", "CV and applications", "Academic planning", "Other"]);
+const CATEGORIES = new Set(["Career advice", "Course selection", "Internship advice", "Company or opportunity recommendation", "Skills and development", "CV and applications", "Academic planning", "Alumni outreach", "Other"]);
 const DEPARTMENTS = new Set(["Career Services", "Course Advice Centre", "Personal Tutor", "Internship and Placement Team", "Academic Support", "Student Services", "Other"]);
 const STAFF = new Set(["Career Advisor", "Course Advisor", "Personal Tutor", "Placement Coordinator", "Student Support Officer"]);
 
@@ -39,11 +39,14 @@ async function handleSupportTicketApi(req, res, pathname) {
       const id = input.id || `thread-${Date.now()}`;
       const origin = actor.role === "university" ? "university_initiated" : "candidate_initiated";
       const isPartnerRecommendation = actor.role === "university" && input.type === "partner_opportunity_recommendation";
+      const isAlumniOutreach = actor.role === "university" && input.type === "alumni_outreach";
       const opportunityContext = isPartnerRecommendation
         ? {...(input.opportunityContext || {}), type:"partner_opportunity_recommendation", studentId, senderRole:"Placement Coordinator", senderName:"Placement Coordinator", createdAt:new Date().toISOString(), status:"Staff replied"}
-        : input.opportunityContext || {};
+        : isAlumniOutreach
+          ? {...(input.opportunityContext || {}), type:"alumni_outreach", studentId, createdAt:new Date().toISOString(), status:"Alumni outreach"}
+          : input.opportunityContext || {};
       let row = await repo.createGuidanceThread(actor, {id, studentId, type:input.category || input.consultationType || input.type || "Other", title:input.title, question:input.question, programme:input.programme, year:input.year, urgency:input.urgency, additionalNotes:input.notes, consent:input.consentScopes || input.consent || {}, opportunityContext:ticketContext({...input, opportunityContext}, id, origin)});
-      if (isPartnerRecommendation) {
+      if (isPartnerRecommendation || isAlumniOutreach) {
         row = await repo.updateThreadStatus(actor, row.id, "Under review");
         row = await repo.updateThreadStatus(actor, row.id, "Advisor responded");
       }
