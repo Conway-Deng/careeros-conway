@@ -214,18 +214,37 @@
     student_referral:"Student referral",
     general_partnership:"General partnership",
   }[value] || value);
-  function coopThreadCard(thread, selectedId, role) {
-    const latest = thread.latestMessage || thread.messages?.at(-1);
-    const latestSchool = [...(thread.messages || [])].reverse().find((message) => message.senderRole === "university") || latest;
-    const recipients = thread.recipientUniversityNames?.length ? thread.recipientUniversityNames : [thread.universityName];
-    return `<button class="university-student-card${thread.id === selectedId ? " is-selected" : ""}" data-open-coop-thread="${safe(thread.id)}" data-coop-role="${role}" type="button">
-      <div class="card-head"><div><span>${safe(thread.reference)}</span><h3>${safe(recipients.join(", "))}</h3></div><strong>${safe(thread.status)}</strong></div>
-      <p><strong>${safe(thread.companyName)}</strong></p>
-      <p>${safe(thread.subject)}</p>
-      <p>${safe(thread.category || coopTypeLabel(thread.threadType))}</p>
-      <p>${safe((role === "employer" ? latestSchool : latest)?.body || "Conversation started.")}</p>
-      <p>Updated ${safe(formatDate(thread.updatedAt))}${thread.unread ? ' | <strong>Unread</strong>' : ""}</p>
-    </button>`;
+  function coopThreadCard(thread, selectedId, role, selectedThread) {
+    const isExpanded = thread.id === selectedId;
+    const item = isExpanded && selectedThread ? selectedThread : thread;
+    const latest = item.latestMessage || item.messages?.at(-1);
+    const latestSchool = [...(item.messages || [])].reverse().find((message) => message.senderRole === "university") || latest;
+    const recipients = item.recipientUniversityNames?.length ? item.recipientUniversityNames : [item.universityName];
+    return `<article class="university-student-card coop-thread-card${isExpanded ? " is-selected" : ""}" data-thread-id="${safe(item.id)}">
+      <button class="coop-thread-header-btn" data-open-coop-thread="${safe(item.id)}" data-coop-role="${role}" type="button" aria-expanded="${isExpanded ? "true" : "false"}" aria-controls="coop-detail-${safe(item.id)}" style="background:none; border:none; padding:0; width:100%; text-align:left; font:inherit; color:inherit; cursor:pointer;">
+        <div class="card-head">
+          <div>
+            <span>${safe(item.reference)}</span>
+            <h3>${safe(recipients.join(", "))}</h3>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <strong class="status-badge">${safe(item.status)}</strong>
+            <span class="accordion-chevron" aria-hidden="true" style="font-size:0.85rem; font-weight:bold; transition:transform 0.2s;">${isExpanded ? "▲" : "▼"}</span>
+          </div>
+        </div>
+        <p><strong>${safe(item.companyName)}</strong></p>
+        <p>${safe(item.subject)}</p>
+        <p>${safe(item.category || coopTypeLabel(item.threadType))}</p>
+        <p>${safe((role === "employer" ? latestSchool : latest)?.body || "Conversation started.")}</p>
+        <p>Updated ${safe(formatDate(item.updatedAt))}${item.unread ? ' | <strong>Unread</strong>' : ""}</p>
+      </button>
+      ${isExpanded ? `
+        <hr class="card-divider" style="margin:12px 0; border:0; border-top:1px solid var(--border-color, #e2e8f0);" />
+        <div id="coop-detail-${safe(item.id)}" class="coop-inline-detail">
+          ${coopDetail(item, role)}
+        </div>
+      ` : ""}
+    </article>`;
   }
   function candidateReferralCard(thread, role) {
     const referral = thread.candidateReferral;
@@ -265,12 +284,12 @@
     modal.querySelector("[data-close-candidate-modal]")?.focus();
   }
   function coopDetail(thread, role) {
-    if (!thread) return '<div class="empty-state">Select a conversation to view the full history.</div>';
-    const messages = (thread.messages || []).map((message) => `<li><strong>${safe(message.senderName)} | ${safe(message.organisation)}</strong><p>${safe(message.body)}</p><span>${safe(formatDate(message.createdAt))}</span></li>`).join("");
+    if (!thread) return '<div class="empty-state">Select a conversation to view full history.</div>';
+    const messages = (thread.messages || []).map((message) => `<li><strong>${safe(message.senderName)} | ${safe(message.organisation || message.senderRole)}</strong><p>${safe(message.body)}</p><span>${safe(formatDate(message.createdAt))}</span></li>`).join("");
     const statusOptions = ["New","Awaiting university reply","University replied","Candidate referred","Employer follow-up","Closed"].map((status) => `<option${status === thread.status ? " selected" : ""}>${status}</option>`).join("");
     const recipients = thread.recipientUniversityNames?.length ? thread.recipientUniversityNames : [thread.universityName];
     const canRefer = role === "university" && (thread.recipientUniversityIds || [thread.universityId]).includes("ucsi");
-    return `<section class="panel"><p class="eyebrow">${safe(thread.reference)}</p><h3>${safe(thread.subject)}</h3>
+    return `<div class="coop-detail-content">
       <p><strong>Company:</strong> ${safe(thread.companyName)} | <strong>University recipients:</strong> ${safe(recipients.join(", "))}</p>
       <p><strong>Category:</strong> ${safe(thread.category || coopTypeLabel(thread.threadType))} | <strong>Status:</strong> ${safe(thread.status)}</p>
       <p><strong>Role or programme:</strong> ${safe(thread.roleTitle || "General partnership")}</p>
@@ -278,16 +297,16 @@
       <p><strong>Intake:</strong> ${safe(thread.intakePeriod || "To be agreed")} | <strong>Location:</strong> ${safe(thread.location || "To be agreed")} | <strong>Work mode:</strong> ${safe(thread.workMode || "To be agreed")}</p>
       <p><strong>Preferred skills:</strong> ${safe((thread.requestedSkills || []).join(", ") || "Not specified")}</p>
       <p><strong>Original message:</strong> ${safe(thread.originalMessage || thread.description)}</p>
-      <ol class="guidance-timeline">${messages}</ol>
+      ${messages ? `<ol class="guidance-timeline" style="margin:12px 0;">${messages}</ol>` : ""}
       ${candidateReferralCard(thread, role)}
-      <form data-coop-reply="${safe(thread.id)}" data-coop-role="${role}"><label>${role === "employer" ? "Reply to UCSI" : "Reply to employer"}<textarea name="body" required></textarea></label><button class="primary-action" type="submit">${role === "employer" ? "Reply to UCSI" : "Send reply"}</button></form>
-      ${role === "university" ? `<div class="compact-actions-row"><button class="secondary-action" data-coop-ask-info="${safe(thread.id)}" type="button">Ask for more information</button>${canRefer?`<button class="secondary-action" data-coop-refer="${safe(thread.id)}" type="button">Share Aisha Candidate card</button><button class="secondary-action" data-coop-share-cv="${safe(thread.id)}" type="button">Share Aisha current CV</button>`:""}</div><label>Status<select data-coop-status="${safe(thread.id)}">${statusOptions}</select></label>` : ""}
-    </section>`;
+      <form data-coop-reply="${safe(thread.id)}" data-coop-role="${role}" style="margin-top:12px;"><label>${role === "employer" ? "Reply to UCSI" : "Reply to employer"}<textarea name="body" required></textarea></label><button class="primary-action" type="submit" style="margin-top:8px;">${role === "employer" ? "Reply to UCSI" : "Send reply"}</button></form>
+      ${role === "university" ? `<div class="compact-actions-row" style="margin-top:12px;"><button class="secondary-action" data-coop-ask-info="${safe(thread.id)}" type="button">Ask for more information</button>${canRefer?`<button class="secondary-action" data-coop-refer="${safe(thread.id)}" type="button">Share Aisha Candidate card</button><button class="secondary-action" data-coop-share-cv="${safe(thread.id)}" type="button">Share Aisha current CV</button>`:""}</div><label style="margin-top:12px; display:block;">Status<select data-coop-status="${safe(thread.id)}">${statusOptions}</select></label>` : ""}
+    </div>`;
   }
   function coopMailbox(threads, selected, role) {
     const selectedId = role === "employer" ? state.employerCoopThreadId : state.universityCoopThreadId;
     const empty = role === "employer" ? "No university conversations yet." : "No employer conversations yet.";
-    return `<div class="connected-split"><div class="connected-list">${threads.length ? threads.map((thread) => coopThreadCard(thread, selectedId, role)).join("") : `<div class="empty-state">${empty}</div>`}</div><div class="connected-detail">${coopDetail(selected, role)}</div></div>`;
+    return `<div class="coop-mailbox-list" style="display:grid; gap:12px;">${threads.length ? threads.map((thread) => coopThreadCard(thread, selectedId, role, selected)).join("") : `<div class="empty-state">${empty}</div>`}</div>`;
   }
   function companyOptions(relationships) {
     return [...new Map(relationships.map((row) => [row.companyId,row.companyName])).entries()].sort((a,b) => a[1].localeCompare(b[1])).map(([id,name]) => `<option value="${safe(id)}">${safe(name)}</option>`).join("");
