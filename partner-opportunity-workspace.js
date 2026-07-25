@@ -827,10 +827,11 @@
         ? window.VERIFIED_INTERNSHIP_OPPORTUNITIES
         : (VERIFIED_INTERNSHIP_OPPORTUNITIES || []);
       if (!window.CareerOSDataLoader.isCurrent(scope, token)) return;
-      if (!state.universityOpportunityId || !opportunityRows.some((row) => row.id === state.universityOpportunityId)) {
-        state.universityOpportunityId = opportunityRows[0]?.id || "";
+      if (state.universityOpportunityId === undefined) {
+        state.universityOpportunityId = opportunityRows[0]?.id || null;
+      } else if (state.universityOpportunityId && !opportunityRows.some((row) => row.id === state.universityOpportunityId)) {
+        state.universityOpportunityId = null;
       }
-      const selectedOpportunity = opportunityRows.find((row) => row.id === state.universityOpportunityId) || opportunityRows[0] || null;
       content.innerHTML = `<div class="university-opportunity-accordion-list">${opportunityRows.map((row) => universityOpportunityCard(row, state.universityOpportunityId)).join("") || '<div class="empty-state">No data available yet.</div>'}</div>`;
       window.CareerOSDataLoader.renderState(content, opportunityRows.length ? "ready" : "empty");
     } catch (error) {
@@ -1182,7 +1183,7 @@
     const candidateOpportunity=button.closest("[data-candidate-opportunity]");if(candidateOpportunity){const id=candidateOpportunity.dataset.candidateOpportunity;state.candidateOpportunityId=state.candidateOpportunityId===id?"":id;state.candidateRelationshipId="";renderCandidate(candidateOpportunity.closest("#connectedMarketplaceWorkspace"));return;}
     const candidateRelationship=button.closest("[data-candidate-relationship]");if(candidateRelationship){const id=candidateRelationship.dataset.candidateRelationship;state.candidateRelationshipId=state.candidateRelationshipId===id?"":id;state.candidateOpportunityId="";renderCandidate(candidateRelationship.closest("#connectedMarketplaceWorkspace"));return;}
     const universityRelationship=button.closest("[data-university-relationship]");if(universityRelationship){state.universityRelationshipId=universityRelationship.dataset.universityRelationship;renderUniversity(universityRelationship.closest("#universityGuidanceApp"));return;}
-    const universityOpportunity=button.closest("[data-university-opportunity]");if(universityOpportunity){state.universityOpportunityId=universityOpportunity.dataset.universityOpportunity;renderUniversity(universityOpportunity.closest("#universityGuidanceApp"));return;}
+    const universityOpportunity=button.closest("[data-university-opportunity]");if(universityOpportunity){const id=universityOpportunity.dataset.universityOpportunity;state.universityOpportunityId=state.universityOpportunityId===id?null:id;renderUniversity(universityOpportunity.closest("#universityGuidanceApp"));return;}
     const view=button.closest("[data-university-partner-view]");if(view){state.universityView=view.dataset.universityPartnerView;renderUniversity(view.closest("#universityGuidanceApp"));return;}
     const employerRelationship=button.closest("[data-employer-relationship]");if(employerRelationship){state.employerRelationshipId=employerRelationship.dataset.employerRelationship;state.employerEditing=false;renderEmployer(employerRelationship.closest("[data-employer-module]"));return;}
     const employerOpportunity=button.closest("[data-employer-opportunity]");if(employerOpportunity){state.employerOpportunityId=employerOpportunity.dataset.employerOpportunity;state.employerEditing=false;renderEmployer(employerOpportunity.closest("[data-employer-module]"));return;}
