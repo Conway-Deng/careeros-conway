@@ -55,7 +55,6 @@ function buildCourseRecommendationEvidence(plannerState, verifiedModules) {
     ...list(plannerState.interests, 4),
     ...list(plannerState.favouriteModules, 4),
     ...list(plannerState.topicsToLearn, 4),
-    text(plannerState.targetCareerTrack, 100),
     text(plannerState.careerUncertainty, 100),
   ].filter(Boolean);
   const terms = [...new Set(signals
@@ -96,14 +95,10 @@ function buildCourseRecommendationEvidence(plannerState, verifiedModules) {
       universityId: text(plannerState.universityId, 100),
       programmeId: text(plannerState.programmeId, 180),
       year: Number(plannerState.year) || 0,
-      careerFieldId: text(plannerState.careerFieldId, 120),
-      careerTrackId: text(plannerState.careerTrackId, 120),
-      planningGoal: text(plannerState.planningGoal, 120),
     },
     allowedModules: verifiedModules.map((module) => module.moduleId),
     markedModules: [...marked.entries()].map(([moduleId, value]) => ({ moduleId, ...value })),
     interests: signals.slice(0, 8),
-    targetCareerTrack: text(plannerState.targetCareerTrack, 100),
     deterministicCandidates,
     limitations: [
       "Only verified modules in the current programme and year are considered.",
@@ -125,9 +120,7 @@ function buildBaselineRecommendations(evidence, verifiedModules, count) {
       sourceStatus: module.sourceStatus || "Verified official module",
       priority: index + 1,
       reason: `This verified module aligns with ${signal}.`,
-      careerFit: evidence.targetCareerTrack
-        ? `Supports exploration of ${evidence.targetCareerTrack}.`
-        : "Supports the selected course-planning direction.",
+      careerFit: "Supports your course-fit and skill development direction.",
       evidenceToBuild: "Complete a practical assignment or portfolio artefact.",
     };
   });
@@ -149,8 +142,6 @@ function buildCourseRecommendationPrompt(evidence, count) {
   const compact = {
     context: {
       year: evidence.selectedContext.year,
-      careerTrack: evidence.targetCareerTrack,
-      goal: evidence.selectedContext.planningGoal,
     },
     interests: evidence.interests.slice(0, 6),
     candidates: evidence.deterministicCandidates.map((item) => ({

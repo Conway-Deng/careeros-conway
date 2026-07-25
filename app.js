@@ -8022,9 +8022,6 @@ function saveUniversitySelectionState() {
     universityId: $("#universityDataset")?.value || "",
     year: $("#universityStudentYear")?.value || "",
     programme: getSelectedUniversityProgramme(),
-    careerFieldId: $("#universityCareerField")?.value || "",
-    careerTrackId: $("#universityCareerTrack")?.value || "",
-    learningGoal: $("#universityLearningGoal")?.value || "",
   };
   localStorage.setItem(storageKeys.universitySelection, JSON.stringify(selection));
 }
@@ -8033,14 +8030,12 @@ function restoreUniversitySelectionState() {
   const saved = loadUniversitySelectionState();
   const universitySelect = $("#universityDataset");
   const yearSelect = $("#universityStudentYear");
-  const learningGoalSelect = $("#universityLearningGoal");
   if (universitySelect) {
     universitySelect.value = universityCourseCatalogs.some((catalog) => catalog.id === saved.universityId)
       ? saved.universityId
       : "";
   }
   if (yearSelect && ["1", "2", "3", "4", "5"].includes(String(saved.year))) yearSelect.value = String(saved.year);
-  if (learningGoalSelect && [...learningGoalSelect.options].some((option) => option.value === saved.learningGoal)) learningGoalSelect.value = saved.learningGoal;
 
   renderUniversityCatalogControls();
   const catalog = getSelectedUniversityCatalog();
@@ -8052,9 +8047,6 @@ function restoreUniversitySelectionState() {
     programmeSelect.value = available.includes(migrated) ? migrated : "";
   }
 
-  const fieldSelect = $("#universityCareerField");
-  if (fieldSelect && universityCareerFields.some((field) => field.id === saved.careerFieldId)) fieldSelect.value = saved.careerFieldId;
-  renderUniversityCareerControls({ preserveTrackId: saved.careerTrackId || "" });
   renderUniversityDemo();
   window.CareerOSGuidance?.renderCandidate();
 }
@@ -8252,11 +8244,7 @@ function renderCourseSourceNote(course) {
       <p>${escapeHtml(sourceLabel)}</p>
       ${course.sourceTitle ? `<p>${escapeHtml(course.sourceTitle)}${course.verifiedAt ? ` - verified ${escapeHtml(course.verifiedAt)}` : ""}</p>` : ""}
       ${sourceLinks}
-    </div>
-  `;
-}
-
-function renderUniversityCatalogControls() {
+    </div>function renderUniversityCatalogControls() {
   const universitySelect = $("#universityDataset");
   if (universitySelect && !universitySelect.options.length) {
     universitySelect.innerHTML = `
@@ -8282,7 +8270,6 @@ function renderUniversityCatalogControls() {
     programmeSelect.value = programmes.includes(migrated) ? migrated : "";
   }
 
-  renderUniversityCareerControls();
   renderUniversitySearchResults();
 }
 
@@ -8339,74 +8326,6 @@ function renderUniversityDbSummary() {
   `;
 }
 
-function getLearningGoalBoost(course, learningGoal) {
-  if (learningGoal === "foundation") return course.years.includes(1) ? 6 : 0;
-  if (learningGoal === "industry-specialist") return course.years.some((year) => year >= 3) ? 6 : 0;
-  return 0;
-}
-
-const universityCareerFieldTerms = {
-  "computing-information-technology": ["software", "web", "mobile", "cloud", "cyber", "security", "network", "systems", "programming"],
-  "data-ai-mathematics": ["data", "analytics", "statistics", "mathematics", "machine learning", "artificial intelligence", "business intelligence"],
-  "finance-economics": ["finance", "bank", "investment", "economics", "accounting", "financial"],
-  "accounting-professional-services": ["accounting", "audit", "tax", "assurance", "compliance", "actuarial"],
-  "management-marketing-entrepreneurship": ["business", "management", "marketing", "consult", "strategy", "operations", "entrepreneur"],
-  "engineering-manufacturing": ["engineering", "manufacturing", "mechanical", "electrical", "civil", "chemical", "robotics"],
-  "biology-chemistry-life-sciences": ["biology", "biotech", "biochemistry", "laboratory", "genetics", "microbiology"],
-  "healthcare-medicine": ["medicine", "health", "clinical", "nursing", "pharmacy", "public health"],
-  "psychology-behavioural-sciences": ["psychology", "behaviour", "cognitive", "people analytics"],
-  "law-government-social-sciences": ["law", "policy", "government", "social", "political", "sociology"],
-  "education-research": ["education", "teaching", "curriculum", "learning", "research"],
-  "design-media-communications": ["design", "media", "communication", "journalism", "content", "film"],
-  "environment-energy-sustainability": ["environment", "energy", "sustainability", "climate", "conservation", "esg"],
-  "other-interdisciplinary": ["interdisciplinary", "social impact", "public interest", "communication"]
-};
-
-function getUniversityCourseText(course) {
-  return [
-    course.title,
-    course.code,
-    course.moduleType
-  ].join(" ").toLowerCase();
-}
-
-function getUniversityTrackMatch(course, track) {
-  const courseText = getUniversityCourseText(course);
-  const direct = track.aliases.some((alias) => courseText.includes(normalizeText(alias)));
-  const capabilityHits = track.capabilityFocus.filter((capability) => courseText.includes(normalizeText(capability)));
-  const areaHits = track.recommendedCourseAreas.filter((area) => courseText.includes(normalizeText(area)));
-  return { direct, capabilityHits, areaHits, strength: (direct ? 24 : 0) + Math.min(24, capabilityHits.length * 6 + areaHits.length * 4) };
-}
-
-function getUniversityFieldMatch(course, field) {
-  const courseText = getUniversityCourseText(course);
-  const hits = (universityCareerFieldTerms[field.id] || []).filter((term) => courseText.includes(term));
-  return { hits, strength: Math.min(14, hits.length * 5) };
-}
-
-function getUniversityRelevanceTerms(trackMatch, fieldMatch) {
-  const seen = new Set();
-  return [...trackMatch.capabilityHits, ...trackMatch.areaHits, ...fieldMatch.hits]
-    .filter((term) => {
-      const key = normalizeText(term);
-      if (!key || seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    })
-    .slice(0, 4);
-}
-
-function scoreUniversityCourse(course, field, track, year, interests, learningGoal, profileSkills) {
-  const trackMatch = getUniversityTrackMatch(course, track);
-  const fieldMatch = getUniversityFieldMatch(course, field);
-  let score = 30;
-  if (course.years.includes(year)) score += 20;
-  score += trackMatch.strength;
-  score += fieldMatch.strength;
-  score += getLearningGoalBoost(course, learningGoal);
-  return { score: Math.min(100, score), trackMatch, fieldMatch };
-}
-
 function getCurrentVerifiedPlannerModules() {
   const catalog = getSelectedUniversityCatalog();
   const programme = getSelectedUniversityProgrammeRecord(catalog);
@@ -8420,82 +8339,7 @@ window.CareerOSUniversityPlanner = {
 };
 
 function getRecommendedUniversityCourses() {
-  const catalog = getSelectedUniversityCatalog();
-  const field = getSelectedUniversityCareerField();
-  const track = getSelectedUniversityCareerTrack();
-  const year = getSelectedUniversityYear();
-  const programme = getSelectedUniversityProgramme();
-  const learningGoal = getSelectedLearningGoal();
-  if (!catalog || !programme || !field || !track) return [];
-
-  const targetCourses = getCurrentVerifiedPlannerModules();
-
-  return targetCourses
-    .map((course) => {
-      const result = scoreUniversityCourse(course, field, track, year, [], learningGoal, []);
-      return {
-        course,
-        score: result.score,
-        trackMatch: result.trackMatch,
-        fieldMatch: result.fieldMatch
-      };
-    })
-    .sort((a, b) => b.score - a.score);
-}
-
-function renderCurriculumGapMap() {
-  const container = $("#curriculumGapMap");
-  if (!container) return;
-  const catalog = getSelectedUniversityCatalog();
-  const track = getSelectedUniversityCareerTrack();
-  const programme = getSelectedUniversityProgramme();
-  const programmeRecord = getSelectedUniversityProgrammeRecord(catalog);
-  const year = getSelectedUniversityYear();
-
-  if (!catalog || !programme || !track) {
-    container.innerHTML = `<div class="empty-state">Choose a school, year, programme, and career track first. CareerOS will then compare verified modules with that pathway.</div>`;
-    return;
-  }
-
-  const coursesToReview = getRecommendedUniversityCourses().slice(0, 4);
-  if (!coursesToReview.length) {
-    const emptyState = getUniversityModuleEmptyState(programmeRecord, year);
-    container.innerHTML = `
-      <div class="empty-state">
-        <strong>${escapeHtml(emptyState.title)}</strong>
-        ${escapeHtml(emptyState.detail)}
-      </div>
-    `;
-    return;
-  }
-
-  container.innerHTML = coursesToReview
-    .map(({ course, trackMatch, fieldMatch }) => {
-      const relevanceTerms = getUniversityRelevanceTerms(trackMatch, fieldMatch);
-      return `
-        <article class="university-mini-card">
-          <div class="card-head">
-            <div>
-              <span class="muted">${escapeHtml(catalog.shortName)}${course.code ? ` - ${escapeHtml(course.code)}` : ""}</span>
-              <h3>${escapeHtml(course.title)}</h3>
-            </div>
-            <span class="gap-badge is-low">Verified module</span>
-          </div>
-          <div class="path-section">
-            <span>Published structure</span>
-            <p>Year ${escapeHtml(String(course.years[0]))}${course.semester ? ` - ${escapeHtml(course.semester)}` : ""}${course.moduleType ? ` - ${escapeHtml(course.moduleType)}` : ""}${course.credits ? ` - ${escapeHtml(String(course.credits))} credits` : ""}</p>
-          </div>
-          <div class="path-section">
-            <span>Career relevance</span>
-            <p>${relevanceTerms.length
-              ? `The official module title matches these ${escapeHtml(track.label)} signals: ${escapeHtml(relevanceTerms.join(", "))}.`
-              : `No direct ${escapeHtml(track.label)} keyword match was found in the official module title.`}</p>
-          </div>
-          ${renderCourseSourceNote(course)}
-        </article>
-      `;
-    })
-    .join("");
+  return getCurrentVerifiedPlannerModules().map((course) => ({ course, score: 100 }));
 }
 
 function renderCoursePlanner() {
@@ -8504,12 +8348,9 @@ function renderCoursePlanner() {
   const summary = $("#coursePlannerSummary");
   const roadmap = $("#courseRoadmapOutput");
   const catalog = getSelectedUniversityCatalog();
-  const selectedField = getSelectedUniversityCareerField();
-  const selectedTrack = getSelectedUniversityCareerTrack();
   const selectedYear = getSelectedUniversityYear();
   const selectedProgramme = getSelectedUniversityProgramme();
   const selectedProgrammeRecord = getSelectedUniversityProgrammeRecord(catalog);
-  const recommended = getRecommendedUniversityCourses().slice(0, 4);
 
   if (!catalog) {
     if (summary) summary.innerHTML = `
@@ -8518,31 +8359,7 @@ function renderCoursePlanner() {
         <span class="score-pill">School needed</span>
       </article>
     `;
-    container.innerHTML = `<div class="empty-state">Choose a university before calculating programme-specific course fit.</div>`;
-    if (roadmap) roadmap.innerHTML = "";
-    return;
-  }
-
-  if (!selectedField) {
-    if (summary) summary.innerHTML = `
-      <article class="university-planner-brief">
-        <div><span class="muted">${escapeHtml(catalog.university)}</span><h3>Choose a career field to refine this plan</h3><p>Pick a broad field before choosing a specific career track.</p></div>
-        <span class="score-pill">Field needed</span>
-      </article>
-    `;
-    container.innerHTML = `<div class="empty-state">Choose a career field before selecting a career track.</div>`;
-    if (roadmap) roadmap.innerHTML = "";
-    return;
-  }
-
-  if (!selectedTrack) {
-    if (summary) summary.innerHTML = `
-      <article class="university-planner-brief">
-        <div><span class="muted">${escapeHtml(selectedField.label)}</span><h3>Choose a career track to refine this plan</h3><p>Course relevance is calculated only after a track is selected.</p></div>
-        <span class="score-pill">Track needed</span>
-      </article>
-    `;
-    container.innerHTML = `<div class="empty-state">Choose a career track within ${escapeHtml(selectedField.label)}.</div>`;
+    container.innerHTML = `<div class="empty-state">Choose a university before viewing verified modules.</div>`;
     if (roadmap) roadmap.innerHTML = "";
     return;
   }
@@ -8551,29 +8368,30 @@ function renderCoursePlanner() {
     if (summary) summary.innerHTML = `
       <article class="university-planner-brief">
         <div>
-          <span class="muted">${escapeHtml(selectedField.label)} - Career exploration</span>
-          <h3>${escapeHtml(selectedTrack.label)} capability guidance</h3>
-          <p>${escapeHtml(selectedTrack.reason)}</p>
-          <div class="tag-row">${renderSafeTags(selectedTrack.recommendedCourseAreas, "Career-track skill")}</div>
+          <span class="muted">${escapeHtml(catalog.university)}</span>
+          <h3>Select a programme / major to view verified modules</h3>
+          <p>Select a verified programme to view all published modules for your year.</p>
         </div>
         <span class="score-pill">Programme needed</span>
       </article>
     `;
-    container.innerHTML = `<div class="empty-state">Select a verified programme before calculating programme-specific course fit.</div>`;
+    container.innerHTML = `<div class="empty-state">Select a verified programme to view published modules.</div>`;
     if (roadmap) roadmap.innerHTML = "";
     return;
   }
 
-  if (!recommended.length) {
+  const modules = getCurrentVerifiedPlannerModules();
+
+  if (!modules.length) {
     const emptyState = getUniversityModuleEmptyState(selectedProgrammeRecord, selectedYear);
     if (summary) summary.innerHTML = `
       <article class="university-planner-brief">
         <div>
           <span class="muted">${escapeHtml(catalog.university)} - Year ${escapeHtml(String(selectedYear))} - ${escapeHtml(selectedProgramme)}</span>
-          <h3>Insufficient verified module data to calculate course fit.</h3>
+          <h3>No verified modules found for the selected year or level.</h3>
           <p>${escapeHtml(emptyState.title)} ${escapeHtml(emptyState.detail)}</p>
         </div>
-        <span class="score-pill">No score</span>
+        <span class="score-pill">No modules</span>
       </article>
     `;
     container.innerHTML = `
@@ -8582,70 +8400,46 @@ function renderCoursePlanner() {
         ${escapeHtml(emptyState.detail)}
       </div>
     `;
-    if (roadmap) roadmap.innerHTML = `
-      <article class="university-roadmap-step">
-        <span>01</span>
-        <div>
-          <strong>Career-track skills to develop</strong>
-          <p>${escapeHtml(selectedTrack.recommendedCourseAreas.join(", "))}. These are career guidance, not university modules.</p>
-        </div>
-      </article>
-    `;
+    if (roadmap) roadmap.innerHTML = "";
     return;
   }
 
-  const topScore = recommended[0].score;
   const programmeCoverage = getUniversityProgrammeCoverage(selectedProgrammeRecord);
   const confirmedYears = getUniversityProgrammeConfirmedYears(selectedProgrammeRecord);
   if (summary) summary.innerHTML = `
     <article class="university-planner-brief">
       <div>
         <span class="muted">${escapeHtml(catalog.university)} - Year ${escapeHtml(String(selectedYear))} - ${escapeHtml(selectedProgramme)}</span>
-        <h3>${escapeHtml(selectedTrack.label)} module relevance</h3>
+        <h3>Verified modules (${modules.length})</h3>
         <p>${programmeCoverage === "partial"
-          ? `${escapeHtml(getUniversityPartialStatusMessage(selectedProgrammeRecord))} Confirmed years: ${escapeHtml(confirmedYears.map((year) => `Year ${year}`).join(", "))}. The estimate uses only the verified modules shown.`
-          : "Estimated from verified official module titles for the selected programme and year."}</p>
+          ? `${escapeHtml(getUniversityPartialStatusMessage(selectedProgrammeRecord))} Confirmed years: ${escapeHtml(confirmedYears.map((year) => `Year ${year}`).join(", "))}.`
+          : "Verified official modules published for the selected programme and year."}</p>
       </div>
-      <span class="score-pill ${getFitScoreClass(topScore)}">Estimated course fit ${escapeHtml(String(topScore))}/100</span>
+      <span class="score-pill">${escapeHtml(String(modules.length))} verified module${modules.length === 1 ? "" : "s"}</span>
     </article>
   `;
 
-  container.innerHTML = recommended.map(({ course, score, trackMatch, fieldMatch }) => {
-    const relevanceTerms = getUniversityRelevanceTerms(trackMatch, fieldMatch);
-    return `
-      <article class="university-mini-card">
-        <div class="card-head">
-          <div>
-            <span class="muted">Year ${escapeHtml(String(course.years[0]))}${course.code ? ` - ${escapeHtml(course.code)}` : ""}</span>
-            <h3>${escapeHtml(course.title)}</h3>
-          </div>
-          <span class="score-pill ${getFitScoreClass(score)}">${escapeHtml(String(score))}/100</span>
+  container.innerHTML = modules.map((course) => `
+    <article class="university-mini-card">
+      <div class="card-head">
+        <div>
+          <span class="muted">${escapeHtml(catalog.shortName)}${course.code ? ` - ${escapeHtml(course.code)}` : ""}</span>
+          <h3>${escapeHtml(course.title)}</h3>
         </div>
-        <div class="path-section">
-          <span>Why this fits</span>
-          <p>${relevanceTerms.length
-            ? `The verified module title matches: ${escapeHtml(relevanceTerms.join(", "))}.`
-            : `No direct career-track keyword match was found; the module remains listed because it is verified for this programme and year.`}</p>
-        </div>
-        ${course.moduleType || course.credits || course.semester || course.level ? `
-          <div class="path-section">
-            <span>Official module details</span>
-            <p>${course.moduleType ? escapeHtml(course.moduleType) : ""}${course.credits ? `${course.moduleType ? " - " : ""}${escapeHtml(String(course.credits))} credits` : ""}${course.semester ? `${course.moduleType || course.credits ? " - " : ""}${escapeHtml(course.semester)}` : ""}${course.level ? `${course.moduleType || course.credits || course.semester ? " - " : ""}Level ${escapeHtml(String(course.level))}` : ""}</p>
-          </div>
-        ` : ""}
-        ${renderCourseSourceNote(course)}
-      </article>
-    `;
-  }).join("");
-
-  if (roadmap) roadmap.innerHTML = `
-    <article class="university-roadmap-step">
-      <span>01</span>
-      <div>
-        <strong>Career-track skills to develop</strong>
-        <p>${escapeHtml(selectedTrack.recommendedCourseAreas.join(", "))}. This guidance is separate from the verified university module list.</p>
+        <span class="gap-badge is-low">Verified module</span>
       </div>
+      ${course.moduleType || course.credits || course.semester || course.level ? `
+        <div class="path-section">
+          <span>Official module details</span>
+          <p>${course.moduleType ? escapeHtml(course.moduleType) : ""}${course.credits ? `${course.moduleType ? " - " : ""}${escapeHtml(String(course.credits))} credits` : ""}${course.semester ? `${course.moduleType || course.credits ? " - " : ""}${escapeHtml(course.semester)}` : ""}${course.level ? `${course.moduleType || course.credits || course.semester ? " - " : ""}Level ${escapeHtml(String(course.level))}` : ""}</p>
+        </div>
+      ` : ""}
+      ${renderCourseSourceNote(course)}
     </article>
+  `).join("");
+
+  if (roadmap) roadmap.innerHTML = "";
+}icle>
   `;
 }
 

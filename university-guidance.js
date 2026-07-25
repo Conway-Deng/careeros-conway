@@ -319,7 +319,6 @@
     }
     const universitySelect = document.querySelector("#universityDataset");
     const yearSelect = document.querySelector("#universityStudentYear");
-    const learningGoal = document.querySelector("#universityLearningGoal");
     if (universitySelect) universitySelect.value = demo.education.universityId;
     if (yearSelect) yearSelect.value = String(demo.education.year || 2);
     renderUniversityCatalogControls();
@@ -327,12 +326,6 @@
     const programme = catalog?.programmes.find((item) => item.programmeId === demo.education.programmeId);
     const programmeSelect = document.querySelector("#universityProgramme");
     if (programmeSelect && programme) programmeSelect.value = getUniversityProgrammeLabel(programme);
-    const fieldSelect = document.querySelector("#universityCareerField");
-    if (fieldSelect) fieldSelect.value = "data-ai-mathematics";
-    renderUniversityCareerControls({ preserveTrackId: "data-analytics" });
-    const trackSelect = document.querySelector("#universityCareerTrack");
-    if (trackSelect) trackSelect.value = "data-analytics";
-    if (learningGoal) learningGoal.value = "career-proof";
 
     state.studentProfile = {
       ...state.studentProfile,
@@ -341,15 +334,7 @@
         universityId: demo.education.universityId,
         programmeId: demo.education.programmeId,
         year: String(demo.education.year || 2),
-        careerFieldId: "data-ai-mathematics",
-        careerTrackId: "data-analytics",
-        planningGoal: "career-proof",
         moduleSelections: clone(demo.coursePlanning?.moduleSelections || []),
-      },
-      careerPreferences: {
-        ...(state.studentProfile.careerPreferences || {}),
-        careerFieldId: "data-ai-mathematics",
-        careerTrackId: "data-analytics",
       },
       studentReflections: {
         interestText: "I enjoy databases and backend systems, but I am unsure whether I prefer software engineering or data engineering.",
@@ -376,8 +361,6 @@
   }
   function saveCandidateGuidanceProfile() {
     const { catalog, programme, year } = getPlannerContext();
-    const field = getSelectedUniversityCareerField();
-    const track = getSelectedUniversityCareerTrack();
     const sharing = {
       ...(state.studentProfile.studentSharingPreferences || {}),
       shareWithUniversity: Boolean(document.querySelector("#candidateShareWithUniversity")?.checked),
@@ -387,9 +370,6 @@
       universityId: catalog?.id || "",
       programmeId: programme?.programmeId || "",
       year: year || "",
-      careerFieldId: field?.id || "",
-      careerTrackId: track?.id || "",
-      planningGoal: getSelectedLearningGoal(),
     };
     state.studentProfile.studentReflections = {
       interestText: document.querySelector("#candidateExploreInterests")?.value.trim() || "",

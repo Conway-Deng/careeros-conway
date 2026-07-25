@@ -187,16 +187,11 @@
     const allowed = new Set(modules.map((module) => module.moduleId));
     const planning = state.studentProfile.coursePlanning || {};
     const reflections = state.studentProfile.studentReflections || {};
-    const track = getSelectedUniversityCareerTrack();
     return {
       candidateName: state.studentProfile.name || "",
       universityId: getSelectedUniversityCatalog()?.id || "",
       programmeId: getSelectedUniversityProgrammeRecord()?.programmeId || "",
       year: getSelectedUniversityYear(),
-      careerFieldId: getSelectedUniversityCareerField()?.id || "",
-      careerTrackId: track?.id || "",
-      targetCareerTrack: track?.label || "",
-      planningGoal: getSelectedLearningGoal(),
       recommendationCount: getCourseRecommendationCount(),
       allowedModuleIds: modules.map((module) => module.moduleId),
       markedModules: (planning.moduleSelections || []).filter((item) => allowed.has(item.moduleId)).map((item) => ({
@@ -225,7 +220,7 @@
         sourceStatus: module.sourceStatus || "Verified official module",
         priority: index + 1,
         reason: "This module is verified for the selected programme and year.",
-        careerFit: input.targetCareerTrack ? `Supports ${input.targetCareerTrack} exploration.` : "Supports the selected planning direction.",
+        careerFit: "Supports your course-fit and skill development direction.",
         evidenceToBuild: "Complete a practical assignment or portfolio artefact.",
       })),
       nextStep: "Review module sequencing and workload with your programme advisor.",
