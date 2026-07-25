@@ -10,6 +10,7 @@ const { handleCandidateLifePlan } = require("./server/candidate-life-plan-endpoi
 const { handleEmployerCandidateAnalysis } = require("./server/employer-candidate-analysis-endpoint");
 const { handleCandidateProfileApi } = require("./server/candidate-profile-api");
 const { handleStudentAnalysis } = require("./server/student-analysis-endpoint");
+const { handlePathwayInsightsAnalyze } = require("./server/pathway-insights-endpoint");
 
 const HOST = "127.0.0.1";
 const PORT = 4173;
@@ -34,6 +35,9 @@ function resolveStaticPath(pathname) {
   if (pathname === "/connected-portals.js") return { filePath: path.join(ROOT_DIR, "connected-portals.js"), root: ROOT_DIR };
   if (pathname === "/career-workflows.js") return { filePath: path.join(ROOT_DIR, "career-workflows.js"), root: ROOT_DIR };
   if (pathname === "/partner-opportunity-workspace.js") return { filePath: path.join(ROOT_DIR, "partner-opportunity-workspace.js"), root: ROOT_DIR };
+  if (pathname === "/pathway-insights-workspace.js") return { filePath: path.join(ROOT_DIR, "pathway-insights-workspace.js"), root: ROOT_DIR };
+  if (pathname === "/data/alumni-outcomes-demo.js") return { filePath: path.join(DATA_DIR, "alumni-outcomes-demo.js"), root: DATA_DIR };
+  if (pathname === "/data/pathway-course-catalogue.js") return { filePath: path.join(DATA_DIR, "pathway-course-catalogue.js"), root: DATA_DIR };
   if (pathname === "/career-ai-workflows.js") return { filePath: path.join(ROOT_DIR, "career-ai-workflows.js"), root: ROOT_DIR };
   if (pathname === "/candidate-profile-workspace.js") return { filePath: path.join(ROOT_DIR, "candidate-profile-workspace.js"), root: ROOT_DIR };
   if (pathname === "/request-single-flight.js") return { filePath: path.join(ROOT_DIR, "request-single-flight.js"), root: ROOT_DIR };
@@ -169,6 +173,10 @@ async function serveApi(req, res, pathname) {
   }
   if (req.method === "POST" && pathname === "/api/employer/analyze-candidate") {
     await handleEmployerCandidateAnalysis(req, res, getSiliconFlowConfig());
+    return true;
+  }
+  if (req.method === "POST" && pathname === "/api/university/pathway-insights/analyze") {
+    await handlePathwayInsightsAnalyze(req, res);
     return true;
   }
   return false;

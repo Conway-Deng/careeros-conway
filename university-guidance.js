@@ -775,6 +775,12 @@
     window.CareerOSPartnerOpportunities?.renderUniversity?.(root);
   }
 
+  function renderPathwayInsights() {
+    const root = document.querySelector("#universityGuidanceApp");
+    if (!root) return;
+    window.CareerOSPathwayInsights?.renderUniversity?.(root);
+  }
+
   function renderUniversity() {
     const root = document.querySelector("#universityGuidanceApp");
     if (!root) return;
@@ -790,6 +796,11 @@
     }
     if (activeModule === "internship-opportunities") {
       renderInternshipOpportunities();
+      bindUniversityEvents();
+      return;
+    }
+    if (activeModule === "pathway-insights") {
+      renderPathwayInsights();
       bindUniversityEvents();
       return;
     }

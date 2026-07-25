@@ -4,11 +4,11 @@
   const modules = {
     candidate: [["profile-cv", "PC", "Profile & CV"], ["marketplace", "CM", "Career Marketplace"], ["career-coach", "AI", "AI Life & Career Coach"], ["career-services", "CS", "Consultation"], ["course-planner", "CP", "Course Planner"]],
     employer: [["applications", "AM", "Candidate Applications & Messages"], ["talent-discovery", "TD", "Talent Discovery"], ["university-partnerships", "UP", "University Partnerships & Co-op"]],
-    university: [["guidance-inbox", "SS", "Student Support Inbox"], ["student-records", "SR", "Student Records"], ["internship-opportunities", "IO", "Internship Opportunities"]],
+    university: [["guidance-inbox", "SS", "Student Support Inbox"], ["student-records", "SR", "Student Records"], ["internship-opportunities", "IO", "Internship Opportunities"], ["pathway-insights", "PI", "Pathway Insights"]],
   };
   const defaults = { candidate: "profile-cv", employer: "applications", university: "guidance-inbox" };
   const candidateAliases = { dashboard: "profile-cv", profile: "profile-cv", services: "career-services", requests: "career-services", consultation: "career-services", recommendations: "career-services", pathways: "career-coach", planner: "course-planner" };
-  const universityAliases = { overview: "guidance-inbox", inbox: "guidance-inbox", profiles: "student-records", recommendations: "student-records", outcomes: "student-records", pathways: "student-records", analysis: "student-records", settings: "student-records" };
+  const universityAliases = { overview: "guidance-inbox", inbox: "guidance-inbox", profiles: "student-records", recommendations: "student-records", outcomes: "pathway-insights", pathways: "pathway-insights", analysis: "pathway-insights", intelligence: "pathway-insights", settings: "student-records" };
   let currentPortal = "";
   function read() { try { return { ...defaults, ...JSON.parse(sessionStorage.getItem(key) || "{}")} } catch { return { ...defaults }; } }
   function write(value) { sessionStorage.setItem(key, JSON.stringify(value)); }
@@ -33,7 +33,7 @@
     if (!portal) portal = document.body.classList.contains("portal-candidate") ? "candidate" : document.body.classList.contains("portal-university") ? "university" : "";
     currentPortal = portal || currentPortal; const stack = document.querySelector(".nav-stack");
     if (!stack || !modules[portal]) return;
-    const routePattern = { candidate: /^#candidate\/(profile-cv|marketplace|career-coach|career-services|course-planner)$/, employer: /^#employer\/(applications|talent-discovery|university-partnerships)$/, university: /^#university\/(guidance-inbox|student-records|internship-opportunities)$/ }[portal];
+    const routePattern = { candidate: /^#candidate\/(profile-cv|marketplace|career-coach|career-services|course-planner)$/, employer: /^#employer\/(applications|talent-discovery|university-partnerships)$/, university: /^#university\/(guidance-inbox|student-records|internship-opportunities|pathway-insights)$/ }[portal];
     if (routePattern && !routePattern.test(location.hash)) history.replaceState(null, "", `#${portal}/${active(portal)}`);
     stack.innerHTML = `${portal ? `<button class="university-module-menu-toggle" data-university-module-menu type="button" aria-expanded="false">${active(portal).replace(/-/g, " ")}</button>` : ""}${modules[portal].map(([id, icon, label]) => `<button class="nav-item${active(portal) === id ? " is-active" : ""}" data-module-nav="${id}" type="button" aria-current="${active(portal) === id ? "page" : "false"}"><span>${icon}</span><strong>${label}</strong>${id === "guidance-inbox" ? '<em class="module-badge is-hidden" id="guidanceInboxBadge"></em>' : ""}</button>`).join("")}`;
     const guidance = window.CareerOSGuidance?.getState?.();
