@@ -49,6 +49,9 @@ assert(senior.score <= 30, `senior role hard cap failed: ${senior.score}`);
 assert(unrelated.score < 35, `unrelated role should be a low match: ${unrelated.score}`);
 const withFilters = calculateJobMatch({ ...student, marketFilters: { careerFamily: "Software Engineering", industry: "Technology" } }, { ...baseSoftwareJob, title: "Software Engineering Intern", seniority: "Internship", employmentType: "Internship", selectedByFilter: true });
 assert.strictEqual(withFilters.score, internship.score, "marketplace filters must not affect matching points");
+const incomplete = calculateJobMatch(undefined, { title:"Role with optional fields omitted", requiredSkills:null });
+assert.strictEqual(incomplete.score, 0, "incomplete optional profile/job fields must return the safe default score");
+assert.strictEqual(incomplete.label, "Low match");
 
 const counts = (field) => Object.fromEntries([...jobs.reduce((map, job) => map.set(job[field], (map.get(job[field]) || 0) + 1), new Map())].sort((a, b) => b[1] - a[1]));
 console.log(JSON.stringify({ jobs: jobs.length, careerFamilies: counts("careerFamily"), industries: counts("industry"), scores: { internship: internship.score, senior: senior.score, unrelated: unrelated.score } }, null, 2));

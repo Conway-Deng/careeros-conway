@@ -57,12 +57,14 @@
   };
 
   function inferTargetFamily(student) {
+    student = student && typeof student === "object" ? student : {};
     if (familyPatterns.some(([family]) => family === student.targetCareerFamily)) return student.targetCareerFamily;
-    const target = normalize([student.targetRole, ...(student.careerDirections || [])].join(" "));
+    const target = normalize([student.targetRole, ...(Array.isArray(student.careerDirections) ? student.careerDirections : [])].join(" "));
     return familyPatterns.find(([, pattern]) => pattern.test(target))?.[0] || "";
   }
 
   function getCareerAlignment(student, job) {
+    job = job && typeof job === "object" ? job : {};
     const targetFamily = inferTargetFamily(student);
     const jobFamily = job.careerFamily || "Other";
     if (!targetFamily) return { score: 0, targetFamily, mismatch: false, adjacent: false };
@@ -72,6 +74,7 @@
   }
 
   function getSeniority(job) {
+    job = job && typeof job === "object" ? job : {};
     const role = normalize([job.title, job.seniority, job.experienceLevel, job.employmentType, job.experienceRequirements].join(" "));
     if (/\b(senior|lead|manager|director|head|principal|chief|vp|vice president)\b/.test(role)) return "senior";
     if (/\b(mid|intermediate|associate)\b/.test(role)) return "mid";
@@ -81,11 +84,13 @@
   }
 
   function isStudentCandidate(student) {
+    student = student && typeof student === "object" ? student : {};
     const signal = normalize([student.studentStatus, student.graduationStage, student.year, student.targetRole].join(" "));
     return /\b(student|intern|internship|undergraduate|year [1-9]|fresh graduate)\b/.test(signal);
   }
 
   function getSeniorityScore(student, job) {
+    student = student && typeof student === "object" ? student : {};
     const seniority = getSeniority(job);
     const studentCandidate = isStudentCandidate(student);
     if (studentCandidate) {
@@ -108,6 +113,7 @@
   }
 
   function getDegreeScore(student, family) {
+    student = student && typeof student === "object" ? student : {};
     const degree = normalize(student.degree);
     if (!degree || degree.includes("not set")) return 0;
     const groups = [
@@ -129,6 +135,8 @@
   }
 
   function getPreferenceScore(student, job) {
+    student = student && typeof student === "object" ? student : {};
+    job = job && typeof job === "object" ? job : {};
     let score = 0;
     const mode = normalize(student.workMode);
     const jobMode = normalize(job.workMode);
@@ -149,11 +157,29 @@
   }
 
   function calculateJobMatch(student, job, context = {}) {
+    if (!student || typeof student !== "object" || !job || typeof job !== "object") {
+      return {
+        score: 0,
+        label: "Low match",
+        components: { careerAlignment:0, seniority:0, degree:0, evidence:0, preferences:0, requiredSkills:0, preferredSkills:0 },
+        weights: WEIGHTS,
+        hardCap: 0,
+        careerMismatch: false,
+        seniorityMismatch: false,
+        requiredMatches: [],
+        preferredMatches: [],
+        why: "Not enough profile and job data is available to calculate a match.",
+        gaps: "Complete the profile and job details before comparing fit."
+      };
+    }
+    student = student && typeof student === "object" ? student : {};
+    job = job && typeof job === "object" ? job : {};
+    context = context && typeof context === "object" ? context : {};
     const career = getCareerAlignment(student, job);
     const seniority = getSeniorityScore(student, job);
-    const candidateSkills = [...(student.professionalSkills || []), ...(student.toolsAndPlatforms || []), ...(student.coreSkills || []), ...(student.profileSkills || []), ...(student.portfolioSkills || [])];
-    const requiredSkills = job.requiredSkills || [];
-    const preferredSkills = job.niceSkills || job.preferredSkills || [];
+    const candidateSkills = [student.professionalSkills, student.toolsAndPlatforms, student.coreSkills, student.profileSkills, student.portfolioSkills].flatMap((items) => Array.isArray(items) ? items : []);
+    const requiredSkills = Array.isArray(job.requiredSkills) ? job.requiredSkills : [];
+    const preferredSkills = Array.isArray(job.niceSkills) ? job.niceSkills : Array.isArray(job.preferredSkills) ? job.preferredSkills : [];
     const requiredMatches = skillMatches(candidateSkills, requiredSkills);
     const preferredMatches = skillMatches(candidateSkills, preferredSkills);
     let availablePoints = 75;
