@@ -14,6 +14,7 @@ const {
   handleCandidateCourseAnalysis,
   normalizeCourseRecommendations,
 } = require("../server/candidate-course-analysis-endpoint");
+const { parseStructuredModelContent } = require("../server/structured-career-ai");
 
 const programmeId = "ucsi-kuala-lumpur-bachelor-of-computer-science-honours";
 const allData = getVerifiedGuidanceData();
@@ -215,6 +216,13 @@ function extractFunction(source, name, nextName) {
   assert.doesNotMatch(frontend, /careerFieldId/, "11. Frontend AI payload must not include careerFieldId");
   assert.doesNotMatch(frontend, /careerTrackId/, "12. Frontend AI payload must not include careerTrackId");
   assert.doesNotMatch(frontend, /planningGoal/, "13. Frontend AI payload must not include planningGoal");
+  assert.match(frontend, /const COURSE_ANALYSIS_VERSION = 2/, "13a. Saved AI results must be versioned");
+  assert.match(frontend, /contextFingerprint:\s*courseContextFingerprint\(input\)/, "13b. Saved AI results must include a context fingerprint");
+  assert.match(frontend, /saved\?\.resultType === "provider_success"[\s\S]*saved\.fallbackUsed === false/, "13c. Reload must restore only provider-success records");
+  assert.match(frontend, /if \(courseState\.status === "running"\) return;/, "13d. Duplicate analysis clicks must create one request");
+  assert.equal((frontend.match(/localStorage\.setItem\(COURSE_ANALYSIS_STORAGE_KEY/g) || []).length, 1, "13e. Only provider success may replace saved analysis");
+  assert.match(frontend, /The latest AI request failed\. The results below are from your previous course selection\./, "13f. Failed refresh must identify a previous-selection result");
+  assert.match(frontend, /The results below use the last successful AI analysis\./, "13g. Failed refresh must retain the same-selection success");
 
   // 5. Server AI endpoint & schema tests
   assert.ok(verifiedModules.length > 3, "UCSI Year 2 must contain verified modules");
@@ -226,8 +234,27 @@ function extractFunction(source, name, nextName) {
   const prompt = buildCourseRecommendationPrompt(evidence, 3);
   const promptBytes = Buffer.byteLength(prompt);
   assert.ok(promptBytes <= COURSE_RECOMMENDATION_PROMPT_MAX_BYTES, `Course prompt is ${promptBytes} bytes`);
-  assert.ok(COURSE_RECOMMENDATION_MAX_TOKENS >= 500 && COURSE_RECOMMENDATION_MAX_TOKENS <= 800);
+  assert.ok(promptBytes >= 1600, "A normal approximately 1,700-byte Aisha prompt must be exercised");
+  assert.equal(COURSE_RECOMMENDATION_PROMPT_MAX_BYTES, 2500);
+  assert.equal(COURSE_RECOMMENDATION_MAX_TOKENS, 700);
   assert.doesNotMatch(prompt, /careerTrack|planningGoal/);
+  assert.deepEqual(parseStructuredModelContent('{"summary":"ok"}'), { summary: "ok" });
+  assert.deepEqual(parseStructuredModelContent('```json\n{"summary":"ok"}\n```'), { summary: "ok" });
+  assert.deepEqual(parseStructuredModelContent('Result: {"summary":"ok"} done.'), { summary: "ok" });
+  assert.throws(() => parseStructuredModelContent("not json"), /provider_json_parse_failed/);
+  assert.throws(
+    () => normalizeCourseRecommendations({ summary: "Wrong shape", recommendedCourses: [], nextStep: "Next", limitations: [], extra: true }, evidence, verifiedModules, 3, "Qwen/Qwen3-8B"),
+    /Invalid course recommendation schema/
+  );
+  assert.throws(
+    () => normalizeCourseRecommendations({
+      summary: "Summary",
+      recommendedCourses: [{ moduleId: "invented-module", priority: 1, reason: "Reason", careerFit: "Fit", evidenceToBuild: "Evidence" }],
+      nextStep: "Next",
+      limitations: [],
+    }, evidence, verifiedModules, 3, "Qwen/Qwen3-8B"),
+    /Unknown or missing module ID/
+  );
 
   let providerCalls = 0;
   let providerOptions;
@@ -245,6 +272,30 @@ function extractFunction(source, name, nextName) {
   assert.equal(providerCalls, 1);
   assert.equal(success.body.resultType, "provider_success");
   assert.equal(success.body.fallbackUsed, false);
+  assert.equal(success.body.providerMeta.providerConfigured, true);
+  assert.equal(success.body.providerMeta.providerAttempted, true);
+  assert.equal(success.body.providerMeta.upstreamStatus, 200);
+  assert.equal(success.body.providerMeta.promptBytes, promptBytes);
+  assert.equal(success.body.providerMeta.maxTokens, 700);
+  assert.equal(providerOptions.maxTokens, 700);
+  assert.equal(providerOptions.maxAttempts, 1);
+  assert.equal(providerOptions.retryOnTimeout, false);
+
+  const failure = response();
+  await handleCandidateCourseAnalysis(request(input), failure, {
+    enabled: true, provider: "siliconflow", apiKey: "test-only", baseUrl: "https://provider.invalid", model: "Qwen/Qwen3-8B",
+  }, {
+    getVerifiedGuidanceData: () => allData,
+    requestStructuredCareerAnalysis: async (options) => {
+      options.onDiagnostic({ upstreamStatus: null, elapsedMs: 45000, category: "provider_timeout" });
+      throw Object.assign(new Error("provider_timeout"), { category: "provider_timeout" });
+    },
+  });
+  assert.equal(failure.body.resultType, "deterministic_fallback");
+  assert.equal(failure.body.fallbackUsed, true);
+  assert.equal(failure.body.providerMeta.providerAttempted, true);
+  assert.equal(failure.body.providerMeta.category, "provider_timeout");
+  assert.equal(failure.body.providerMeta.elapsedMs, 45000);
 
   console.log(`✓ Course Planner checks passed; Aisha Year 2 verified modules: ${verifiedModules.length}; prompt bytes: ${promptBytes}`);
 })().catch((error) => {

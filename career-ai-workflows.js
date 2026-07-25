@@ -8,10 +8,23 @@
   const employerControllers = new Map();
   const busyEmployers = new Set();
   const COURSE_ANALYSIS_STORAGE_KEY = "careeros.candidate.courseAnalysis.v1";
+  const COURSE_ANALYSIS_VERSION = 2;
+  function courseContextFingerprint(input) {
+    return JSON.stringify({
+      universityId: input.universityId || "",
+      programmeId: input.programmeId || "",
+      year: String(input.year || ""),
+      allowedModuleIds: [...(input.allowedModuleIds || [])].sort(),
+    });
+  }
   function loadStoredCourseAnalysis() {
     try {
       const saved = JSON.parse(localStorage.getItem(COURSE_ANALYSIS_STORAGE_KEY) || "null");
-      return saved?.analysis?.recommendedCourses ? saved : null;
+      return saved?.resultType === "provider_success"
+        && saved.fallbackUsed === false
+        && saved.analysis?.recommendedCourses
+        ? saved
+        : null;
     } catch {
       return null;
     }
@@ -200,6 +213,8 @@
         note: item.note || "",
       })),
       interests: splitPlannerList(document.querySelector("#candidateExploreInterests")?.value || reflections.interestText),
+      preferredIndustries: (reflections.preferredIndustries || []).slice(0, 3),
+      preferredWorkTypes: (reflections.preferredWorkTypes || []).slice(0, 3),
       favouriteModules: splitPlannerList(document.querySelector("#candidateFavouriteModules")?.value).concat(reflections.favouriteModules || []).slice(0, 4),
       dislikedModules: splitPlannerList(document.querySelector("#candidateDislikedModules")?.value).concat(reflections.dislikedModules || []).slice(0, 4),
       topicsToLearn: splitPlannerList(document.querySelector("#candidateTopicsToLearn")?.value).concat(reflections.topicsToLearn || []).slice(0, 4),
@@ -247,6 +262,18 @@
     );
   }
 
+  function savedCourseAnalysisWarning(input) {
+    const saved = courseState.savedAnalysis;
+    if (!saved) return "";
+    const sameSelection = saved.universityId === input.universityId
+      && saved.programmeId === input.programmeId
+      && String(saved.year) === String(input.year)
+      && saved.contextFingerprint === courseContextFingerprint(input);
+    return sameSelection
+      ? "We couldn't refresh the course recommendations. The results below use the last successful AI analysis."
+      : "The latest AI request failed. The results below are from your previous course selection.";
+  }
+
   function renderCourseAnalysis(analysis) {
     const fallback = analysis.provider === "rule-based-fallback";
     return `<div class="course-recommendation-report">
@@ -267,11 +294,11 @@
     const hasSaved = Boolean(courseState.savedAnalysis?.analysis);
     root.dataset.resultType = record?.resultType || "";
     root.dataset.fallbackUsed = String(record?.fallbackUsed === true);
-    root.dataset.providerStatus = record?.providerStatus ?? "";
-    root.dataset.providerElapsedMs = record?.providerElapsedMs ?? "";
-    root.dataset.promptBytes = record?.promptBytes ?? "";
+    root.dataset.providerStatus = record?.providerMeta?.upstreamStatus ?? "";
+    root.dataset.providerElapsedMs = record?.providerMeta?.elapsedMs ?? "";
+    root.dataset.promptBytes = record?.providerMeta?.promptBytes ?? "";
     root.innerHTML = `<div class="panel-heading split"><div><p class="eyebrow">AI course recommendations</p><h3 id="candidateCourseAiTitle">AI course recommendations</h3><p class="panel-note">Based on your selected programme, year, interests and marked modules.</p></div><div class="course-analysis-controls"><label>Recommendation count<select data-course-recommendation-count ${running ? "disabled" : ""}><option value="auto">Auto</option><option value="1">1 course</option><option value="2">2 courses</option><option value="3">3 courses</option></select></label><button class="primary-action" data-run-course-analysis type="button" ${running ? "disabled" : ""}>${running ? "Analysing course choices..." : hasSaved ? "Run AI course analysis again" : "Analyse my course choices"}</button></div></div>
-      <p class="save-message" data-course-analysis-status role="status">${running ? "Analysing the current verified module choices..." : courseState.error || (record?.generatedAt ? `Last analysed ${safe(record.generatedAt)}` : "Choose your modules and run the analysis when ready.")}</p>
+      <p class="save-message" data-course-analysis-status role="status">${running ? "Analysing course choices..." : courseState.error || (record?.analysedAt ? `Last analysed ${safe(new Date(record.analysedAt).toLocaleString("en-MY"))}` : "Choose your modules and run the analysis when ready.")}</p>
       <div data-course-analysis-output>${analysis ? renderCourseAnalysis(analysis) : '<div class="empty-state">Your course recommendations will appear here.</div>'}</div>`;
     const count = root.querySelector("[data-course-recommendation-count]");
     if (count) count.value = record?.recommendationCount ? String(record.recommendationCount) : "auto";
@@ -295,42 +322,51 @@
       if (requestId !== courseState.requestId) return;
       const allowed = new Set(input.allowedModuleIds);
       if (!isValidCourseAnalysis(payload.analysis, allowed)) throw new Error("Course analysis validation failed.");
+      const providerMeta = payload.providerMeta && typeof payload.providerMeta === "object" ? payload.providerMeta : {};
       const record = {
         analysis: payload.analysis,
-        generatedAt: new Date().toLocaleString("en-MY"),
+        analysedAt: new Date().toISOString(),
+        version: COURSE_ANALYSIS_VERSION,
+        universityId: input.universityId,
+        programmeId: input.programmeId,
+        year: input.year,
+        allowedModuleIds: [...input.allowedModuleIds],
+        contextFingerprint: courseContextFingerprint(input),
         recommendationCount: input.recommendationCount,
         resultType: payload.resultType,
         fallbackUsed: payload.fallbackUsed === true,
-        providerStatus: payload.providerStatus ?? null,
-        providerElapsedMs: payload.providerElapsedMs ?? null,
-        promptBytes: payload.promptBytes ?? null,
+        providerMeta,
       };
       if (payload.resultType === "provider_success") {
+        localStorage.setItem(COURSE_ANALYSIS_STORAGE_KEY, JSON.stringify(record));
         courseState.savedAnalysis = record;
         courseState.displayedAnalysis = record;
-        localStorage.setItem(COURSE_ANALYSIS_STORAGE_KEY, JSON.stringify(record));
       } else if (!courseState.savedAnalysis) {
         courseState.displayedAnalysis = record;
         courseState.error = "AI wording is temporarily unavailable. Evidence-based baseline recommendations are shown below.";
       } else {
         courseState.displayedAnalysis = courseState.savedAnalysis;
-        courseState.error = "We couldn't refresh the course recommendations. The results below use the last successful analysis.";
+        courseState.error = savedCourseAnalysisWarning(input);
       }
     } catch {
       if (requestId !== courseState.requestId) return;
       if (courseState.savedAnalysis) {
         courseState.displayedAnalysis = courseState.savedAnalysis;
-        courseState.error = "We couldn't refresh the course recommendations. The results below use the last successful analysis.";
+        courseState.error = savedCourseAnalysisWarning(input);
       } else {
         courseState.displayedAnalysis = {
           analysis: buildClientCourseBaseline(input),
-          generatedAt: "",
+          analysedAt: "",
+          version: COURSE_ANALYSIS_VERSION,
+          universityId: input.universityId,
+          programmeId: input.programmeId,
+          year: input.year,
+          allowedModuleIds: [...input.allowedModuleIds],
+          contextFingerprint: courseContextFingerprint(input),
           recommendationCount: input.recommendationCount,
           resultType: "deterministic_fallback",
           fallbackUsed: true,
-          providerStatus: null,
-          providerElapsedMs: null,
-          promptBytes: null,
+          providerMeta: {},
         };
         courseState.error = "AI wording is temporarily unavailable. Evidence-based baseline recommendations are shown below.";
       }

@@ -5,7 +5,7 @@ const { requestStructuredCareerAnalysis } = require("./structured-career-ai");
 
 const MAX_BODY_LENGTH = 100000;
 const COURSE_RECOMMENDATION_MAX_TOKENS = 700;
-const COURSE_RECOMMENDATION_PROMPT_MAX_BYTES = 1500;
+const COURSE_RECOMMENDATION_PROMPT_MAX_BYTES = 2500;
 
 function sendJson(res, status, payload) {
   res.statusCode = status;
@@ -27,8 +27,17 @@ function text(value, max = 300) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
-function words(value, maxWords) {
-  return text(value, 1000).split(/\s+/).filter(Boolean).slice(0, maxWords).join(" ");
+function hasExactKeys(value, expected) {
+  return value && typeof value === "object" && !Array.isArray(value)
+    && Object.keys(value).sort().join("|") === [...expected].sort().join("|");
+}
+
+function requiredWords(value, maxWords) {
+  if (typeof value !== "string") throw new Error("Invalid course recommendation text.");
+  const normalized = value.trim();
+  const count = normalized.split(/\s+/).filter(Boolean).length;
+  if (!normalized || count > maxWords) throw new Error("Invalid course recommendation text.");
+  return normalized;
 }
 
 function list(value, maxItems = 8, maxLength = 100) {
@@ -97,8 +106,18 @@ function buildCourseRecommendationEvidence(plannerState, verifiedModules) {
       year: Number(plannerState.year) || 0,
     },
     allowedModules: verifiedModules.map((module) => module.moduleId),
+    verifiedModules: verifiedModules.map((module) => ({
+      moduleId: module.moduleId,
+      title: text(module.title, 140),
+    })),
     markedModules: [...marked.entries()].map(([moduleId, value]) => ({ moduleId, ...value })),
-    interests: signals.slice(0, 8),
+    interests: list(plannerState.interests, 4, 60),
+    preferredIndustries: list(plannerState.preferredIndustries, 3, 50),
+    preferredWorkTypes: list(plannerState.preferredWorkTypes, 3, 50),
+    favouriteModules: list(plannerState.favouriteModules, 3, 70),
+    dislikedModules: list(plannerState.dislikedModules, 3, 70),
+    topicsToLearn: list(plannerState.topicsToLearn, 3, 70),
+    careerUncertainty: text(plannerState.careerUncertainty, 100),
     deterministicCandidates,
     limitations: [
       "Only verified modules in the current programme and year are considered.",
@@ -139,37 +158,46 @@ function buildBaselineRecommendations(evidence, verifiedModules, count) {
 }
 
 function buildCourseRecommendationPrompt(evidence, count) {
+  const ids = evidence.verifiedModules.map((item) => item.moduleId);
+  let sharedPrefix = ids[0] || "";
+  while (sharedPrefix && ids.some((id) => !id.startsWith(sharedPrefix))) sharedPrefix = sharedPrefix.slice(0, -1);
+  sharedPrefix = sharedPrefix.slice(0, sharedPrefix.lastIndexOf("-") + 1);
+  if (sharedPrefix.length < 8) sharedPrefix = "";
   const compact = {
-    context: {
-      year: evidence.selectedContext.year,
-    },
-    interests: evidence.interests.slice(0, 6),
-    candidates: evidence.deterministicCandidates.map((item) => ({
-      moduleId: item.moduleId,
-      title: item.title,
-      tags: item.matchedTags,
-      status: item.status,
-      note: item.note,
-    })),
-    count,
-    limitations: evidence.limitations,
+    n: evidence.candidateName,
+    c: [evidence.selectedContext.universityId, evidence.selectedContext.programmeId, evidence.selectedContext.year],
+    p: sharedPrefix,
+    m: evidence.verifiedModules.map((item) => [item.moduleId.slice(sharedPrefix.length), item.title]),
+    x: evidence.markedModules
+      .filter((item) => evidence.allowedModules.includes(item.moduleId))
+      .map((item) => [item.moduleId.slice(sharedPrefix.length), item.status, item.note]),
+    i: evidence.interests,
+    pi: evidence.preferredIndustries,
+    pw: evidence.preferredWorkTypes,
+    f: evidence.favouriteModules,
+    d: evidence.dislikedModules,
+    t: evidence.topicsToLearn,
+    u: evidence.careerUncertainty,
+    k: count,
   };
-  return `Choose and explain only from candidates. Return JSON only:
-{"summary":"max 50 words","recommendedCourses":[{"moduleId":"allowed ID","priority":1,"reason":"max 35 words","careerFit":"max 25 words","evidenceToBuild":"max 25 words"}],"nextStep":"max 30 words","limitations":["max 2 short strings"]}
-Return ${count === 3 ? "1 to 3" : count} course recommendation${count === 1 ? "" : "s"}. Priorities must start at 1. No invented IDs or titles.
-Input:${JSON.stringify(compact)}`;
+  return `Return JSON only: {"summary":"<=45 words","recommendedCourses":[{"moduleId":"full ID","priority":1,"reason":"<=30 words","careerFit":"<=20 words","evidenceToBuild":"<=20 words"}],"nextStep":"<=25 words","limitations":["<=2 short strings"]}. Return ${count === 3 ? "1-3" : count} courses with sequential priority. Valid full IDs are p + an ID suffix in m. No invented IDs, Markdown, or extra fields. Input keys: n=name,c=[university,programme,year],p=ID prefix,m=[suffix,title],x=[suffix,status,note],i=interests,pi=industries,pw=work,f=favourites,d=disliked,t=topics,u=uncertainty,k=count. Input:${JSON.stringify(compact)}`;
 }
 
 function normalizeCourseRecommendations(model, evidence, verifiedModules, count, providerModel) {
-  if (!model || typeof model !== "object" || !Array.isArray(model.recommendedCourses)) throw new Error("Invalid course recommendation schema.");
-  const allowed = new Set(evidence.deterministicCandidates.map((item) => item.moduleId));
+  if (!hasExactKeys(model, ["summary", "recommendedCourses", "nextStep", "limitations"])
+    || !Array.isArray(model.recommendedCourses)
+    || !Array.isArray(model.limitations)) throw new Error("Invalid course recommendation schema.");
+  const allowed = new Set(evidence.allowedModules);
   const byId = new Map(verifiedModules.map((module) => [module.moduleId, module]));
-  const rows = model.recommendedCourses.slice(0, count);
+  const rows = model.recommendedCourses;
+  if (rows.length > count || rows.length > 3) throw new Error("Invalid recommendation count.");
   if (!rows.length || rows.some((item) => !allowed.has(text(item?.moduleId, 220)))) throw new Error("Unknown or missing module ID.");
   const seen = new Set();
   const recommendedCourses = rows.map((item, index) => {
+    if (!hasExactKeys(item, ["moduleId", "priority", "reason", "careerFit", "evidenceToBuild"])) throw new Error("Invalid recommendation row.");
     const moduleId = text(item.moduleId, 220);
     if (seen.has(moduleId)) throw new Error("Duplicate module ID.");
+    if (!Number.isInteger(item.priority) || item.priority !== index + 1) throw new Error("Invalid recommendation priority.");
     seen.add(moduleId);
     const module = byId.get(moduleId);
     return {
@@ -179,17 +207,19 @@ function normalizeCourseRecommendations(model, evidence, verifiedModules, count,
       sourceUrl: module.sourceUrl || "",
       sourceStatus: module.sourceStatus || "Verified official module",
       priority: index + 1,
-      reason: words(item.reason, 35),
-      careerFit: words(item.careerFit, 25),
-      evidenceToBuild: words(item.evidenceToBuild, 25),
+      reason: requiredWords(item.reason, 30),
+      careerFit: requiredWords(item.careerFit, 20),
+      evidenceToBuild: requiredWords(item.evidenceToBuild, 20),
     };
   });
-  if (recommendedCourses.some((item) => !item.reason || !item.careerFit || !item.evidenceToBuild)) throw new Error("Missing recommendation explanation.");
+  if (model.limitations.length > 2 || model.limitations.some((item) => typeof item !== "string" || !item.trim() || item.trim().split(/\s+/).length > 20)) {
+    throw new Error("Invalid course recommendation limitations.");
+  }
   return {
-    summary: words(model.summary, 50),
+    summary: requiredWords(model.summary, 45),
     recommendedCourses,
-    nextStep: words(model.nextStep, 30),
-    limitations: list(model.limitations, 2, 160),
+    nextStep: requiredWords(model.nextStep, 25),
+    limitations: model.limitations.map((item) => item.trim()),
     provider: "siliconflow",
     model: providerModel,
   };
@@ -222,25 +252,36 @@ async function handleCandidateCourseAnalysis(req, res, config, dependencies = {}
   const baseline = buildBaselineRecommendations(evidence, verifiedModules, count);
   let diagnostic = null;
   let prompt = "";
+  const providerConfigured = config?.enabled === true
+    || (config?.provider === "siliconflow" && Boolean(config?.apiKey && config?.baseUrl));
+  let providerAttempted = false;
+  const providerMeta = (category = "") => ({
+    providerConfigured,
+    providerAttempted,
+    upstreamStatus: diagnostic?.upstreamStatus ?? null,
+    category: category || diagnostic?.category || "",
+    elapsedMs: diagnostic?.elapsedMs ?? 0,
+    promptBytes: prompt ? Buffer.byteLength(prompt) : 0,
+    maxTokens: COURSE_RECOMMENDATION_MAX_TOKENS,
+  });
   const fallback = (category = "provider_unavailable") => sendJson(res, 200, {
     ok: true,
     resultType: "deterministic_fallback",
     fallbackUsed: true,
-    category,
-    providerStatus: diagnostic?.upstreamStatus ?? null,
-    providerElapsedMs: diagnostic?.elapsedMs ?? null,
-    promptBytes: prompt ? Buffer.byteLength(prompt) : 0,
     analysis: baseline,
+    warning: "AI analysis is temporarily unavailable.",
+    providerMeta: providerMeta(category),
   });
 
   if (!verifiedModules.length) return fallback("no_verified_modules");
-  if (!(config.provider === "siliconflow" && config.apiKey && config.baseUrl)) return fallback();
+  if (!providerConfigured) return fallback("provider_unconfigured");
 
   prompt = buildCourseRecommendationPrompt(evidence, count);
   if (Buffer.byteLength(prompt) > COURSE_RECOMMENDATION_PROMPT_MAX_BYTES) return fallback("prompt_too_large");
 
   try {
     const requestAnalysis = dependencies.requestStructuredCareerAnalysis || requestStructuredCareerAnalysis;
+    providerAttempted = true;
     const analysis = await requestAnalysis({
       config,
       scope: "candidate_course_analysis",
@@ -255,10 +296,11 @@ async function handleCandidateCourseAnalysis(req, res, config, dependencies = {}
       ok: true,
       resultType: "provider_success",
       fallbackUsed: false,
-      providerStatus: diagnostic?.upstreamStatus ?? 200,
-      providerElapsedMs: diagnostic?.elapsedMs ?? null,
-      promptBytes: Buffer.byteLength(prompt),
       analysis,
+      providerMeta: {
+        ...providerMeta("provider_success"),
+        upstreamStatus: diagnostic?.upstreamStatus ?? 200,
+      },
     });
   } catch (error) {
     return fallback(error?.category || "provider_unavailable");
