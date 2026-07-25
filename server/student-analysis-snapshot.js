@@ -62,6 +62,7 @@ async function buildStudentAnalysisSnapshot(candidateId, repository) {
   }));
   const snapshot = {
     candidateId,
+    profileVersion:profile.version || 1,
     education:{university:profile.university,degree:profile.programme,year:profile.academicStage,graduationYear:profile.graduationYear},
     targetRoles:list(profile.targetRoles,8),
     careerDirections:list(profile.careerFields,8),
@@ -80,7 +81,7 @@ async function buildStudentAnalysisSnapshot(candidateId, repository) {
     marketplace:compactMarket(profile)
   };
   const hash = crypto.createHash("sha256").update(JSON.stringify({profileVersion:profile.version,snapshot})).digest("hex");
-  return { snapshot, hash, allowedCourses };
+  return { snapshot, hash, allowedCourses, profileVersion:profile.version || 1 };
 }
 
 module.exports = { buildStudentAnalysisSnapshot, compactMarket, courseCatalogFor };

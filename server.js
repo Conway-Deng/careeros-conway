@@ -167,7 +167,7 @@ async function serveApi(req, res, pathname) {
     await handleCandidateLifePlan(req, res, getSiliconFlowConfig());
     return true;
   }
-  if (req.method === "POST" && pathname === "/api/ai/student-analysis") {
+  if (["GET","POST"].includes(req.method) && pathname === "/api/ai/student-analysis") {
     await handleStudentAnalysis(req, res, getSiliconFlowConfig());
     return true;
   }

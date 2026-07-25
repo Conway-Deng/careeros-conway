@@ -7,17 +7,31 @@
   let candidateController = null;
   const employerControllers = new Map();
   const busyEmployers = new Set();
-  let candidateBusy = false;
   let courseBusy = false;
-  let careerAnalysis = null;
   let courseAnalysis = null;
   let selectedCareerPath = 0;
   let selectedCourseDirection = "";
+  const growthState = {
+    savedReport:null,
+    displayedReport:null,
+    refreshStatus:"idle",
+    refreshError:"",
+    activeRequestId:0,
+    loaded:false,
+    loadPromise:null
+  };
 
   async function post(path, body, headers, signal) {
     const response = await fetch(path, { method:"POST", headers:{"Content-Type":"application/json",...headers}, body:JSON.stringify(body), signal });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) throw Error(payload.message || "Analysis is unavailable.");
+    return payload;
+  }
+
+  async function get(path, headers, signal) {
+    const response = await fetch(path, {headers,signal});
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw Error(payload.message || "Saved career plan is unavailable.");
     return payload;
   }
 
@@ -28,13 +42,14 @@
   function coachRoot() {
     const view = document.querySelector("#view-student");
     if (!view) return null;
-    let root = view.querySelector("#candidateLifeCareerCoach");
+    let root = view.querySelector("#careerTrajectoryCoach");
     if (!root) {
       root = document.createElement("section");
-      root.id = "candidateLifeCareerCoach";
-      root.className = "panel candidate-life-coach";
-      document.querySelector("#careerTrajectoryCoach")?.after(root);
+      root.id = "careerTrajectoryCoach";
+      root.className = "panel trajectory-coach";
+      view.append(root);
     }
+    root.classList.add("candidate-life-coach");
     return root;
   }
 
@@ -42,42 +57,102 @@
     const root = coachRoot();
     if (!root) return null;
     root.dataset.ready = "true";
-    root.innerHTML = `<div class="section-title"><div><p class="eyebrow">AI Life & Career Coach</p><h2>Full-profile career analysis</h2><p class="panel-note">Structured guidance based on the saved server-backed Candidate profile.</p></div><button class="primary-action" data-run-life-plan type="button" ${candidateBusy?"disabled":""}>${candidateBusy?"Analysing profile...":"Analyse my full profile"}</button></div>
-      <p class="save-message" data-life-status role="status">${candidateBusy?"Building a career analysis...":"Run a new analysis after changing the saved profile."}</p>
-      <div data-life-output>${careerAnalysis?renderCareerAnalysis(careerAnalysis):'<div class="empty-state">Analyse the complete profile to compare career paths, readiness scenarios, and next actions.</div>'}</div>`;
+    const record=growthState.displayedReport;
+    const refreshing=growthState.refreshStatus==="refreshing";
+    const reportData=record?.mergedReport||record?.analysisJson||record;
+    const hasReport=Boolean(reportData&&(reportData.selectedCareerDirections||reportData.careerPaths||reportData.summary||reportData.profileSummary));
+    const modernReport=Boolean(reportData?.selectedCareerDirections);
+    const label=record?.resultType==="provider_success"?"AI-enhanced":"Evidence-based baseline";
+    root.innerHTML = `<div class="section-title"><div><p class="eyebrow">Career Growth Coach</p><h2>Career growth plan</h2><p class="panel-note">Explore suitable careers, local salary pathways and practical evidence-building actions.</p></div><button class="primary-action" data-run-life-plan type="button" ${refreshing?"disabled":""}>${hasReport?"Refresh career plan":"Analyse my career growth"}</button></div>
+      ${record?`<p class="panel-note growth-report-meta">Last analysed ${safe(new Date(record.updatedAt||record.generatedAt).toLocaleString("en-MY"))} | Report v${safe(record.reportVersion||1)} | Profile v${safe(record.profileVersion||1)} | ${safe(label)}</p>`:""}
+      <p class="save-message" data-life-status role="status">${refreshing?"Refreshing your career plan...":growthState.refreshError||(!growthState.loaded?"Loading your saved career plan...":record?.resultType==="deterministic_fallback"?"AI wording is temporarily unavailable. Your evidence-based career plan is shown below.":"Your latest saved career plan is shown below.")}</p>
+      ${growthState.refreshError&&record?'<p class="growth-last-success-label">Showing last successful analysis</p>':""}
+      <div data-life-output>${modernReport?renderCareerAnalysis(reportData):hasReport?renderLegacyCareerAnalysis(reportData):'<div class="empty-state">Your saved career plan will appear here.</div>'}</div>`;
     return root;
   }
 
   function skillLevel(value) {
     return ({ familiar:"Familiar", proficient:"Proficient", advanced:"Advanced" })[value] || "Self-reported";
   }
-  function trajectorySvg(items) {
-    const points=(items||[]).map((item,index)=>`${35+index*92},${145-(Math.max(0,Math.min(100,item.readiness))/100)*110}`).join(" ");
-    return `<svg class="analysis-chart" viewBox="0 0 520 180" role="img" aria-label="Career readiness scenario line chart"><line x1="35" y1="145" x2="500" y2="145" stroke="currentColor" opacity=".25"/><polyline points="${points}" fill="none" stroke="currentColor" stroke-width="3"/>${(items||[]).map((item,index)=>{const x=35+index*92;const y=145-(item.readiness/100)*110;return `<circle cx="${x}" cy="${y}" r="5" fill="currentColor"/><text x="${x}" y="166" text-anchor="middle">${safe(item.label)}</text><text x="${x}" y="${y-10}" text-anchor="middle">${safe(item.readiness)}%</text>`;}).join("")}</svg>`;
+  function salaryProgressionSvg(stages,bands) {
+    const maximum=Math.max(1,...(bands||[]).map((item)=>item.upper));
+    const point=(value,index)=>({x:54+index*128,y:190-(value/maximum)*145});
+    const typical=(bands||[]).map((item,index)=>point(item.typical,index));
+    return `<svg class="growth-salary-chart" viewBox="0 0 620 245" role="img" aria-label="Illustrative Malaysia monthly salary progression">
+      <line x1="54" y1="190" x2="574" y2="190" stroke="currentColor" opacity=".2"/>
+      ${(bands||[]).map((item,index)=>{const x=point(item.typical,index).x;const low=point(item.lower,index).y;const high=point(item.upper,index).y;return `<line x1="${x}" y1="${low}" x2="${x}" y2="${high}" stroke="currentColor" stroke-width="9" opacity=".2"/><circle cx="${x}" cy="${point(item.typical,index).y}" r="5" fill="currentColor"/>`;}).join("")}
+      <polyline points="${typical.map((item)=>`${item.x},${item.y}`).join(" ")}" fill="none" stroke="currentColor" stroke-width="3"/>
+      ${(stages||[]).map((item,index)=>`<text x="${54+index*128}" y="212" text-anchor="middle">${safe(item.label)}</text>`).join("")}
+    </svg>`;
   }
 
   function renderCareerAnalysis(analysis) {
-    const path=analysis.careerPaths?.[selectedCareerPath]||analysis.careerPaths?.[0];
-    return `<div class="recommendation-card"><h3>Career profile summary</h3><p>${safe(analysis.summary)}</p><p><strong>Current readiness stage:</strong> ${safe(analysis.readinessStage)}</p><div class="connected-list-grid"><div><h4>Current strengths</h4>${listHtml(analysis.strengths)}</div><div><h4>Skills to strengthen</h4>${listHtml(analysis.priorityGaps)}</div></div></div>
-      <div class="recommendation-card"><h3>Career-path comparison</h3><div class="compact-actions-row">${(analysis.careerPaths||[]).map((item,index)=>`<button class="${index===selectedCareerPath?"primary-action":"secondary-action"}" data-career-path-index="${index}" type="button">${safe(item.name)} ${safe(item.fitScore)}/100</button>`).join("")}</div>${path?`<h4>${safe(path.name)} · ${safe(path.confidence)} confidence</h4><div class="connected-list-grid"><div><strong>Why it fits</strong>${listHtml(path.why)}</div><div><strong>Current gaps</strong>${listHtml(path.gaps)}</div></div><p><strong>Recommended focus:</strong> ${safe(path.nextAction)}</p>`:""}</div>
-      <div class="recommendation-card"><h3>Career readiness scenario</h3>${trajectorySvg(path?.trajectory||[])}<p class="panel-note">Scenario projection based on the current profile and suggested actions. It is not an employment guarantee.</p></div>
-      <div class="recommendation-card"><h3>Action plan</h3><div class="connected-list-grid">${(analysis.roadmap||[]).map((item)=>`<div><h4>${safe(item.period)}</h4>${listHtml(item.actions)}</div>`).join("")}</div></div>`;
+    const careers=(analysis.selectedCareerDirections||[]).slice(0,3);
+    const selected=careers[selectedCareerPath]||careers[0];
+    const stages=selected?analysis.pathwayOptions?.[selected.careerId]||[]:[];
+    const bands=selected?analysis.salaryBands?.[selected.careerId]||[]:[];
+    const transitions=selected?analysis.transitionOptions?.[selected.careerId]||[]:[];
+    return `<div class="candidate-growth-report">
+      <section class="growth-main-section" data-growth-main-section="directions"><h3>1. Career Directions</h3>${analysis.overview?.summary?`<p>${safe(analysis.overview.summary)}</p>`:""}<div class="growth-career-grid">${careers.map((career)=>`<article class="recommendation-card growth-career-card"><div class="split"><div><h4>${safe(career.title)}</h4><p class="panel-note">${safe(career.category)}</p></div><span class="status-badge">${safe(career.fitLevel)}</span></div><p><strong>Why it fits:</strong> ${safe(career.fitReason)}</p><div class="growth-card-lists"><div><strong>Current advantages</strong>${listHtml((career.advantages||[]).slice(0,3))}</div><div><strong>Main gaps</strong>${listHtml((career.gaps||[]).slice(0,3))}</div><div><strong>Evidence to build</strong>${listHtml((career.evidenceToBuild||[]).slice(0,2))}</div></div><p class="panel-note">Confidence: ${safe(career.confidence)}</p></article>`).join("")}</div></section>
+      <section class="growth-main-section" data-growth-main-section="pathway"><h3>2. Career Pathway & Salary Progression</h3><div class="compact-actions-row">${careers.map((career,index)=>`<button class="${index===selectedCareerPath?"primary-action":"secondary-action"}" data-career-path-index="${index}" type="button">${safe(career.title)}</button>`).join("")}</div>${selected?`<div class="growth-pathway-grid">${stages.map((stage,index)=>`<div class="growth-pathway-stage"><span>${safe(index+1)}</span><strong>${safe(stage.label)}</strong><small>${safe(stage.role)}</small></div>`).join("")}</div>${salaryProgressionSvg(stages,bands)}<div class="growth-salary-values">${bands.map((band)=>`<div><strong>${safe(band.role)}</strong><span>RM ${safe(band.lower.toLocaleString())} - ${safe(band.upper.toLocaleString())}</span><small>Typical RM ${safe(band.typical.toLocaleString())} / month</small></div>`).join("")}</div><p class="panel-note">Illustrative Malaysia salary ranges for career-planning purposes only. Actual compensation varies by employer, location and experience.</p><div class="growth-transition-grid">${transitions.slice(0,3).map((item)=>`<article class="recommendation-card"><strong>${safe(item.fromTitle)} to ${safe(item.toTitle)}</strong><p>${safe(item.reason)}</p><p class="panel-note">Additional evidence: ${safe(item.requiredEvidence)}</p></article>`).join("")}</div>`:""}</section>
+      <section class="growth-main-section" data-growth-main-section="actions"><h3>3. Growth Action Plan</h3><div class="growth-action-grid">${(analysis.actionPlan||[]).slice(0,3).map((period)=>`<article class="recommendation-card"><h4>${safe(period.period)}</h4><ol>${(period.actions||[]).slice(0,3).map((action)=>`<li><strong>${safe(action.title)}</strong><p>${safe(action.reason)}</p>${action.completionIndicator?`<small>Complete when: ${safe(action.completionIndicator)}</small>`:""}</li>`).join("")}</ol></article>`).join("")}</div><div class="growth-limitations"><strong>Confidence and limitations</strong>${listHtml(analysis.limitations)}</div></section>
+    </div>`;
+  }
+
+  function renderLegacyCareerAnalysis(analysis) {
+    return `<div class="recommendation-card"><h3>Saved career analysis</h3><p>${safe(analysis.summary||analysis.profileSummary||"Previous career guidance")}</p>${listHtml(analysis.strengths||[])}${listHtml(analysis.priorityGaps||analysis.gaps||[])}</div>`;
+  }
+
+  async function loadSavedLifePlan() {
+    if(growthState.loaded)return;
+    if(growthState.loadPromise)return growthState.loadPromise;
+    const requestId=++growthState.activeRequestId;
+    renderCoachShell();
+    growthState.loadPromise=(async()=>{
+      try{
+        const payload=await get("/api/ai/student-analysis?candidateId=demo-ucsi-aisha-rahman&mode=career_coach",candidateHeaders);
+        if(requestId!==growthState.activeRequestId)return;
+        growthState.savedReport=payload.report;
+        growthState.displayedReport=payload.report;
+        growthState.refreshError="";
+      }catch(error){
+        if(requestId===growthState.activeRequestId)growthState.refreshError=error.message;
+      }finally{
+        if(requestId===growthState.activeRequestId){growthState.loaded=true;growthState.refreshStatus="idle";growthState.loadPromise=null;renderCoachShell();}
+      }
+    })();
+    return growthState.loadPromise;
   }
 
   async function runLifePlan() {
     const root = coachRoot();
-    if (!root || candidateBusy) return;
-    candidateBusy = true;
+    if (!root || growthState.refreshStatus==="refreshing") return;
+    growthState.refreshStatus = "refreshing";
+    growthState.refreshError = "";
+    const requestId=++growthState.activeRequestId;
     candidateController?.abort();
     candidateController = new AbortController();
     renderCoachShell();
     try {
       const payload=await post("/api/ai/student-analysis",{candidateId:"demo-ucsi-aisha-rahman",mode:"career_coach"},candidateHeaders,candidateController.signal);
-      careerAnalysis=payload.analysis;selectedCareerPath=0;candidateBusy=false;renderCoachShell();
-      const status=coachRoot().querySelector("[data-life-status]");status.textContent=payload.mode==="demo-fallback"?"Profile analysis completed with the safe local fallback.":"Profile analysis completed.";status.dataset.tone=payload.mode==="demo-fallback"?"warning":"success";
+      if(requestId!==growthState.activeRequestId)return;
+      if(payload.ok&&payload.resultType==="provider_success"){
+        growthState.savedReport=payload.report;
+        growthState.displayedReport=payload.report;
+        growthState.refreshError="";
+        selectedCareerPath=0;
+      }else if(!growthState.savedReport&&payload.report){
+        growthState.savedReport=payload.report;
+        growthState.displayedReport=payload.report;
+        growthState.refreshError=payload.message||"AI wording is temporarily unavailable. Your evidence-based career plan is shown below.";
+      }else{
+        growthState.refreshError=payload.message||"We couldn't refresh your career plan. The report below uses your last successful analysis.";
+      }
     } catch(error) {
-      if(error.name!=="AbortError"){candidateBusy=false;renderCoachShell();const status=coachRoot().querySelector("[data-life-status]");status.textContent="The profile analysis is temporarily unavailable. Please retry.";status.dataset.tone="error";}
-    } finally {candidateBusy=false;}
+      if(error.name!=="AbortError"&&requestId===growthState.activeRequestId)growthState.refreshError="We couldn't refresh your career plan. The report below uses your last successful analysis.";
+    } finally {
+      if(requestId===growthState.activeRequestId){growthState.refreshStatus="idle";renderCoachShell();}
+    }
   }
 
   function coverageSvg(current,projected) {
@@ -164,8 +239,9 @@
     await base.renderCandidateModule?.(module);
     if(module==="course-planner"&&!selectedCourseDirection)await loadSavedCourseDirection();
     const root=renderCoachShell();if(root)root.classList.toggle("module-hidden",module!=="career-coach");
+    if(module==="career-coach")await loadSavedLifePlan();
     const courseRoot=renderCourseAnalysisShell();if(courseRoot)courseRoot.classList.toggle("module-hidden",module!=="course-planner");
-    if(module!=="career-coach")candidateController?.abort();
+    if(module!=="career-coach"&&growthState.refreshStatus==="refreshing"){candidateController?.abort();growthState.activeRequestId+=1;growthState.refreshStatus="idle";}
   }
   async function renderEmployerModule(module,target) {
     await base.renderEmployerModule?.(module,target);
@@ -195,12 +271,20 @@
     renderCourseAnalysisShell();
   });
   window.addEventListener("careeros:demo-profile-loaded",(event)=>{
-    careerAnalysis=null;
+    candidateController?.abort();
+    growthState.activeRequestId+=1;
+    growthState.savedReport=null;
+    growthState.displayedReport=null;
+    growthState.refreshStatus="idle";
+    growthState.refreshError="";
+    growthState.loaded=false;
+    growthState.loadPromise=null;
     courseAnalysis=null;
     selectedCareerPath=0;
     selectedCourseDirection=event.detail?.profile?.targetRoles?.[0]||"";
     window.CareerOSGuidance?.hydrateFromCandidateProfile?.(event.detail?.profile);
-    renderCoachShell();
+    const coach=renderCoachShell();
+    if(coach&&!coach.classList.contains("module-hidden"))void loadSavedLifePlan();
     renderCourseAnalysisShell();
   });
   window.CareerOSWorkflows={...base,renderCandidateModule,renderEmployerModule};
