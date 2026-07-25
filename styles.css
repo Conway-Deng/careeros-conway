@@ -397,20 +397,12 @@ button {
   order: 1;
 }
 
-#careerPathNavigator {
-  order: 2;
-}
-
 #livingPortfolioPanel {
   order: 3;
 }
 
 #careerTrajectoryCoach {
   order: 4;
-}
-
-.career-navigator {
-  margin-bottom: 16px;
 }
 
 .trajectory-coach {
@@ -584,32 +576,6 @@ button {
   max-width: 760px;
 }
 
-.privacy-note {
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: #eaf4fb;
-}
-
-.navigator-brief {
-  display: grid;
-  grid-template-columns: minmax(360px, 0.95fr) minmax(420px, 1.05fr);
-  gap: 14px;
-  margin-bottom: 16px;
-}
-
-.navigator-signal-panel {
-  display: grid;
-  gap: 10px;
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface-soft);
-}
-
-.career-path-card {
-  align-content: start;
-}
-
 .path-section {
   display: grid;
   gap: 8px;
@@ -631,14 +597,12 @@ button {
   line-height: 1.45;
 }
 
-.navigator-note-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 16px;
+.privacy-note {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #eaf4fb;
 }
 
-.navigator-note-grid .panel-note,
 .section-title .panel-note {
   margin-top: 0;
 }
@@ -2949,7 +2913,6 @@ textarea {
 .cv-preview,
 .claims-proof-panel,
 .explanation-panel,
-.navigator-signal-panel,
 .trajectory-footer,
 .metric-row div,
 .explain-points div,
@@ -3438,7 +3401,6 @@ body::after {
 .cv-preview,
 .claims-proof-panel,
 .explanation-panel,
-.navigator-signal-panel,
 .trajectory-footer,
 .metric-row div,
 .explain-points div,
@@ -4058,8 +4020,6 @@ body::before {
   .development-outlook-list,
   .trajectory-results,
   .explain-grid,
-  .navigator-brief,
-  .navigator-note-grid,
   .skill-proof-grid {
     grid-template-columns: 1fr;
   }
@@ -4172,7 +4132,6 @@ body::before {
   .development-outlook-list,
   .relationship-map,
   .explain-points,
-  .navigator-note-grid,
   .data-strategy-grid,
   .evidence-details,
   .trajectory-results,
@@ -5417,7 +5376,6 @@ body.is-public-landing::after {
   .landing-hero,
   .page-header,
   .student-profile-panel,
-  .career-navigator,
   .trajectory-coach,
   .living-portfolio-panel > .section-title,
   .living-portfolio-panel > .living-section:not(.cv-workspace),
@@ -6649,7 +6607,6 @@ body.is-public-landing .hero-description {
 .coach-note,
 .role-stage,
 .salary-row,
-.navigator-signal-panel,
 .explanation-panel,
 .trajectory-footer {
   border: 1px solid var(--color-border-soft);
@@ -6759,7 +6716,6 @@ body.is-public-landing .hero-description {
   transform: translateY(-1px);
 }
 
-.career-path-card,
 .trajectory-card,
 .potential-summary-card,
 .growth-driver-card,
@@ -6928,8 +6884,7 @@ body.is-public-landing .hero-description {
   .proof-view-layout,
   .two-column-layout,
   .form-preview-layout,
-  .trajectory-results,
-  .navigator-brief {
+  .trajectory-results {
     grid-template-columns: 1fr;
   }
 

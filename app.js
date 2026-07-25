@@ -4718,35 +4718,14 @@ function bindPersistenceActions() {
     renderOpportunityMarketplace();
     renderEmployerProofView();
     renderLandingStats();
-    showSaveMessage("studentSaveMessage", "Career view generated. You can now review directions, outlook, records, and sample opportunities.");
-    scrollToTarget("careerPathNavigator");
+    showSaveMessage("studentSaveMessage", "Career view generated. You can now review your profile, records, and career growth plan.");
+    scrollToTarget("careerTrajectoryCoach");
   });
 
   $("#resetStudentProfile").addEventListener("click", () => {
     openSampleProfileModal($("#resetStudentProfile"));
   });
 
-  $("#useNavigatorExample").addEventListener("click", () => {
-    openSampleProfileModal($("#useNavigatorExample"));
-  });
-
-  $("#saveNavigatorProfile").addEventListener("click", () => {
-    markStudentProfileEdited();
-    state.studentProfile = readStudentProfile();
-    localStorage.setItem(storageKeys.studentProfile, JSON.stringify(getPersistableStudentProfile(state.studentProfile)));
-    state.hasSavedStudentProfile = true;
-    renderStudentProfileControls();
-    renderStudentPortal();
-    renderOpportunityMarketplace();
-    renderEmployerProofView();
-    renderLandingStats();
-    showSaveMessage("navigatorSaveMessage", "Career view generated. You can now review directions, outlook, records, and sample opportunities.");
-    scrollToTarget("careerPathNavigator");
-  });
-
-  $("#resetNavigatorDemo").addEventListener("click", () => {
-    openSampleProfileModal($("#resetNavigatorDemo"));
-  });
 }
 
 function bindLivingPortfolio() {
@@ -6840,86 +6819,8 @@ function getEvidenceStrength(evidence) {
   return Math.min(4, strength);
 }
 
-function renderCareerPathNavigator(profile) {
-  const recommendations = getCareerPathRecommendations(profile);
-  $("#navigatorSignalTags").innerHTML = [
-    ["University", profile.university],
-    ["Education level", getEducationLevelLabel(profile.educationLevel) || "Not set"],
-    ["Degree", profile.degree],
-    ["Target industry", getResolvedIndustry(profile) || "Not set"],
-    ["Year", profile.year],
-    ["Skills", `${profile.selectedSkills.length} selected`],
-    ["Credentials", formatList(getProfileSignalLabels(profile, "credentials"), "None")],
-    ["Achievements", formatList(getProfileSignalLabels(profile, "achievements"), "None")],
-    ["Experience", profile.experienceLength],
-    ["Work mode", profile.workMode],
-    ["Interests", formatList([...profile.selectedCareerInterests, profile.otherCareerInterestText].filter(Boolean), "Not set")]
-  ]
-    .map(([label, value]) => `<span class="tag">${label}: ${value}</span>`)
-    .join("");
-
-  $("#careerPathRecommendations").innerHTML = recommendations
-    .map((path) => {
-      const missingEvidence = path.fit.missingEvidence.length ? path.fit.missingEvidence : ["no major evidence gap for this stage"];
-      const credentialTags = [...path.fit.credentialMatches];
-      if (profile.selectedCredentials.includes("Other") && profile.otherCredentialText) {
-        credentialTags.push(`Other: ${profile.otherCredentialText}`);
-      }
-      return `
-        <article class="data-card career-path-card">
-          <div class="card-head">
-            <div>
-              <span class="muted">${path.sector}</span>
-              <h3>${path.title}</h3>
-            </div>
-            <span class="score-pill ${getFitScoreClass(path.fit.score)}">${getFitBandFromScore(path.fit.score)}</span>
-          </div>
-          <p><strong>Why this may fit:</strong> ${path.fit.why}</p>
-          <div class="path-section">
-            <span>Matched degree / industry signals</span>
-            <div class="tag-row">
-              <span class="tag${path.fit.educationLevelScore ? "" : " is-muted"}">Education: ${path.fit.educationLevelScore ? "usable signal" : "not set"}</span>
-              <span class="tag${path.fit.degreeAligned ? "" : " is-muted"}">Degree: ${path.fit.degreeAligned ? "aligned" : "needs bridge"}</span>
-              <span class="tag${path.fit.industryAligned ? "" : " is-muted"}">Industry: ${path.fit.industryAligned ? "aligned" : "pivot or adjacent"}</span>
-            </div>
-          </div>
-          <div class="path-section">
-            <span>Typical first roles</span>
-            <div class="tag-row">${renderTags(path.typicalFirstRoles, "Role")}</div>
-          </div>
-          <div class="path-section">
-            <span>Skills already matched</span>
-            <div class="tag-row">${renderTags(path.fit.matchedSkills, "Matched")}</div>
-          </div>
-          <div class="path-section">
-            <span>Credentials matched</span>
-            <div class="tag-row">${renderTags(credentialTags, "Credential")}</div>
-          </div>
-          <div class="path-section">
-            <span>Achievements and competitions</span>
-            <div class="tag-row">${renderTags(getProfileSignalLabels(profile, "achievements").slice(0, 4), "Achievement")}</div>
-          </div>
-          <div class="path-section">
-            <span>Skills or evidence to build next</span>
-            <div class="tag-row">${renderTags([...path.fit.missingSkills, ...missingEvidence].slice(0, 5), "Gap")}</div>
-          </div>
-          ${path.fit.isPivot ? `<p class="pivot-warning">This is a pivot path. The profile needs stronger bridging evidence such as relevant credentials, projects, or experience.</p>` : ""}
-          <p><strong>Things to keep in mind:</strong> ${path.tradeOffs}</p>
-          <div class="path-section">
-            <span>What to build next</span>
-            <ol class="compact-actions">
-              ${path.nextSteps.map((step) => `<li>${step}</li>`).join("")}
-            </ol>
-          </div>
-        </article>
-      `;
-    })
-    .join("");
-}
-
 function renderStudentPortal() {
   updateSkillCounts();
-  renderCareerPathNavigator(state.studentProfile);
   renderCareerTrajectoryCoach();
   renderLivingPortfolio();
   updateStudentModulePanels();
@@ -6928,12 +6829,10 @@ function renderStudentPortal() {
 
 function updateStudentModulePanels() {
   const profilePanel = $("#careerNavigatorProfilePanel");
-  const navigatorPanel = $("#careerPathNavigator");
   const trajectoryPanel = $("#careerTrajectoryCoach");
   const livingPanel = $("#livingPortfolioPanel");
 
   if (profilePanel) profilePanel.classList.remove("is-hidden");
-  if (navigatorPanel) navigatorPanel.classList.remove("is-hidden");
   if (trajectoryPanel) trajectoryPanel.classList.remove("is-hidden");
   if (livingPanel) livingPanel.classList.remove("is-hidden");
 }

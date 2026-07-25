@@ -18,12 +18,12 @@
   function setHidden(selector, hidden) { document.querySelectorAll(selector).forEach((node) => node.classList.toggle("module-hidden", hidden)); }
   function applyCandidate(module) {
     const map = {
-      "profile-cv": ["#candidateProfileWorkspace"], "career-coach": ["#careerPathNavigator", "#careerTrajectoryCoach"], "career-services": ["#candidateCareerServices"], "course-planner": ["#candidateCourseCareerPlanner"],
+      "profile-cv": ["#candidateProfileWorkspace"], "career-coach": ["#careerTrajectoryCoach"], "career-services": ["#candidateCareerServices"], "course-planner": ["#candidateCourseCareerPlanner"],
     };
     const requestedView = module === "marketplace" ? "marketplace" : "student";
     const requestedPanel = document.querySelector(`#view-${requestedView}`);
     if (requestedPanel && !requestedPanel.classList.contains("is-active")) window.CareerOSSetView?.(requestedView);
-    ["#careerPathNavigator", "#careerTrajectoryCoach", "#candidateCareerServices", "#candidateCourseCareerPlanner", "#candidateUniversityRecommendations", "#careerNavigatorProfilePanel", "#livingPortfolioPanel", "#candidateProfileWorkspace"].forEach((selector) => setHidden(selector, !(map[module] || []).includes(selector)));
+    ["#careerTrajectoryCoach", "#candidateCareerServices", "#candidateCourseCareerPlanner", "#candidateUniversityRecommendations", "#careerNavigatorProfilePanel", "#livingPortfolioPanel", "#candidateProfileWorkspace"].forEach((selector) => setHidden(selector, !(map[module] || []).includes(selector)));
     window.CareerOSConnectedPortals?.renderCandidate?.(module);
   }
   function applyEmployer(module) { window.CareerOSConnectedPortals?.renderEmployer?.(module); }

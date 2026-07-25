@@ -139,16 +139,25 @@ function validAi(plan) {
 
   const root=path.resolve(__dirname,"..");
   const frontend=fs.readFileSync(path.join(root,"career-ai-workflows.js"),"utf8");
+  const index=fs.readFileSync(path.join(root,"index.html"),"utf8");
+  const app=fs.readFileSync(path.join(root,"app.js"),"utf8");
   assert.equal((frontend.match(/data-growth-main-section=/g)||[]).length,3);
-  assert.match(frontend,/Analyse my career growth/);
-  assert.match(frontend,/Refresh career plan/);
-  assert.match(frontend,/Refreshing your career plan/);
+  assert.match(frontend,/Run AI analysis/);
+  assert.match(frontend,/Run AI analysis again/);
+  assert.match(frontend,/Running AI analysis…/);
+  assert.doesNotMatch(frontend,/Analyse my career growth/);
+  assert.doesNotMatch(frontend,/Refresh career plan/);
   assert.match(frontend,/Showing last successful analysis/);
   assert.match(frontend,/if \(!root \|\| growthState\.refreshStatus==="refreshing"\) return/);
   assert.match(frontend,/const requestId=\+\+growthState\.activeRequestId/);
   assert.match(frontend,/modernReport\?renderCareerAnalysis\(reportData\):hasReport\?renderLegacyCareerAnalysis\(reportData\)/);
   assert.match(frontend,/growthState\.displayedReport=payload\.report/);
   assert.doesNotMatch(frontend,/careerAnalysis=null/);
+  assert.doesNotMatch(frontend,/data-retry-life-plan/);
+  assert.doesNotMatch(index,/careerPathNavigator/);
+  assert.doesNotMatch(index,/id="useNavigatorExample"|id="saveNavigatorProfile"|id="resetNavigatorDemo"/);
+  assert.doesNotMatch(app,/renderCareerPathNavigator/);
+  assert.doesNotMatch(app,/useNavigatorExample|saveNavigatorProfile|resetNavigatorDemo|navigatorSaveMessage/);
   const route=fs.readFileSync(path.join(root,"server.js"),"utf8");
   assert.match(route,/\["GET","POST"\]\.includes\(req\.method\).*\/api\/ai\/student-analysis/);
   const postgres=fs.readFileSync(path.join(root,"server/postgres-careeros-repository.js"),"utf8");

@@ -63,7 +63,7 @@
     const hasReport=Boolean(reportData&&(reportData.selectedCareerDirections||reportData.careerPaths||reportData.summary||reportData.profileSummary));
     const modernReport=Boolean(reportData?.selectedCareerDirections);
     const label=record?.resultType==="provider_success"?"AI-enhanced":"Evidence-based baseline";
-    root.innerHTML = `<div class="section-title"><div><p class="eyebrow">Career Growth Coach</p><h2>Career growth plan</h2><p class="panel-note">Explore suitable careers, local salary pathways and practical evidence-building actions.</p></div><button class="primary-action" data-run-life-plan type="button" ${refreshing?"disabled":""}>${hasReport?"Refresh career plan":"Analyse my career growth"}</button></div>
+    root.innerHTML = `<div class="section-title"><div><p class="eyebrow">Career Growth Coach</p><h2>Career growth plan</h2><p class="panel-note">Explore suitable careers, local salary pathways and practical evidence-building actions.</p></div><button class="primary-action" data-run-life-plan type="button" ${refreshing?"disabled":""}>${refreshing?"Running AI analysis…":hasReport?"Run AI analysis again":"Run AI analysis"}</button></div>
       ${record?`<p class="panel-note growth-report-meta">Last analysed ${safe(new Date(record.updatedAt||record.generatedAt).toLocaleString("en-MY"))} | Report v${safe(record.reportVersion||1)} | Profile v${safe(record.profileVersion||1)} | ${safe(label)}</p>`:""}
       <p class="save-message" data-life-status role="status">${refreshing?"Refreshing your career plan...":growthState.refreshError||(!growthState.loaded?"Loading your saved career plan...":record?.resultType==="deterministic_fallback"?"AI wording is temporarily unavailable. Your evidence-based career plan is shown below.":"Your latest saved career plan is shown below.")}</p>
       ${growthState.refreshError&&record?'<p class="growth-last-success-label">Showing last successful analysis</p>':""}
@@ -249,7 +249,7 @@
     else employerControllers.forEach((controller)=>controller.abort());
   }
   document.addEventListener("click",(event)=>{
-    if(event.target.closest("[data-run-life-plan],[data-retry-life-plan]")){runLifePlan();return;}
+    if(event.target.closest("[data-run-life-plan]")){runLifePlan();return;}
     const careerPath=event.target.closest("[data-career-path-index]");
     if(careerPath){selectedCareerPath=Number(careerPath.dataset.careerPathIndex)||0;renderCoachShell();return;}
     if(event.target.closest("[data-run-course-analysis]")){runCourseAnalysis();return;}
