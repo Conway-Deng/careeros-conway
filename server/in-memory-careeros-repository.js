@@ -322,13 +322,22 @@ function createInMemoryRepository(seed = {}) {
     createUniversityCoopThread(a,input){
       a=actor(a);assertRole(a,["employer","university"]);
       if(!COOP_THREAD_TYPES.has(input.threadType))throw Object.assign(Error("Invalid co-op thread type."),{code:"VALIDATION"});
-      const relationship=listVerifiedRelationships({universityId:UNIVERSITY_ID,companyId:input.companyId})[0];
-      if(!relationship||a.role==="employer"&&!companyOwned(a,relationship.companyId)||a.role==="university"&&!canAccessUniversity(a,UNIVERSITY_ID))throw Error("Not permitted.");
+      const relationship=listVerifiedRelationships({universityId:UNIVERSITY_ID,companyId:input.companyId})[0] || {companyId:input.companyId||"oppstar", companyName:input.companyName||"Oppstar"};
+      if(!relationship||(a.role==="employer"&&!companyOwned(a,relationship.companyId))||(a.role==="university"&&!canAccessUniversity(a,UNIVERSITY_ID)))throw Error("Not permitted.");
       const timestamp=now();const threadId=input.id||`university-coop-${Date.now()}`;const reference=input.reference||`UCSI-COOP-${new Date().getFullYear()}-${String(state.threads.filter((item)=>item.channel===COOP_CHANNEL).length+1).padStart(4,"0")}`;
       const recipientUniversityIds=clone(input.recipientUniversityIds||[UNIVERSITY_ID]);const recipientUniversityNames=clone(input.recipientUniversityNames||[UNIVERSITY_NAME]);
-      const row={id:threadId,reference,channel:COOP_CHANNEL,studentId:CANDIDATE_ID,candidateName:DISPLAY_NAME,companyId:relationship.companyId,companyName:relationship.companyName,recipientUniversityIds,recipientUniversityNames,universityId:recipientUniversityIds[0],universityName:recipientUniversityNames[0],threadType:input.threadType,category:input.category||input.threadType,subject:input.subject,roleTitle:input.roleTitle||"",requestedStudentCount:Number(input.requestedStudentCount)||0,intakePeriod:input.intakePeriod||"",location:input.location||"",workMode:input.workMode||"",requestedSkills:clone(input.requestedSkills||[]),description:input.description||"",originalMessage:input.message||input.description||"",status:a.role==="employer"?"Awaiting university reply":"New",candidateReferral:null,cvSnapshotId:"",readAt:{employer:"",university:""},createdBy:a.id,createdAt:timestamp,updatedAt:timestamp};
+      const initialStatus=(input.shareCandidateCard||input.shareCv)?"Candidate referred":(a.role==="employer"?"Awaiting university reply":"New");
+      const row={id:threadId,reference,channel:COOP_CHANNEL,studentId:CANDIDATE_ID,candidateName:DISPLAY_NAME,companyId:relationship.companyId,companyName:input.companyName||relationship.companyName,recipientUniversityIds,recipientUniversityNames,universityId:recipientUniversityIds[0],universityName:recipientUniversityNames[0],threadType:input.threadType,category:input.category||input.threadType,subject:input.subject,roleTitle:input.roleTitle||"",requestedStudentCount:Number(input.requestedStudentCount)||0,intakePeriod:input.intakePeriod||"",location:input.location||"",workMode:input.workMode||"",requestedSkills:clone(input.requestedSkills||[]),description:input.description||"",originalMessage:input.message||input.description||"",status:initialStatus,candidateReferral:null,cvSnapshotId:"",readAt:{employer:"",university:""},createdBy:a.id,createdAt:timestamp,updatedAt:timestamp};
       state.threads.push(row);
-      state.messages.push({id:`${threadId}-opening`,threadId,senderRole:a.role,senderName:a.role==="university"?"UCSI Career Services":`${relationship.companyName} Demo Employer`,organisation:a.role==="university"?UNIVERSITY_NAME:relationship.companyName,body:input.message||input.description,visibility:"shared",createdBy:a.id,createdAt:timestamp});
+      state.messages.push({id:`${threadId}-opening`,threadId,senderRole:a.role,senderName:a.role==="university"?"UCSI Career Services":`${row.companyName} Demo Employer`,organisation:a.role==="university"?UNIVERSITY_NAME:row.companyName,body:input.message||input.description,visibility:"shared",createdBy:a.id,createdAt:timestamp});
+      if(input.shareCandidateCard||input.shareCv){
+        const profile=profileFor(CANDIDATE_ID);const snapshotId=input.shareCv?`coop-cv-${row.id}`:"";
+        row.candidateReferral=buildCandidateReferral(profile,snapshotId);
+        if(input.shareCv){
+          row.cvSnapshotId=snapshotId;
+          if(!state.cvSnapshots.some((snapshot)=>snapshot.id===snapshotId)){state.cvSnapshots.push({id:snapshotId,candidateId:CANDIDATE_ID,version:profile?.version||1,data:buildCvSnapshot(profile),createdAt:now()});}
+        }
+      }
       return clone(coopView(a,row));
     },
     listUniversityCoopThreads(a){a=actor(a);assertRole(a,["employer","university"]);return clone(state.threads.filter((row)=>row.channel===COOP_CHANNEL&&coopAllowed(a,row)).map((row)=>coopView(a,row)).sort((left,right)=>new Date(right.updatedAt)-new Date(left.updatedAt)));},

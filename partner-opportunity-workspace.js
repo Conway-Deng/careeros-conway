@@ -34,6 +34,13 @@
     employerRecipientUniversityIds:new Set(["ucsi"]),
     employerCoopDetail:null,
     universityCoopDetail:null,
+    activeOpportunityContactId:"",
+    contactDraft:null,
+    selectedContactAttachments:new Set(),
+    contactSubmitState:"idle",
+    contactError:"",
+    universityOpportunityContactSentId:"",
+    universityOpportunityContactThreadId:"",
   };
   const pending = new Set();
   let searchTimer;
@@ -625,9 +632,73 @@
       <p><span class="badge secondary-badge">${safe(item.universityShortName || "Partner")}</span> · ${safe(item.industry || item.careerField || "Industry")}${item.duration ? ` · ${safe(item.duration)}` : ""}</p>
     </button>`;
   }
+  function renderOpportunityContactComposer(item) {
+    const draft = state.contactDraft || {};
+    const attachments = state.selectedContactAttachments || new Set();
+    const hasCard = attachments.has("card");
+    const hasCv = attachments.has("cv");
+    const isSubmitting = state.contactSubmitState === "submitting";
+    const companyName = item.company || item.companyName;
+
+    const defaultSubject = `Student referral enquiry — ${item.title}`;
+    const defaultMessage = `Hello ${companyName} team,\n\nWe would like to discuss a potential student referral for the ${item.title} pathway. Please let us know the current availability, expected internship dates and candidate requirements.\n\nKind regards,\nUniversity Career Services`;
+
+    const subjectValue = draft.subject !== undefined ? draft.subject : defaultSubject;
+    const messageValue = draft.message !== undefined ? draft.message : defaultMessage;
+
+    const attachmentSummary = [];
+    if (hasCard) attachmentSummary.push("Aisha Candidate card");
+    if (hasCv) attachmentSummary.push("Aisha current CV");
+
+    return `<hr class="card-divider" style="margin:16px 0; border:0; border-top:1px solid var(--border-color, #e2e8f0);" />
+      <form class="panel opportunity-contact-composer" data-submit-contact-employer="${safe(item.id)}">
+        <h3>Contact employer for student referral</h3>
+        ${state.contactError ? `<p class="status-banner error" role="alert" style="color:#b91c1c; background:#fef2f2; padding:8px; border-radius:4px; margin-bottom:12px;">${safe(state.contactError)}</p>` : ""}
+        <div class="form-grid">
+          <label>Employer<input type="text" value="${safe(companyName)}" readonly disabled style="background:#f1f5f9; cursor:not-allowed;" /></label>
+          <label>Opportunity<input type="text" value="${safe(item.title)}" readonly disabled style="background:#f1f5f9; cursor:not-allowed;" /></label>
+        </div>
+        <label style="margin-top:12px; display:block;">Subject
+          <input name="subject" required value="${safe(subjectValue)}" placeholder="Subject" />
+        </label>
+        <label style="margin-top:12px; display:block;">Message
+          <textarea name="message" required rows="5" style="width:100%; font:inherit;">${safe(messageValue)}</textarea>
+        </label>
+        <div style="margin-top:12px;">
+          <p style="font-size:0.85rem; font-weight:600; margin-bottom:6px;">Optional attachments</p>
+          <div class="compact-actions-row">
+            <button class="${hasCard ? "primary-action" : "secondary-action"}" data-contact-toggle-attachment="card" type="button" aria-pressed="${hasCard ? "true" : "false"}">${hasCard ? "✓ Aisha Candidate card attached" : "+ Share Aisha Candidate card"}</button>
+            <button class="${hasCv ? "primary-action" : "secondary-action"}" data-contact-toggle-attachment="cv" type="button" aria-pressed="${hasCv ? "true" : "false"}">${hasCv ? "✓ Aisha current CV attached" : "+ Share Aisha current CV"}</button>
+          </div>
+          ${attachmentSummary.length ? `<div class="attachment-summary-box" style="margin-top:8px; padding:8px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:4px; font-size:0.85rem;">
+            <strong>Attachments:</strong>
+            <ul style="margin:4px 0 0 16px; padding:0;">
+              ${attachmentSummary.map((name) => `<li>${safe(name)}</li>`).join("")}
+            </ul>
+          </div>` : ""}
+        </div>
+        <div class="compact-actions-row" style="margin-top:16px;">
+          <button class="primary-action" type="submit"${isSubmitting ? " disabled" : ""}>${isSubmitting ? "Sending..." : "Send message"}</button>
+          <button class="secondary-action" data-contact-cancel type="button"${isSubmitting ? " disabled" : ""}>Cancel</button>
+        </div>
+      </form>`;
+  }
+
+  function renderOpportunityContactSuccess() {
+    const createdThreadId = state.universityOpportunityContactThreadId;
+    return `<hr class="card-divider" style="margin:16px 0; border:0; border-top:1px solid var(--border-color, #e2e8f0);" />
+      <div class="panel success-box" style="background:#f0fdf4; border:1px solid #bbf7d0; padding:12px; border-radius:6px; margin-top:12px;">
+        <p style="color:#166534; margin:0 0 8px 0;" role="status"><strong>Message sent.</strong> The conversation is now available under Employer conversations.</p>
+        <button class="secondary-action" data-university-view-created-thread="${safe(createdThreadId)}" type="button">View conversation</button>
+      </div>`;
+  }
+
   function universityOpportunityDetail(item) {
     if (!item) return '<div class="empty-state">Select an opportunity to view full details.</div>';
     const sourceLabelText = item.sourceLabel || "Official Portal";
+    const isComposerOpen = state.activeOpportunityContactId === item.id;
+    const isSentSuccess = state.universityOpportunityContactSentId === item.id;
+
     return `<section class="panel opportunity-detail-panel">
       <div class="card-head">
         <div>
@@ -654,10 +725,14 @@
         <p class="panel-note" style="margin-top:6px;">Source verified from the university’s official website.</p>
       </div>` : ""}
       ${item.availabilityNote ? `<div class="availability-note-box" style="margin-top:12px;"><p><strong>Availability note:</strong> ${safe(item.availabilityNote)}</p></div>` : ""}
-      ${item.sourceUrl ? `<div class="compact-actions-row" style="margin-top:16px;">
-        <a class="primary-action" href="${safe(item.sourceUrl)}" target="_blank" rel="noopener noreferrer">View official source (${safe(sourceLabelText)})</a>
-      </div>` : ""}
+      <div class="compact-actions-row" style="margin-top:16px;">
+        ${item.sourceUrl ? `<a class="secondary-action" href="${safe(item.sourceUrl)}" target="_blank" rel="noopener noreferrer">View official source (${safe(sourceLabelText)})</a>` : ""}
+        <button class="primary-action" data-contact-opportunity-employer="${safe(item.id)}" type="button">Contact employer</button>
+      </div>
+      ${isComposerOpen ? renderOpportunityContactComposer(item) : ""}
+      ${isSentSuccess ? renderOpportunityContactSuccess() : ""}
     </section>`;
+  }
   }
   async function renderUniversity(root) {
     root.innerHTML = `<section class="university-opportunity-workspace">
@@ -765,6 +840,65 @@
   }
 
   document.addEventListener("submit", (event) => {
+    const submitContactEmployerForm = event.target.closest("[data-submit-contact-employer]");
+    if (submitContactEmployerForm) {
+      event.preventDefault();
+      const oppId = submitContactEmployerForm.dataset.submitContactEmployer;
+      const opportunityCatalog = (typeof window !== "undefined" && window.VERIFIED_INTERNSHIP_OPPORTUNITIES) || [];
+      const item = opportunityCatalog.find((row) => row.id === oppId);
+      const subject = submitContactEmployerForm.elements.subject.value.trim();
+      const message = submitContactEmployerForm.elements.message.value.trim();
+
+      if (!subject || !message) {
+        state.contactError = "Subject and message are required.";
+        renderUniversity(submitContactEmployerForm.closest("#universityGuidanceApp"));
+        return;
+      }
+
+      state.contactError = "";
+      state.contactSubmitState = "submitting";
+      renderUniversity(submitContactEmployerForm.closest("#universityGuidanceApp"));
+
+      const companyId = item?.companyId || (item?.company || "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      const companyName = item?.company || item?.companyName || "Partner Company";
+      const university = catalogUniversities().find((item) => item.id === state.universityId) || { id: "ucsi", name: "UCSI University" };
+
+      const input = {
+        companyId: companyId,
+        companyName: companyName,
+        recipientUniversityIds: [university.id],
+        recipientUniversityNames: [university.name],
+        threadType: "industry_collaboration",
+        category: "Industry collaboration",
+        subject: subject,
+        roleTitle: item?.title || "Internship Pathway",
+        requestedStudentCount: 1,
+        intakePeriod: "",
+        location: item?.location || "",
+        workMode: item?.workMode || "",
+        requestedSkills: [],
+        message: message,
+        description: message,
+        shareCandidateCard: state.selectedContactAttachments.has("card"),
+        shareCv: state.selectedContactAttachments.has("cv")
+      };
+
+      once(`contact-submit-${oppId}`, submitContactEmployerForm.querySelector('[type="submit"]'), async () => {
+        const result = await post(universityHeaders(), "/api/workflows/university-coop", input);
+        state.contactSubmitState = "idle";
+        state.activeOpportunityContactId = "";
+        state.contactDraft = null;
+        state.selectedContactAttachments.clear();
+        state.universityOpportunityContactSentId = oppId;
+        state.universityOpportunityContactThreadId = result.thread?.id || "";
+        await renderUniversity(submitContactEmployerForm.closest("#universityGuidanceApp"));
+      }).catch((error) => {
+        state.contactSubmitState = "idle";
+        state.contactError = error.message || "Failed to send message.";
+        renderUniversity(submitContactEmployerForm.closest("#universityGuidanceApp"));
+      });
+      return;
+    }
     const coopRequestForm = event.target.closest("[data-coop-request-form]");
     if (coopRequestForm) {
       event.preventDefault();
@@ -815,6 +949,47 @@
     if (retry === "candidate-partners") { renderCandidate(button.closest("#connectedMarketplaceWorkspace")); return; }
     if (retry === "university-partners") { renderUniversity(button.closest("#universityGuidanceApp")); return; }
     if (retry === "employer-partners") { renderEmployer(button.closest("[data-employer-module]")); return; }
+    if (button.matches("[data-contact-opportunity-employer]")) {
+      state.activeOpportunityContactId = button.dataset.contactOpportunityEmployer;
+      state.contactError = "";
+      state.universityOpportunityContactSentId = "";
+      state.universityOpportunityContactThreadId = "";
+      state.contactDraft = null;
+      state.selectedContactAttachments = new Set();
+      renderUniversity(button.closest("#universityGuidanceApp"));
+      return;
+    }
+    if (button.matches("[data-contact-toggle-attachment]")) {
+      const key = button.dataset.contactToggleAttachment;
+      const form = button.closest("form");
+      if (form) {
+        state.contactDraft = { subject: form.elements.subject.value, message: form.elements.message.value };
+      }
+      if (state.selectedContactAttachments.has(key)) {
+        state.selectedContactAttachments.delete(key);
+      } else {
+        state.selectedContactAttachments.add(key);
+      }
+      renderUniversity(button.closest("#universityGuidanceApp"));
+      return;
+    }
+    if (button.matches("[data-contact-cancel]")) {
+      state.activeOpportunityContactId = "";
+      state.contactDraft = null;
+      state.selectedContactAttachments.clear();
+      state.contactError = "";
+      renderUniversity(button.closest("#universityGuidanceApp"));
+      return;
+    }
+    if (button.matches("[data-university-view-created-thread]")) {
+      const threadId = button.dataset.universityViewCreatedThread;
+      state.universityView = "conversations";
+      state.universityCoopThreadId = threadId;
+      state.universityOpportunityContactSentId = "";
+      state.universityOpportunityContactThreadId = "";
+      renderUniversity(button.closest("#universityGuidanceApp"));
+      return;
+    }
     if(button.matches("[data-employer-coop-tab]")){state.employerCoopTab=button.dataset.employerCoopTab;renderEmployer(button.closest("[data-employer-module]"));return;}
     if(button.matches("[data-select-all-universities]")){const form=button.closest("[data-coop-request-form]");state.employerRecipientUniversityIds=new Set(catalogUniversities().map((university)=>university.id));form.querySelectorAll("[data-recipient-university]").forEach((checkbox)=>{checkbox.checked=true;});refreshRecipientPicker(form);return;}
     if(button.matches("[data-clear-universities]")){const form=button.closest("[data-coop-request-form]");state.employerRecipientUniversityIds.clear();form.querySelectorAll("[data-recipient-university]").forEach((checkbox)=>{checkbox.checked=false;});refreshRecipientPicker(form);return;}
