@@ -236,10 +236,10 @@
         <div class="panel" style="padding:14px;">
           <h3 style="font-size:1rem; margin-bottom:10px;">Select Analysis Scope</h3>
           <div style="display:flex; flex-direction:column; gap:8px;">
-            <label style="font-size:0.9rem; cursor:pointer;"><input type="checkbox" data-pathway-scope="course"${scopes.has("course") ? " checked" : ""}> Course and module direction</label>
-            <label style="font-size:0.9rem; cursor:pointer;"><input type="checkbox" data-pathway-scope="skill"${scopes.has("skill") ? " checked" : ""}> Skill-development priorities</label>
-            <label style="font-size:0.9rem; cursor:pointer;"><input type="checkbox" data-pathway-scope="career"${scopes.has("career") ? " checked" : ""}> Career pathway options</label>
-            <label style="font-size:0.9rem; cursor:pointer;"><input type="checkbox" data-pathway-scope="internship"${scopes.has("internship") ? " checked" : ""}> Internship and project direction</label>
+            <label class="pathway-checkbox-label" style="font-size:0.9rem; cursor:pointer;"><input type="checkbox" data-pathway-scope="course"${scopes.has("course") ? " checked" : ""}> Course and module direction</label>
+            <label class="pathway-checkbox-label" style="font-size:0.9rem; cursor:pointer;"><input type="checkbox" data-pathway-scope="skill"${scopes.has("skill") ? " checked" : ""}> Skill-development priorities</label>
+            <label class="pathway-checkbox-label" style="font-size:0.9rem; cursor:pointer;"><input type="checkbox" data-pathway-scope="career"${scopes.has("career") ? " checked" : ""}> Career pathway options</label>
+            <label class="pathway-checkbox-label" style="font-size:0.9rem; cursor:pointer;"><input type="checkbox" data-pathway-scope="internship"${scopes.has("internship") ? " checked" : ""}> Internship and project direction</label>
           </div>
           <button class="primary-action" data-pathway-generate type="button" style="margin-top:14px; width:100%;"${isGenerating ? " disabled" : ""}>
             ${isGenerating ? "Generating analysis…" : "Generate pathway analysis"}
@@ -269,7 +269,7 @@
             </div>
 
             <div style="margin-top:14px;">
-              <label style="display:flex; align-items:center; gap:8px; font-size:0.9rem; font-weight:600; cursor:pointer;">
+              <label class="pathway-checkbox-label" style="font-size:0.9rem; font-weight:600; cursor:pointer;">
                 <input type="checkbox" data-pathway-review-checkbox${state.isReviewed ? " checked" : ""}> I have reviewed this report before sharing it with the student.
               </label>
             </div>
