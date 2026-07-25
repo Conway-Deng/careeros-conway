@@ -161,7 +161,7 @@
       ${state.isFallbackReport ? `
         <div class="panel warning-box" style="background:#fffbe6; border:1px solid #ffe58f; padding:10px 12px; border-radius:6px;" role="status">
           <p style="color:#d48806; margin:0; font-size:0.9rem;">
-            <strong>${safe(state.fallbackMessage || "AI narrative temporarily unavailable.")}</strong> Baseline report generated from deterministic evidence engine.
+            <strong>${safe(state.fallbackMessage || "AI narrative is temporarily unavailable. Showing the evidence-based baseline report.")}</strong>
           </p>
         </div>
       ` : ""}
@@ -510,11 +510,15 @@
     </section>`;
   }
 
-  // Handle Generate Analysis API Request
+  // Handle Generate Analysis API Request safely with single response.text() parse
   async function generateAnalysis(root) {
     state.isGenerating = true;
     state.reportError = "";
     renderUniversity(root);
+
+    let result = null;
+    let isFetchRejected = false;
+    let statusCode = 0;
 
     try {
       const response = await fetch("/api/university/pathway-insights/analyze", {
@@ -528,21 +532,35 @@
         })
       });
 
-      const result = await response.json();
-      state.isGenerating = false;
-
-      if (result.ok && result.report) {
-        state.currentReport = result.report;
-        state.isFallbackReport = Boolean(result.isFallback);
-        state.fallbackMessage = result.fallbackMessage || "";
-        state.isReviewed = false; // Reset review checkbox on new report
-      } else {
-        state.reportError = result.error || "Failed to generate pathway analysis.";
+      statusCode = response.status;
+      const rawText = await response.text();
+      try {
+        result = JSON.parse(rawText || "{}");
+      } catch (parseErr) {
+        result = { ok: false, resultType: "invalid_json_response", error: "Malformed server response." };
       }
-    } catch (err) {
-      state.isGenerating = false;
-      console.warn("[PathwayInsights] Analysis call failed, retaining previous report:", err.message);
-      state.reportError = "Network error while refreshing analysis. Previous evidence report preserved below.";
+    } catch (networkErr) {
+      isFetchRejected = true;
+    }
+
+    state.isGenerating = false;
+
+    if (isFetchRejected) {
+      state.reportError = "We couldn't reach the analysis service. The previous report is preserved below.";
+      renderUniversity(root);
+      return;
+    }
+
+    if (statusCode === 200 && result && result.ok && result.report) {
+      state.currentReport = result.report;
+      state.isFallbackReport = Boolean(result.fallbackUsed || result.resultType === "deterministic_fallback");
+      state.fallbackMessage = result.warning || (state.isFallbackReport ? "AI narrative is temporarily unavailable. Showing the evidence-based baseline report." : "");
+      state.reportError = ""; // Clear all error warnings on valid response
+      state.isReviewed = false; // Reset review checkbox on new report
+    } else if (statusCode === 409) {
+      state.reportError = result?.error || "Stale student profile or dataset version. Please refresh the student record.";
+    } else {
+      state.reportError = result?.error || "We couldn't refresh the analysis. The previous report is preserved below.";
     }
 
     renderUniversity(root);

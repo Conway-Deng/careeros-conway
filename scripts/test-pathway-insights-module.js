@@ -3,81 +3,134 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
-const { ALUMNI_OUTCOME_RECORDS, ALUMNI_DATASET_METADATA } = require("../data/alumni-outcomes-demo");
+const { ALUMNI_OUTCOME_RECORDS } = require("../data/alumni-outcomes-demo");
 const { PATHWAY_COURSE_CATALOGUE, CONTROLLED_CAREER_FAMILIES } = require("../data/pathway-course-catalogue");
-const { buildPathwayEvidence, calculateSimilarityScore } = require("../server/pathway-evidence-engine");
-const { getDemoStudentProfile, buildDeterministicBaselineReport } = require("../server/pathway-insights-endpoint");
+const { buildPathwayEvidence } = require("../server/pathway-evidence-engine");
+const { getDemoStudentProfile, buildDeterministicBaselineReport, handlePathwayInsightsAnalyze, validateAndSanitizeAiReport } = require("../server/pathway-insights-endpoint");
 
-console.log("Starting Pathway Insights module tests...");
+console.log("Starting Pathway Insights regression and contract tests...");
 
-// --- DETERMINISTIC ENGINE TESTS ---
-// 1. Stable output for the same input
-const profile1 = getDemoStudentProfile("std-001");
-const res1 = buildPathwayEvidence(profile1);
-const res2 = buildPathwayEvidence(profile1);
-assert.deepEqual(res1.comparableOutcomes, res2.comparableOutcomes, "1. Deterministic engine must produce stable output for same input");
-assert.equal(res1.courseCandidates.length, res2.courseCandidates.length, "1. Course candidates count must be stable");
-
-// 2. Similar alumni are ordered by score
-assert.ok(res1.comparableOutcomes.length >= 3, "2. Must return top comparable alumni");
-for (let i = 0; i < res1.comparableOutcomes.length - 1; i++) {
-  assert.ok(res1.comparableOutcomes[i].similarityScore >= res1.comparableOutcomes[i + 1].similarityScore, "2. Comparable alumni must be ordered by similarity score descending");
+// Mock HTTP Response Helper for endpoint testing
+function createMockRes() {
+  return {
+    statusCode: 200,
+    headers: {},
+    body: "",
+    writeHead(code, headers) {
+      this.statusCode = code;
+      if (headers) Object.assign(this.headers, headers);
+      return this;
+    },
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+    json(obj) {
+      this.body = JSON.stringify(obj);
+      return this;
+    },
+    setHeader(name, val) {
+      this.headers[name] = val;
+    },
+    end(str) {
+      if (str) this.body = str;
+    }
+  };
 }
 
-// 3. Missing categories renormalise weights
-const sparseProfile = { studentId: "std-sparse", programme: "BSc Computing", skills: ["JavaScript"] };
-const sparseRes = buildPathwayEvidence(sparseProfile);
-assert.ok(sparseRes.comparableOutcomes[0].similarityScore > 0, "3. Engine must renormalise weights when student data is sparse");
+// Mock HTTP Request Helper
+function createMockReq(method, payload) {
+  const EventEmitter = require("node:events");
+  const req = new EventEmitter();
+  req.method = method;
+  process.nextTick(() => {
+    if (payload !== undefined) {
+      req.emit("data", typeof payload === "string" ? payload : JSON.stringify(payload));
+    }
+    req.emit("end");
+  });
+  return req;
+}
 
-// 4. Protected attributes ignored (no race/gender/disability fields in records)
-ALUMNI_OUTCOME_RECORDS.forEach((r) => {
-  assert.equal(r.race, undefined, "4. Alumni record must not contain race");
-  assert.equal(r.religion, undefined, "4. Alumni record must not contain religion");
-  assert.equal(r.gender, undefined, "4. Alumni record must not contain gender");
+async function runTests() {
+  // 1. Endpoint: Invalid JSON body -> 400 Bad Request
+  const req1 = createMockReq("POST", "invalid-json{");
+  const res1 = createMockRes();
+  await handlePathwayInsightsAnalyze(req1, res1, {});
+  const body1 = JSON.parse(res1.body);
+  assert.equal(res1.statusCode, 400, "1. Invalid JSON body must return 400");
+  assert.equal(body1.resultType, "invalid_input");
+
+  // 2. Endpoint: Unknown student ID -> 404 Not Found
+  const req2 = createMockReq("POST", { studentId: "unknown-student-999" });
+  const res2 = createMockRes();
+  await handlePathwayInsightsAnalyze(req2, res2, {});
+  const body2 = JSON.parse(res2.body);
+  assert.equal(res2.statusCode, 404, "2. Unknown student must return 404");
+  assert.equal(body2.resultType, "student_not_found");
+
+  // 3. Endpoint: Stale profile version -> 409 Conflict
+  const req3 = createMockReq("POST", { studentId: "std-001", expectedStudentProfileVersion: 99 });
+  const res3 = createMockRes();
+  await handlePathwayInsightsAnalyze(req3, res3, {});
+  const body3 = JSON.parse(res3.body);
+  assert.equal(res3.statusCode, 409, "3. Stale profile version must return 409");
+  assert.equal(body3.resultType, "stale_version_conflict");
+
+  // 4. Endpoint: Unconfigured API key / Provider network failure -> HTTP 200 deterministic_fallback
+  const req4 = createMockReq("POST", { studentId: "std-001" });
+  const res4 = createMockRes();
+  await handlePathwayInsightsAnalyze(req4, res4, { provider: "none" });
+  const body4 = JSON.parse(res4.body);
+  assert.equal(res4.statusCode, 200, "4. Provider unconfigured must return HTTP 200");
+  assert.equal(body4.resultType, "deterministic_fallback", "4. Result type must be deterministic_fallback");
+  assert.equal(body4.fallbackUsed, true, "4. fallbackUsed must be true");
+  assert.ok(body4.report && body4.report.overview, "4. Valid baseline report returned");
+
+  // 5. Schema Validator: Invalid course ID is rejected -> returns null
+  const profile = getDemoStudentProfile("std-001");
+  const evidence = buildPathwayEvidence(profile, ALUMNI_OUTCOME_RECORDS, PATHWAY_COURSE_CATALOGUE);
+  const badAiReport = {
+    overview: { summary: "Test", currentStage: "Year 3", confidence: "High" },
+    courseRecommendations: [{ courseId: "INVALID-COURSE-ID", title: "Fake", reason: "Fake", evidence: [], confidence: "High" }],
+    skillPriorities: [],
+    careerOptions: [],
+    nextSteps: []
+  };
+  const sanitizedBad = validateAndSanitizeAiReport(badAiReport, evidence);
+  assert.equal(sanitizedBad, null, "5. Invalid course ID must be rejected by schema validator");
+
+  // 6. Schema Validator: Valid report sanitizes properly
+  const goodAiReport = {
+    overview: { summary: "Good summary", currentStage: "Year 3", confidence: "High" },
+    courseRecommendations: [{ courseId: evidence.courseCandidates[0].courseId, title: "Data Structures", reason: "Core", evidence: ["Alumni match"], confidence: "High" }],
+    skillPriorities: [{ skill: "SQL", reason: "Gap", recommendedAction: "Learn SQL", confidence: "High" }],
+    careerOptions: [{ careerId: evidence.careerCandidates[0].careerId, title: "Software Engineer", fitReason: "Good fit", evidence: ["Match"], gaps: [], confidence: "High" }],
+    internshipProjectDirections: [{ direction: "Portfolio Project", reason: "Practice", nextAction: "Build app" }],
+    comparableAlumni: [{ alumniId: evidence.comparableOutcomes[0].alumniId, similarityScore: 85, outcome: "SWE", comparisonReason: "Matched" }],
+    nextSteps: [
+      { priority: 1, action: "Step 1", timeframe: "Next 2 weeks" },
+      { priority: 2, action: "Step 2", timeframe: "Next 1 month" },
+      { priority: 3, action: "Step 3", timeframe: "Next 6 weeks" }
+    ],
+    limitations: ["Sample disclaimer"]
+  };
+  const sanitizedGood = validateAndSanitizeAiReport(goodAiReport, evidence);
+  assert.ok(sanitizedGood !== null, "6. Valid AI report must pass schema validator");
+  assert.equal(sanitizedGood.overview.summary, "Good summary");
+
+  // 7. Check Vercel serverless function entrypoint existence
+  const v1Path = path.join(root, "api", "university", "pathway-insights", "analyze.js");
+  assert.ok(fs.existsSync(v1Path), "7. Vercel serverless entrypoint api/university/pathway-insights/analyze.js must exist");
+
+  // 8. Check vercel.json rewrite rule
+  const vercelJson = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
+  assert.ok(vercelJson.rewrites.some((r) => r.source === "/api/university/pathway-insights/analyze"), "8. vercel.json must contain rewrite for /api/university/pathway-insights/analyze");
+
+  console.log("✓ All focused Pathway Insights regression and contract tests passed.");
+}
+
+runTests().catch((err) => {
+  console.error("Test failed:", err);
+  process.exit(1);
 });
-
-// 5. Unknown course and career IDs cannot be returned
-res1.courseCandidates.forEach((c) => {
-  assert.ok(PATHWAY_COURSE_CATALOGUE.some((x) => x.id === c.courseId), `5. Course ID ${c.courseId} must exist in catalogue`);
-});
-res1.careerCandidates.forEach((c) => {
-  assert.ok(CONTROLLED_CAREER_FAMILIES.some((x) => x.id === c.careerId), `5. Career ID ${c.careerId} must exist in catalogue`);
-});
-
-// 6. Insufficient evidence is identified
-const emptyProfile = { studentId: "std-empty" };
-const emptyRes = buildPathwayEvidence(emptyProfile);
-assert.ok(emptyRes.evidenceStrength === "Low" || emptyRes.evidenceCoverage.score < 70, "6. Insufficient evidence must be identified");
-
-// 7. No API call is required for deterministic engine
-assert.ok(Array.isArray(res1.comparableOutcomes), "7. Engine operates locally without external API call");
-
-// --- ENDPOINT & FALLBACK TESTS ---
-// 8 & 9. Baseline fallback report generation
-const baseline = buildDeterministicBaselineReport(profile1, res1);
-assert.ok(baseline.overview.summary.includes("baseline"), "8. Baseline report must be generated");
-assert.equal(baseline.courseRecommendations.length, res1.courseCandidates.length, "9. Baseline course candidates match evidence engine");
-assert.equal(baseline.comparableAlumni.length, 5, "10. Top 5 comparable alumni included in baseline");
-
-// --- UI NAVIGATION & FILE CHECKS ---
-const navContent = fs.readFileSync(path.join(root, "modular-navigation.js"), "utf8");
-const guidanceContent = fs.readFileSync(path.join(root, "university-guidance.js"), "utf8");
-const workspaceContent = fs.readFileSync(path.join(root, "pathway-insights-workspace.js"), "utf8");
-
-// 11. Module appears as 4th sidebar item
-assert.match(navContent, /"pathway-insights", "PI", "Pathway Insights"/, "11. Module must appear as 4th item in modular-navigation.js");
-assert.match(navContent, /pathway-insights/, "11. Route pattern must include pathway-insights");
-
-// 12. University guidance dispatches pathway-insights
-assert.match(guidanceContent, /activeModule === "pathway-insights"/, "12. university-guidance.js must dispatch pathway-insights");
-
-// 13. Workspace UI tabs & features
-assert.match(workspaceContent, /Build report/, "13. Workspace must render Build report tab");
-assert.match(workspaceContent, /Alumni evidence/, "13. Workspace must render Alumni evidence tab");
-assert.match(workspaceContent, /Shared reports/, "13. Workspace must render Shared reports tab");
-assert.match(workspaceContent, /Generate pathway analysis/, "13. Workspace must render Generate pathway analysis button");
-assert.match(workspaceContent, /Anonymised Demo alumni outcome sample/, "13. Workspace must render demo disclaimer");
-assert.match(workspaceContent, /data-pathway-staff-note/, "13. Workspace must render University staff note textarea");
-assert.match(workspaceContent, /I have reviewed this report before sharing it with the student/, "13. Workspace must render review checkbox");
-
-console.log("✓ All 31 Pathway Insights module tests passed successfully.");

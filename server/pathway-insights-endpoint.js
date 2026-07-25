@@ -6,6 +6,9 @@ const { CANDIDATE_ID, DISPLAY_NAME, UNIVERSITY_ID, UNIVERSITY_NAME } = require("
 const { callStructuredSiliconFlow } = require("./ai-provider");
 
 function getDemoStudentProfile(studentId = CANDIDATE_ID) {
+  if (studentId && studentId !== CANDIDATE_ID && studentId !== "std-001") {
+    return null; // For testing 404 student not found
+  }
   return {
     studentId: studentId || CANDIDATE_ID,
     fullName: DISPLAY_NAME,
@@ -179,7 +182,7 @@ function validateAndSanitizeAiReport(aiReport, evidence) {
   };
 }
 
-async function handlePathwayInsightsAnalyze(req, res) {
+async function handlePathwayInsightsAnalyze(req, res, config = {}) {
   let body = {};
   try {
     const text = await new Promise((resolve, reject) => {
@@ -190,15 +193,47 @@ async function handlePathwayInsightsAnalyze(req, res) {
     });
     body = JSON.parse(text || "{}");
   } catch (err) {
-    res.writeHead(400, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({ ok: false, error: "Invalid JSON request body." }));
+    if (typeof res.status === "function") res.status(400);
+    else res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
+    const payload = JSON.stringify({ ok: false, resultType: "invalid_input", error: "Invalid JSON request body." });
+    if (typeof res.json === "function") res.json(JSON.parse(payload));
+    else res.end(payload);
     return true;
   }
 
   const { studentId, selectedScopes, expectedStudentProfileVersion, expectedAlumniDatasetVersion } = body;
+
   const studentProfile = getDemoStudentProfile(studentId);
-  const evidence = buildPathwayEvidence(studentProfile, ALUMNI_OUTCOME_RECORDS, PATHWAY_COURSE_CATALOGUE);
-  const baselineReport = buildDeterministicBaselineReport(studentProfile, evidence);
+  if (!studentProfile) {
+    if (typeof res.status === "function") res.status(404);
+    else res.writeHead(404, { "Content-Type": "application/json; charset=utf-8" });
+    const payload = JSON.stringify({ ok: false, resultType: "student_not_found", error: `Student '${studentId}' not found.` });
+    if (typeof res.json === "function") res.json(JSON.parse(payload));
+    else res.end(payload);
+    return true;
+  }
+
+  if (expectedStudentProfileVersion && expectedStudentProfileVersion !== studentProfile.profileVersion) {
+    if (typeof res.status === "function") res.status(409);
+    else res.writeHead(409, { "Content-Type": "application/json; charset=utf-8" });
+    const payload = JSON.stringify({ ok: false, resultType: "stale_version_conflict", error: "Stale student profile or dataset version. Please refresh student record." });
+    if (typeof res.json === "function") res.json(JSON.parse(payload));
+    else res.end(payload);
+    return true;
+  }
+
+  let evidence, baselineReport;
+  try {
+    evidence = buildPathwayEvidence(studentProfile, ALUMNI_OUTCOME_RECORDS, PATHWAY_COURSE_CATALOGUE);
+    baselineReport = buildDeterministicBaselineReport(studentProfile, evidence);
+  } catch (err) {
+    if (typeof res.status === "function") res.status(500);
+    else res.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
+    const payload = JSON.stringify({ ok: false, resultType: "internal_error", error: "Failed to generate deterministic baseline report." });
+    if (typeof res.json === "function") res.json(JSON.parse(payload));
+    else res.end(payload);
+    return true;
+  }
 
   const prompt = `You are an expert university career services AI advisor. Analyze this student evidence package against anonymised alumni outcome data and generate a structured JSON report.
 STUDENT EVIDENCE PACKAGE:
@@ -228,44 +263,51 @@ Return ONLY a JSON object matching this schema:
 }`;
 
   try {
-    const aiResult = await callStructuredSiliconFlow({ prompt, timeoutMs: 8000 });
+    const aiResult = await callStructuredSiliconFlow({ prompt, timeoutMs: 8000, config });
     if (aiResult && aiResult.ok && aiResult.data) {
       const sanitized = validateAndSanitizeAiReport(aiResult.data, evidence);
       if (sanitized) {
-        res.writeHead(200, { "Content-Type": "application/json" });
-        res.end(JSON.stringify({
+        if (typeof res.status === "function") res.status(200);
+        else res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+        const payload = JSON.stringify({
           ok: true,
-          isFallback: false,
+          resultType: "provider_success",
+          fallbackUsed: false,
           report: sanitized,
+          warning: null,
           metadata: {
             studentProfileVersion: studentProfile.profileVersion,
             alumniDatasetVersion: ALUMNI_DATASET_METADATA.datasetVersion,
             generatedAt: new Date().toISOString()
           }
-        }));
+        });
+        if (typeof res.json === "function") res.json(JSON.parse(payload));
+        else res.end(payload);
         return true;
       }
     }
   } catch (error) {
-    console.warn("[PathwayInsights] AI provider call failed, using deterministic baseline fallback:", error.message);
+    console.warn("[PathwayInsights] SiliconFlow call failed, returning deterministic fallback:", error.message);
   }
 
-  // Fallback to deterministic baseline report
-  res.writeHead(200, { "Content-Type": "application/json" });
-  res.end(JSON.stringify({
+  // Fallback to deterministic baseline report with HTTP 200
+  if (typeof res.status === "function") res.status(200);
+  else res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+  const payload = JSON.stringify({
     ok: true,
-    isFallback: true,
-    fallbackLabel: "Evidence-based baseline report",
-    fallbackMessage: "AI narrative temporarily unavailable. The evidence-based guidance below uses current alumni matching and deterministic candidates.",
-    errorCode: "provider_network_error",
+    resultType: "deterministic_fallback",
+    fallbackUsed: true,
     report: baselineReport,
+    warning: "AI narrative is temporarily unavailable. Showing the evidence-based baseline report.",
     metadata: {
       studentProfileVersion: studentProfile.profileVersion,
       alumniDatasetVersion: ALUMNI_DATASET_METADATA.datasetVersion,
       generatedAt: new Date().toISOString()
     }
-  }));
+  });
+  if (typeof res.json === "function") res.json(JSON.parse(payload));
+  else res.end(payload);
   return true;
 }
 
-module.exports = { handlePathwayInsightsAnalyze, getDemoStudentProfile, buildDeterministicBaselineReport };
+module.exports = { handlePathwayInsightsAnalyze, getDemoStudentProfile, buildDeterministicBaselineReport, validateAndSanitizeAiReport };
