@@ -17,7 +17,7 @@ assert.match(html, /data-role-select="employer"/);
 assert.match(html, /data-role-select="university"/);
 
 // 2. Event binding & delegation
-assert.match(app, /\$all\("\[data-role-modal-open\]"\)/);
+assert.doesNotMatch(app, /\$all\("\[data-role-modal-open\]"\)/);
 assert.match(app, /openBtn = event\.target\.closest\("\[data-role-modal-open\]"\)/);
 assert.match(app, /function openRoleModal\(\)/);
 assert.match(app, /function selectPortal\(portal\)/);
@@ -31,7 +31,7 @@ assert.match(navigation, /if \(document\.readyState === "loading"\)/);
 assert.match(app, /window\.addEventListener\("popstate", applyBrowserRoute\)/);
 assert.match(app, /window\.addEventListener\("hashchange", applyBrowserRoute\)/);
 assert(navigation.includes("/^#(candidate|employer|university)\\/([a-z-]+)$/"));
-assert.match(navigation, /university: \[\["guidance-inbox", "SS", "Student Support Inbox"\], \["student-records", "SR", "Student Records"\], \["internship-opportunities", "IO", "Internship Opportunities"\]\]/);
+assert.match(navigation, /university: \[\["guidance-inbox", "SS", "Student Support Inbox"\], \["student-records", "SR", "Student Records"\], \["internship-opportunities", "IO", "Internship Opportunities"\], \["pathway-insights", "PI", "Pathway Insights"\]\]/);
 assert.doesNotMatch(university, /university-guidance-inbox-host/);
 assert.match(css, /\.role-modal\.is-open/);
 assert.match(html, /class="role-modal" id="roleModal" aria-hidden="true"/);

@@ -2836,21 +2836,6 @@ function bindNavigation() {
 }
 
 function bindPortalSelection() {
-  $all("[data-role-modal-open]").forEach((button) => {
-    button.addEventListener("click", openRoleModal);
-  });
-
-  $all("[data-role-modal-close]").forEach((button) => {
-    button.addEventListener("click", closeRoleModal);
-  });
-
-  $all("[data-role-select]").forEach((button) => {
-    button.addEventListener("click", () => selectPortal(button.dataset.roleSelect));
-  });
-
-  $all("[data-portal-exit]").forEach((button) => {
-    button.addEventListener("click", exitPortal);
-  });
 
   document.addEventListener("click", (event) => {
     const openBtn = event.target.closest("[data-role-modal-open]");
@@ -8267,7 +8252,11 @@ function renderCourseSourceNote(course) {
       <p>${escapeHtml(sourceLabel)}</p>
       ${course.sourceTitle ? `<p>${escapeHtml(course.sourceTitle)}${course.verifiedAt ? ` - verified ${escapeHtml(course.verifiedAt)}` : ""}</p>` : ""}
       ${sourceLinks}
-    </div>function renderUniversityCatalogControls() {
+    </div>
+  `;
+}
+
+function renderUniversityCatalogControls() {
   const universitySelect = $("#universityDataset");
   if (universitySelect && !universitySelect.options.length) {
     universitySelect.innerHTML = `
@@ -8462,8 +8451,6 @@ function renderCoursePlanner() {
   `).join("");
 
   if (roadmap) roadmap.innerHTML = "";
-}icle>
-  `;
 }
 
 function renderInternshipPartnershipPlanner() {
