@@ -156,19 +156,69 @@
       <button class="text-action" data-ask-relationship-advisor="${safe(relationship.id)}" type="button">Ask university advisor</button>
     </div>`;
   }
+  function candidateRelationshipCard(relationship, selectedId) {
+    const isExpanded = relationship.id === selectedId;
+    const locations = (relationship.locations || []).length ? relationship.locations.join(", ") : "";
+    const careerTracks = (relationship.relevantCareerTracks || []).join(", ");
+
+    return `<article class="candidate-partner-card${isExpanded ? " is-expanded is-selected" : ""}">
+      <button class="candidate-partner-card-header${isExpanded ? " is-selected" : ""}" data-candidate-relationship="${safe(relationship.id)}" type="button" aria-expanded="${isExpanded ? "true" : "false"}" aria-controls="candidate-rel-detail-${safe(relationship.id)}">
+        <div class="card-head-row">
+          <div class="card-head-main">
+            <span class="badge secondary-badge">${safe(relationship.sourceType || "University partner")}</span>
+            <h3 class="card-title">${safe(relationship.companyName)}</h3>
+          </div>
+          <div class="card-head-meta">
+            <span class="partner-verified-tag">${relationship.verifiedAt ? `Verified ${safe(relationship.verifiedAt)}` : "Verified partner"}</span>
+            <svg class="accordion-chevron" viewBox="0 0 20 20" fill="currentColor" width="20" height="20" aria-hidden="true" style="transition: transform 0.2s ease; transform: ${isExpanded ? "rotate(180deg)" : "rotate(0deg)"}; color: var(--muted, #6e7280);"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+          </div>
+        </div>
+        <p class="card-summary-text">${safe(relationship.pathwaySummary || relationship.evidenceSummary)}</p>
+        <p class="card-tags-text">${safe(careerTracks)}${locations ? ` · ${safe(locations)}` : ""}</p>
+      </button>
+      ${isExpanded ? `
+        <div id="candidate-rel-detail-${safe(relationship.id)}" class="candidate-partner-card-body">
+          <div class="card-detail-divider"></div>
+          ${relationshipDetail(relationship)}
+          ${relationshipActions(relationship)}
+        </div>
+      ` : ""}
+    </article>`;
+  }
+
+  function candidateOpportunityCardInline(opportunity, selectedId, records) {
+    const isExpanded = opportunity.id === selectedId;
+    const locationInfo = [opportunity.location, opportunity.workMode, opportunity.careerField].filter(Boolean).join(" · ");
+
+    return `<article class="candidate-partner-card${isExpanded ? " is-expanded is-selected" : ""}">
+      <button class="candidate-partner-card-header${isExpanded ? " is-selected" : ""}" data-candidate-opportunity="${safe(opportunity.id)}" type="button" aria-expanded="${isExpanded ? "true" : "false"}" aria-controls="candidate-opp-detail-${safe(opportunity.id)}">
+        <div class="card-head-row">
+          <div class="card-head-main">
+            <span class="badge secondary-badge">Live role · ${safe(opportunity.companyName)}</span>
+            <h3 class="card-title">${safe(opportunity.title)}</h3>
+          </div>
+          <div class="card-head-meta">
+            <strong class="status-badge">${safe(opportunity.status)}</strong>
+            <svg class="accordion-chevron" viewBox="0 0 20 20" fill="currentColor" width="20" height="20" aria-hidden="true" style="transition: transform 0.2s ease; transform: ${isExpanded ? "rotate(180deg)" : "rotate(0deg)"}; color: var(--muted, #6e7280);"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+          </div>
+        </div>
+        <p class="card-summary-text">${safe(opportunity.description)}</p>
+        <p class="card-tags-text">${safe(locationInfo)}</p>
+      </button>
+      ${isExpanded ? `
+        <div id="candidate-opp-detail-${safe(opportunity.id)}" class="candidate-partner-card-body">
+          <div class="card-detail-divider"></div>
+          ${candidateOpportunityDetail(opportunity, records)}
+        </div>
+      ` : ""}
+    </article>`;
+  }
+
   function candidateWorkspaceMarkup(relationships, opportunities, records = {recommendations:[],applications:[]}) {
-    const selectedRelationship = relationships.find((row) => row.id === state.candidateRelationshipId) || null;
-    const selectedOpportunity = opportunities.find((row) => row.id === state.candidateOpportunityId) || null;
-    const detail = selectedOpportunity
-      ? candidateOpportunityDetail(selectedOpportunity, records)
-      : selectedRelationship
-        ? `${relationshipDetail(selectedRelationship)}${relationshipActions(selectedRelationship)}`
-        : '<div class="empty-state">Select an opportunity to view company details and actions.</div>';
-    const cards = [
-      ...relationships.map((row) => relationshipCard(row, state.candidateRelationshipId, "data-candidate-relationship")),
-      ...opportunities.map((row) => opportunityCard(row, state.candidateOpportunityId, "data-candidate-opportunity")),
-    ].join("");
-    return `<div class="connected-split"><div class="connected-list">${cards || '<div class="empty-state">No data available yet.</div>'}</div><div class="connected-detail">${detail}</div></div>`;
+    const relCards = relationships.map((row) => candidateRelationshipCard(row, state.candidateRelationshipId));
+    const oppCards = opportunities.map((row) => candidateOpportunityCardInline(row, state.candidateOpportunityId, records));
+    const allCards = [...relCards, ...oppCards].join("");
+    return `<div class="candidate-partner-accordion-list">${allCards || '<div class="empty-state">No data available yet.</div>'}</div>`;
   }
   async function renderCandidate(root) {
     const content = root.querySelector("[data-market-content]");
