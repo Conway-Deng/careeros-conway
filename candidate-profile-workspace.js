@@ -680,12 +680,7 @@
     status("Loading and saving the complete Demo student...", "");
     const load = (confirmReplace) => request("/api/candidate/profile/complete-demo", {method:"POST",body:JSON.stringify({confirmReplace})});
     try {
-      let payload;
-      try { payload=await load(false); }
-      catch(error) {
-        if(error.code!=="CONFIRM_REPLACE"||!window.confirm("This Demo profile contains manual changes. Replace them with the complete Demo student?")) throw error;
-        payload=await load(true);
-      }
+      const payload = await load(true);
       profile=null;
       await loadProfile(true);
       draftProfile=null;draftSource="";editingExperience="";editingCredential="";
