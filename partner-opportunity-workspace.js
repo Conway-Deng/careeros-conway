@@ -622,20 +622,25 @@
     return `<div class="compact-actions-row connected-tabs">${[["opportunities","Partner opportunities"],["conversations","Employer conversations"]].map(([id, label]) => `<button class="${state.universityView === id ? "primary-action" : "secondary-action"}" data-university-partner-view="${id}" type="button">${label}</button>`).join("")}</div>`;
   }
   function universityOpportunityCard(item, selectedId) {
-    const isSelected = item.id === selectedId;
-    const typeLabel = item.opportunityType || item.verificationType || "Verified partner";
-    const statusText = item.statusLabel || item.status || "Check official portal";
-    return `<button class="university-student-card${isSelected ? " is-selected" : ""}" data-university-opportunity="${safe(item.id)}" type="button" aria-selected="${isSelected ? "true" : "false"}">
-      <div class="card-head">
-        <div>
-          <span>${safe(typeLabel)}</span>
-          <h3>${safe(item.title)}</h3>
+    try {
+      if (!item || typeof item !== "object") return "";
+      const isSelected = item.id === selectedId;
+      const typeLabel = item.opportunityType || item.verificationType || "Verified partner";
+      const statusText = item.statusLabel || item.status || "Check official portal";
+      return `<button class="university-student-card${isSelected ? " is-selected" : ""}" data-university-opportunity="${safe(item.id || "")}" type="button" aria-selected="${isSelected ? "true" : "false"}">
+        <div class="card-head">
+          <div>
+            <span>${safe(typeLabel)}</span>
+            <h3>${safe(item.title || "Untitled Opportunity")}</h3>
+          </div>
+          <strong class="status-badge">${safe(statusText)}</strong>
         </div>
-        <strong class="status-badge">${safe(statusText)}</strong>
-      </div>
-      <p><strong>${safe(item.company || item.companyName)}</strong></p>
-      <p><span class="badge secondary-badge">${safe(item.universityShortName || "Partner")}</span> · ${safe(item.industry || item.careerField || "Industry")}${item.duration ? ` · ${safe(item.duration)}` : ""}</p>
-    </button>`;
+        <p><strong>${safe(item.company || item.companyName || "")}</strong></p>
+        <p><span class="badge secondary-badge">${safe(item.universityShortName || "Partner")}</span> · ${safe(item.industry || item.careerField || "Industry")}${item.duration ? ` · ${safe(item.duration)}` : ""}</p>
+      </button>`;
+    } catch {
+      return "";
+    }
   }
   function renderOpportunityContactComposer(item) {
     if (!item) return "";
@@ -658,46 +663,38 @@
     if (hasCv) attachmentSummary.push("Aisha current CV");
 
     return `<hr class="card-divider" style="margin:16px 0; border:0; border-top:1px solid var(--border-color, #e2e8f0);" />
-      <form class="panel opportunity-contact-composer" data-submit-contact-employer="${safe(item.id)}">
-        <h3>Contact employer for student referral</h3>
-        ${state.contactError ? `<p class="status-banner error" role="alert" style="color:#b91c1c; background:#fef2f2; padding:8px; border-radius:4px; margin-bottom:12px;">${safe(state.contactError)}</p>` : ""}
-        <div class="form-grid">
-          <label>Employer<input type="text" value="${safe(companyName)}" readonly disabled style="background:#f1f5f9; cursor:not-allowed;" /></label>
-          <label>Opportunity<input type="text" value="${safe(item.title)}" readonly disabled style="background:#f1f5f9; cursor:not-allowed;" /></label>
-        </div>
-        <label style="margin-top:12px; display:block;">Subject
-          <input name="subject" required value="${safe(subjectValue)}" placeholder="Subject" />
-        </label>
-        <label style="margin-top:12px; display:block;">Message
-          <textarea name="message" required rows="5" style="width:100%; font:inherit;">${safe(messageValue)}</textarea>
-        </label>
-        <div style="margin-top:12px;">
-          <p style="font-size:0.85rem; font-weight:600; margin-bottom:6px;">Optional attachments</p>
-          <div class="compact-actions-row">
-            <button class="${hasCard ? "primary-action" : "secondary-action"}" data-contact-toggle-attachment="card" type="button" aria-pressed="${hasCard ? "true" : "false"}">${hasCard ? "✓ Aisha Candidate card attached" : "+ Share Aisha Candidate card"}</button>
-            <button class="${hasCv ? "primary-action" : "secondary-action"}" data-contact-toggle-attachment="cv" type="button" aria-pressed="${hasCv ? "true" : "false"}">${hasCv ? "✓ Aisha current CV attached" : "+ Share Aisha current CV"}</button>
+      <form class="panel opportunity-contact-composer" data-submit-contact-employer="${safe(item.id || "")}">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Contact Employer</p>
+            <h3>Enquire with ${safe(companyName)}</h3>
+            <p class="panel-note">Send a direct referral enquiry regarding ${safe(title)}.</p>
           </div>
-          ${attachmentSummary.length ? `<div class="attachment-summary-box" style="margin-top:8px; padding:8px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:4px; font-size:0.85rem;">
-            <strong>Attachments:</strong>
-            <ul style="margin:4px 0 0 16px; padding:0;">
-              ${attachmentSummary.map((name) => `<li>${safe(name)}</li>`).join("")}
-            </ul>
-          </div>` : ""}
         </div>
-        <div class="compact-actions-row" style="margin-top:16px;">
-          <button class="primary-action" type="submit"${isSubmitting ? " disabled" : ""}>${isSubmitting ? "Sending..." : "Send message"}</button>
+        <label>Subject<input name="subject" value="${safe(subjectValue)}" required></label>
+        <label>Message<textarea name="message" rows="5" required>${safe(messageValue)}</textarea></label>
+        <div class="attachment-toggle-group" style="margin:12px 0;">
+          <p class="panel-note" style="margin-bottom:6px;">Attach student credentials (optional):</p>
+          <div class="compact-actions-row">
+            <button class="${hasCard ? "primary-action" : "secondary-action"}" data-contact-toggle-attachment="card" type="button">${hasCard ? "✓ Aisha Candidate card attached" : "+ Attach Aisha Candidate card"}</button>
+            <button class="${hasCv ? "primary-action" : "secondary-action"}" data-contact-toggle-attachment="cv" type="button">${hasCv ? "✓ Aisha current CV attached" : "+ Attach Aisha current CV"}</button>
+          </div>
+          ${attachmentSummary.length ? `<p class="save-message" style="margin-top:6px;">Attached: ${safe(attachmentSummary.join(" and "))}</p>` : ""}
+        </div>
+        ${state.contactError ? `<p class="save-message" data-tone="error" role="alert">${safe(state.contactError)}</p>` : ""}
+        <div class="compact-actions-row">
+          <button class="primary-action" type="submit"${isSubmitting ? " disabled" : ""}>${isSubmitting ? "Sending..." : "Send enquiry to employer"}</button>
           <button class="secondary-action" data-contact-cancel type="button"${isSubmitting ? " disabled" : ""}>Cancel</button>
         </div>
       </form>`;
   }
 
   function renderOpportunityContactSuccess() {
-    const createdThreadId = state.universityOpportunityContactThreadId;
-    return `<hr class="card-divider" style="margin:16px 0; border:0; border-top:1px solid var(--border-color, #e2e8f0);" />
-      <div class="panel success-box" style="background:#f0fdf4; border:1px solid #bbf7d0; padding:12px; border-radius:6px; margin-top:12px;">
-        <p style="color:#166534; margin:0 0 8px 0;" role="status"><strong>Message sent.</strong> The conversation is now available under Employer conversations.</p>
-        <button class="secondary-action" data-university-view-created-thread="${safe(createdThreadId)}" type="button">View conversation</button>
-      </div>`;
+    const threadId = state.universityOpportunityContactThreadId;
+    return `<div class="save-message panel" style="margin-top:16px; background:var(--surface-color-subtle, #f8fafc); padding:12px 16px; border-radius:6px;" role="status">
+      <p><strong>Enquiry sent successfully.</strong> A new Employer conversation thread has been created.</p>
+      ${threadId ? `<button class="primary-action" data-university-view-created-thread="${safe(threadId)}" type="button" style="margin-top:8px;">View conversation in Employer conversations tab</button>` : ""}
+    </div>`;
   }
 
   function opportunityRecommendationNote(item) {
@@ -707,7 +704,7 @@
   function renderOpportunityShareComposer(item) {
     const isSubmitting = state.opportunityShareSubmitState === "submitting";
     const note = state.opportunityShareDraft || opportunityRecommendationNote(item);
-    return `<form class="panel opportunity-share-composer" data-share-opportunity-form="${safe(item.id)}" style="margin-top:12px;">
+    return `<form class="panel opportunity-share-composer" data-share-opportunity-form="${safe(item.id || "")}" style="margin-top:12px;">
       <h4>Share with student</h4>
       <label>Student<select name="studentId" required><option value="demo-ucsi-aisha-rahman">Aisha Rahman</option></select></label>
       <label>Optional note<textarea name="note">${safe(note)}</textarea></label>
@@ -720,49 +717,46 @@
   }
 
   function universityOpportunityDetail(item) {
-    if (!item) return '<div class="empty-state">Select an opportunity to view full details.</div>';
-    const sourceLabelText = item.sourceLabel || "Official Portal";
-    const isComposerOpen = state.activeOpportunityContactId === item.id;
-    const isSentSuccess = state.universityOpportunityContactSentId === item.id;
-    const isShareOpen = state.activeOpportunityShareId === item.id;
-    const isShareSent = state.opportunityShareSentId === item.id;
+    try {
+      if (!item || typeof item !== "object") return '<div class="empty-state">Select an opportunity to view full details.</div>';
+      const sourceLabelText = item.sourceLabel || "Official Portal";
+      const isComposerOpen = state.activeOpportunityContactId === item.id;
+      const isSentSuccess = state.universityOpportunityContactSentId === item.id;
+      const isShareOpen = state.activeOpportunityShareId === item.id;
+      const isShareSent = state.opportunityShareSentId === item.id;
 
-    return `<section class="panel opportunity-detail-panel">
-      <div class="card-head">
-        <div>
-          <span class="badge secondary-badge">${safe(item.universityShortName || "Partner")} · ${safe(item.university || item.universityName)}</span>
-          <h3>${safe(item.title)}</h3>
+      return `<section class="panel opportunity-detail-panel">
+        <div class="card-head">
+          <div>
+            <span class="badge secondary-badge">${safe(item.universityShortName || "Partner")} · ${safe(item.university || item.universityName || "University")}</span>
+            <h3>${safe(item.title || "Untitled Opportunity")}</h3>
+          </div>
+          <strong class="status-badge">${safe(item.statusLabel || item.status || "Partner pathway")}</strong>
         </div>
-        <strong class="status-badge">${safe(item.statusLabel || item.status || "Verified")}</strong>
-      </div>
-      <p class="company-heading"><strong>${safe(item.company || item.companyName)}</strong></p>
-      <p class="opportunity-summary">${safe(item.summary || item.description)}</p>
-      <div class="structured-metadata-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin: 12px 0;">
-        ${item.opportunityType ? `<p><strong>Opportunity type:</strong> ${safe(item.opportunityType)}</p>` : ""}
-        ${item.verificationType ? `<p><strong>Verification:</strong> ${safe(item.verificationType)}</p>` : ""}
-        ${item.industry ? `<p><strong>Industry:</strong> ${safe(item.industry)}</p>` : ""}
-        ${item.relevantStudyAreas ? `<p><strong>Relevant study areas:</strong> ${safe(item.relevantStudyAreas)}</p>` : ""}
-        ${item.location ? `<p><strong>Location:</strong> ${safe(item.location)}</p>` : ""}
-        ${item.workMode ? `<p><strong>Work mode:</strong> ${safe(item.workMode)}</p>` : ""}
-        ${item.duration ? `<p><strong>Duration:</strong> ${safe(item.duration)}</p>` : ""}
-        ${item.applicationTiming ? `<p><strong>Application timing:</strong> ${safe(item.applicationTiming)}</p>` : ""}
-      </div>
-      ${item.evidence ? `<div class="evidence-box panel" style="margin-top:12px;">
-        <h4>Official evidence</h4>
-        <p>${safe(item.evidence)}</p>
-        <p class="panel-note" style="margin-top:6px;">Source verified from the university’s official website.</p>
-      </div>` : ""}
-      ${item.availabilityNote ? `<div class="availability-note-box" style="margin-top:12px;"><p><strong>Availability note:</strong> ${safe(item.availabilityNote)}</p></div>` : ""}
-      <div class="compact-actions-row" style="margin-top:16px;">
-        ${item.sourceUrl ? `<a class="secondary-action" href="${safe(item.sourceUrl)}" target="_blank" rel="noopener noreferrer">View official source (${safe(sourceLabelText)})</a>` : ""}
-        <button class="primary-action" data-contact-opportunity-employer="${safe(item.id)}" type="button">Contact employer</button>
-        <button class="secondary-action" data-share-opportunity-student="${safe(item.id)}" type="button">Share with student</button>
-      </div>
-      ${isComposerOpen ? renderOpportunityContactComposer(item) : ""}
-      ${isSentSuccess ? renderOpportunityContactSuccess() : ""}
-      ${isShareOpen ? renderOpportunityShareComposer(item) : ""}
-      ${isShareSent ? '<p class="save-message" role="status">Recommendation sent to Aisha Rahman.</p>' : ""}
-    </section>`;
+        <p class="company-heading"><strong>${safe(item.company || item.companyName || "")}</strong></p>
+        <p class="opportunity-summary">${safe(item.summary || item.description || "")}</p>
+        <div class="structured-metadata-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin: 12px 0;">
+          ${item.opportunityType ? `<p><strong>Opportunity type:</strong> ${safe(item.opportunityType)}</p>` : ""}
+          ${item.industry ? `<p><strong>Industry:</strong> ${safe(item.industry)}</p>` : ""}
+          ${item.relevantStudyAreas ? `<p><strong>Relevant study areas:</strong> ${safe(item.relevantStudyAreas)}</p>` : ""}
+          ${item.location ? `<p><strong>Location:</strong> ${safe(item.location)}</p>` : ""}
+          ${item.workMode ? `<p><strong>Work mode:</strong> ${safe(item.workMode)}</p>` : ""}
+          ${item.duration ? `<p><strong>Duration:</strong> ${safe(item.duration)}</p>` : ""}
+          ${item.applicationTiming ? `<p><strong>Application timing:</strong> ${safe(item.applicationTiming)}</p>` : ""}
+        </div>
+        <div class="compact-actions-row" style="margin-top:16px;">
+          ${item.sourceUrl ? `<a class="secondary-action" href="${safe(item.sourceUrl)}" target="_blank" rel="noopener noreferrer">View official source (${safe(sourceLabelText)})</a>` : ""}
+          <button class="primary-action" data-contact-opportunity-employer="${safe(item.id || "")}" type="button">Contact employer</button>
+          <button class="secondary-action" data-share-opportunity-student="${safe(item.id || "")}" type="button">Share with student</button>
+        </div>
+        ${isComposerOpen ? renderOpportunityContactComposer(item) : ""}
+        ${isSentSuccess ? renderOpportunityContactSuccess() : ""}
+        ${isShareOpen ? renderOpportunityShareComposer(item) : ""}
+        ${isShareSent ? '<p class="save-message" role="status">Recommendation sent to Aisha Rahman.</p>' : ""}
+      </section>`;
+    } catch {
+      return '<div class="empty-state">Select an opportunity to view full details.</div>';
+    }
   }
   async function renderUniversity(root) {
     root.innerHTML = `<section class="university-opportunity-workspace">
@@ -796,7 +790,9 @@
         window.CareerOSDataLoader.renderState(content, "ready");
         return;
       }
-      const opportunityRows = (typeof window !== "undefined" && window.VERIFIED_INTERNSHIP_OPPORTUNITIES) || VERIFIED_INTERNSHIP_OPPORTUNITIES;
+      const opportunityRows = (typeof window !== "undefined" && Array.isArray(window.VERIFIED_INTERNSHIP_OPPORTUNITIES) && window.VERIFIED_INTERNSHIP_OPPORTUNITIES.length > 0)
+        ? window.VERIFIED_INTERNSHIP_OPPORTUNITIES
+        : (VERIFIED_INTERNSHIP_OPPORTUNITIES || []);
       if (!window.CareerOSDataLoader.isCurrent(scope, token)) return;
       if (!state.universityOpportunityId || !opportunityRows.some((row) => row.id === state.universityOpportunityId)) {
         state.universityOpportunityId = opportunityRows[0]?.id || "";
@@ -874,7 +870,7 @@
     if (shareOpportunityForm) {
       event.preventDefault();
       const opportunityId = shareOpportunityForm.dataset.shareOpportunityForm;
-      const opportunityCatalog = (typeof window !== "undefined" && window.VERIFIED_INTERNSHIP_OPPORTUNITIES) || [];
+      const opportunityCatalog = (typeof window !== "undefined" && Array.isArray(window.VERIFIED_INTERNSHIP_OPPORTUNITIES) && window.VERIFIED_INTERNSHIP_OPPORTUNITIES.length > 0) ? window.VERIFIED_INTERNSHIP_OPPORTUNITIES : (VERIFIED_INTERNSHIP_OPPORTUNITIES || []);
       const item = opportunityCatalog.find((row) => row.id === opportunityId);
       const note = shareOpportunityForm.elements.note.value.trim();
       if (!item || typeof window.CareerOSSupportTickets?.createUniversityMessage !== "function") {
@@ -924,7 +920,7 @@
     if (submitContactEmployerForm) {
       event.preventDefault();
       const oppId = submitContactEmployerForm.dataset.submitContactEmployer;
-      const opportunityCatalog = (typeof window !== "undefined" && window.VERIFIED_INTERNSHIP_OPPORTUNITIES) || [];
+      const opportunityCatalog = (typeof window !== "undefined" && Array.isArray(window.VERIFIED_INTERNSHIP_OPPORTUNITIES) && window.VERIFIED_INTERNSHIP_OPPORTUNITIES.length > 0) ? window.VERIFIED_INTERNSHIP_OPPORTUNITIES : (VERIFIED_INTERNSHIP_OPPORTUNITIES || []);
       const item = opportunityCatalog.find((row) => row.id === oppId);
       const subject = submitContactEmployerForm.elements.subject.value.trim();
       const message = submitContactEmployerForm.elements.message.value.trim();
@@ -1042,7 +1038,7 @@
     }
     if (button.matches("[data-share-opportunity-student]")) {
       const opportunityId = button.dataset.shareOpportunityStudent;
-      const opportunityCatalog = (typeof window !== "undefined" && window.VERIFIED_INTERNSHIP_OPPORTUNITIES) || [];
+      const opportunityCatalog = (typeof window !== "undefined" && Array.isArray(window.VERIFIED_INTERNSHIP_OPPORTUNITIES) && window.VERIFIED_INTERNSHIP_OPPORTUNITIES.length > 0) ? window.VERIFIED_INTERNSHIP_OPPORTUNITIES : (VERIFIED_INTERNSHIP_OPPORTUNITIES || []);
       const item = opportunityCatalog.find((row) => row.id === opportunityId);
       state.activeOpportunityShareId = opportunityId;
       state.activeOpportunityContactId = "";
