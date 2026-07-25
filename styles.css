@@ -9080,6 +9080,12 @@ div.profile-signal-option select {
 .profile-form-grid input,
 .profile-form-grid select,
 .candidate-profile-workspace textarea { width: 100%; min-width: 0; }
+.candidate-profile-workspace .profile-standard-select {
+  appearance: auto;
+  -webkit-appearance: menulist;
+  background: #fff;
+  color: var(--ink);
+}
 .profile-consent-row,
 .cv-section-options { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 14px 0; }
 .candidate-profile-workspace label.profile-checkbox-label,
@@ -9202,79 +9208,12 @@ div.profile-signal-option select {
   body.printing-candidate-cv textarea { display: none !important; }
 }
 
-/* University Searchable Combobox styles */
-.combobox-wrapper {
-  position: relative;
-  display: block;
-}
-
-.combobox-input {
-  width: 100%;
-  padding-right: 32px;
-}
-
-.combobox-clear {
-  position: absolute;
-  right: 8px;
-  top: 50%;
-  transform: translateY(-50%);
-  background: none;
-  border: none;
-  font-size: 16px;
-  color: var(--muted, #6e7280);
-  cursor: pointer;
-  padding: 4px;
-  line-height: 1;
-}
-
-.combobox-dropdown {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 100%;
-  z-index: 1000;
-  background: #fff;
-  border: 1px solid var(--line, rgba(157, 135, 93, 0.22));
-  border-radius: 8px;
-  box-shadow: var(--shadow, 0 8px 24px rgba(54, 42, 28, 0.11));
-  max-height: 250px;
-  overflow-y: auto;
-  margin-top: 4px;
-}
-
-.combobox-group {
-  padding: 6px 12px 2px;
-  font-size: 0.75rem;
-  font-weight: 800;
-  color: var(--muted, #6e7280);
-  text-transform: uppercase;
-  background: var(--surface-soft, rgba(247, 241, 229, 0.68));
-}
-
-.combobox-option {
-  padding: 8px 12px;
-  cursor: pointer;
-  color: var(--ink, #16213c);
-  font-size: 0.9rem;
-}
-
-.combobox-option:hover,
-.combobox-option.is-focused {
-  background: var(--surface-strong, rgba(255, 252, 244, 0.9));
-  color: var(--accent-dark, #7b5a1d);
-  font-weight: 600;
-}
-
 .combobox-empty {
   padding: 8px 12px;
   color: var(--muted, #6e7280);
   font-style: italic;
   font-size: 0.9rem;
   text-align: center;
-}
-
-.custom-university-container {
-  margin-top: 10px;
 }
 
 /* Custom Date Control styling */
