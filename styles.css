@@ -2158,6 +2158,65 @@ select.visually-hidden-select {
   color: var(--blue, #10264f);
 }
 
+/* Internship Opportunity Accordion Styling */
+.university-opportunity-accordion-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.university-opportunity-accordion-card {
+  width: 100%;
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 8px;
+  background: #ffffff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  overflow: hidden;
+}
+
+.university-opportunity-accordion-card:hover {
+  border-color: #0f766e;
+}
+
+.university-opportunity-accordion-card.is-expanded,
+.university-opportunity-accordion-card.is-selected {
+  border-color: #0f766e;
+  border-left: 4px solid #0f766e;
+  background-color: #f0fdf4;
+  box-shadow: 0 2px 8px rgba(15, 118, 110, 0.08);
+}
+
+.opportunity-accordion-header {
+  display: block;
+  width: 100%;
+  padding: 14px 16px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.opportunity-accordion-header:focus-visible {
+  outline: 2px solid #0f766e;
+  outline-offset: -2px;
+}
+
+.opportunity-accordion-body {
+  padding: 0 16px 16px 16px;
+  border-top: 1px solid rgba(15, 118, 110, 0.15);
+  background: #ffffff;
+}
+
+.opportunity-accordion-body .opportunity-detail-panel {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 14px 0 0 0;
+}
+
 .coop-status-check {
   flex-shrink: 0;
   color: var(--blue, #10264f);

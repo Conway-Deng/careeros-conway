@@ -649,20 +649,28 @@
   function universityOpportunityCard(item, selectedId) {
     try {
       if (!item || typeof item !== "object") return "";
-      const isSelected = item.id === selectedId;
+      const isExpanded = item.id === selectedId;
       const typeLabel = item.opportunityType || item.verificationType || "Verified partner";
       const statusText = item.statusLabel || item.status || "Check official portal";
-      return `<button class="university-student-card${isSelected ? " is-selected" : ""}" data-university-opportunity="${safe(item.id || "")}" type="button" aria-selected="${isSelected ? "true" : "false"}">
-        <div class="card-head">
-          <div>
-            <span>${safe(typeLabel)}</span>
-            <h3>${safe(item.title || "Untitled Opportunity")}</h3>
+      return `<div class="university-opportunity-accordion-card${isExpanded ? " is-expanded is-selected" : ""}" data-university-opportunity-card="${safe(item.id || "")}">
+        <button class="university-student-card opportunity-accordion-header${isExpanded ? " is-selected" : ""}" data-university-opportunity="${safe(item.id || "")}" type="button" aria-expanded="${isExpanded ? "true" : "false"}" aria-controls="opportunity-detail-${safe(item.id || "")}">
+          <div class="card-head" style="display:flex; justify-content:space-between; align-items:flex-start; width:100%;">
+            <div>
+              <span class="badge secondary-badge">${safe(item.universityShortName || "Partner")}</span> · <span style="font-size:0.78rem; font-weight:700; color:var(--muted); text-transform:uppercase;">${safe(typeLabel)}</span>
+              <h3 style="margin-top:4px; font-size:1.05rem; font-weight:700;">${safe(item.title || "Untitled Opportunity")}</h3>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <strong class="status-badge">${safe(statusText)}</strong>
+              <svg class="accordion-chevron" viewBox="0 0 20 20" fill="currentColor" width="20" height="20" aria-hidden="true" style="transition: transform 0.2s ease; transform: ${isExpanded ? "rotate(180deg)" : "rotate(0deg)"}; color: var(--muted, #6e7280);"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+            </div>
           </div>
-          <strong class="status-badge">${safe(statusText)}</strong>
-        </div>
-        <p><strong>${safe(item.company || item.companyName || "")}</strong></p>
-        <p><span class="badge secondary-badge">${safe(item.universityShortName || "Partner")}</span> · ${safe(item.industry || item.careerField || "Industry")}${item.duration ? ` · ${safe(item.duration)}` : ""}</p>
-      </button>`;
+          <p style="margin-top:6px; font-size:0.92rem;"><strong>${safe(item.company || item.companyName || "")}</strong></p>
+          <p style="font-size:0.85rem; color:var(--muted, #6e7280); margin-top:2px;">
+            ${safe(item.industry || item.careerField || "Industry")}${item.duration ? ` · ${safe(item.duration)}` : ""}${item.location ? ` · ${safe(item.location)}` : ""}
+          </p>
+        </button>
+        ${isExpanded ? `<div id="opportunity-detail-${safe(item.id || "")}" class="opportunity-accordion-body">${universityOpportunityDetail(item)}</div>` : ""}
+      </div>`;
     } catch {
       return "";
     }
@@ -823,7 +831,7 @@
         state.universityOpportunityId = opportunityRows[0]?.id || "";
       }
       const selectedOpportunity = opportunityRows.find((row) => row.id === state.universityOpportunityId) || opportunityRows[0] || null;
-      content.innerHTML = `<div class="university-student-layout"><div class="university-student-list">${opportunityRows.map((row) => universityOpportunityCard(row,state.universityOpportunityId)).join("") || '<div class="empty-state">No data available yet.</div>'}</div><div class="university-student-detail">${universityOpportunityDetail(selectedOpportunity)}</div></div>`;
+      content.innerHTML = `<div class="university-opportunity-accordion-list">${opportunityRows.map((row) => universityOpportunityCard(row, state.universityOpportunityId)).join("") || '<div class="empty-state">No data available yet.</div>'}</div>`;
       window.CareerOSDataLoader.renderState(content, opportunityRows.length ? "ready" : "empty");
     } catch (error) {
       if (window.CareerOSDataLoader.isCurrent(scope, token)) window.CareerOSDataLoader.renderState(content, "error", {retryKey:"university-partners"});
