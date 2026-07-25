@@ -118,7 +118,10 @@
   }
 
   function getStudentRecord(studentId) {
-    if (studentId === "candidate-current") return buildCurrentCandidateRecord();
+    if (studentId === "candidate-current") {
+      const candidate = buildCurrentCandidateRecord();
+      return getCanonicalDemoStudent(candidate) || candidate;
+    }
     return guidanceState.demoStudents.find((student) => student.id === studentId) || null;
   }
 
@@ -154,8 +157,20 @@
   function getConsentedStudents() {
     const students = guidanceState.demoStudents.filter((student) => student.studentSharingPreferences?.shareWithUniversity);
     const candidate = buildCurrentCandidateRecord();
-    if (candidate.studentSharingPreferences?.shareWithUniversity && candidate.education?.universityId) students.push(candidate);
+    const canonicalStudent = getCanonicalDemoStudent(candidate);
+    if (candidate.studentSharingPreferences?.shareWithUniversity && candidate.education?.universityId && !canonicalStudent) {
+      students.push(candidate);
+    }
     return students;
+  }
+
+  function getCanonicalDemoStudent(student) {
+    const candidateId = String(student?.candidateId || student?.studentId || "");
+    const demoScenarioId = String(student?.demoScenarioId || "");
+    return guidanceState.demoStudents.find((demoStudent) =>
+      (candidateId && demoStudent.id === candidateId)
+      || (demoScenarioId && demoStudent.demoScenarioId === demoScenarioId)
+    ) || null;
   }
 
   function getCandidateRecipientId() {
