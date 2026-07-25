@@ -9082,13 +9082,68 @@ div.profile-signal-option select {
 .candidate-profile-workspace textarea { width: 100%; min-width: 0; }
 .profile-consent-row,
 .cv-section-options { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 14px 0; }
+.candidate-profile-workspace label.profile-checkbox-label,
 .profile-consent-row label,
-.cv-section-options label { display: inline-flex; align-items: center; gap: 8.5px; cursor: pointer; user-select: none; font-size: 0.9rem; line-height: 1.4; white-space: normal; }
-.profile-form-grid label:has(input[type="checkbox"]),
-.candidate-profile-workspace form label:has(input[type="checkbox"]) { display: inline-flex; flex-direction: row; align-items: center; gap: 8.5px; cursor: pointer; user-select: none; font-size: 0.9rem; line-height: 1.4; white-space: normal; margin: 0; align-self: center; }
-.candidate-profile-workspace input[type="checkbox"] { width: 18px !important; height: 18px !important; min-height: 18px !important; max-height: 18px !important; margin: 0; padding: 0; border-radius: 4px; border: 1px solid var(--border-color, #cbd5e1); accent-color: var(--blue, #10264f); cursor: pointer; flex-shrink: 0; }
-.candidate-profile-workspace input[type="checkbox"]:focus-visible { outline: 2px solid var(--blue, #10264f); outline-offset: 2px; }
-.candidate-profile-workspace input[type="checkbox"]:disabled { cursor: not-allowed; opacity: 0.6; }
+.cv-section-options label,
+.profile-form-grid label.profile-checkbox-label {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 8.5px !important;
+  cursor: pointer !important;
+  user-select: none !important;
+  font-size: 0.9rem !important;
+  font-weight: 400 !important;
+  line-height: 1.4 !important;
+  white-space: normal !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  grid-column: auto !important;
+  align-self: center !important;
+}
+.candidate-profile-workspace input[type="checkbox"].profile-checkbox,
+.profile-form-grid input[type="checkbox"].profile-checkbox,
+.candidate-profile-workspace input.profile-checkbox {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  box-sizing: border-box !important;
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px !important;
+  max-width: 18px !important;
+  flex: 0 0 18px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 4px !important;
+  background-color: #ffffff !important;
+  cursor: pointer !important;
+  position: relative !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+.candidate-profile-workspace input[type="checkbox"].profile-checkbox:checked,
+.profile-form-grid input[type="checkbox"].profile-checkbox:checked,
+.candidate-profile-workspace input.profile-checkbox:checked {
+  background-color: var(--blue, #10264f) !important;
+  border-color: var(--blue, #10264f) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='3.5 8.5 6.5 11.5 12.5 4.5'/%3E%3C/svg%3E") !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  background-size: 12px 12px !important;
+}
+.candidate-profile-workspace input[type="checkbox"].profile-checkbox:focus-visible,
+.profile-form-grid input[type="checkbox"].profile-checkbox:focus-visible,
+.candidate-profile-workspace input.profile-checkbox:focus-visible {
+  outline: 2px solid var(--blue, #10264f) !important;
+  outline-offset: 2px !important;
+}
+.candidate-profile-workspace input[type="checkbox"].profile-checkbox:disabled,
+.profile-form-grid input[type="checkbox"].profile-checkbox:disabled,
+.candidate-profile-workspace input.profile-checkbox:disabled {
+  cursor: not-allowed !important;
+  opacity: 0.6 !important;
+}
 .profile-workspace-split { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(340px, 1.1fr); gap: 24px; align-items: start; }
 .profile-record { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--border-color, #d7dee8); }
 .profile-record h4 { margin: 3px 0; }
