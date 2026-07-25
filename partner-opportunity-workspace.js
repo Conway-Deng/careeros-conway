@@ -633,15 +633,17 @@
     </button>`;
   }
   function renderOpportunityContactComposer(item) {
+    if (!item) return "";
     const draft = state.contactDraft || {};
-    const attachments = state.selectedContactAttachments || new Set();
+    const attachments = state.selectedContactAttachments instanceof Set ? state.selectedContactAttachments : new Set();
     const hasCard = attachments.has("card");
     const hasCv = attachments.has("cv");
     const isSubmitting = state.contactSubmitState === "submitting";
-    const companyName = item.company || item.companyName;
+    const companyName = item.company || item.companyName || "Partner Company";
+    const title = item.title || "Pathway";
 
-    const defaultSubject = `Student referral enquiry — ${item.title}`;
-    const defaultMessage = `Hello ${companyName} team,\n\nWe would like to discuss a potential student referral for the ${item.title} pathway. Please let us know the current availability, expected internship dates and candidate requirements.\n\nKind regards,\nUniversity Career Services`;
+    const defaultSubject = `Student referral enquiry — ${title}`;
+    const defaultMessage = `Hello ${companyName} team,\n\nWe would like to discuss a potential student referral for the ${title} pathway. Please let us know the current availability, expected internship dates and candidate requirements.\n\nKind regards,\nUniversity Career Services`;
 
     const subjectValue = draft.subject !== undefined ? draft.subject : defaultSubject;
     const messageValue = draft.message !== undefined ? draft.message : defaultMessage;
@@ -732,7 +734,6 @@
       ${isComposerOpen ? renderOpportunityContactComposer(item) : ""}
       ${isSentSuccess ? renderOpportunityContactSuccess() : ""}
     </section>`;
-  }
   }
   async function renderUniversity(root) {
     root.innerHTML = `<section class="university-opportunity-workspace">
