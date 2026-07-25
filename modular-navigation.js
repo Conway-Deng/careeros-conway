@@ -55,5 +55,6 @@
   document.addEventListener("click", (event) => { const menu = event.target.closest("[data-university-module-menu]"); if (menu) { const open = document.body.classList.toggle("university-module-menu-open"); menu.setAttribute("aria-expanded", String(open)); return; } const button = event.target.closest("[data-module-nav]"); if (!button) return; document.body.classList.remove("university-module-menu-open"); if (modules[currentPortal]) select(currentPortal, button.dataset.moduleNav, "push"); });
   window.addEventListener("hashchange", () => { const match = location.hash.match(/^#(candidate|employer|university)\/([a-z-]+)$/); if (match) select(match[1], match[2]); });
   window.CareerOSModuleNavigation = { sync, select, active };
-  document.addEventListener("DOMContentLoaded", () => { const match = location.hash.match(/^#(candidate|employer|university)\/([a-z-]+)$/); if (match) select(match[1], match[2]); else sync(); });
+  function initNav() { const match = location.hash.match(/^#(candidate|employer|university)\/([a-z-]+)$/); if (match) select(match[1], match[2]); else sync(); }
+  if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", initNav); } else { initNav(); }
 }());

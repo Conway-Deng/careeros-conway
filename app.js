@@ -2852,6 +2852,29 @@ function bindPortalSelection() {
     button.addEventListener("click", exitPortal);
   });
 
+  document.addEventListener("click", (event) => {
+    const openBtn = event.target.closest("[data-role-modal-open]");
+    if (openBtn) {
+      openRoleModal();
+      return;
+    }
+    const closeBtn = event.target.closest("[data-role-modal-close]");
+    if (closeBtn) {
+      closeRoleModal();
+      return;
+    }
+    const selectBtn = event.target.closest("[data-role-select]");
+    if (selectBtn) {
+      selectPortal(selectBtn.dataset.roleSelect);
+      return;
+    }
+    const exitBtn = event.target.closest("[data-portal-exit]");
+    if (exitBtn) {
+      exitPortal();
+      return;
+    }
+  });
+
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") closeRoleModal();
   });
@@ -8787,4 +8810,8 @@ function formatList(items, fallback) {
   return items.length ? items.join(", ") : fallback;
 }
 
-document.addEventListener("DOMContentLoaded", init);
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", init);
+} else {
+  init();
+}
