@@ -7,10 +7,24 @@
   let candidateController = null;
   const employerControllers = new Map();
   const busyEmployers = new Set();
-  let courseBusy = false;
-  let courseAnalysis = null;
+  const COURSE_ANALYSIS_STORAGE_KEY = "careeros.candidate.courseAnalysis.v1";
+  function loadStoredCourseAnalysis() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(COURSE_ANALYSIS_STORAGE_KEY) || "null");
+      return saved?.analysis?.recommendedCourses ? saved : null;
+    } catch {
+      return null;
+    }
+  }
+  const storedCourseAnalysis = loadStoredCourseAnalysis();
+  const courseState = {
+    savedAnalysis: storedCourseAnalysis,
+    displayedAnalysis: storedCourseAnalysis,
+    status: "idle",
+    error: "",
+    requestId: 0,
+  };
   let selectedCareerPath = 0;
-  let selectedCourseDirection = "";
   const growthState = {
     savedReport:null,
     displayedReport:null,
@@ -155,56 +169,183 @@
     }
   }
 
-  function coverageSvg(current,projected) {
-    const projectedMap=new Map((projected||[]).map((item)=>[item.area,item.score]));
-    return `<svg class="analysis-chart coverage-chart" viewBox="0 0 620 245" role="img" aria-label="Current and projected skill coverage comparison">${(current||[]).map((item,index)=>{const y=24+index*31;const after=projectedMap.get(item.area)||item.score;return `<text x="0" y="${y+10}">${safe(item.area)}</text><rect x="170" y="${y}" width="${Math.max(0,item.score)*3.6}" height="10" fill="currentColor" opacity=".35"/><rect x="170" y="${y+12}" width="${Math.max(0,after)*3.6}" height="10" fill="currentColor" opacity=".85"/><text x="540" y="${y+10}">${safe(item.score)} / ${safe(after)}</text>`;}).join("")}<text x="170" y="240">Current / after recommended courses</text></svg>`;
+  function splitPlannerList(value) {
+    return String(value || "").split(/[,;\n]/).map((item) => item.trim()).filter(Boolean);
+  }
+
+  function currentPlannerModules() {
+    return window.CareerOSUniversityPlanner?.getCurrentVerifiedModules?.() || [];
+  }
+
+  function getCourseRecommendationCount() {
+    const value = document.querySelector("[data-course-recommendation-count]")?.value || "auto";
+    return value === "auto" ? 3 : Math.max(1, Math.min(3, Number(value) || 3));
+  }
+
+  function buildCourseAnalysisInput() {
+    const modules = currentPlannerModules();
+    const allowed = new Set(modules.map((module) => module.moduleId));
+    const planning = state.studentProfile.coursePlanning || {};
+    const reflections = state.studentProfile.studentReflections || {};
+    const track = getSelectedUniversityCareerTrack();
+    return {
+      candidateName: state.studentProfile.name || "",
+      universityId: getSelectedUniversityCatalog()?.id || "",
+      programmeId: getSelectedUniversityProgrammeRecord()?.programmeId || "",
+      year: getSelectedUniversityYear(),
+      careerFieldId: getSelectedUniversityCareerField()?.id || "",
+      careerTrackId: track?.id || "",
+      targetCareerTrack: track?.label || "",
+      planningGoal: getSelectedLearningGoal(),
+      recommendationCount: getCourseRecommendationCount(),
+      allowedModuleIds: modules.map((module) => module.moduleId),
+      markedModules: (planning.moduleSelections || []).filter((item) => allowed.has(item.moduleId)).map((item) => ({
+        moduleId: item.moduleId,
+        status: item.status || "",
+        note: item.note || "",
+      })),
+      interests: splitPlannerList(document.querySelector("#candidateExploreInterests")?.value || reflections.interestText),
+      favouriteModules: splitPlannerList(document.querySelector("#candidateFavouriteModules")?.value).concat(reflections.favouriteModules || []).slice(0, 4),
+      dislikedModules: splitPlannerList(document.querySelector("#candidateDislikedModules")?.value).concat(reflections.dislikedModules || []).slice(0, 4),
+      topicsToLearn: splitPlannerList(document.querySelector("#candidateTopicsToLearn")?.value).concat(reflections.topicsToLearn || []).slice(0, 4),
+      careerUncertainty: document.querySelector("#candidateCareerUncertainty")?.value || reflections.careerUncertainty || "",
+    };
+  }
+
+  function buildClientCourseBaseline(input) {
+    const marked = new Map(input.markedModules.map((item) => [item.moduleId, item]));
+    const modules = currentPlannerModules().filter((module) => !["Completed", "Current", "Not interested"].includes(marked.get(module.moduleId)?.status));
+    return {
+      summary: modules.length ? "These verified modules are the clearest available choices for the current selection." : "No uncompleted verified modules are available for this selection.",
+      recommendedCourses: modules.slice(0, input.recommendationCount).map((module, index) => ({
+        moduleId: module.moduleId,
+        title: module.title,
+        year: module.years?.[0] || input.year,
+        sourceUrl: module.sourceUrl || "",
+        sourceStatus: module.sourceStatus || "Verified official module",
+        priority: index + 1,
+        reason: "This module is verified for the selected programme and year.",
+        careerFit: input.targetCareerTrack ? `Supports ${input.targetCareerTrack} exploration.` : "Supports the selected planning direction.",
+        evidenceToBuild: "Complete a practical assignment or portfolio artefact.",
+      })),
+      nextStep: "Review module sequencing and workload with your programme advisor.",
+      limitations: ["Evidence-based baseline recommendations; AI wording was unavailable.", "Confirm prerequisites and scheduling with an advisor."],
+      provider: "rule-based-fallback",
+      model: "",
+    };
+  }
+
+  function isValidCourseAnalysis(analysis, allowedIds) {
+    return Boolean(
+      analysis
+      && typeof analysis.summary === "string"
+      && Array.isArray(analysis.recommendedCourses)
+      && analysis.recommendedCourses.length <= 3
+      && analysis.recommendedCourses.every((item, index) => (
+        allowedIds.has(item.moduleId)
+        && item.priority === index + 1
+        && typeof item.title === "string"
+        && typeof item.reason === "string"
+        && typeof item.careerFit === "string"
+        && typeof item.evidenceToBuild === "string"
+      ))
+    );
   }
 
   function renderCourseAnalysis(analysis) {
-    const priorities=["Take next","Take later","Optional","Not a priority for this direction"];
-    const nameById=new Map((analysis.recommendations||[]).map((item)=>[item.courseId,item.courseName]));
-    return `<div class="recommendation-card"><h3>Course-plan summary</h3><p>${safe(analysis.summary)}</p><div class="connected-list-grid"><div><h4>Current coverage</h4>${listHtml(analysis.currentStrengths)}</div><div><h4>Major missing areas</h4>${listHtml(analysis.missingAreas)}</div></div></div>
-      ${priorities.map((priority)=>{const rows=(analysis.recommendations||[]).filter((item)=>item.priority===priority);return rows.length?`<div class="recommendation-card"><h3>${priority}</h3>${rows.map((item)=>`<div class="course-analysis-row"><div><strong>${safe(item.courseName)}</strong><p>${safe(item.reason)}</p><p class="panel-note">${safe(item.skillsCovered.join(", "))} · ${safe(item.timing)} · ${safe(item.workloadNote)}</p></div>${priority!=="Not a priority for this direction"?`<button class="secondary-action" data-add-ai-course="${safe(item.courseId)}" type="button">Add to plan</button>`:""}</div>`).join("")}</div>`:"";}).join("")}
-      <div class="recommendation-card"><h3>Skill coverage comparison</h3>${coverageSvg(analysis.currentCoverage,analysis.projectedCoverage)}<p class="panel-note">This is a planning indicator, not a grade forecast.</p></div>
-      <div class="recommendation-card"><h3>Course sequence</h3><ol>${(analysis.sequence||[]).map((id)=>`<li>${safe(nameById.get(id)||id)}</li>`).join("")}</ol>${listHtml(analysis.cautions)}</div>`;
+    const fallback = analysis.provider === "rule-based-fallback";
+    return `<div class="course-recommendation-report">
+      ${fallback ? '<p class="course-baseline-label">Evidence-based baseline recommendations</p>' : ""}
+      <section><h4>Summary</h4><p>${safe(analysis.summary)}</p></section>
+      <section><h4>Recommended courses</h4><div class="course-recommendation-grid">${(analysis.recommendedCourses || []).map((item) => `<article class="recommendation-card course-recommendation-card"><div class="card-head"><div><span class="muted">Year ${safe(item.year)} | ${safe(item.sourceStatus || "Verified official module")}</span><h4>${safe(item.title)}</h4></div><span class="status-badge">Priority ${safe(item.priority)}</span></div><p><strong>Why recommended:</strong> ${safe(item.reason)}</p><p><strong>Career fit:</strong> ${safe(item.careerFit)}</p><p><strong>Evidence to build:</strong> ${safe(item.evidenceToBuild)}</p>${item.sourceUrl ? `<a class="text-action" href="${safe(item.sourceUrl)}" target="_blank" rel="noopener">View verified source</a>` : ""}</article>`).join("") || '<div class="empty-state">No verified modules found for this selection.</div>'}</div></section>
+      <section><h4>Next step</h4><p>${safe(analysis.nextStep)}</p></section>
+      <section><h4>Limitations</h4>${listHtml((analysis.limitations || []).slice(0, 2))}</section>
+    </div>`;
   }
 
   function renderCourseAnalysisShell() {
-    const planner=document.querySelector("#candidateCourseCareerPlanner");if(!planner)return null;
-    let root=planner.querySelector("#candidateCourseAiAnalysis");
-    if(!root){root=document.createElement("section");root.id="candidateCourseAiAnalysis";root.className="guidance-subsection course-ai-analysis";planner.append(root);}
-    const profile=window.CareerOSCandidateProfile?.getProfile?.();
-    const directions=[...new Set([...(profile?.targetRoles||[]),...(profile?.careerFields||[]), "Software Engineering","Data Engineering","Backend Development"].filter(Boolean))];
-    if(!selectedCourseDirection)selectedCourseDirection=directions[0]||"Software Engineering";
-    root.innerHTML=`<div class="panel-heading split"><div><p class="eyebrow">AI course planning</p><h3>Analyse the verified course plan</h3><p class="panel-note">Recommendations are restricted to the saved university's local course catalog.</p></div><button class="primary-action" data-run-course-analysis type="button" ${courseBusy?"disabled":""}>${courseBusy?"Analysing course plan...":"Analyse my course plan"}</button></div>
-      <label>Target career direction<select data-course-analysis-direction>${directions.map((item)=>`<option ${item===selectedCourseDirection?"selected":""}>${safe(item)}</option>`).join("")}</select></label>
-      <p class="save-message" data-course-analysis-status role="status">${courseAnalysis?.generatedAt?`Last analysed ${safe(courseAnalysis.generatedAt)}`:"Choose a direction and run the analysis."}</p>
-      <div data-course-analysis-output>${courseAnalysis?renderCourseAnalysis(courseAnalysis):'<div class="empty-state">Analyse the saved course plan to compare coverage and prioritise verified modules.</div>'}</div>`;
+    const root = document.querySelector("#candidateCourseAiAnalysis");
+    if (!root) return null;
+    const record = courseState.displayedAnalysis;
+    const analysis = record?.analysis;
+    const running = courseState.status === "running";
+    const hasSaved = Boolean(courseState.savedAnalysis?.analysis);
+    root.dataset.resultType = record?.resultType || "";
+    root.dataset.fallbackUsed = String(record?.fallbackUsed === true);
+    root.dataset.providerStatus = record?.providerStatus ?? "";
+    root.dataset.providerElapsedMs = record?.providerElapsedMs ?? "";
+    root.dataset.promptBytes = record?.promptBytes ?? "";
+    root.innerHTML = `<div class="panel-heading split"><div><p class="eyebrow">AI course recommendations</p><h3 id="candidateCourseAiTitle">AI course recommendations</h3><p class="panel-note">Based on your selected programme, year, interests and marked modules.</p></div><div class="course-analysis-controls"><label>Recommendation count<select data-course-recommendation-count ${running ? "disabled" : ""}><option value="auto">Auto</option><option value="1">1 course</option><option value="2">2 courses</option><option value="3">3 courses</option></select></label><button class="primary-action" data-run-course-analysis type="button" ${running ? "disabled" : ""}>${running ? "Analysing course choices..." : hasSaved ? "Run AI course analysis again" : "Analyse my course choices"}</button></div></div>
+      <p class="save-message" data-course-analysis-status role="status">${running ? "Analysing the current verified module choices..." : courseState.error || (record?.generatedAt ? `Last analysed ${safe(record.generatedAt)}` : "Choose your modules and run the analysis when ready.")}</p>
+      <div data-course-analysis-output>${analysis ? renderCourseAnalysis(analysis) : '<div class="empty-state">Your course recommendations will appear here.</div>'}</div>`;
+    const count = root.querySelector("[data-course-recommendation-count]");
+    if (count) count.value = record?.recommendationCount ? String(record.recommendationCount) : "auto";
     return root;
   }
 
-  async function loadSavedCourseDirection() {
-    const current=window.CareerOSCandidateProfile?.getProfile?.();
-    if(current?.targetRoles?.[0]){selectedCourseDirection=current.targetRoles[0];return;}
-    try{
-      const payload=await window.CareerOSDataLoader.load("candidate:/api/candidate/profile",async()=>{
-        const response=await fetch("/api/candidate/profile",{headers:candidateHeaders});
-        if(!response.ok)throw Error("Candidate profile is unavailable.");
-        return response.json();
-      },{ttl:60000});
-      selectedCourseDirection=payload.profile?.targetRoles?.[0]||selectedCourseDirection;
-    }catch{selectedCourseDirection=selectedCourseDirection||"Software Engineering";}
-  }
-
   async function runCourseAnalysis() {
-    if(courseBusy)return;courseBusy=true;const root=renderCourseAnalysisShell();
-    try{
-      const payload=await post("/api/ai/student-analysis",{candidateId:"demo-ucsi-aisha-rahman",mode:"course_planner",targetDirection:selectedCourseDirection},candidateHeaders);
-      courseAnalysis={...payload.analysis,generatedAt:new Date().toLocaleString("en-MY")};courseBusy=false;renderCourseAnalysisShell();
-      const status=document.querySelector("[data-course-analysis-status]");status.textContent=payload.mode==="demo-fallback"?"Course analysis completed with the safe local fallback.":`Last analysed ${courseAnalysis.generatedAt}`;status.dataset.tone=payload.mode==="demo-fallback"?"warning":"success";
-    }catch{courseBusy=false;renderCourseAnalysisShell();const status=document.querySelector("[data-course-analysis-status]");status.textContent="The course analysis is temporarily unavailable. Please retry.";status.dataset.tone="error";}
+    if (courseState.status === "running") return;
+    const input = buildCourseAnalysisInput();
+    if (!input.allowedModuleIds.length) {
+      courseState.error = "No verified modules found for this selection.";
+      renderCourseAnalysisShell();
+      return;
+    }
+    courseState.status = "running";
+    courseState.error = "";
+    const requestId = ++courseState.requestId;
+    renderCourseAnalysisShell();
+    try {
+      const payload = await post("/api/candidate/analyze-course-plan", input, candidateHeaders);
+      if (requestId !== courseState.requestId) return;
+      const allowed = new Set(input.allowedModuleIds);
+      if (!isValidCourseAnalysis(payload.analysis, allowed)) throw new Error("Course analysis validation failed.");
+      const record = {
+        analysis: payload.analysis,
+        generatedAt: new Date().toLocaleString("en-MY"),
+        recommendationCount: input.recommendationCount,
+        resultType: payload.resultType,
+        fallbackUsed: payload.fallbackUsed === true,
+        providerStatus: payload.providerStatus ?? null,
+        providerElapsedMs: payload.providerElapsedMs ?? null,
+        promptBytes: payload.promptBytes ?? null,
+      };
+      if (payload.resultType === "provider_success") {
+        courseState.savedAnalysis = record;
+        courseState.displayedAnalysis = record;
+        localStorage.setItem(COURSE_ANALYSIS_STORAGE_KEY, JSON.stringify(record));
+      } else if (!courseState.savedAnalysis) {
+        courseState.displayedAnalysis = record;
+        courseState.error = "AI wording is temporarily unavailable. Evidence-based baseline recommendations are shown below.";
+      } else {
+        courseState.displayedAnalysis = courseState.savedAnalysis;
+        courseState.error = "We couldn't refresh the course recommendations. The results below use the last successful analysis.";
+      }
+    } catch {
+      if (requestId !== courseState.requestId) return;
+      if (courseState.savedAnalysis) {
+        courseState.displayedAnalysis = courseState.savedAnalysis;
+        courseState.error = "We couldn't refresh the course recommendations. The results below use the last successful analysis.";
+      } else {
+        courseState.displayedAnalysis = {
+          analysis: buildClientCourseBaseline(input),
+          generatedAt: "",
+          recommendationCount: input.recommendationCount,
+          resultType: "deterministic_fallback",
+          fallbackUsed: true,
+          providerStatus: null,
+          providerElapsedMs: null,
+          promptBytes: null,
+        };
+        courseState.error = "AI wording is temporarily unavailable. Evidence-based baseline recommendations are shown below.";
+      }
+    } finally {
+      if (requestId === courseState.requestId) {
+        courseState.status = "idle";
+        renderCourseAnalysisShell();
+      }
+    }
   }
-
   function decorateEmployerInsights(target) {
     target.querySelectorAll("[data-employer-insight]").forEach((root) => {
       if (root.dataset.ready) return;
@@ -237,7 +378,6 @@
 
   async function renderCandidateModule(module) {
     await base.renderCandidateModule?.(module);
-    if(module==="course-planner"&&!selectedCourseDirection)await loadSavedCourseDirection();
     const root=renderCoachShell();if(root)root.classList.toggle("module-hidden",module!=="career-coach");
     if(module==="career-coach")await loadSavedLifePlan();
     const courseRoot=renderCourseAnalysisShell();if(courseRoot)courseRoot.classList.toggle("module-hidden",module!=="course-planner");
@@ -253,21 +393,10 @@
     const careerPath=event.target.closest("[data-career-path-index]");
     if(careerPath){selectedCareerPath=Number(careerPath.dataset.careerPathIndex)||0;renderCoachShell();return;}
     if(event.target.closest("[data-run-course-analysis]")){runCourseAnalysis();return;}
-    const addCourse=event.target.closest("[data-add-ai-course]");
-    if(addCourse){
-      const status=document.querySelector("[data-course-analysis-status]");
-      Promise.resolve(window.CareerOSGuidance?.addCourseToPlan?.(addCourse.dataset.addAiCourse))
-        .then((added)=>{if(status){status.textContent=added?"Course added to the existing plan.":"That verified course could not be added.";status.dataset.tone=added?"success":"error";}})
-        .catch(()=>{if(status){status.textContent="The course could not be added to the plan.";status.dataset.tone="error";}});
-      return;
-    }
     const employer=event.target.closest("[data-run-employer-insight],[data-retry-employer-insight]");if(employer)runEmployerInsight(employer.dataset.runEmployerInsight||employer.dataset.retryEmployerInsight);
   });
-  document.addEventListener("change",(event)=>{
-    const direction=event.target.closest("[data-course-analysis-direction]");
-    if(!direction)return;
-    selectedCourseDirection=direction.value;
-    courseAnalysis=null;
+  window.addEventListener("careeros:course-planner-demo-loaded",()=>{
+    courseState.error="";
     renderCourseAnalysisShell();
   });
   window.addEventListener("careeros:demo-profile-loaded",(event)=>{
@@ -279,9 +408,9 @@
     growthState.refreshError="";
     growthState.loaded=false;
     growthState.loadPromise=null;
-    courseAnalysis=null;
+
     selectedCareerPath=0;
-    selectedCourseDirection=event.detail?.profile?.targetRoles?.[0]||"";
+
     window.CareerOSGuidance?.hydrateFromCandidateProfile?.(event.detail?.profile);
     const coach=renderCoachShell();
     if(coach&&!coach.classList.contains("module-hidden"))void loadSavedLifePlan();

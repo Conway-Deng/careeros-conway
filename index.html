@@ -1045,7 +1045,10 @@
                 <h2>Course &amp; Career Planner</h2>
                 <p class="panel-note">Plan with the verified modules published for your university and programme. Official names, codes, and sources cannot be edited.</p>
               </div>
-              <span class="demo-badge">Official curriculum data</span>
+              <div class="course-planner-header-actions">
+                <span class="demo-badge">Official curriculum data</span>
+                <button class="secondary-action" id="loadAishaCoursePlannerDemo" type="button">Load Aisha demo profile</button>
+              </div>
             </div>
 
             <div class="university-control-grid">
@@ -1113,6 +1116,8 @@
               <div id="candidateModuleStatusList" class="candidate-module-list"></div>
             </section>
 
+            <section class="guidance-subsection course-ai-analysis" id="candidateCourseAiAnalysis" aria-labelledby="candidateCourseAiTitle"></section>
+
             <section class="guidance-subsection" aria-labelledby="candidateExploreTitle">
               <div class="panel-heading">
                 <p class="eyebrow">Tell us what you want to explore</p>
@@ -1125,7 +1130,7 @@
                 <label>Favourite modules<input id="candidateFavouriteModules" type="text" placeholder="Database Systems, Programming Fundamentals"></label>
                 <label>Modules disliked<input id="candidateDislikedModules" type="text" placeholder="Optional"></label>
                 <label>Topics to learn<input id="candidateTopicsToLearn" type="text" placeholder="Cloud data pipelines, distributed systems"></label>
-                <label>Career uncertainty<select id="candidateCareerUncertainty"><option value="">Select</option><option>Exploring several directions</option><option>Choosing between two tracks</option><option>Direction is fairly clear</option><option>Need advisor guidance</option></select></label>
+                <label>Career uncertainty<select id="candidateCareerUncertainty"><option value="">Select</option><option>Unsure between software engineering and data engineering</option><option>Exploring several directions</option><option>Choosing between two tracks</option><option>Direction is fairly clear</option><option>Need advisor guidance</option></select></label>
                 <label class="wide-field">Optional personal reflection<textarea id="candidatePersonalReflection" placeholder="What feels energising, difficult, or uncertain right now?"></textarea></label>
               </div>
               <div class="prototype-consent-box">

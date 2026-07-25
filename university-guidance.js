@@ -287,9 +287,9 @@
       document.querySelector("#candidateCoursePlanCount").textContent = "0 selected";
       return;
     }
-    const modules = catalog.courses.filter((course) => course.programmeId === programme.programmeId && course.years.includes(year));
+    const modules = window.CareerOSUniversityPlanner?.getCurrentVerifiedModules?.() || [];
     if (!modules.length) {
-      container.innerHTML = '<div class="empty-state">No verified official modules are stored for this programme and year.</div>';
+      container.innerHTML = '<div class="empty-state">No verified modules found for this selection.</div>';
       document.querySelector("#candidateCoursePlanCount").textContent = "0 selected";
       return;
     }
@@ -311,6 +311,69 @@
     document.querySelector("#candidateCoursePlanCount").textContent = `${selectedCount} selected`;
   }
 
+  function loadAishaCoursePlannerDemo() {
+    const demo = (window.CAREEROS_DEMO_STUDENTS || []).find((student) => student.id === "demo-ucsi-aisha-rahman");
+    if (!demo) {
+      setCandidateMessage("The Aisha demo profile is unavailable.");
+      return;
+    }
+    const universitySelect = document.querySelector("#universityDataset");
+    const yearSelect = document.querySelector("#universityStudentYear");
+    const learningGoal = document.querySelector("#universityLearningGoal");
+    if (universitySelect) universitySelect.value = demo.education.universityId;
+    if (yearSelect) yearSelect.value = String(demo.education.year || 2);
+    renderUniversityCatalogControls();
+    const catalog = getSelectedUniversityCatalog();
+    const programme = catalog?.programmes.find((item) => item.programmeId === demo.education.programmeId);
+    const programmeSelect = document.querySelector("#universityProgramme");
+    if (programmeSelect && programme) programmeSelect.value = getUniversityProgrammeLabel(programme);
+    const fieldSelect = document.querySelector("#universityCareerField");
+    if (fieldSelect) fieldSelect.value = "data-ai-mathematics";
+    renderUniversityCareerControls({ preserveTrackId: "data-analytics" });
+    const trackSelect = document.querySelector("#universityCareerTrack");
+    if (trackSelect) trackSelect.value = "data-analytics";
+    if (learningGoal) learningGoal.value = "career-proof";
+
+    state.studentProfile = {
+      ...state.studentProfile,
+      name: "Aisha Rahman",
+      coursePlanning: {
+        universityId: demo.education.universityId,
+        programmeId: demo.education.programmeId,
+        year: String(demo.education.year || 2),
+        careerFieldId: "data-ai-mathematics",
+        careerTrackId: "data-analytics",
+        planningGoal: "career-proof",
+        moduleSelections: clone(demo.coursePlanning?.moduleSelections || []),
+      },
+      careerPreferences: {
+        ...(state.studentProfile.careerPreferences || {}),
+        careerFieldId: "data-ai-mathematics",
+        careerTrackId: "data-analytics",
+      },
+      studentReflections: {
+        interestText: "I enjoy databases and backend systems, but I am unsure whether I prefer software engineering or data engineering.",
+        preferredIndustries: ["Technology", "Financial services"],
+        preferredWorkTypes: ["Backend projects", "Hybrid internship"],
+        favouriteModules: ["Database Systems", "Programming Fundamentals"],
+        dislikedModules: [],
+        topicsToLearn: ["Cloud data pipelines", "Distributed systems"],
+        careerUncertainty: "Unsure between software engineering and data engineering",
+        personalReflection: "",
+      },
+      studentSharingPreferences: {
+        ...(state.studentProfile.studentSharingPreferences || {}),
+        shareWithUniversity: true,
+      },
+    };
+    persistStudentProfile();
+    saveUniversitySelectionState();
+    renderUniversityDemo();
+    hydrateCandidateFields();
+    renderCandidateModules();
+    setCandidateMessage("Aisha's demo course-planning profile is ready.");
+    window.dispatchEvent(new CustomEvent("careeros:course-planner-demo-loaded"));
+  }
   function saveCandidateGuidanceProfile() {
     const { catalog, programme, year } = getPlannerContext();
     const field = getSelectedUniversityCareerField();
@@ -326,6 +389,7 @@
       year: year || "",
       careerFieldId: field?.id || "",
       careerTrackId: track?.id || "",
+      planningGoal: getSelectedLearningGoal(),
     };
     state.studentProfile.studentReflections = {
       interestText: document.querySelector("#candidateExploreInterests")?.value.trim() || "",
@@ -441,6 +505,7 @@
     if (candidateEventsBound) return;
     candidateEventsBound = true;
     document.querySelector("#saveCandidateGuidanceProfile")?.addEventListener("click", saveCandidateGuidanceProfile);
+    document.querySelector("#loadAishaCoursePlannerDemo")?.addEventListener("click", loadAishaCoursePlannerDemo);
     document.querySelector("#candidateModuleStatusList")?.addEventListener("change", (event) => {
       const row = event.target.closest("[data-module-id]");
       if (!row) return;
@@ -510,7 +575,7 @@
         return;
       }
     });
-    ["universityDataset", "universityStudentYear", "universityProgramme", "universityCareerField", "universityCareerTrack"].forEach((id) => {
+    ["universityDataset", "universityStudentYear", "universityProgramme", "universityCareerField", "universityCareerTrack", "universityLearningGoal"].forEach((id) => {
       document.getElementById(id)?.addEventListener("change", () => window.setTimeout(renderCandidateModules, 0));
     });
   }
@@ -1129,7 +1194,9 @@
   window.CareerOSGuidance = {
     addCourseToPlan,
     hydrateFromCandidateProfile,
+    loadAishaCoursePlannerDemo,
     renderCandidate,
+    renderCandidateModules,
     renderUniversity,
     getState: () => guidanceState,
     getStudents: () => getConsentedStudents(),

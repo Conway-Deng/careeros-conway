@@ -48,6 +48,10 @@ function getVerifiedGuidanceData() {
             title: module.title || "",
             programmeId: programme.programmeId,
             universityId: programme.universityId,
+            years: [year.year],
+            semester: module.semester || "",
+            sourceUrl: module.sourceUrl || programme.sourceUrl || "",
+            sourceStatus: module.sourceStatus || programme.sourceStatus || "Verified official module",
           });
         }
       });

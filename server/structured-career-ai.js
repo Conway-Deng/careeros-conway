@@ -229,11 +229,12 @@ async function requestStructuredCareerAnalysis({
   sleepImpl = (duration) => new Promise((resolve) => setTimeout(resolve, duration)),
   timeoutMs = SILICONFLOW_TIMEOUT_MS,
   maxTokens = SILICONFLOW_STRUCTURED_MAX_TOKENS,
+  maxAttempts = SILICONFLOW_MAX_ATTEMPTS,
   retryOnTimeout = true,
   onDiagnostic = null,
 }) {
   const model = config.model || "Qwen/Qwen3-8B";
-  for (let attempt = 1; attempt <= SILICONFLOW_MAX_ATTEMPTS; attempt += 1) {
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
     const startedAt = Date.now();
@@ -277,7 +278,7 @@ async function requestStructuredCareerAnalysis({
       const diagnostic = logDiagnostic(scope, model, attempt, startedAt, details);
       if (typeof onDiagnostic === "function") onDiagnostic(diagnostic);
       const retryable = details.retryable && (retryOnTimeout || !details.timedOut);
-      if (attempt >= SILICONFLOW_MAX_ATTEMPTS || !retryable) {
+      if (attempt >= maxAttempts || !retryable) {
         if (error instanceof ProviderError) {
           error.attemptCount = attempt;
           throw error;

@@ -7800,6 +7800,7 @@ function renderUniversityPlannerViews() {
   renderCurriculumGapMap();
   renderCoursePlanner();
   renderInternshipPartnershipPlanner();
+  window.CareerOSGuidance?.renderCandidateModules?.();
 }
 
 function getSelectedUniversityCatalog() {
@@ -8406,6 +8407,18 @@ function scoreUniversityCourse(course, field, track, year, interests, learningGo
   return { score: Math.min(100, score), trackMatch, fieldMatch };
 }
 
+function getCurrentVerifiedPlannerModules() {
+  const catalog = getSelectedUniversityCatalog();
+  const programme = getSelectedUniversityProgrammeRecord(catalog);
+  const year = getSelectedUniversityYear();
+  if (!catalog || !programme) return [];
+  return catalog.courses.filter((course) => course.programmeId === programme.programmeId && course.years.includes(year));
+}
+
+window.CareerOSUniversityPlanner = {
+  getCurrentVerifiedModules: getCurrentVerifiedPlannerModules,
+};
+
 function getRecommendedUniversityCourses() {
   const catalog = getSelectedUniversityCatalog();
   const field = getSelectedUniversityCareerField();
@@ -8415,9 +8428,7 @@ function getRecommendedUniversityCourses() {
   const learningGoal = getSelectedLearningGoal();
   if (!catalog || !programme || !field || !track) return [];
 
-  const targetCourses = catalog.courses.filter((course) =>
-    (course.programmes || []).includes(programme) && course.years.includes(year)
-  );
+  const targetCourses = getCurrentVerifiedPlannerModules();
 
   return targetCourses
     .map((course) => {
