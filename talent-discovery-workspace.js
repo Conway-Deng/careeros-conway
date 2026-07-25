@@ -91,8 +91,46 @@
     const planned=(candidate.courses||[]).filter((item)=>item.status!=="Completed");
     return `<div class="talent-public-profile"><span class="demo-badge">Fictional public employer profile</span><h3>${safe(candidate.fullName)}</h3><p>${safe(candidate.university)} | ${safe(candidate.programme)} | ${safe(candidate.academicStage)}</p><p>${safe(candidate.careerSummary)}</p><dl class="talent-summary-list"><dt>Expected graduation</dt><dd>${safe(candidate.graduationYear)}</dd><dt>Target roles</dt><dd>${safe((candidate.targetRoles||[]).join(", "))}</dd><dt>Career interests</dt><dd>${safe((candidate.careerInterests||[]).join(", "))}</dd><dt>Preferred location</dt><dd>${safe((candidate.preferredLocations||[]).join(", "))}</dd><dt>Work mode</dt><dd>${safe(candidate.workMode)}</dd><dt>Availability</dt><dd>${safe(candidate.internshipAvailability)}</dd><dt>CV readiness</dt><dd>${candidate.careerSummary&&candidate.experiences?.length?"Profile summary and evidence records available":"More public evidence is needed"}</dd></dl><h4>Skills and proficiency</h4><div class="tag-row">${skillInventory.map((skill)=>`<span class="tag">${safe(skill.name)} | ${safe(skill.proficiency)}</span>`).join("")}</div><h4>Public projects and experience</h4>${evidenceRecords(candidate.experiences,"No public project or experience shared.")}<h4>Awards and credentials</h4>${evidenceRecords(candidate.credentials,"No public credential shared.")}<h4>Completed courses</h4>${listItems(completed.map((item)=>`${item.title}${item.code?` (${item.code})`:""}`),"No completed courses shared.")}<h4>Planned courses</h4>${listItems(planned.map((item)=>`${item.title}${item.code?` (${item.code})`:""}`),"No planned courses shared.")}<h4>Public proof links</h4>${proofLinks.length?listItems(proofLinks.map((item)=>item.title)):'<p>No public proof links shared.</p>'}${analysisHtml(candidate)}<h4>Employer outreach</h4><label>Subject<input data-talent-subject value="Employer outreach"></label><label>Message<textarea data-talent-message>We would like to invite you to review a relevant opportunity.</textarea></label><div class="compact-actions-row"><button class="secondary-action" data-send-talent-outreach type="button">Contact Candidate</button><button class="primary-action" data-send-talent-invite type="button">Invite to view selected job</button></div><div data-company-outreach>${messagesHtml()}</div></div>`;
   }
+  function candidateCardInline(candidate) {
+    const isExpanded = candidate.candidateId === selectedCandidateId;
+    const targets = (candidate.targetRoles || []).join(", ") || "Not recorded";
+    const skills = (candidate.skills || []).slice(0, 5).join(", ") || "Not recorded";
+    const statusText = analysisStatus(candidate.candidateId);
+
+    return `<article class="talent-discovery-card${isExpanded ? " is-expanded is-selected" : ""}">
+      <button class="talent-discovery-card-header${isExpanded ? " is-selected" : ""}" data-select-public-candidate="${safe(candidate.candidateId)}" type="button" aria-expanded="${isExpanded ? "true" : "false"}" aria-controls="talent-detail-${safe(candidate.candidateId)}">
+        <div class="card-head-row">
+          <div class="card-head-main">
+            <span class="badge secondary-badge">Fictional Candidate</span>
+            <h3 class="card-title">${safe(candidate.fullName)}</h3>
+          </div>
+          <div class="card-head-meta">
+            <strong class="status-badge teal-status">${safe(statusText)}</strong>
+            <svg class="accordion-chevron" viewBox="0 0 20 20" fill="currentColor" width="20" height="20" aria-hidden="true" style="transition: transform 0.2s ease; transform: ${isExpanded ? "rotate(180deg)" : "rotate(0deg)"}; color: var(--muted, #6e7280);"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+          </div>
+        </div>
+        <p class="card-subtitle-text">${safe(candidate.university)} | ${safe(candidate.programme)} | ${safe(candidate.academicStage)}</p>
+        <p class="card-summary-text">Targets: ${safe(targets)} · Skills: ${safe(skills)}</p>
+        <p class="card-tags-text">Profile updated: ${dateLabel(candidate.updatedAt)}</p>
+      </button>
+      ${isExpanded ? `
+        <div id="talent-detail-${safe(candidate.candidateId)}" class="talent-discovery-card-body">
+          <div class="card-detail-divider"></div>
+          ${detailHtml()}
+        </div>
+      ` : ""}
+    </article>`;
+  }
+
   function render() {
-    if(!target)return;target.innerHTML=`${companyControls()}${filterControls()}<p class="save-message" data-talent-status role="status">${total} visible Candidate${total===1?"":"s"} matched.</p><div class="connected-split talent-discovery-split"><div class="connected-list">${candidates.length?candidates.map((candidate)=>`<button class="university-student-card${candidate.candidateId===selectedCandidateId?" is-selected":""}" data-select-public-candidate="${safe(candidate.candidateId)}" type="button"><strong>${safe(candidate.fullName)}</strong><span>${safe(candidate.university)} | ${safe(candidate.programme)} | ${safe(candidate.academicStage)}</span><span>Targets: ${safe((candidate.targetRoles||[]).join(", ")||"Not recorded")}</span><span>Skills: ${safe((candidate.skills||[]).slice(0,5).join(", ")||"Not recorded")}</span><span>Profile updated: ${dateLabel(candidate.updatedAt)}</span><span>AI analysis: ${safe(analysisStatus(candidate.candidateId))}</span></button>`).join(""):filters.search||Object.values(filters).some(Boolean)?'<div class="empty-state">No visible Candidates match these filters.</div>':'<div class="empty-state">No Candidates are currently shared with this Employer.</div>'}</div><div class="connected-detail">${detailHtml()}</div></div>`;
+    if (!target) return;
+    const cards = candidates.length
+      ? candidates.map((candidate) => candidateCardInline(candidate)).join("")
+      : filters.search || Object.values(filters).some(Boolean)
+        ? '<div class="empty-state">No visible Candidates match these filters.</div>'
+        : '<div class="empty-state">No Candidates are currently shared with this Employer.</div>';
+
+    target.innerHTML = `${companyControls()}${filterControls()}<p class="save-message" data-talent-status role="status">${total} visible Candidate${total === 1 ? "" : "s"} matched.</p><div class="talent-discovery-accordion-list">${cards}</div>`;
   }
   async function loadCandidateAnalysis(candidateId) {
     candidateAnalyses.set(candidateId,{...(candidateAnalyses.get(candidateId)||{}),loading:true});render();
@@ -114,7 +152,25 @@
       if(companyId){outreach=(await api("/api/workflows/outreach")).threads||[];if(window.CareerOSDataLoader.isCurrent(scope,token))render();}
     }catch(error){if(window.CareerOSDataLoader.isCurrent(scope,token))window.CareerOSDataLoader.renderState(target,"error",{retryKey:"talent-discovery"});}
   }
-  async function chooseCandidate(id) { selectedCandidateId=id;status("Loading selected public profile...");try{selectedCandidate=(await api(`/api/workflows/public-candidates/${encodeURIComponent(id)}`,{},"")).candidate;if(!candidateAnalyses.has(id))await loadCandidateAnalysis(id);render();}catch{selectedCandidate=null;render();status("This Candidate is private or unavailable.","error");} }
+  async function chooseCandidate(id) {
+    if (selectedCandidateId === id && selectedCandidate) {
+      selectedCandidateId = "";
+      selectedCandidate = null;
+      render();
+      return;
+    }
+    selectedCandidateId = id;
+    status("Loading selected public profile...");
+    try {
+      selectedCandidate = (await api(`/api/workflows/public-candidates/${encodeURIComponent(id)}`, {}, "")).candidate;
+      if (!candidateAnalyses.has(id)) await loadCandidateAnalysis(id);
+      render();
+    } catch {
+      selectedCandidate = null;
+      render();
+      status("This Candidate is private or unavailable.", "error");
+    }
+  }
   async function runCandidateAnalysis(candidateId) {
     if(candidateId!==selectedCandidateId)return;
     const completed=await analysisFlight.run(async()=>{
