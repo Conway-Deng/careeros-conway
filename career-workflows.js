@@ -23,6 +23,8 @@
   let publicCandidates = [];
   let pending = false;
   let searchTimer;
+  let candidateMarketplaceRenderVersion = 0;
+  let candidateRecordsPromise = null;
 
   async function api(headers, path, options = {}) {
     const request = async () => {
@@ -73,7 +75,10 @@
       root = document.createElement("section");
       root.id = "connectedMarketplaceWorkspace";
       root.className = "panel connected-marketplace";
-      view.querySelector(".page-header")?.after(root);
+      const header = view.querySelector(".page-header");
+      if (header?.after) header.after(root);
+      else if (view.prepend) view.prepend(root);
+      else view.append?.(root);
     }
     return root;
   }
@@ -94,13 +99,29 @@
   }
 
   async function refreshCandidateRecords() {
-    const [apps, outreach] = await Promise.all([
+    if (candidateRecordsPromise) return candidateRecordsPromise;
+    const pendingRecords = Promise.all([
       api(candidateHeaders, "/api/workflows/applications"),
       api(candidateHeaders, "/api/workflows/outreach"),
       loadJobs(),
-    ]);
-    applications = apps.applications || [];
-    conversations = outreach.threads || [];
+    ]).then(([apps, outreach]) => {
+      applications = apps.applications || [];
+      conversations = outreach.threads || [];
+    });
+    candidateRecordsPromise = pendingRecords;
+    try {
+      await pendingRecords;
+    } finally {
+      if (candidateRecordsPromise === pendingRecords) candidateRecordsPromise = null;
+    }
+  }
+
+  function finishCandidateMarketplaceLoad(content) {
+    try {
+      window.CareerOSDataLoader?.renderState?.(content, "ready");
+    } catch {
+      content?.setAttribute?.("aria-busy", "false");
+    }
   }
 
   function messageTimeline(messages = []) {
@@ -155,7 +176,13 @@
   }
 
   async function renderCandidateModule(module) {
-    if (module !== "marketplace") return;
+    if (module !== "marketplace") {
+      candidateMarketplaceRenderVersion += 1;
+      const existing = document.querySelector("#view-marketplace")?.querySelector("#connectedMarketplaceWorkspace");
+      finishCandidateMarketplaceLoad(existing?.querySelector("[data-market-content]"));
+      return;
+    }
+    const renderVersion = ++candidateMarketplaceRenderVersion;
     const root = marketplaceRoot();
     if (!root) return;
     const previousContent = root.dataset.marketplaceTab === marketplaceTab ? root.querySelector("[data-market-content]")?.innerHTML || "" : "";
@@ -167,8 +194,19 @@
     if (marketplaceTab === "applications") {
       const content = root.querySelector("[data-market-content]");
       window.CareerOSDataLoader.renderState(content, applications.length || conversations.length ? "refreshing" : "loading", {preserveContent:applications.length + conversations.length > 0, loadingText:"Loading applications...", retryKey:"candidate-applications"});
-      try { await refreshCandidateRecords(); renderCandidateRecords(root); window.CareerOSDataLoader.renderState(content, applications.length || conversations.length ? "ready" : "empty"); }
-      catch { window.CareerOSDataLoader.renderState(content, "error", {retryKey:"candidate-applications"}); }
+      try {
+        await refreshCandidateRecords();
+        if (renderVersion !== candidateMarketplaceRenderVersion) return;
+        const currentRoot = marketplaceRoot();
+        const currentContent = currentRoot?.querySelector("[data-market-content]");
+        if (!currentRoot || !currentContent) return;
+        renderCandidateRecords(currentRoot);
+        window.CareerOSDataLoader.renderState(currentContent, applications.length || conversations.length ? "ready" : "empty");
+      } catch {
+        if (renderVersion !== candidateMarketplaceRenderVersion) return;
+        const currentContent = marketplaceRoot()?.querySelector("[data-market-content]");
+        if (currentContent) window.CareerOSDataLoader.renderState(currentContent, "error", {retryKey:"candidate-applications"});
+      }
     }
   }
 
