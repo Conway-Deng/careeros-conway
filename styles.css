@@ -2047,6 +2047,92 @@ select.visually-hidden-select {
   opacity: 0.6;
 }
 
+/* Employer Conversations Layout Refinement */
+.coop-mailbox-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+.coop-thread-card {
+  width: 100%;
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 8px;
+  background: #ffffff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  overflow: hidden;
+}
+
+.coop-thread-card:hover {
+  border-color: var(--blue, #10264f);
+}
+
+.coop-thread-card.is-selected {
+  border-color: var(--blue, #10264f);
+  border-left: 4px solid var(--blue, #10264f);
+  box-shadow: 0 2px 8px rgba(16, 38, 79, 0.08);
+}
+
+.coop-thread-header-btn {
+  display: block;
+  width: 100%;
+  padding: 16px 18px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.coop-thread-header-btn:focus-visible {
+  outline: 2px solid var(--blue, #10264f);
+  outline-offset: -2px;
+}
+
+.coop-inline-detail {
+  padding: 0 18px 18px 18px;
+  border-top: 1px solid rgba(16, 38, 79, 0.12);
+  background: #ffffff;
+}
+
+.coop-detail-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.coop-summary-box {
+  padding: 14px 18px;
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.coop-referral-panel {
+  padding: 14px 18px;
+  border: 1px solid var(--line, rgba(157, 135, 93, 0.22));
+  border-radius: 8px;
+  background: #f0fdf4;
+}
+
+.coop-reply-form textarea {
+  width: 100%;
+  min-height: 90px;
+  padding: 10px 14px;
+  border: 1px solid var(--line, rgba(157, 135, 93, 0.22));
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  resize: vertical;
+}
+
+.coop-reply-form textarea:focus-visible {
+  outline: 2px solid var(--blue, #10264f);
+}
+
 /* Employer Conversations Status Custom Dropdown */
 .coop-status-field {
   margin-top: 12px;

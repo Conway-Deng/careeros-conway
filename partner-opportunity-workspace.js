@@ -233,25 +233,22 @@
     const latestSchool = [...(item.messages || [])].reverse().find((message) => message.senderRole === "university") || latest;
     const recipients = item.recipientUniversityNames?.length ? item.recipientUniversityNames : [item.universityName];
     return `<article class="university-student-card coop-thread-card${isExpanded ? " is-selected" : ""}" data-thread-id="${safe(item.id)}">
-      <button class="coop-thread-header-btn" data-open-coop-thread="${safe(item.id)}" data-coop-role="${role}" type="button" aria-expanded="${isExpanded ? "true" : "false"}" aria-controls="coop-detail-${safe(item.id)}" style="background:none; border:none; padding:0; width:100%; text-align:left; font:inherit; color:inherit; cursor:pointer;">
-        <div class="card-head">
+      <button class="coop-thread-header-btn" data-open-coop-thread="${safe(item.id)}" data-coop-role="${role}" type="button" aria-expanded="${isExpanded ? "true" : "false"}" aria-controls="coop-detail-${safe(item.id)}">
+        <div class="card-head" style="display:flex; justify-content:space-between; align-items:flex-start; width:100%;">
           <div>
-            <span>${safe(item.reference)}</span>
-            <h3>${safe(recipients.join(", "))}</h3>
+            <span class="badge secondary-badge">${safe(item.reference)}</span> · <span style="font-size:0.78rem; font-weight:700; color:var(--muted); text-transform:uppercase;">${safe(item.category || coopTypeLabel(item.threadType))}</span>
+            <h3 style="margin-top:4px; font-size:1.05rem; font-weight:700;">${safe(item.companyName)}</h3>
           </div>
-          <div style="display:flex; align-items:center; gap:8px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
             <strong class="status-badge">${safe(item.status)}</strong>
-            <span class="accordion-chevron" aria-hidden="true" style="font-size:0.85rem; font-weight:bold; transition:transform 0.2s;">${isExpanded ? "▲" : "▼"}</span>
+            <svg class="accordion-chevron" viewBox="0 0 20 20" fill="currentColor" width="20" height="20" aria-hidden="true" style="transition: transform 0.2s ease; transform: ${isExpanded ? "rotate(180deg)" : "rotate(0deg)"}; color: var(--muted, #6e7280);"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
           </div>
         </div>
-        <p><strong>${safe(item.companyName)}</strong></p>
-        <p>${safe(item.subject)}</p>
-        <p>${safe(item.category || coopTypeLabel(item.threadType))}</p>
-        <p>${safe((role === "employer" ? latestSchool : latest)?.body || "Conversation started.")}</p>
-        <p>Updated ${safe(formatDate(item.updatedAt))}${item.unread ? ' | <strong>Unread</strong>' : ""}</p>
+        <p style="margin-top:6px; font-weight:600; font-size:0.92rem;">Subject: ${safe(item.subject)}</p>
+        <p style="font-size:0.85rem; color:var(--muted, #6e7280); margin-top:4px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${safe((role === "employer" ? latestSchool : latest)?.body || "Conversation started.")}</p>
+        <p style="font-size:0.78rem; color:var(--muted, #6e7280); margin-top:6px;">Updated ${safe(formatDate(item.updatedAt))}${item.unread ? ' · <strong style="color:var(--blue);">Unread</strong>' : ""}</p>
       </button>
       ${isExpanded ? `
-        <hr class="card-divider" style="margin:12px 0; border:0; border-top:1px solid var(--border-color, #e2e8f0);" />
         <div id="coop-detail-${safe(item.id)}" class="coop-inline-detail">
           ${coopDetail(item, role)}
         </div>
@@ -260,11 +257,17 @@
   }
   function candidateReferralCard(thread, role) {
     const referral = thread.candidateReferral;
-    if (!referral) return role === "university" ? '<div class="empty-state">No Candidate has been referred in this conversation.</div>' : "";
-    return `<section class="panel"><h3>Aisha Rahman referral</h3>
-      <p>${safe(referral.programme)}</p><p>${safe(referral.university)}</p><p>${safe(referral.year)}</p>
-      <button class="secondary-action" data-open-candidate-card="${safe(thread.id)}" data-candidate-card-role="${role}" type="button">View candidate card</button>
-    </section>`;
+    if (!referral) return role === "university" ? '<div class="coop-referral-panel panel" style="background:#f8fafc; border:1px solid var(--border-color, #e2e8f0);"><p class="empty-state" style="margin:0; font-size:0.85rem; color:var(--muted);">No Candidate has been referred in this conversation yet.</p></div>' : "";
+    return `<div class="coop-referral-panel panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <span class="badge secondary-badge" style="margin-bottom:4px;">Referred Student</span>
+          <h4 style="margin:2px 0 4px 0; font-size:1rem; font-weight:700; color:var(--ink);">Aisha Rahman</h4>
+          <p style="margin:0; font-size:0.85rem; color:var(--muted);">${safe(referral.programme)} · ${safe(referral.university)} (${safe(referral.year)})</p>
+        </div>
+        <button class="secondary-action" data-open-candidate-card="${safe(thread.id)}" data-candidate-card-role="${role}" type="button">View candidate card</button>
+      </div>
+    </div>`;
   }
   function closeCandidateModal() {
     document.querySelector("[data-coop-candidate-modal]")?.remove();
@@ -323,21 +326,47 @@
   }
   function coopDetail(thread, role) {
     if (!thread) return '<div class="empty-state">Select a conversation to view full history.</div>';
-    const messages = (thread.messages || []).map((message) => `<li><strong>${safe(message.senderName)} | ${safe(message.organisation || message.senderRole)}</strong><p>${safe(message.body)}</p><span>${safe(formatDate(message.createdAt))}</span></li>`).join("");
+    const messages = (thread.messages || []).map((message) => `<li style="padding:10px 14px; border:1px solid var(--border-color, #e2e8f0); border-radius:6px; background:#ffffff; margin-bottom:8px;"><div style="display:flex; justify-content:space-between; margin-bottom:4px;"><strong style="color:var(--blue,#10264f);">${safe(message.senderName)} (${safe(message.organisation || message.senderRole)})</strong><span style="font-size:0.78rem; color:var(--muted);">${safe(formatDate(message.createdAt))}</span></div><p style="margin:0; font-size:0.88rem; line-height:1.45;">${safe(message.body)}</p></li>`).join("");
     const recipients = thread.recipientUniversityNames?.length ? thread.recipientUniversityNames : [thread.universityName];
     const canRefer = role === "university" && (thread.recipientUniversityIds || [thread.universityId]).includes("ucsi");
     return `<div class="coop-detail-content">
-      <p><strong>Company:</strong> ${safe(thread.companyName)} | <strong>University recipients:</strong> ${safe(recipients.join(", "))}</p>
-      <p><strong>Category:</strong> ${safe(thread.category || coopTypeLabel(thread.threadType))} | <strong>Status:</strong> ${safe(thread.status)}</p>
-      <p><strong>Role or programme:</strong> ${safe(thread.roleTitle || "General partnership")}</p>
-      ${thread.requestedStudentCount ? `<p><strong>Students requested:</strong> ${safe(thread.requestedStudentCount)}</p>` : ""}
-      <p><strong>Intake:</strong> ${safe(thread.intakePeriod || "To be agreed")} | <strong>Location:</strong> ${safe(thread.location || "To be agreed")} | <strong>Work mode:</strong> ${safe(thread.workMode || "To be agreed")}</p>
-      <p><strong>Preferred skills:</strong> ${safe((thread.requestedSkills || []).join(", ") || "Not specified")}</p>
-      <p><strong>Original message:</strong> ${safe(thread.originalMessage || thread.description)}</p>
-      ${messages ? `<ol class="guidance-timeline" style="margin:12px 0;">${messages}</ol>` : ""}
+      <div class="coop-summary-box panel">
+        <div class="structured-metadata-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:8px 16px; font-size:0.86rem;">
+          <p style="margin:0;"><strong>Company:</strong> ${safe(thread.companyName)}</p>
+          <p style="margin:0;"><strong>University recipients:</strong> ${safe(recipients.join(", "))}</p>
+          <p style="margin:0;"><strong>Category:</strong> ${safe(thread.category || coopTypeLabel(thread.threadType))}</p>
+          <p style="margin:0;"><strong>Role or programme:</strong> ${safe(thread.roleTitle || "General partnership")}</p>
+          ${thread.requestedStudentCount ? `<p style="margin:0;"><strong>Students requested:</strong> ${safe(thread.requestedStudentCount)}</p>` : ""}
+          <p style="margin:0;"><strong>Intake:</strong> ${safe(thread.intakePeriod || "To be agreed")}</p>
+          <p style="margin:0;"><strong>Location:</strong> ${safe(thread.location || "To be agreed")}</p>
+          <p style="margin:0;"><strong>Work mode:</strong> ${safe(thread.workMode || "To be agreed")}</p>
+          <p style="margin:0; grid-column: 1 / -1;"><strong>Preferred skills:</strong> ${safe((thread.requestedSkills || []).join(", ") || "Not specified")}</p>
+        </div>
+        <div style="margin-top:10px; padding-top:10px; border-top:1px solid rgba(0,0,0,0.06); font-size:0.86rem;">
+          <strong>Original message:</strong>
+          <p style="margin:4px 0 0 0; color:var(--ink); line-height:1.45;">${safe(thread.originalMessage || thread.description)}</p>
+        </div>
+      </div>
+      
+      ${messages ? `<div><h4 style="font-size:0.92rem; font-weight:700; margin-bottom:8px; color:var(--ink);">Conversation history</h4><ul style="list-style:none; padding:0; margin:0;">${messages}</ul></div>` : ""}
+      
       ${candidateReferralCard(thread, role)}
-      <form data-coop-reply="${safe(thread.id)}" data-coop-role="${role}" style="margin-top:12px;"><label>${role === "employer" ? "Reply to UCSI" : "Reply to employer"}<textarea name="body" required></textarea></label><button class="primary-action" type="submit" style="margin-top:8px;">${role === "employer" ? "Reply to UCSI" : "Send reply"}</button></form>
-      ${role === "university" ? `<div class="compact-actions-row" style="margin-top:12px;"><button class="secondary-action" data-coop-ask-info="${safe(thread.id)}" type="button">Ask for more information</button>${canRefer?`<button class="secondary-action" data-coop-refer="${safe(thread.id)}" type="button">Share student profile</button><button class="secondary-action" data-coop-share-cv="${safe(thread.id)}" type="button">Share student CV</button>`:""}</div>${renderCoopStatusControl(thread)}` : ""}
+      
+      <form data-coop-reply="${safe(thread.id)}" data-coop-role="${role}" class="coop-reply-form">
+        <label style="display:block; font-weight:800; font-size:0.88rem; color:var(--ink); margin-bottom:6px;">${role === "employer" ? "Reply to UCSI" : "Reply to employer"}</label>
+        <textarea name="body" required placeholder="Write your reply..."></textarea>
+        <button class="primary-action" type="submit" style="margin-top:8px;">${role === "employer" ? "Reply to UCSI" : "Send reply"}</button>
+      </form>
+      
+      ${role === "university" ? `
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="compact-actions-row" style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="secondary-action" data-coop-ask-info="${safe(thread.id)}" type="button">Ask for more information</button>
+            ${canRefer ? `<button class="secondary-action" data-coop-refer="${safe(thread.id)}" type="button">Share student profile</button><button class="secondary-action" data-coop-share-cv="${safe(thread.id)}" type="button">Share student CV</button>` : ""}
+          </div>
+          ${renderCoopStatusControl(thread)}
+        </div>
+      ` : ""}
     </div>`;
   }
   function coopMailbox(threads, selected, role) {
