@@ -7,6 +7,7 @@ const { ALUMNI_OUTCOME_RECORDS } = require("../data/alumni-outcomes-demo");
 const { PATHWAY_COURSE_CATALOGUE, CONTROLLED_CAREER_FAMILIES } = require("../data/pathway-course-catalogue");
 const { buildPathwayEvidence } = require("../server/pathway-evidence-engine");
 const { getDemoStudentProfile, buildDeterministicBaselineReport, handlePathwayInsightsAnalyze, validateAndSanitizeAiReport } = require("../server/pathway-insights-endpoint");
+const { getCareerOsAiConfig } = require("../server/ai-provider");
 
 console.log("Starting Pathway Insights regression and contract tests...");
 
@@ -77,15 +78,62 @@ async function runTests() {
   assert.equal(res3.statusCode, 409, "3. Stale profile version must return 409");
   assert.equal(body3.resultType, "stale_version_conflict");
 
-  // 4. Endpoint: Unconfigured API key / Provider network failure -> HTTP 200 deterministic_fallback
+  // 4. Endpoint: Unconfigured API key -> HTTP 200 deterministic_fallback
   const req4 = createMockReq("POST", { studentId: "std-001" });
   const res4 = createMockRes();
-  await handlePathwayInsightsAnalyze(req4, res4, { provider: "none" });
+  let providerCalls=0;
+  const diagnostics=[];
+  const originalLog=console.log;
+  console.log=(line)=>{try{diagnostics.push(JSON.parse(line));}catch{}};
+  await handlePathwayInsightsAnalyze(req4, res4, getCareerOsAiConfig({}), {
+    requestStructuredCareerAnalysis:async()=>{providerCalls+=1;}
+  });
   const body4 = JSON.parse(res4.body);
   assert.equal(res4.statusCode, 200, "4. Provider unconfigured must return HTTP 200");
   assert.equal(body4.resultType, "deterministic_fallback", "4. Result type must be deterministic_fallback");
   assert.equal(body4.fallbackUsed, true, "4. fallbackUsed must be true");
   assert.ok(body4.report && body4.report.overview, "4. Valid baseline report returned");
+  assert.equal(providerCalls,0,"4. Missing API key must skip the provider");
+
+  const configured=getCareerOsAiConfig({SILICONFLOW_API_KEY:"test-only-key"});
+  const profileForProvider=getDemoStudentProfile("std-001");
+  const evidenceForProvider=buildPathwayEvidence(profileForProvider,ALUMNI_OUTCOME_RECORDS,PATHWAY_COURSE_CATALOGUE);
+  const validProviderReport={
+    overview:{summary:"Provider report",currentStage:"Year 3",confidence:"High"},
+    courseRecommendations:[{courseId:evidenceForProvider.courseCandidates[0].courseId,title:"Verified course",reason:"Evidence",evidence:["Match"],confidence:"High"}],
+    skillPriorities:[],
+    careerOptions:[{careerId:evidenceForProvider.careerCandidates[0].careerId,title:"Verified career",fitReason:"Evidence",evidence:["Match"],gaps:[],confidence:"High"}],
+    internshipProjectDirections:[],
+    comparableAlumni:[{alumniId:evidenceForProvider.comparableOutcomes[0].alumniId,similarityScore:80,outcome:"Verified outcome",comparisonReason:"Evidence"}],
+    nextSteps:[{priority:1,action:"One",timeframe:"Now"},{priority:2,action:"Two",timeframe:"Next"},{priority:3,action:"Three",timeframe:"Later"}],
+    limitations:[]
+  };
+  const reqSuccess=createMockReq("POST",{studentId:"std-001"});
+  const resSuccess=createMockRes();
+  await handlePathwayInsightsAnalyze(reqSuccess,resSuccess,configured,{
+    requestStructuredCareerAnalysis:async({normalize})=>{providerCalls+=1;return normalize(validProviderReport);}
+  });
+  const successBody=JSON.parse(resSuccess.body);
+  assert.equal(providerCalls,1,"configured Pathway analysis must call the shared provider exactly once");
+  assert.equal(successBody.resultType,"provider_success");
+  assert.equal(successBody.fallbackUsed,false);
+  assert.equal(successBody.warning,null);
+
+  for(const failure of [
+    Object.assign(new Error("network"),{category:"provider_network_error",attemptCount:2}),
+    Object.assign(new Error("malformed"),{category:"provider_json_parse_failed",status:200,attemptCount:1})
+  ]){
+    const reqFailure=createMockReq("POST",{studentId:"std-001"});
+    const resFailure=createMockRes();
+    await handlePathwayInsightsAnalyze(reqFailure,resFailure,configured,{
+      requestStructuredCareerAnalysis:async()=>{throw failure;}
+    });
+    const failureBody=JSON.parse(resFailure.body);
+    assert.equal(failureBody.resultType,"deterministic_fallback");
+    assert.equal(failureBody.fallbackUsed,true);
+  }
+  console.log=originalLog;
+  assert.equal(JSON.stringify(diagnostics).includes("test-only-key"),false,"Pathway diagnostics must not expose configuration secrets");
 
   // 5. Schema Validator: Invalid course ID is rejected -> returns null
   const profile = getDemoStudentProfile("std-001");
@@ -126,6 +174,9 @@ async function runTests() {
   // 8. Check vercel.json rewrite rule
   const vercelJson = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
   assert.ok(vercelJson.rewrites.some((r) => r.source === "/api/university/pathway-insights/analyze"), "8. vercel.json must contain rewrite for /api/university/pathway-insights/analyze");
+
+  const frontend=fs.readFileSync(path.join(root,"pathway-insights-workspace.js"),"utf8");
+  assert.match(frontend,/state\.fallbackMessage = result\.warning \|\| \(state\.isFallbackReport \?[^:]+: ""\)/,"9. Provider success must clear the fallback warning");
 
   console.log("✓ All focused Pathway Insights regression and contract tests passed.");
 }

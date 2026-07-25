@@ -1,19 +1,23 @@
-function getSiliconFlowConfig(environment = process.env) {
-  return {
-    provider: String(environment.CAREEROS_AI_PROVIDER || "").trim().toLowerCase(),
-    apiKey: String(environment.SILICONFLOW_API_KEY || "").trim(),
-    baseUrl: String(environment.SILICONFLOW_BASE_URL || "").trim(),
-    model: String(environment.SILICONFLOW_MODEL || "Qwen/Qwen3-8B").trim() || "Qwen/Qwen3-8B",
-  };
+function getCareerOsAiConfig(environment = process.env) {
+  const apiKey = String(environment.SILICONFLOW_API_KEY || "").trim();
+  const selectedProvider = String(environment.CAREEROS_AI_PROVIDER || "").trim().toLowerCase();
+  const provider = selectedProvider || (apiKey ? "siliconflow" : "");
+  const baseUrl = String(environment.SILICONFLOW_BASE_URL || "https://api.siliconflow.cn/v1").trim() || "https://api.siliconflow.cn/v1";
+  const model = String(environment.SILICONFLOW_MODEL || "Qwen/Qwen3-8B").trim() || "Qwen/Qwen3-8B";
+  const hasApiKey = Boolean(apiKey);
+  const enabled = provider === "siliconflow" && hasApiKey;
+  return { enabled, providerConfigured:enabled, provider, apiKey, baseUrl, model, hasApiKey };
 }
+
+const getSiliconFlowConfig = getCareerOsAiConfig;
 
 function unique(values) {
   return [...new Set(values.filter(Boolean))];
 }
 
 function getAiProviderStatus() {
-  const config = getSiliconFlowConfig();
-  const providerConfigured = config.provider === "siliconflow" && Boolean(config.apiKey && config.baseUrl && config.model);
+  const config = getCareerOsAiConfig();
+  const providerConfigured = config.enabled;
   return {
     status: providerConfigured ? "Connected" : "Not configured",
     connected: providerConfigured,
@@ -91,4 +95,4 @@ function createUnavailableAnalysis(input = {}) {
   };
 }
 
-module.exports = { analyzeStudentCareerProfile, createUnavailableAnalysis, getAiProviderStatus, getSiliconFlowConfig };
+module.exports = { analyzeStudentCareerProfile, createUnavailableAnalysis, getAiProviderStatus, getCareerOsAiConfig, getSiliconFlowConfig };

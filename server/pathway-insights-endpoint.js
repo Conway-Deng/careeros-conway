@@ -3,7 +3,26 @@ const { buildPathwayEvidence } = require("./pathway-evidence-engine");
 const { ALUMNI_DATASET_METADATA, ALUMNI_OUTCOME_RECORDS } = require("../data/alumni-outcomes-demo");
 const { PATHWAY_COURSE_CATALOGUE, CONTROLLED_CAREER_FAMILIES } = require("../data/pathway-course-catalogue");
 const { CANDIDATE_ID, DISPLAY_NAME, UNIVERSITY_ID, UNIVERSITY_NAME } = require("./single-ucsi-demo-scenario");
-const { callStructuredSiliconFlow } = require("./ai-provider");
+const { getCareerOsAiConfig } = require("./ai-provider");
+const { requestStructuredCareerAnalysis } = require("./structured-career-ai");
+
+function logPathwayProvider(event, values = {}) {
+  console.log(JSON.stringify({
+    event,
+    scope:"pathway_insights",
+    providerMode:values.providerMode || "",
+    model:values.model || "",
+    providerConfigured:values.providerConfigured === true,
+    providerAttempted:values.providerAttempted === true,
+    attemptCount:Number.isInteger(values.attemptCount) ? values.attemptCount : 0,
+    upstreamStatus:values.upstreamStatus ?? null,
+    category:values.category || "",
+    safeMessage:values.safeMessage || values.category || "",
+    elapsedMs:Number.isInteger(values.elapsedMs) ? values.elapsedMs : 0,
+    resultType:values.resultType || "",
+    fallbackUsed:values.fallbackUsed === true
+  }));
+}
 
 function getDemoStudentProfile(studentId = CANDIDATE_ID) {
   if (studentId && studentId !== CANDIDATE_ID && studentId !== "std-001") {
@@ -182,7 +201,7 @@ function validateAndSanitizeAiReport(aiReport, evidence) {
   };
 }
 
-async function handlePathwayInsightsAnalyze(req, res, config = {}) {
+async function handlePathwayInsightsAnalyze(req, res, config, dependencies = {}) {
   let body = {};
   try {
     const text = await new Promise((resolve, reject) => {
@@ -262,33 +281,104 @@ Return ONLY a JSON object matching this schema:
   "limitations": ["string"]
 }`;
 
-  try {
-    const aiResult = await callStructuredSiliconFlow({ prompt, timeoutMs: 8000, config });
-    if (aiResult && aiResult.ok && aiResult.data) {
-      const sanitized = validateAndSanitizeAiReport(aiResult.data, evidence);
-      if (sanitized) {
-        if (typeof res.status === "function") res.status(200);
-        else res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
-        const payload = JSON.stringify({
-          ok: true,
-          resultType: "provider_success",
-          fallbackUsed: false,
-          report: sanitized,
-          warning: null,
-          metadata: {
-            studentProfileVersion: studentProfile.profileVersion,
-            alumniDatasetVersion: ALUMNI_DATASET_METADATA.datasetVersion,
-            generatedAt: new Date().toISOString()
-          }
-        });
-        if (typeof res.json === "function") res.json(JSON.parse(payload));
-        else res.end(payload);
-        return true;
-      }
+  const providerConfig = config || getCareerOsAiConfig();
+  const providerConfigured = providerConfig.enabled === true
+    || (providerConfig.provider === "siliconflow" && Boolean(providerConfig.apiKey && providerConfig.baseUrl));
+  const providerMetadata = {
+    providerMode:providerConfig.provider || "",
+    model:providerConfig.model || "Qwen/Qwen3-8B",
+    providerConfigured
+  };
+  logPathwayProvider("provider_config_resolved", {
+    ...providerMetadata,
+    category:providerConfigured ? "provider_configured" : "provider_unconfigured",
+    safeMessage:providerConfigured ? "Provider configuration resolved." : "Provider is not configured."
+  });
+
+  let providerAttempted = false;
+  let fallbackCategory = "provider_unconfigured";
+  let fallbackAttemptCount = 0;
+  let fallbackUpstreamStatus = null;
+  let providerElapsedMs = 0;
+  let providerAttemptCount = 0;
+  let providerUpstreamStatus = null;
+  let providerCategory = "";
+  if (providerConfigured) {
+    providerAttempted = true;
+    const providerStartedAt = Date.now();
+    logPathwayProvider("provider_attempt_started", {
+      ...providerMetadata,
+      providerAttempted:true,
+      attemptCount:1,
+      category:"provider_request_started",
+      safeMessage:"Provider request started."
+    });
+    try {
+      const requestProvider = dependencies.requestStructuredCareerAnalysis || requestStructuredCareerAnalysis;
+      const report = await requestProvider({
+        config:providerConfig,
+        scope:"pathway_insights",
+        prompt,
+        normalize:(value) => {
+          const sanitized = validateAndSanitizeAiReport(value, evidence);
+          if (!sanitized) throw new Error("Invalid Pathway Insights schema.");
+          return sanitized;
+        },
+        onDiagnostic:(diagnostic) => {
+          providerAttemptCount = diagnostic.attempt;
+          providerUpstreamStatus = diagnostic.upstreamStatus;
+          providerCategory = diagnostic.category;
+        },
+      });
+      providerElapsedMs = Math.max(0, Date.now() - providerStartedAt);
+      logPathwayProvider("provider_attempt_completed", {
+        ...providerMetadata,
+        providerAttempted:true,
+        attemptCount:providerAttemptCount || 1,
+        upstreamStatus:providerUpstreamStatus ?? 200,
+        category:providerCategory || "provider_success",
+        safeMessage:"Provider request completed.",
+        elapsedMs:providerElapsedMs,
+        resultType:"provider_success",
+        fallbackUsed:false
+      });
+      if (typeof res.status === "function") res.status(200);
+      else res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+      const payload = JSON.stringify({
+        ok: true,
+        resultType: "provider_success",
+        fallbackUsed: false,
+        report,
+        warning: null,
+        metadata: {
+          studentProfileVersion: studentProfile.profileVersion,
+          alumniDatasetVersion: ALUMNI_DATASET_METADATA.datasetVersion,
+          generatedAt: new Date().toISOString()
+        }
+      });
+      if (typeof res.json === "function") res.json(JSON.parse(payload));
+      else res.end(payload);
+      return true;
+    } catch (error) {
+      providerElapsedMs = Math.max(0, Date.now() - providerStartedAt);
+      fallbackCategory = typeof error?.category === "string" ? error.category : "provider_invalid_schema";
+      fallbackAttemptCount = Number.isInteger(error?.attemptCount) && error.attemptCount > 0 ? error.attemptCount : providerAttemptCount || 1;
+      fallbackUpstreamStatus = Number.isInteger(error?.status) ? error.status : providerUpstreamStatus;
+      if (providerCategory) fallbackCategory = providerCategory;
     }
-  } catch (error) {
-    console.warn("[PathwayInsights] SiliconFlow call failed, returning deterministic fallback:", error.message);
   }
+
+  logPathwayProvider("provider_fallback_used", {
+    ...providerMetadata,
+    providerAttempted,
+    attemptCount:fallbackAttemptCount,
+    upstreamStatus:fallbackUpstreamStatus,
+    category:fallbackCategory,
+    safeMessage:"Deterministic fallback used.",
+    elapsedMs:providerElapsedMs,
+    resultType:"deterministic_fallback",
+    fallbackUsed:true
+  });
 
   // Fallback to deterministic baseline report with HTTP 200
   if (typeof res.status === "function") res.status(200);
@@ -310,4 +400,4 @@ Return ONLY a JSON object matching this schema:
   return true;
 }
 
-module.exports = { handlePathwayInsightsAnalyze, getDemoStudentProfile, buildDeterministicBaselineReport, validateAndSanitizeAiReport };
+module.exports = { handlePathwayInsightsAnalyze, getDemoStudentProfile, buildDeterministicBaselineReport, logPathwayProvider, validateAndSanitizeAiReport };

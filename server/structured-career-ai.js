@@ -12,6 +12,7 @@ class ProviderError extends Error {
     this.status = status;
     this.code = options.code || "";
     this.retryable = options.retryable === true;
+    this.attemptCount = Number.isInteger(options.attemptCount) ? options.attemptCount : 0;
   }
 }
 
@@ -201,7 +202,7 @@ function networkDetails(error, controller) {
 }
 
 function logDiagnostic(scope, model, attempt, startedAt, values = {}) {
-  console.log(JSON.stringify({
+  const diagnostic = {
     event: "siliconflow_diagnostic",
     scope,
     model,
@@ -214,7 +215,9 @@ function logDiagnostic(scope, model, attempt, startedAt, values = {}) {
     category: values.category || "provider_network_error",
     timedOut: values.timedOut === true,
     aborted: values.aborted === true,
-  }));
+  };
+  console.log(JSON.stringify(diagnostic));
+  return diagnostic;
 }
 
 async function requestStructuredCareerAnalysis({
@@ -225,6 +228,7 @@ async function requestStructuredCareerAnalysis({
   fetchImpl = globalThis.fetch,
   sleepImpl = (duration) => new Promise((resolve) => setTimeout(resolve, duration)),
   timeoutMs = SILICONFLOW_TIMEOUT_MS,
+  onDiagnostic = null,
 }) {
   const model = config.model || "Qwen/Qwen3-8B";
   for (let attempt = 1; attempt <= SILICONFLOW_MAX_ATTEMPTS; attempt += 1) {
@@ -263,14 +267,19 @@ async function requestStructuredCareerAnalysis({
         if (error instanceof ProviderError) throw error;
         throw new ProviderError("provider_invalid_schema", response.status);
       }
-      logDiagnostic(scope, model, attempt, startedAt, { upstreamStatus:response.status, category:"provider_success" });
+      const diagnostic = logDiagnostic(scope, model, attempt, startedAt, { upstreamStatus:response.status, category:"provider_success" });
+      if (typeof onDiagnostic === "function") onDiagnostic(diagnostic);
       return result;
     } catch (error) {
       const details = networkDetails(error, controller);
-      logDiagnostic(scope, model, attempt, startedAt, details);
+      const diagnostic = logDiagnostic(scope, model, attempt, startedAt, details);
+      if (typeof onDiagnostic === "function") onDiagnostic(diagnostic);
       if (attempt >= SILICONFLOW_MAX_ATTEMPTS || !details.retryable) {
-        if (error instanceof ProviderError) throw error;
-        throw new ProviderError(details.category, details.upstreamStatus, { code:details.errorCode });
+        if (error instanceof ProviderError) {
+          error.attemptCount = attempt;
+          throw error;
+        }
+        throw new ProviderError(details.category, details.upstreamStatus, { code:details.errorCode, attemptCount:attempt });
       }
     } finally {
       clearTimeout(timeout);
