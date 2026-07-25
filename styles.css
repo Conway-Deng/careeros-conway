@@ -9497,45 +9497,106 @@ div.profile-signal-option select {
   margin: 4px 0;
 }
 
-.growth-pathway-grid,
-.growth-salary-values {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.growth-pathway-stage,
-.growth-salary-values > div {
-  display: grid;
-  align-content: start;
-  gap: 4px;
-  min-width: 0;
-  padding: 10px;
-  border: 1px solid var(--line, rgba(157, 135, 93, 0.22));
+.growth-salary-range-view {
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid var(--line, rgba(18, 49, 74, 0.16));
   border-radius: 6px;
 }
 
-.growth-pathway-stage span {
+.growth-salary-range-heading,
+.growth-salary-scale,
+.growth-salary-range-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.85fr) minmax(190px, 1fr) minmax(240px, 2fr);
+  gap: 16px;
+  align-items: center;
+}
+
+.growth-salary-range-heading h4 {
+  grid-column: 1 / 3;
+  margin: 0;
+}
+
+.growth-salary-range-heading > span {
   color: var(--muted, #5f6875);
   font-size: 0.8rem;
+  font-weight: 700;
+  text-align: right;
 }
 
-.growth-salary-chart {
-  display: block;
-  width: 100%;
-  height: auto;
-  color: var(--navy, #12314a);
+.growth-salary-scale {
+  margin: 10px 0 4px;
 }
 
-.growth-salary-chart text {
-  fill: currentColor;
-  font-size: 10px;
+.growth-salary-scale::before,
+.growth-salary-scale::after {
+  content: "";
 }
 
-.growth-salary-values span,
-.growth-salary-values small,
-.growth-pathway-stage small {
+.growth-salary-scale span {
+  grid-column: 3;
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted, #5f6875);
+  font-size: 0.75rem;
+}
+
+.growth-salary-scale b {
+  font-weight: 600;
+}
+
+.growth-salary-range-row {
+  min-width: 0;
+  padding: 12px 0;
+  border-top: 1px solid var(--line, rgba(18, 49, 74, 0.12));
+}
+
+.growth-salary-stage,
+.growth-salary-amount {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.growth-salary-stage span,
+.growth-salary-amount span {
+  color: var(--muted, #5f6875);
+  font-size: 0.82rem;
   overflow-wrap: anywhere;
+}
+
+.growth-salary-track {
+  position: relative;
+  height: 18px;
+  border-radius: 3px;
+  background: #edf1f4;
+  box-shadow: inset 0 0 0 1px rgba(18, 49, 74, 0.08);
+}
+
+.growth-salary-range {
+  position: absolute;
+  inset-block: 3px;
+  left: var(--salary-start);
+  width: max(var(--salary-width), 4px);
+  border-radius: 2px;
+  background: #315e7d;
+}
+
+.growth-salary-typical {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: var(--salary-typical);
+  width: 3px;
+  transform: translateX(-1px);
+  border-radius: 2px;
+  background: #0c263b;
+}
+
+.growth-salary-range-row.is-unavailable .growth-salary-track {
+  border: 1px dashed rgba(18, 49, 74, 0.25);
+  background: #f3f5f6;
 }
 
 .growth-last-success-label {
@@ -9553,10 +9614,29 @@ div.profile-signal-option select {
 @media (max-width: 850px) {
   .growth-career-grid,
   .growth-transition-grid,
-  .growth-action-grid,
-  .growth-pathway-grid,
-  .growth-salary-values {
+  .growth-action-grid {
     grid-template-columns: 1fr;
+  }
+
+  .growth-salary-range-heading,
+  .growth-salary-scale,
+  .growth-salary-range-row {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+
+  .growth-salary-range-heading h4,
+  .growth-salary-scale span {
+    grid-column: 1;
+  }
+
+  .growth-salary-range-heading > span {
+    text-align: left;
+  }
+
+  .growth-salary-scale::before,
+  .growth-salary-scale::after {
+    display: none;
   }
 }
 

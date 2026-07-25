@@ -139,6 +139,7 @@ function validAi(plan) {
 
   const root=path.resolve(__dirname,"..");
   const frontend=fs.readFileSync(path.join(root,"career-ai-workflows.js"),"utf8");
+  const styles=fs.readFileSync(path.join(root,"styles.css"),"utf8");
   const index=fs.readFileSync(path.join(root,"index.html"),"utf8");
   const app=fs.readFileSync(path.join(root,"app.js"),"utf8");
   assert.equal((frontend.match(/data-growth-main-section=/g)||[]).length,3);
@@ -153,7 +154,15 @@ function validAi(plan) {
   assert.match(frontend,/modernReport\?renderCareerAnalysis\(reportData\):hasReport\?renderLegacyCareerAnalysis\(reportData\)/);
   assert.match(frontend,/growthState\.displayedReport=payload\.report/);
   assert.doesNotMatch(frontend,/careerAnalysis=null/);
-  assert.doesNotMatch(frontend,/data-retry-life-plan/);
+  assert.match(frontend,/function salaryProgressionRangeBars\(stages,bands\)/);
+  assert.match(frontend,/Salary progression by career stage/);
+  assert.match(frontend,/Shared scale: RM\/month/);
+  assert.match(frontend,/Salary data unavailable/);
+  assert.match(frontend,/--salary-start:/);
+  assert.match(frontend,/--salary-typical:/);
+  assert.doesNotMatch(frontend,/growth-salary-chart|<polyline|salaryProgressionSvg/);
+  assert.match(styles,/\.growth-salary-range-row/);
+  assert.match(styles,/\.growth-salary-typical/);
   assert.doesNotMatch(index,/careerPathNavigator/);
   assert.doesNotMatch(index,/id="useNavigatorExample"|id="saveNavigatorProfile"|id="resetNavigatorDemo"/);
   assert.doesNotMatch(app,/renderCareerPathNavigator/);

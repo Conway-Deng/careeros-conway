@@ -113,16 +113,24 @@
   function skillLevel(value) {
     return ({ familiar:"Familiar", proficient:"Proficient", advanced:"Advanced" })[value] || "Self-reported";
   }
-  function salaryProgressionSvg(stages,bands) {
-    const maximum=Math.max(1,...(bands||[]).map((item)=>item.upper));
-    const point=(value,index)=>({x:54+index*128,y:190-(value/maximum)*145});
-    const typical=(bands||[]).map((item,index)=>point(item.typical,index));
-    return `<svg class="growth-salary-chart" viewBox="0 0 620 245" role="img" aria-label="Illustrative Malaysia monthly salary progression">
-      <line x1="54" y1="190" x2="574" y2="190" stroke="currentColor" opacity=".2"/>
-      ${(bands||[]).map((item,index)=>{const x=point(item.typical,index).x;const low=point(item.lower,index).y;const high=point(item.upper,index).y;return `<line x1="${x}" y1="${low}" x2="${x}" y2="${high}" stroke="currentColor" stroke-width="9" opacity=".2"/><circle cx="${x}" cy="${point(item.typical,index).y}" r="5" fill="currentColor"/>`;}).join("")}
-      <polyline points="${typical.map((item)=>`${item.x},${item.y}`).join(" ")}" fill="none" stroke="currentColor" stroke-width="3"/>
-      ${(stages||[]).map((item,index)=>`<text x="${54+index*128}" y="212" text-anchor="middle">${safe(item.label)}</text>`).join("")}
-    </svg>`;
+  function salaryProgressionRangeBars(stages,bands) {
+    const salaryBands=Array.isArray(bands)?bands:[];
+    const byStageId=new Map(salaryBands.filter((band)=>band?.stageId).map((band)=>[band.stageId,band]));
+    const rows=(Array.isArray(stages)?stages:[]).map((stage,index)=>({stage,band:byStageId.get(stage?.stageId)||salaryBands[index]}));
+    const validNumber=(value)=>typeof value==="number"&&Number.isFinite(value)&&value>=0;
+    const validBand=(band)=>band&&validNumber(band.lower)&&validNumber(band.typical)&&validNumber(band.upper)&&band.lower<=band.typical&&band.typical<=band.upper;
+    const maximum=Math.max(0,...rows.filter(({band})=>validBand(band)).map(({band})=>band.upper));
+    const scaleMaximum=maximum?Math.ceil(maximum/1000)*1000:0;
+    const money=(value)=>Number(value).toLocaleString("en-MY");
+    const scale=scaleMaximum?`<div class="growth-salary-scale" aria-label="Shared salary scale in ringgit per month"><span><b>RM 0</b><b>RM ${safe(money(scaleMaximum/2))}</b><b>RM ${safe(money(scaleMaximum))}/month</b></span></div>`:"";
+    return `<section class="growth-salary-range-view" aria-labelledby="growthSalaryRangeTitle"><div class="growth-salary-range-heading"><h4 id="growthSalaryRangeTitle">Salary progression by career stage</h4><span>Shared scale: RM/month</span></div>${scale}<div class="growth-salary-range-rows">${rows.map(({stage,band})=>{
+      const role=band?.role||stage?.role||"Role not specified";
+      if(!validBand(band)||!scaleMaximum)return `<div class="growth-salary-range-row is-unavailable"><div class="growth-salary-stage"><strong>${safe(stage?.label||"Career stage")}</strong><span>${safe(role)}</span></div><div class="growth-salary-amount"><span>Salary data unavailable</span></div><div class="growth-salary-track" aria-hidden="true"></div></div>`;
+      const start=band.lower/scaleMaximum*100;
+      const width=Math.max(0,(band.upper-band.lower)/scaleMaximum*100);
+      const typical=band.typical/scaleMaximum*100;
+      return `<div class="growth-salary-range-row"><div class="growth-salary-stage"><strong>${safe(stage?.label||"Career stage")}</strong><span>${safe(role)}</span></div><div class="growth-salary-amount"><strong>RM ${safe(money(band.lower))}–${safe(money(band.upper))}/month</strong><span>Typical: RM ${safe(money(band.typical))}/month</span></div><div class="growth-salary-track" role="img" aria-label="${safe(stage?.label||"Career stage")}: RM ${safe(money(band.lower))} to RM ${safe(money(band.upper))} per month; typical RM ${safe(money(band.typical))}"><span class="growth-salary-range" style="--salary-start:${start.toFixed(2)}%;--salary-width:${width.toFixed(2)}%"></span><span class="growth-salary-typical" style="--salary-typical:${typical.toFixed(2)}%"></span></div></div>`;
+    }).join("")}</div></section>`;
   }
 
   function renderCareerAnalysis(analysis) {
@@ -133,7 +141,7 @@
     const transitions=selected?analysis.transitionOptions?.[selected.careerId]||[]:[];
     return `<div class="candidate-growth-report">
       <section class="growth-main-section" data-growth-main-section="directions"><h3>1. Career Directions</h3>${analysis.overview?.summary?`<p>${safe(analysis.overview.summary)}</p>`:""}<div class="growth-career-grid">${careers.map((career)=>`<article class="recommendation-card growth-career-card"><div class="split"><div><h4>${safe(career.title)}</h4><p class="panel-note">${safe(career.category)}</p></div><span class="status-badge">${safe(career.fitLevel)}</span></div><p><strong>Why it fits:</strong> ${safe(career.fitReason)}</p><div class="growth-card-lists"><div><strong>Current advantages</strong>${listHtml((career.advantages||[]).slice(0,3))}</div><div><strong>Main gaps</strong>${listHtml((career.gaps||[]).slice(0,3))}</div><div><strong>Evidence to build</strong>${listHtml((career.evidenceToBuild||[]).slice(0,2))}</div></div><p class="panel-note">Confidence: ${safe(career.confidence)}</p></article>`).join("")}</div></section>
-      <section class="growth-main-section" data-growth-main-section="pathway"><h3>2. Career Pathway & Salary Progression</h3><div class="compact-actions-row">${careers.map((career,index)=>`<button class="${index===selectedCareerPath?"primary-action":"secondary-action"}" data-career-path-index="${index}" type="button">${safe(career.title)}</button>`).join("")}</div>${selected?`<div class="growth-pathway-grid">${stages.map((stage,index)=>`<div class="growth-pathway-stage"><span>${safe(index+1)}</span><strong>${safe(stage.label)}</strong><small>${safe(stage.role)}</small></div>`).join("")}</div>${salaryProgressionSvg(stages,bands)}<div class="growth-salary-values">${bands.map((band)=>`<div><strong>${safe(band.role)}</strong><span>RM ${safe(band.lower.toLocaleString())} - ${safe(band.upper.toLocaleString())}</span><small>Typical RM ${safe(band.typical.toLocaleString())} / month</small></div>`).join("")}</div><p class="panel-note">Illustrative Malaysia salary ranges for career-planning purposes only. Actual compensation varies by employer, location and experience.</p><div class="growth-transition-grid">${transitions.slice(0,3).map((item)=>`<article class="recommendation-card"><strong>${safe(item.fromTitle)} to ${safe(item.toTitle)}</strong><p>${safe(item.reason)}</p><p class="panel-note">Additional evidence: ${safe(item.requiredEvidence)}</p></article>`).join("")}</div>`:""}</section>
+      <section class="growth-main-section" data-growth-main-section="pathway"><h3>2. Career Pathway & Salary Progression</h3><div class="compact-actions-row">${careers.map((career,index)=>`<button class="${index===selectedCareerPath?"primary-action":"secondary-action"}" data-career-path-index="${index}" type="button">${safe(career.title)}</button>`).join("")}</div>${selected?`${salaryProgressionRangeBars(stages,bands)}<p class="panel-note">Illustrative Malaysia salary ranges for career-planning purposes only. Actual compensation varies by employer, location and experience.</p><div class="growth-transition-grid">${transitions.slice(0,3).map((item)=>`<article class="recommendation-card"><strong>${safe(item.fromTitle)} to ${safe(item.toTitle)}</strong><p>${safe(item.reason)}</p><p class="panel-note">Additional evidence: ${safe(item.requiredEvidence)}</p></article>`).join("")}</div>`:""}</section>
       <section class="growth-main-section" data-growth-main-section="actions"><h3>3. Growth Action Plan</h3><div class="growth-action-grid">${(analysis.actionPlan||[]).slice(0,3).map((period)=>`<article class="recommendation-card"><h4>${safe(period.period)}</h4><ol>${(period.actions||[]).slice(0,3).map((action)=>`<li><strong>${safe(action.title)}</strong><p>${safe(action.reason)}</p>${action.completionIndicator?`<small>Complete when: ${safe(action.completionIndicator)}</small>`:""}</li>`).join("")}</ol></article>`).join("")}</div><div class="growth-limitations"><strong>Confidence and limitations</strong>${listHtml(analysis.limitations)}</div></section>
     </div>`;
   }
