@@ -261,8 +261,61 @@
     </div>`;
   }
 
+  function renderContactCustomSelect(labelText, name, items, selectedValue) {
+    const normalized = items.map((item) => {
+      if (typeof item === "object" && item !== null) {
+        return { value: String(item.value ?? item.id ?? ""), label: String(item.label ?? item.name ?? item.value) };
+      }
+      return { value: String(item), label: String(item) };
+    });
+    const selVal = String(selectedValue ?? (normalized[0]?.value || ""));
+    const currentItem = normalized.find((item) => item.value === selVal) || normalized[0] || { value: "", label: "" };
+
+    const menuOptions = normalized.map((item) => {
+      const isSelected = item.value === selVal;
+      return `<button type="button" role="option" class="univ-select-option${isSelected ? " is-selected" : ""}" data-univ-select-value="${safe(item.value)}" aria-selected="${isSelected ? "true" : "false"}">
+        <span>${safe(item.label)}</span>
+        ${isSelected ? `<svg class="univ-select-check" viewBox="0 0 20 20" fill="currentColor" width="16" height="16" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>` : ""}
+      </button>`;
+    }).join("");
+
+    const nativeOptions = normalized.map((item) => `<option value="${safe(item.value)}"${item.value === selVal ? " selected" : ""}>${safe(item.label)}</option>`).join("");
+
+    return `<div class="univ-select-field">
+      <label style="display:block; font-size:0.88rem; font-weight:800; color:var(--ink); margin-bottom:4px;">${safe(labelText)}</label>
+      <div class="univ-custom-select" data-univ-select-container>
+        <button type="button" class="univ-select-trigger" data-univ-select-trigger aria-haspopup="listbox" aria-expanded="false" aria-label="${safe(labelText)}: ${safe(currentItem.label)}">
+          <span class="univ-select-label">${safe(currentItem.label)}</span>
+          <svg class="univ-select-chevron" viewBox="0 0 20 20" fill="currentColor" width="16" height="16" aria-hidden="true"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+        </button>
+        <div class="univ-select-menu" role="listbox" tabIndex="-1" hidden>
+          ${menuOptions}
+        </div>
+        <select name="${safe(name)}" style="display:none;">
+          ${nativeOptions}
+        </select>
+      </div>
+    </div>`;
+  }
+
   function universityContactForm(students) {
-    return `<div class="support-new-message"><h3>Create university message</h3><form id="universitySupportMessageForm" class="form-grid"><label>Student<select name="studentId">${students.map((student) => `<option value="${safe(student.id)}"${student.id === selectedContactStudentId ? " selected" : ""}>${safe(student.name)} · ${safe(student.university)}</option>`).join("")}</select></label><label>Message type<select name="messageType">${options(messageTypes)}</select></label><label>Department<select name="department">${options(departments)}</select></label><label>Sender<select name="assignedStaffName">${options(staffChoices)}</select></label><label class="wide-field">Subject<input name="title" required></label><label class="wide-field">Message<textarea name="question" required></textarea></label><button class="primary-action" type="submit">Send university message</button></form></div>`;
+    const studentItems = students.map((student) => ({
+      value: student.id,
+      label: `${student.name} · ${student.university}`,
+    }));
+    const selectedStudent = selectedContactStudentId || students[0]?.id || "";
+
+    return `<div class="support-new-message"><h3>Create university message</h3>
+      <form id="universitySupportMessageForm" class="form-grid">
+        ${renderContactCustomSelect("Student", "studentId", studentItems, selectedStudent)}
+        ${renderContactCustomSelect("Message type", "messageType", messageTypes, messageTypes[0])}
+        ${renderContactCustomSelect("Department", "department", departments, departments[0])}
+        ${renderContactCustomSelect("Sender", "assignedStaffName", staffChoices, staffChoices[0])}
+        <label class="wide-field">Subject<input name="title" required></label>
+        <label class="wide-field">Message<textarea name="question" required></textarea></label>
+        <button class="primary-action" type="submit">Send university message</button>
+      </form>
+    </div>`;
   }
 
   function openUniversityContact(studentId) {
@@ -349,6 +402,76 @@
   }
 
   document.addEventListener("click", async (event) => {
+    if (event._univSelectHandled) return;
+    const univTrigger = event.target.closest("[data-univ-select-trigger]");
+    if (univTrigger) {
+      event._univSelectHandled = true;
+      const container = univTrigger.closest("[data-univ-select-container]");
+      const menu = container?.querySelector(".univ-select-menu");
+      const isOpen = menu && !menu.hidden;
+
+      document.querySelectorAll(".univ-select-menu").forEach((m) => {
+        m.hidden = true;
+        const trig = m.closest("[data-univ-select-container]")?.querySelector("[data-univ-select-trigger]");
+        if (trig) trig.setAttribute("aria-expanded", "false");
+      });
+
+      if (menu && !isOpen) {
+        menu.hidden = false;
+        univTrigger.setAttribute("aria-expanded", "true");
+        const selectedOpt = menu.querySelector(".univ-select-option.is-selected") || menu.querySelector(".univ-select-option");
+        selectedOpt?.focus();
+      }
+      return;
+    }
+
+    const univOptionBtn = event.target.closest("[data-univ-select-value]");
+    if (univOptionBtn) {
+      event._univSelectHandled = true;
+      const container = univOptionBtn.closest("[data-univ-select-container]");
+      const hiddenSelect = container?.querySelector("select");
+      const val = univOptionBtn.dataset.univSelectValue;
+
+      const menu = container?.querySelector(".univ-select-menu");
+      if (menu) {
+        menu.hidden = true;
+        const trig = container?.querySelector("[data-univ-select-trigger]");
+        if (trig) trig.setAttribute("aria-expanded", "false");
+      }
+
+      const labelText = univOptionBtn.querySelector("span")?.textContent || val;
+      const labelSpan = container?.querySelector(".univ-select-label");
+      if (labelSpan) labelSpan.textContent = labelText;
+      const trigger = container?.querySelector("[data-univ-select-trigger]");
+      if (trigger) trigger.setAttribute("aria-label", labelText);
+
+      container?.querySelectorAll(".univ-select-option").forEach((opt) => {
+        const isSelected = opt.dataset.univSelectValue === val;
+        opt.classList.toggle("is-selected", isSelected);
+        opt.setAttribute("aria-selected", isSelected ? "true" : "false");
+        let check = opt.querySelector(".univ-select-check");
+        if (isSelected && !check) {
+          opt.insertAdjacentHTML("beforeend", `<svg class="univ-select-check" viewBox="0 0 20 20" fill="currentColor" width="16" height="16" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>`);
+        } else if (!isSelected && check) {
+          check.remove();
+        }
+      });
+
+      if (hiddenSelect && hiddenSelect.value !== val) {
+        hiddenSelect.value = val;
+        hiddenSelect.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      return;
+    }
+
+    if (!event.target.closest("[data-univ-select-container]")) {
+      document.querySelectorAll(".univ-select-menu").forEach((m) => {
+        m.hidden = true;
+        const trig = m.closest("[data-univ-select-container]")?.querySelector("[data-univ-select-trigger]");
+        if (trig) trig.setAttribute("aria-expanded", "false");
+      });
+    }
+
     const tab = event.target.closest("[data-support-tab]");
     if (tab) {activeTab = tab.dataset.supportTab;renderCandidate();return;}
     const universitySupportTab = event.target.closest("[data-university-support-tab]");
@@ -397,6 +520,37 @@
       if (form.matches("[data-support-status]")) await api(universityHeaders,`/api/guidance/requests/${encodeURIComponent(form.dataset.supportStatus)}`,{method:"PATCH",body:JSON.stringify(data)});
       await refresh(true);
     } catch (error) {notice=error.message;renderCandidate();renderUniversity();}
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      document.querySelectorAll(".univ-select-menu").forEach((m) => {
+        if (!m.hidden) {
+          m.hidden = true;
+          const trig = m.closest("[data-univ-select-container]")?.querySelector("[data-univ-select-trigger]");
+          if (trig) {
+            trig.setAttribute("aria-expanded", "false");
+            trig.focus();
+          }
+        }
+      });
+      return;
+    }
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      const activeOption = event.target.closest(".univ-select-option");
+      if (activeOption) {
+        event.preventDefault();
+        const menu = activeOption.closest(".univ-select-menu");
+        const options = Array.from(menu.querySelectorAll(".univ-select-option"));
+        const idx = options.indexOf(activeOption);
+        if (event.key === "ArrowDown" && idx < options.length - 1) {
+          options[idx + 1].focus();
+        } else if (event.key === "ArrowUp" && idx > 0) {
+          options[idx - 1].focus();
+        }
+      }
+    }
   });
 
   window.CareerOSSupportTickets = {
