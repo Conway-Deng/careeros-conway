@@ -159,7 +159,15 @@
     const view = document.querySelector("#view-student");
     if (!view) return null;
     let node = view.querySelector("#candidateProfileWorkspace");
-    if (!node) { node=document.createElement("section");node.id="candidateProfileWorkspace";node.className="panel candidate-profile-workspace";view.querySelector(".page-header")?.after(node); }
+    if (!node) {
+      node = document.createElement("section");
+      node.id = "candidateProfileWorkspace";
+      node.className = "panel candidate-profile-workspace";
+      const header = view.querySelector(".page-header");
+      if (header?.after) header.after(node);
+      else if (view.prepend) view.prepend(node);
+      else view.append?.(node);
+    }
     return node;
   }
   
@@ -830,20 +838,63 @@
   function renderProfileLoadState(node, state) {
     const loader = window.CareerOSDataLoader;
     if (typeof loader?.renderState === "function") {
-      loader.renderState(node, state, state === "loading"
-        ? { loadingText:"Loading Candidate profile...", retryKey:"candidate-profile" }
-        : { errorText:"We couldn't load your profile. Try again.", retryKey:"candidate-profile" });
-      return;
+      try {
+        loader.renderState(node, state, state === "loading"
+          ? { loadingText:"Loading Candidate profile...", retryKey:"candidate-profile" }
+          : { errorText:"We couldn't load your profile.", retryKey:"candidate-profile" });
+        return;
+      } catch {
+        // The workspace still renders a local state if the optional loader is unavailable.
+      }
     }
     node.innerHTML = state === "loading"
       ? '<div class="data-loading-state" role="status">Loading Candidate profile...</div>'
-      : '<div class="empty-state data-error-state"><p>We couldn\'t load your profile. Try again.</p><button class="secondary-action" data-retry-profile type="button">Retry</button></div>';
+      : '<div class="empty-state data-error-state"><p>We couldn\'t load your profile.</p><button class="secondary-action" data-retry-profile type="button">Retry</button></div>';
+  }
+
+  function finishProfileLoadState(node, state) {
+    try {
+      window.CareerOSDataLoader?.renderState?.(node, "ready");
+    } catch {
+      // The local attributes below are sufficient when the optional loader fails.
+    }
+    node.setAttribute("aria-busy", "false");
+    if (node.dataset) node.dataset.loadingState = state;
   }
 
   function safeProfileErrorCategory(error) {
     if (error?.name === "AbortError") return "request_aborted";
     if (error?.code === "PROFILE_MISSING" || error?.message === "PROFILE_MISSING") return "profile_missing";
     return error instanceof TypeError ? "network_error" : "profile_load_failed";
+  }
+
+  async function ensureCandidateProfileRendered() {
+    const node = root();
+    if (!node) return;
+    node.classList.toggle("module-hidden", false);
+    const renderVersion = ++profileRenderVersion;
+    if (profile) {
+      shell();
+      finishProfileLoadState(root() || node, "ready");
+      return;
+    }
+    renderProfileLoadState(node, "loading");
+    try {
+      await loadProfile(false);
+      if (renderVersion !== profileRenderVersion) return;
+      const currentNode = root();
+      if (!currentNode) return;
+      shell();
+      finishProfileLoadState(root() || currentNode, "ready");
+    } catch (error) {
+      if (renderVersion !== profileRenderVersion) return;
+      console.warn(JSON.stringify({ event:"candidate_profile_diagnostic", category:safeProfileErrorCategory(error) }));
+      renderProfileLoadState(root() || node, "error");
+    } finally {
+      if (renderVersion === profileRenderVersion) {
+        finishProfileLoadState(root() || node, profile ? "ready" : "error");
+      }
+    }
   }
 
   async function renderCandidateModule(module) {
@@ -853,26 +904,15 @@
       if (module !== "profile-cv") throw error;
       console.warn(JSON.stringify({ event:"candidate_profile_diagnostic", category:"base_render_failed" }));
     }
-    const node=root();if(!node)return;
-    node.classList.toggle("module-hidden",module!=="profile-cv");
-    if(module!=="profile-cv"){profileRenderVersion+=1;return;}
-    const renderVersion=++profileRenderVersion;
-    if(profile){shell();return;}
-    renderProfileLoadState(node,"loading");
-    try{
-      await loadProfile(false);
-      if(renderVersion!==profileRenderVersion)return;
-      shell();
-      window.CareerOSDataLoader?.renderState?.(node,"ready");
-    }catch(error){
-      if(renderVersion!==profileRenderVersion)return;
-      console.warn(JSON.stringify({ event:"candidate_profile_diagnostic", category:safeProfileErrorCategory(error) }));
-      renderProfileLoadState(node,"error");
-    }finally{
-      if(renderVersion===profileRenderVersion){
-        node.setAttribute("aria-busy","false");
-        if(node.dataset)node.dataset.loadingState=profile?"ready":"error";
-      }
+    if (module === "profile-cv") {
+      await ensureCandidateProfileRendered();
+      return;
+    }
+    profileRenderVersion += 1;
+    const node = root();
+    if (node) {
+      node.classList.toggle("module-hidden", true);
+      finishProfileLoadState(node, profile ? "ready" : "idle");
     }
   }
   

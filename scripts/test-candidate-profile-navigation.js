@@ -169,6 +169,8 @@ async function tick() {
   assert.doesNotMatch(indexSource, /View sample opportunities/);
   assert.match(navigationSource, /\["marketplace", "CM", "Career Marketplace"\]/);
   assert.match(navigationSource, /renderCandidate\?\.\(module\)/);
+  assert.match(profileSource, /async function ensureCandidateProfileRendered\(\)/);
+  assert.match(profileSource, /finishProfileLoadState\(root\(\) \|\| node, "ready"\)/);
 
   const direct = createHarness();
   const firstRender = direct.render("profile-cv");
@@ -179,10 +181,24 @@ async function tick() {
   await firstRender;
   assert.match(direct.workspace.innerHTML, /Candidate Profile/);
 
-  await direct.render("marketplace");
-  await direct.render("profile-cv");
-  assert.match(direct.workspace.innerHTML, /Candidate Profile/);
+  for (let index = 0; index < 5; index += 1) {
+    await direct.render("marketplace");
+    await direct.render("profile-cv");
+    assert.match(direct.workspace.innerHTML, /Candidate Profile/);
+    assert.equal(direct.workspace.dataset.loadingState, "ready");
+  }
   assert.equal(direct.fetchCount, 1, "cached profile navigation must not refetch");
+
+  const interrupted = createHarness();
+  const interruptedLoad = interrupted.render("profile-cv");
+  await tick();
+  await interrupted.render("marketplace");
+  interrupted.pending[0].resolve({ body:interrupted.profilePayload });
+  await interruptedLoad;
+  await interrupted.render("profile-cv");
+  assert.match(interrupted.workspace.innerHTML, /Candidate Profile/);
+  assert.equal(interrupted.workspace.dataset.loadingState, "ready", "returning from a stale in-flight render must clear the old loading lifecycle");
+  assert.equal(interrupted.fetchCount, 1, "returning after an in-flight request resolves must reuse the loaded profile");
 
   const delayed = createHarness();
   const delayedFirst = delayed.render("profile-cv");
@@ -199,7 +215,7 @@ async function tick() {
   await tick();
   failed.pending[0].reject(new TypeError("private network detail"));
   await failedRender;
-  assert.match(failed.workspace.innerHTML, /We couldn't load your profile\. Try again\./);
+  assert.match(failed.workspace.innerHTML, /We couldn't load your profile\./);
   assert.match(failed.workspace.innerHTML, /Retry/);
   assert.doesNotMatch(failed.workspace.innerHTML, /private network detail/);
   assert.equal(failed.workspace.attributes["aria-busy"], "false");
