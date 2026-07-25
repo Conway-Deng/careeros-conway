@@ -9081,9 +9081,14 @@ div.profile-signal-option select {
 .profile-form-grid select,
 .candidate-profile-workspace textarea { width: 100%; min-width: 0; }
 .profile-consent-row,
-.cv-section-options { display: flex; flex-wrap: wrap; gap: 12px 20px; margin: 14px 0; }
+.cv-section-options { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 14px 0; }
 .profile-consent-row label,
-.cv-section-options label { display: inline-flex; align-items: center; gap: 7px; }
+.cv-section-options label { display: inline-flex; align-items: center; gap: 8.5px; cursor: pointer; user-select: none; font-size: 0.9rem; line-height: 1.4; white-space: normal; }
+.profile-form-grid label:has(input[type="checkbox"]),
+.candidate-profile-workspace form label:has(input[type="checkbox"]) { display: inline-flex; flex-direction: row; align-items: center; gap: 8.5px; cursor: pointer; user-select: none; font-size: 0.9rem; line-height: 1.4; white-space: normal; margin: 0; align-self: center; }
+.candidate-profile-workspace input[type="checkbox"] { width: 18px !important; height: 18px !important; min-height: 18px !important; max-height: 18px !important; margin: 0; padding: 0; border-radius: 4px; border: 1px solid var(--border-color, #cbd5e1); accent-color: var(--blue, #10264f); cursor: pointer; flex-shrink: 0; }
+.candidate-profile-workspace input[type="checkbox"]:focus-visible { outline: 2px solid var(--blue, #10264f); outline-offset: 2px; }
+.candidate-profile-workspace input[type="checkbox"]:disabled { cursor: not-allowed; opacity: 0.6; }
 .profile-workspace-split { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(340px, 1.1fr); gap: 24px; align-items: start; }
 .profile-record { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--border-color, #d7dee8); }
 .profile-record h4 { margin: 3px 0; }
