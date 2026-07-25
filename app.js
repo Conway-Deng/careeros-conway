@@ -8435,20 +8435,7 @@ function renderCoursePlanner() {
     return;
   }
 
-  const programmeCoverage = getUniversityProgrammeCoverage(selectedProgrammeRecord);
-  const confirmedYears = getUniversityProgrammeConfirmedYears(selectedProgrammeRecord);
-  if (summary) summary.innerHTML = `
-    <article class="university-planner-brief">
-      <div>
-        <span class="muted">${escapeHtml(catalog.university)} - Year ${escapeHtml(String(selectedYear))} - ${escapeHtml(selectedProgramme)}</span>
-        <h3>Verified modules (${modules.length})</h3>
-        <p>${programmeCoverage === "partial"
-          ? `${escapeHtml(getUniversityPartialStatusMessage(selectedProgrammeRecord))} Confirmed years: ${escapeHtml(confirmedYears.map((year) => `Year ${year}`).join(", "))}.`
-          : "Verified official modules published for the selected programme and year."}</p>
-      </div>
-      <span class="score-pill">${escapeHtml(String(modules.length))} verified module${modules.length === 1 ? "" : "s"}</span>
-    </article>
-  `;
+  if (summary) summary.innerHTML = "";
 
   container.innerHTML = modules.map((course) => `
     <article class="university-mini-card">
