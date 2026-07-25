@@ -373,7 +373,6 @@
     persistStudentProfile();
     const modules = window.CareerOSUniversityPlanner?.refreshSelection?.({ rebuildProgrammes: false }) || [];
     hydrateCandidateFields();
-    setCandidateMessage(`Aisha's demo course-planning profile is ready with ${modules.length} verified modules.`);
     window.dispatchEvent(new CustomEvent("careeros:course-planner-demo-loaded"));
   }
   function saveCandidateGuidanceProfile() {
