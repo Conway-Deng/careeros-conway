@@ -2,7 +2,8 @@
   "use strict";
   const headers = { "x-careeros-demo-role":"candidate", "x-careeros-demo-id":"demo-ucsi-aisha-rahman" };
   const tabs = [["basic","Basic Information"],["skills","Skills & Tools"],["experience","Experience & Research"],["credentials","Awards & Credentials"],["cv","CV Preview & Export"]];
-  const base = window.CareerOSWorkflows || {};
+  const workflowRegistry = window.CareerOSWorkflows || (window.CareerOSWorkflows = {});
+  const base = { ...workflowRegistry };
   const skillCategories = window.CAREEROS_CANDIDATE_SKILL_CATEGORIES || [];
   const skillCatalog = window.CAREEROS_CANDIDATE_SKILLS_CATALOG || [];
   const skillProficiencies = window.CAREEROS_SKILL_PROFICIENCIES || [];
@@ -1054,5 +1055,5 @@
     }
   };
   
-  window.CareerOSWorkflows={...base,renderCandidateModule};
+  Object.assign(workflowRegistry,{renderCandidateModule});
 })();

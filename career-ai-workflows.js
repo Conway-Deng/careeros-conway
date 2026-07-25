@@ -3,8 +3,12 @@
   const candidateHeaders = { "x-careeros-demo-role":"candidate", "x-careeros-demo-id":"demo-ucsi-aisha-rahman" };
   const employerHeaders = { "x-careeros-demo-role":"employer", "x-careeros-demo-id":"demo-employer-operations" };
   const safe = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[char]));
-  const base = window.CareerOSWorkflows || {};
+  const workflowRegistry = window.CareerOSWorkflows || (window.CareerOSWorkflows = {});
+  const base = { ...workflowRegistry };
   let candidateController = null;
+  let coachRouteActive = false;
+  let coachRenderGeneration = 0;
+  let savedPlanLoadVersion = 0;
   const employerControllers = new Map();
   const busyEmployers = new Set();
   const COURSE_ANALYSIS_STORAGE_KEY = "careeros.candidate.courseAnalysis.v1";
@@ -93,9 +97,17 @@
     root.innerHTML = `<div class="section-title"><div><p class="eyebrow">Career Growth Coach</p><h2>Career growth plan</h2><p class="panel-note">Explore suitable careers, local salary pathways and practical evidence-building actions.</p></div><button class="primary-action" data-run-life-plan type="button" ${refreshing?"disabled":""}>${refreshing?"Running AI analysis…":hasReport?"Run AI analysis again":"Run AI analysis"}</button></div>
       ${record?`<p class="panel-note growth-report-meta">Last analysed ${safe(new Date(record.updatedAt||record.generatedAt).toLocaleString("en-MY"))} | Report v${safe(record.reportVersion||1)} | Profile v${safe(record.profileVersion||1)} | ${safe(label)}</p>`:""}
       <p class="save-message" data-life-status role="status">${refreshing?"Refreshing your career plan...":growthState.refreshError||(!growthState.loaded?"Loading your saved career plan...":record?.resultType==="deterministic_fallback"?"AI wording is temporarily unavailable. Your evidence-based career plan is shown below.":"Your latest saved career plan is shown below.")}</p>
+      ${growthState.loaded&&growthState.refreshError&&!record?'<button class="secondary-action" data-retry-life-plan type="button">Retry</button>':""}
       ${growthState.refreshError&&record?'<p class="growth-last-success-label">Showing last successful analysis</p>':""}
       <div data-life-output>${modernReport?renderCareerAnalysis(reportData):hasReport?renderLegacyCareerAnalysis(reportData):'<div class="empty-state">Your saved career plan will appear here.</div>'}</div>`;
     return root;
+  }
+
+  function renderActiveCoachShell(generation = coachRenderGeneration) {
+    if (!coachRouteActive || generation !== coachRenderGeneration) return null;
+    const current = document.querySelector("#view-student")?.querySelector("#careerTrajectoryCoach");
+    if (current?.isConnected === false) return null;
+    return renderCoachShell();
   }
 
   function skillLevel(value) {
@@ -133,22 +145,39 @@
   async function loadSavedLifePlan() {
     if(growthState.loaded)return;
     if(growthState.loadPromise)return growthState.loadPromise;
-    const requestId=++growthState.activeRequestId;
-    renderCoachShell();
+    const loadVersion=++savedPlanLoadVersion;
     growthState.loadPromise=(async()=>{
       try{
         const payload=await get("/api/ai/student-analysis?candidateId=demo-ucsi-aisha-rahman&mode=career_coach",candidateHeaders);
-        if(requestId!==growthState.activeRequestId)return;
+        if(loadVersion!==savedPlanLoadVersion)return;
         growthState.savedReport=payload.report;
         growthState.displayedReport=payload.report;
         growthState.refreshError="";
       }catch(error){
-        if(requestId===growthState.activeRequestId)growthState.refreshError=error.message;
+        if(loadVersion===savedPlanLoadVersion)growthState.refreshError="We couldn't load your saved career plan. Try again.";
       }finally{
-        if(requestId===growthState.activeRequestId){growthState.loaded=true;growthState.refreshStatus="idle";growthState.loadPromise=null;renderCoachShell();}
+        if(loadVersion===savedPlanLoadVersion){growthState.loaded=true;growthState.refreshStatus="idle";growthState.loadPromise=null;}
       }
     })();
     return growthState.loadPromise;
+  }
+
+  function activateCandidateAiCoachRoute(module) {
+    const generation=++coachRenderGeneration;
+    coachRouteActive=module==="career-coach";
+    if(!coachRouteActive){
+      if(growthState.refreshStatus==="refreshing"){
+        candidateController?.abort();
+        growthState.activeRequestId+=1;
+        growthState.refreshStatus="idle";
+      }
+      return;
+    }
+    const root=renderCoachShell();
+    if(root)root.classList.toggle("module-hidden",false);
+    if(!growthState.loaded){
+      void Promise.resolve(loadSavedLifePlan()).finally(()=>renderActiveCoachShell(generation));
+    }
   }
 
   async function runLifePlan() {
@@ -178,7 +207,7 @@
     } catch(error) {
       if(error.name!=="AbortError"&&requestId===growthState.activeRequestId)growthState.refreshError="We couldn't refresh your career plan. The report below uses your last successful analysis.";
     } finally {
-      if(requestId===growthState.activeRequestId){growthState.refreshStatus="idle";renderCoachShell();}
+      if(requestId===growthState.activeRequestId){growthState.refreshStatus="idle";renderActiveCoachShell();}
     }
   }
 
@@ -409,10 +438,8 @@
 
   async function renderCandidateModule(module) {
     await base.renderCandidateModule?.(module);
-    const root=renderCoachShell();if(root)root.classList.toggle("module-hidden",module!=="career-coach");
-    if(module==="career-coach")await loadSavedLifePlan();
+    activateCandidateAiCoachRoute(module);
     const courseRoot=renderCourseAnalysisShell();if(courseRoot)courseRoot.classList.toggle("module-hidden",module!=="course-planner");
-    if(module!=="career-coach"&&growthState.refreshStatus==="refreshing"){candidateController?.abort();growthState.activeRequestId+=1;growthState.refreshStatus="idle";}
   }
   async function renderEmployerModule(module,target) {
     await base.renderEmployerModule?.(module,target);
@@ -421,6 +448,7 @@
   }
   document.addEventListener("click",(event)=>{
     if(event.target.closest("[data-run-life-plan]")){runLifePlan();return;}
+    if(event.target.closest("[data-retry-life-plan]")){growthState.loaded=false;growthState.refreshError="";activateCandidateAiCoachRoute("career-coach");return;}
     const careerPath=event.target.closest("[data-career-path-index]");
     if(careerPath){selectedCareerPath=Number(careerPath.dataset.careerPathIndex)||0;renderCoachShell();return;}
     if(event.target.closest("[data-run-course-analysis]")){runCourseAnalysis();return;}
@@ -439,13 +467,14 @@
     growthState.refreshError="";
     growthState.loaded=false;
     growthState.loadPromise=null;
+    savedPlanLoadVersion+=1;
 
     selectedCareerPath=0;
 
     window.CareerOSGuidance?.hydrateFromCandidateProfile?.(event.detail?.profile);
-    const coach=renderCoachShell();
-    if(coach&&!coach.classList.contains("module-hidden"))void loadSavedLifePlan();
+    if(coachRouteActive)activateCandidateAiCoachRoute("career-coach");
     renderCourseAnalysisShell();
   });
-  window.CareerOSWorkflows={...base,renderCandidateModule,renderEmployerModule};
+  window.CareerOSCandidateAiCoach=Object.assign(window.CareerOSCandidateAiCoach||{}, { activateRoute:activateCandidateAiCoachRoute });
+  Object.assign(workflowRegistry,{renderCandidateModule,renderEmployerModule});
 })();
