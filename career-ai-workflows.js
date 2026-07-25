@@ -438,7 +438,6 @@
 
   async function renderCandidateModule(module) {
     await base.renderCandidateModule?.(module);
-    activateCandidateAiCoachRoute(module);
     const courseRoot=renderCourseAnalysisShell();if(courseRoot)courseRoot.classList.toggle("module-hidden",module!=="course-planner");
   }
   async function renderEmployerModule(module,target) {

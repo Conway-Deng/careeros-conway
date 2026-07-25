@@ -27,10 +27,11 @@ class MockElement {
   append(node) { view.coach = node; }
   querySelector() { return null; }
   querySelectorAll() { return []; }
+  classes = new Set();
   classList = {
-    contains: () => false,
-    add() {},
-    toggle() {},
+    contains: (name) => this.classes.has(name),
+    add: (name) => this.classes.add(name),
+    toggle: (name, force) => force ? this.classes.add(name) : this.classes.delete(name),
   };
 }
 
@@ -43,11 +44,14 @@ const view = {
   append(node) { this.coach = node; },
 };
 
-function createHarness() {
+function createHarness(baseRenderDelay = null) {
   view.coach = null;
   const pending = [];
   const listeners = {};
-  const workflowRegistry = { profileRouteRegistration() {} };
+  const workflowRegistry = {
+    profileRouteRegistration() {},
+    renderCandidateModule:baseRenderDelay ? () => baseRenderDelay.promise : async () => {},
+  };
   const profileRoot = { innerHTML:"Candidate Profile", isConnected:true };
   let fetchCount = 0;
   const document = {
@@ -114,8 +118,7 @@ async function tick() {
 
   const harness = createHarness();
   const registryIdentity = harness.sandbox.CareerOSWorkflows;
-  const firstActivation = harness.render("career-coach");
-  await firstActivation;
+  harness.activate("career-coach");
   assert.equal(harness.sandbox.CareerOSWorkflows, registryIdentity, "AI registration must preserve the shared workflow object");
   assert.equal(typeof harness.registry.profileRouteRegistration, "function");
   assert.equal(typeof harness.registry.renderCandidateModule, "function");
@@ -147,8 +150,20 @@ async function tick() {
   }
   assert.equal(harness.fetchCount, 1, "overlapping route activation must reuse the saved-report request/cache");
 
+  const staleBase = deferred();
+  const stale = createHarness(staleBase);
+  const staleSharedRender = stale.render("career-coach");
+  stale.activate("career-coach");
+  view.coach.classList.toggle("module-hidden",true);
+  stale.activate("profile-cv");
+  staleBase.resolve();
+  await staleSharedRender;
+  assert.equal(view.coach.classList.contains("module-hidden"),true,"a stale shared render must not remount AI Coach on Profile");
+  stale.pending[0].task.resolve({ body:{ report:null } });
+  await tick();
+
   const failed = createHarness();
-  await failed.render("career-coach");
+  failed.activate("career-coach");
   failed.pending[0].task.reject(new TypeError("private network detail"));
   await tick();
   assert.match(view.coach.innerHTML, /Retry/);
