@@ -215,8 +215,13 @@
         <label class="wide-field">Subject<input name="title" required value="${safe(prefill?.title || "")}" placeholder="What do you need help with?"></label>
         <label class="wide-field">Question / details<textarea name="question" required placeholder="Describe your question">${safe(prefill?.question || "")}</textarea></label>
         <label class="wide-field">Optional additional context<textarea name="notes" placeholder="Add useful background">${safe(prefill?.notes || "")}</textarea></label>
-        <fieldset class="wide-field prototype-consent-box"><legend>Share evidence with your university team (optional)</legend>
-          <label><input name="courses" type="checkbox"> Courses</label><label><input name="skills" type="checkbox"> Skills</label><label><input name="experience" type="checkbox"> Projects and experience</label><label><input name="preferences" type="checkbox"> Career preferences</label>
+        <fieldset class="wide-field prototype-consent-box consultation-evidence-box"><legend>Share evidence with your university team (optional)</legend>
+          <div class="consultation-evidence-options">
+            <label class="profile-checkbox-label"><input name="courses" type="checkbox" class="profile-checkbox"> Courses</label>
+            <label class="profile-checkbox-label"><input name="skills" type="checkbox" class="profile-checkbox"> Skills</label>
+            <label class="profile-checkbox-label"><input name="experience" type="checkbox" class="profile-checkbox"> Projects and experience</label>
+            <label class="profile-checkbox-label"><input name="preferences" type="checkbox" class="profile-checkbox"> Career preferences</label>
+          </div>
           <p class="panel-note">Private contact details and internal advisor notes are never included.</p>
         </fieldset>
         ${prefill?.opportunityContext ? `<input type="hidden" name="contextData" value="${safe(JSON.stringify(prefill.opportunityContext))}">` : ""}
