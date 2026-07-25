@@ -2897,6 +2897,10 @@ function scrollToTarget(targetId) {
 }
 
 function bindUniversityDemo() {
+  const universityCombobox = $("#universityCombobox");
+  if (universityCombobox?.dataset.dropdownBound === "true") return;
+  if (universityCombobox) universityCombobox.dataset.dropdownBound = "true";
+
   const careerField = $("#universityCareerField");
   if (careerField) careerField.addEventListener("change", handleUniversityCareerFieldChange);
 
@@ -2941,7 +2945,6 @@ function bindUniversityDemo() {
     });
   }
 
-  const universityCombobox = $("#universityCombobox");
   if (universityCombobox) {
     universityCombobox.addEventListener("focusout", () => {
       window.setTimeout(() => {
@@ -7799,7 +7802,6 @@ function renderUniversityDemo() {
 }
 
 function renderUniversityPlannerViews() {
-  renderCurriculumGapMap();
   renderCoursePlanner();
   renderInternshipPartnershipPlanner();
   window.CareerOSGuidance?.renderCandidateModules?.();
@@ -8296,6 +8298,14 @@ function renderUniversityCatalogControls() {
   const programmeSelect = $("#universityProgramme");
   if (programmeSelect) {
     const catalog = getSelectedUniversityCatalog();
+    if (!catalog) {
+      programmeSelect.disabled = true;
+      programmeSelect.innerHTML = '<option value="" disabled hidden selected>Select a university first</option>';
+      renderUniversitySearchResults();
+      return;
+    }
+
+    programmeSelect.disabled = false;
     const selectedYear = getSelectedUniversityYear();
     const programmes = getAvailableUniversityProgrammes(catalog, selectedYear);
     const previousProgramme = programmeSelect.value;

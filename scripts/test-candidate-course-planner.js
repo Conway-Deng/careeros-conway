@@ -85,11 +85,15 @@ function extractFunction(source, name, nextName) {
   assert.doesNotMatch(index, /id="universityCareerTrack"/, "2. Career track selector must be removed");
   assert.doesNotMatch(index, /id="universityLearningGoal"/, "3. Planning goal selector must be removed");
   assert.doesNotMatch(index, /university-track-guidance/, "4. Track guidance text must be removed");
+  assert.match(index, /id="universitySearch" type="text"[^>]*autocomplete="off"/, "4a. University search must suppress the native autocomplete menu");
+  assert.match(index, /id="universityProgramme" required disabled/, "4b. Programme must start disabled");
+  assert.match(index, /Select a university first/, "4c. Programme must explain its disabled state");
 
   // 2. Module filtering and shared helper
   assert.match(app, /function getCurrentVerifiedPlannerModules/, "5. Shared helper getCurrentVerifiedPlannerModules must exist");
   assert.match(app, /getCurrentVerifiedModules:\s*getCurrentVerifiedPlannerModules/, "6. Helper exported on window.CareerOSUniversityPlanner");
   assert.match(guidance, /CareerOSUniversityPlanner\?\.getCurrentVerifiedModules/, "7. Mark modules section must use shared helper");
+  assert.doesNotMatch(app, /renderCurriculumGapMap\(\)/, "7a. Removed Course Planner renderer must not interrupt dropdown initialization");
 
   // 3. Aisha demo loader updates
   assert.match(guidance, /loadAishaCoursePlannerDemo/);
@@ -105,6 +109,9 @@ function extractFunction(source, name, nextName) {
   assert.match(app, /programmeId:\s*programme\?\.programmeId \|\| ""/, "10g. Shared refresh must synchronize the selected programme ID");
   assert.match(app, /renderUniversityPlannerViews\(\);/, "10h. Shared refresh must rerender both module sections");
   assert.match(app, /option value="\\?\$\{escapeHtml\(programme\.programmeId\)\}/, "10i. Programme options must use stable IDs");
+  assert.match(app, /dataset\.dropdownBound === "true"[\s\S]*dataset\.dropdownBound = "true"/, "10ia. Dropdown binding must be idempotent");
+  assert.match(app, /if \(!catalog\) \{[\s\S]*programmeSelect\.disabled = true;[\s\S]*Select a university first[\s\S]*return;/, "10ib. Programme must remain inert without a valid university");
+  assert.match(app, /programmeSelect\.disabled = false;[\s\S]*programmeSelect\.innerHTML = `[\s\S]*programmes\.map/, "10ic. A valid university must enable and repopulate programme options once");
   assert.match(guidance, /programmeOptionExists[\s\S]*programmeSelect\.value = programme\.programmeId;[\s\S]*yearSelect\.value = String\(demo\.education\.year \|\| 2\);/, "10j. Demo selection order must wait for the stable programme option");
   assert.match(app, /const selectedUniversityId = universitySelect\.value;[\s\S]*const selectedProgrammeId = programmeSelect\.value;[\s\S]*const selectedYear = yearSelect\.value;/, "10k. Refresh must derive planner IDs from current DOM values");
   assert.match(app, /const modules = getCurrentVerifiedPlannerModules\(\);[\s\S]*renderUniversityPlannerViews\(\);[\s\S]*return modules;/, "10l. Refresh must synchronously filter and render the selected modules");

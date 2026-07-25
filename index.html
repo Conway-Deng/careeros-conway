@@ -1055,7 +1055,7 @@
               <label class="university-combo-label">
                 University / Malaysia campus
                 <div class="university-combobox" id="universityCombobox">
-                  <input id="universitySearch" type="search" role="combobox" aria-controls="universitySearchResults" aria-expanded="false" aria-autocomplete="list" placeholder="Select a verified university">
+                  <input id="universitySearch" type="text" role="combobox" aria-controls="universitySearchResults" aria-expanded="false" aria-autocomplete="list" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Select a verified university">
                   <button class="combo-toggle" id="universityComboToggle" type="button" aria-label="Show universities"></button>
                   <div class="university-search-results" id="universitySearchResults" role="listbox" aria-live="polite"></div>
                 </div>
@@ -1063,8 +1063,8 @@
               </label>
               <label>
                 Programme / major
-                <select id="universityProgramme" required>
-                  <option value="" disabled hidden selected>Select a programme / major</option>
+                <select id="universityProgramme" required disabled>
+                  <option value="" disabled hidden selected>Select a university first</option>
                 </select>
               </label>
               <label>
