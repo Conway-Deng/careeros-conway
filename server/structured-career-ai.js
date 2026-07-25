@@ -228,6 +228,8 @@ async function requestStructuredCareerAnalysis({
   fetchImpl = globalThis.fetch,
   sleepImpl = (duration) => new Promise((resolve) => setTimeout(resolve, duration)),
   timeoutMs = SILICONFLOW_TIMEOUT_MS,
+  maxTokens = SILICONFLOW_STRUCTURED_MAX_TOKENS,
+  retryOnTimeout = true,
   onDiagnostic = null,
 }) {
   const model = config.model || "Qwen/Qwen3-8B";
@@ -247,7 +249,7 @@ async function requestStructuredCareerAnalysis({
           ],
           response_format: { type:"json_object" },
           temperature: 0,
-          max_tokens: SILICONFLOW_STRUCTURED_MAX_TOKENS,
+          max_tokens: maxTokens,
           stream: false,
           enable_thinking: false,
           n: 1,
@@ -274,7 +276,8 @@ async function requestStructuredCareerAnalysis({
       const details = networkDetails(error, controller);
       const diagnostic = logDiagnostic(scope, model, attempt, startedAt, details);
       if (typeof onDiagnostic === "function") onDiagnostic(diagnostic);
-      if (attempt >= SILICONFLOW_MAX_ATTEMPTS || !details.retryable) {
+      const retryable = details.retryable && (retryOnTimeout || !details.timedOut);
+      if (attempt >= SILICONFLOW_MAX_ATTEMPTS || !retryable) {
         if (error instanceof ProviderError) {
           error.attemptCount = attempt;
           throw error;

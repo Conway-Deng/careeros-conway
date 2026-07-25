@@ -5,6 +5,42 @@ const { PATHWAY_COURSE_CATALOGUE, CONTROLLED_CAREER_FAMILIES } = require("../dat
 const { CANDIDATE_ID, DISPLAY_NAME, UNIVERSITY_ID, UNIVERSITY_NAME } = require("./single-ucsi-demo-scenario");
 const { getCareerOsAiConfig } = require("./ai-provider");
 const { requestStructuredCareerAnalysis } = require("./structured-career-ai");
+const PATHWAY_MAX_TOKENS = 2000;
+
+const compactText = (value, length = 120) => typeof value === "string" ? value.trim().slice(0, length) : "";
+
+function buildCompactPathwayProviderInput(studentProfile, evidence, selectedScopes) {
+  return {
+    studentEvidenceTags:{
+      programme:compactText(studentProfile.programme, 100),
+      stage:compactText(studentProfile.academicStage, 40),
+      skills:studentProfile.skills.slice(0, 8).map((value) => compactText(value, 50)),
+      modules:studentProfile.modules.slice(0, 6).map((value) => compactText(value, 70)),
+      projectTags:studentProfile.projects.slice(0, 3).map((value) => compactText(value, 70)),
+      targetRoles:studentProfile.careerPreferences.targetRoles.slice(0, 3).map((value) => compactText(value, 60))
+    },
+    alumniMatches:evidence.comparableOutcomes.slice(0, 5).map((item) => ({
+      alumniId:item.alumniId,
+      score:item.similarityScore,
+      matchedFactorTags:item.matchedFactors.slice(0, 4).map((value) => compactText(value, 60))
+    })),
+    courseCandidates:evidence.courseCandidates.slice(0, 3).map((item) => ({
+      courseId:item.courseId,
+      title:compactText(item.title, 80),
+      reasonTag:compactText(item.reason, 120),
+      evidenceTags:item.evidence.slice(0, 2).map((value) => compactText(value, 80))
+    })),
+    careerCandidates:evidence.careerCandidates.slice(0, 3).map((item) => ({
+      careerId:item.careerId,
+      title:compactText(item.title, 80),
+      fitTag:compactText(item.fitReason, 120),
+      gapTags:item.gaps.slice(0, 3).map((value) => compactText(value, 60))
+    })),
+    skillGaps:evidence.skillGaps.slice(0, 4).map((value) => compactText(value, 60)),
+    selectedScopes:Array.isArray(selectedScopes) ? selectedScopes.slice(0, 4).map((value) => compactText(value, 30)) : ["course","skill","career","internship"],
+    limitations:evidence.limitations.slice(0, 3).map((value) => compactText(value, 160))
+  };
+}
 
 function logPathwayProvider(event, values = {}) {
   console.log(JSON.stringify({
@@ -20,7 +56,13 @@ function logPathwayProvider(event, values = {}) {
     safeMessage:values.safeMessage || values.category || "",
     elapsedMs:Number.isInteger(values.elapsedMs) ? values.elapsedMs : 0,
     resultType:values.resultType || "",
-    fallbackUsed:values.fallbackUsed === true
+    fallbackUsed:values.fallbackUsed === true,
+    totalPromptBytes:Number.isInteger(values.totalPromptBytes) ? values.totalPromptBytes : 0,
+    maxTokens:Number.isInteger(values.maxTokens) ? values.maxTokens : 0,
+    attempt:Number.isInteger(values.attempt) ? values.attempt : 0,
+    providerElapsedMs:Number.isInteger(values.providerElapsedMs) ? values.providerElapsedMs : 0,
+    totalElapsedMs:Number.isInteger(values.totalElapsedMs) ? values.totalElapsedMs : 0,
+    timeoutTriggered:values.timeoutTriggered === true
   }));
 }
 
@@ -116,8 +158,8 @@ function validateAndSanitizeAiReport(aiReport, evidence) {
   const validAlumniIds = new Set(evidence.comparableOutcomes.map((a) => a.alumniId));
 
   const overview = {
-    summary: String(aiReport.overview?.summary || "Pathway report derived from student evidence and alumni outcomes."),
-    currentStage: String(aiReport.overview?.currentStage || "Year 3"),
+    summary: String(aiReport.overview?.summary || "Pathway report derived from student evidence and alumni outcomes.").trim().split(/\s+/).slice(0, 80).join(" "),
+    currentStage: compactText(String(aiReport.overview?.currentStage || "Year 3"), 60),
     confidence: ["High", "Medium", "Low"].includes(aiReport.overview?.confidence) ? aiReport.overview.confidence : "Medium"
   };
 
@@ -127,18 +169,18 @@ function validateAndSanitizeAiReport(aiReport, evidence) {
         .slice(0, 3)
         .map((c) => ({
           courseId: c.courseId,
-          title: String(c.title || ""),
-          reason: String(c.reason || ""),
-          evidence: Array.isArray(c.evidence) ? c.evidence.map(String) : [String(c.evidence || "")],
+          title: compactText(c.title, 100),
+          reason: compactText(c.reason, 240),
+          evidence: (Array.isArray(c.evidence) ? c.evidence : [c.evidence]).slice(0, 3).map((value) => compactText(String(value || ""), 160)),
           confidence: ["High", "Medium", "Low"].includes(c.confidence) ? c.confidence : "Medium"
         }))
     : [];
 
   const skillPriorities = Array.isArray(aiReport.skillPriorities)
-    ? aiReport.skillPriorities.slice(0, 5).map((s) => ({
-        skill: String(s.skill || ""),
-        reason: String(s.reason || ""),
-        recommendedAction: String(s.recommendedAction || ""),
+    ? aiReport.skillPriorities.slice(0, 3).map((s) => ({
+        skill: compactText(s.skill, 80),
+        reason: compactText(s.reason, 200),
+        recommendedAction: compactText(s.recommendedAction, 200),
         confidence: ["High", "Medium", "Low"].includes(s.confidence) ? s.confidence : "High"
       }))
     : [];
@@ -146,22 +188,22 @@ function validateAndSanitizeAiReport(aiReport, evidence) {
   const careerOptions = Array.isArray(aiReport.careerOptions)
     ? aiReport.careerOptions
         .filter((c) => validCareerIds.has(c.careerId))
-        .slice(0, 4)
+        .slice(0, 3)
         .map((c) => ({
           careerId: c.careerId,
-          title: String(c.title || ""),
-          fitReason: String(c.fitReason || ""),
-          evidence: Array.isArray(c.evidence) ? c.evidence.map(String) : [String(c.evidence || "")],
-          gaps: Array.isArray(c.gaps) ? c.gaps.map(String) : [],
+          title: compactText(c.title, 100),
+          fitReason: compactText(c.fitReason, 240),
+          evidence: (Array.isArray(c.evidence) ? c.evidence : [c.evidence]).slice(0, 3).map((value) => compactText(String(value || ""), 160)),
+          gaps: Array.isArray(c.gaps) ? c.gaps.slice(0, 3).map((value) => compactText(String(value || ""), 100)) : [],
           confidence: ["High", "Medium", "Low"].includes(c.confidence) ? c.confidence : "Medium"
         }))
     : [];
 
   const internshipProjectDirections = Array.isArray(aiReport.internshipProjectDirections)
     ? aiReport.internshipProjectDirections.slice(0, 3).map((d) => ({
-        direction: String(d.direction || ""),
-        reason: String(d.reason || ""),
-        nextAction: String(d.nextAction || "")
+        direction: compactText(d.direction, 120),
+        reason: compactText(d.reason, 220),
+        nextAction: compactText(d.nextAction, 220)
       }))
     : [];
 
@@ -172,20 +214,20 @@ function validateAndSanitizeAiReport(aiReport, evidence) {
         .map((a) => ({
           alumniId: a.alumniId,
           similarityScore: typeof a.similarityScore === "number" ? Math.max(0, Math.min(100, a.similarityScore)) : 75,
-          outcome: String(a.outcome || ""),
-          comparisonReason: String(a.comparisonReason || "")
+          outcome: compactText(a.outcome, 140),
+          comparisonReason: compactText(a.comparisonReason, 180)
         }))
     : [];
 
   const nextSteps = Array.isArray(aiReport.nextSteps)
-    ? aiReport.nextSteps.slice(0, 5).map((step, idx) => ({
+    ? aiReport.nextSteps.slice(0, 4).map((step, idx) => ({
         priority: Number(step.priority) || idx + 1,
-        action: String(step.action || ""),
-        timeframe: String(step.timeframe || "")
+        action: compactText(step.action, 180),
+        timeframe: compactText(step.timeframe, 80)
       }))
     : [];
 
-  if (!courseRecommendations.length || !careerOptions.length || nextSteps.length < 3) {
+  if (!courseRecommendations.length || !careerOptions.length || nextSteps.length !== 4) {
     return null; // Fallback if AI response failed schema constraints
   }
 
@@ -202,6 +244,7 @@ function validateAndSanitizeAiReport(aiReport, evidence) {
 }
 
 async function handlePathwayInsightsAnalyze(req, res, config, dependencies = {}) {
+  const routeStartedAt = Date.now();
   let body = {};
   try {
     const text = await new Promise((resolve, reject) => {
@@ -254,32 +297,24 @@ async function handlePathwayInsightsAnalyze(req, res, config, dependencies = {})
     return true;
   }
 
-  const prompt = `You are an expert university career services AI advisor. Analyze this student evidence package against anonymised alumni outcome data and generate a structured JSON report.
-STUDENT EVIDENCE PACKAGE:
-${JSON.stringify({
-  studentProgramme: studentProfile.programme,
-  academicStage: studentProfile.academicStage,
-  skills: studentProfile.skills,
-  completedModules: studentProfile.modules,
-  projects: studentProfile.projects,
-  skillGaps: evidence.skillGaps,
-  comparableOutcomes: evidence.comparableOutcomes,
-  allowedCourseCandidates: evidence.courseCandidates,
-  allowedCareerCandidates: evidence.careerCandidates,
-  scopes: selectedScopes || ["course", "skill", "career", "internship"]
-})}
+  const compactInput = buildCompactPathwayProviderInput(studentProfile, evidence, selectedScopes);
+  const prompt = `Explain only the supplied deterministic selections. Do not recalculate, add IDs, or invent evidence.
+EVIDENCE:
+${JSON.stringify(compactInput)}
 
-Return ONLY a JSON object matching this schema:
+Return JSON only. All strings must be concise; overview.summary is maximum 80 words.
 {
   "overview": { "summary": "string", "currentStage": "string", "confidence": "High|Medium|Low" },
-  "courseRecommendations": [{ "courseId": "valid_id", "title": "string", "reason": "string", "evidence": ["string"], "confidence": "High|Medium|Low" }],
+  "courseRecommendations": [{ "courseId": "supplied_id", "title": "string", "reason": "string", "evidence": ["string"], "confidence": "High|Medium|Low" }],
   "skillPriorities": [{ "skill": "string", "reason": "string", "recommendedAction": "string", "confidence": "High|Medium|Low" }],
-  "careerOptions": [{ "careerId": "valid_id", "title": "string", "fitReason": "string", "evidence": ["string"], "gaps": ["string"], "confidence": "High|Medium|Low" }],
+  "careerOptions": [{ "careerId": "supplied_id", "title": "string", "fitReason": "string", "evidence": ["string"], "gaps": ["string"], "confidence": "High|Medium|Low" }],
   "internshipProjectDirections": [{ "direction": "string", "reason": "string", "nextAction": "string" }],
-  "comparableAlumni": [{ "alumniId": "valid_id", "similarityScore": number, "outcome": "string", "comparisonReason": "string" }],
+  "comparableAlumni": [{ "alumniId": "supplied_id", "similarityScore": number, "outcome": "string", "comparisonReason": "string" }],
   "nextSteps": [{ "priority": number, "action": "string", "timeframe": "string" }],
   "limitations": ["string"]
-}`;
+}
+Limits: at most 3 courseRecommendations, 3 skillPriorities, 3 careerOptions, 3 internshipProjectDirections, and 5 comparableAlumni. Return exactly 4 nextSteps.`;
+  const totalPromptBytes = Buffer.byteLength(prompt, "utf8");
 
   const providerConfig = config || getCareerOsAiConfig();
   const providerConfigured = providerConfig.enabled === true
@@ -310,8 +345,11 @@ Return ONLY a JSON object matching this schema:
       ...providerMetadata,
       providerAttempted:true,
       attemptCount:1,
+      attempt:1,
       category:"provider_request_started",
-      safeMessage:"Provider request started."
+      safeMessage:"Provider request started.",
+      totalPromptBytes,
+      maxTokens:PATHWAY_MAX_TOKENS
     });
     try {
       const requestProvider = dependencies.requestStructuredCareerAnalysis || requestStructuredCareerAnalysis;
@@ -319,6 +357,8 @@ Return ONLY a JSON object matching this schema:
         config:providerConfig,
         scope:"pathway_insights",
         prompt,
+        maxTokens:PATHWAY_MAX_TOKENS,
+        retryOnTimeout:false,
         normalize:(value) => {
           const sanitized = validateAndSanitizeAiReport(value, evidence);
           if (!sanitized) throw new Error("Invalid Pathway Insights schema.");
@@ -335,10 +375,15 @@ Return ONLY a JSON object matching this schema:
         ...providerMetadata,
         providerAttempted:true,
         attemptCount:providerAttemptCount || 1,
+        attempt:providerAttemptCount || 1,
         upstreamStatus:providerUpstreamStatus ?? 200,
         category:providerCategory || "provider_success",
         safeMessage:"Provider request completed.",
         elapsedMs:providerElapsedMs,
+        providerElapsedMs,
+        totalElapsedMs:Math.max(0, Date.now() - routeStartedAt),
+        totalPromptBytes,
+        maxTokens:PATHWAY_MAX_TOKENS,
         resultType:"provider_success",
         fallbackUsed:false
       });
@@ -372,10 +417,16 @@ Return ONLY a JSON object matching this schema:
     ...providerMetadata,
     providerAttempted,
     attemptCount:fallbackAttemptCount,
+    attempt:fallbackAttemptCount,
     upstreamStatus:fallbackUpstreamStatus,
     category:fallbackCategory,
     safeMessage:"Deterministic fallback used.",
     elapsedMs:providerElapsedMs,
+    providerElapsedMs,
+    totalElapsedMs:Math.max(0, Date.now() - routeStartedAt),
+    totalPromptBytes,
+    maxTokens:PATHWAY_MAX_TOKENS,
+    timeoutTriggered:fallbackCategory === "provider_timeout" && fallbackUpstreamStatus === null,
     resultType:"deterministic_fallback",
     fallbackUsed:true
   });
@@ -400,4 +451,4 @@ Return ONLY a JSON object matching this schema:
   return true;
 }
 
-module.exports = { handlePathwayInsightsAnalyze, getDemoStudentProfile, buildDeterministicBaselineReport, logPathwayProvider, validateAndSanitizeAiReport };
+module.exports = { PATHWAY_MAX_TOKENS, buildCompactPathwayProviderInput, handlePathwayInsightsAnalyze, getDemoStudentProfile, buildDeterministicBaselineReport, logPathwayProvider, validateAndSanitizeAiReport };

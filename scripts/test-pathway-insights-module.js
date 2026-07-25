@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, "..");
 const { ALUMNI_OUTCOME_RECORDS } = require("../data/alumni-outcomes-demo");
 const { PATHWAY_COURSE_CATALOGUE, CONTROLLED_CAREER_FAMILIES } = require("../data/pathway-course-catalogue");
 const { buildPathwayEvidence } = require("../server/pathway-evidence-engine");
-const { getDemoStudentProfile, buildDeterministicBaselineReport, handlePathwayInsightsAnalyze, validateAndSanitizeAiReport } = require("../server/pathway-insights-endpoint");
+const { PATHWAY_MAX_TOKENS, buildCompactPathwayProviderInput, getDemoStudentProfile, buildDeterministicBaselineReport, handlePathwayInsightsAnalyze, validateAndSanitizeAiReport } = require("../server/pathway-insights-endpoint");
 const { getCareerOsAiConfig } = require("../server/ai-provider");
 
 console.log("Starting Pathway Insights regression and contract tests...");
@@ -98,6 +98,12 @@ async function runTests() {
   const configured=getCareerOsAiConfig({SILICONFLOW_API_KEY:"test-only-key"});
   const profileForProvider=getDemoStudentProfile("std-001");
   const evidenceForProvider=buildPathwayEvidence(profileForProvider,ALUMNI_OUTCOME_RECORDS,PATHWAY_COURSE_CATALOGUE);
+  const compactInput=buildCompactPathwayProviderInput(profileForProvider,evidenceForProvider,["course","skill","career","internship"]);
+  assert.equal(compactInput.alumniMatches.length,5);
+  assert.ok(compactInput.courseCandidates.length<=3);
+  assert.ok(compactInput.careerCandidates.length<=3);
+  assert.equal(Object.hasOwn(compactInput.alumniMatches[0],"outcomeSummary"),false);
+  assert.equal(Object.hasOwn(compactInput.courseCandidates[0],"pathwayTags"),false);
   const validProviderReport={
     overview:{summary:"Provider report",currentStage:"Year 3",confidence:"High"},
     courseRecommendations:[{courseId:evidenceForProvider.courseCandidates[0].courseId,title:"Verified course",reason:"Evidence",evidence:["Match"],confidence:"High"}],
@@ -105,19 +111,24 @@ async function runTests() {
     careerOptions:[{careerId:evidenceForProvider.careerCandidates[0].careerId,title:"Verified career",fitReason:"Evidence",evidence:["Match"],gaps:[],confidence:"High"}],
     internshipProjectDirections:[],
     comparableAlumni:[{alumniId:evidenceForProvider.comparableOutcomes[0].alumniId,similarityScore:80,outcome:"Verified outcome",comparisonReason:"Evidence"}],
-    nextSteps:[{priority:1,action:"One",timeframe:"Now"},{priority:2,action:"Two",timeframe:"Next"},{priority:3,action:"Three",timeframe:"Later"}],
+    nextSteps:[{priority:1,action:"One",timeframe:"Now"},{priority:2,action:"Two",timeframe:"Next"},{priority:3,action:"Three",timeframe:"Later"},{priority:4,action:"Four",timeframe:"Final"}],
     limitations:[]
   };
   const reqSuccess=createMockReq("POST",{studentId:"std-001"});
   const resSuccess=createMockRes();
+  let providerRequest;
   await handlePathwayInsightsAnalyze(reqSuccess,resSuccess,configured,{
-    requestStructuredCareerAnalysis:async({normalize})=>{providerCalls+=1;return normalize(validProviderReport);}
+    requestStructuredCareerAnalysis:async(options)=>{providerCalls+=1;providerRequest=options;return options.normalize(validProviderReport);}
   });
   const successBody=JSON.parse(resSuccess.body);
   assert.equal(providerCalls,1,"configured Pathway analysis must call the shared provider exactly once");
   assert.equal(successBody.resultType,"provider_success");
   assert.equal(successBody.fallbackUsed,false);
   assert.equal(successBody.warning,null);
+  assert.equal(providerRequest.maxTokens,PATHWAY_MAX_TOKENS);
+  assert.equal(providerRequest.retryOnTimeout,false);
+  assert.ok(Buffer.byteLength(providerRequest.prompt)<4000,"compact Pathway prompt should stay below 4 KB");
+  assert.match(providerRequest.prompt,/exactly 4 nextSteps/);
 
   for(const failure of [
     Object.assign(new Error("network"),{category:"provider_network_error",attemptCount:2}),
@@ -159,7 +170,8 @@ async function runTests() {
     nextSteps: [
       { priority: 1, action: "Step 1", timeframe: "Next 2 weeks" },
       { priority: 2, action: "Step 2", timeframe: "Next 1 month" },
-      { priority: 3, action: "Step 3", timeframe: "Next 6 weeks" }
+      { priority: 3, action: "Step 3", timeframe: "Next 6 weeks" },
+      { priority: 4, action: "Step 4", timeframe: "Next 2 months" }
     ],
     limitations: ["Sample disclaimer"]
   };

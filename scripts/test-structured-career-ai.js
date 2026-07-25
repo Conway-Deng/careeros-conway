@@ -90,6 +90,10 @@ async function run() {
     await rejectedCategory(()=>requestStructuredCareerAnalysis(options((url,request)=>{calls+=1;return abortingFetch(url,request);},{timeoutMs:5})),"provider_timeout");
     assert.equal(calls, SILICONFLOW_MAX_ATTEMPTS, "two timeouts should stop after two attempts");
 
+    calls = 0;
+    await rejectedCategory(()=>requestStructuredCareerAnalysis(options((url,request)=>{calls+=1;return abortingFetch(url,request);},{timeoutMs:5,retryOnTimeout:false})),"provider_timeout");
+    assert.equal(calls,1,"a bounded Pathway timeout must not trigger a second full attempt");
+
     for (const [status, category] of [[400,"provider_bad_request"],[401,"provider_auth_failed"],[403,"provider_forbidden"]]) {
       calls = 0;
       await rejectedCategory(()=>requestStructuredCareerAnalysis(options(async()=>{calls+=1;return response(status);})),category);
