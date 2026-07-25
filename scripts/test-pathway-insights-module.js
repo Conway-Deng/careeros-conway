@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, "..");
 const { ALUMNI_OUTCOME_RECORDS } = require("../data/alumni-outcomes-demo");
 const { PATHWAY_COURSE_CATALOGUE, CONTROLLED_CAREER_FAMILIES } = require("../data/pathway-course-catalogue");
 const { buildPathwayEvidence } = require("../server/pathway-evidence-engine");
-const { PATHWAY_MAX_TOKENS, buildCompactPathwayProviderInput, getDemoStudentProfile, buildDeterministicBaselineReport, handlePathwayInsightsAnalyze, validateAndSanitizeAiReport } = require("../server/pathway-insights-endpoint");
+const { PATHWAY_MAX_TOKENS, buildCompactPathwayProviderInput, getDemoStudentProfile, buildDeterministicBaselineReport, handlePathwayInsightsAnalyze, validateAndSanitizeAiReport, mergeAiExplanations } = require("../server/pathway-insights-endpoint");
 const { getCareerOsAiConfig } = require("../server/ai-provider");
 
 console.log("Starting Pathway Insights regression and contract tests...");
@@ -98,21 +98,20 @@ async function runTests() {
   const configured=getCareerOsAiConfig({SILICONFLOW_API_KEY:"test-only-key"});
   const profileForProvider=getDemoStudentProfile("std-001");
   const evidenceForProvider=buildPathwayEvidence(profileForProvider,ALUMNI_OUTCOME_RECORDS,PATHWAY_COURSE_CATALOGUE);
-  const compactInput=buildCompactPathwayProviderInput(profileForProvider,evidenceForProvider,["course","skill","career","internship"]);
-  assert.equal(compactInput.alumniMatches.length,5);
-  assert.ok(compactInput.courseCandidates.length<=3);
-  assert.ok(compactInput.careerCandidates.length<=3);
-  assert.equal(Object.hasOwn(compactInput.alumniMatches[0],"outcomeSummary"),false);
-  assert.equal(Object.hasOwn(compactInput.courseCandidates[0],"pathwayTags"),false);
+  const baselineForProvider=buildDeterministicBaselineReport(profileForProvider,evidenceForProvider);
+  const compactInput=buildCompactPathwayProviderInput(profileForProvider,baselineForProvider);
+  assert.ok(compactInput.courses.length<=3);
+  assert.ok(compactInput.careers.length<=3);
+  assert.ok(compactInput.limitations.length>=2 && compactInput.limitations.length<=4);
+  assert.equal(Object.hasOwn(compactInput,"alumniMatches"),false);
+  assert.equal(Object.hasOwn(compactInput,"skillGaps"),false);
+  assert.equal(Object.hasOwn(compactInput,"selectedScopes"),false);
+  assert.equal(Object.hasOwn(compactInput.courses[0],"title"),false);
   const validProviderReport={
-    overview:{summary:"Provider report",currentStage:"Year 3",confidence:"High"},
-    courseRecommendations:[{courseId:evidenceForProvider.courseCandidates[0].courseId,title:"Verified course",reason:"Evidence",evidence:["Match"],confidence:"High"}],
-    skillPriorities:[],
-    careerOptions:[{careerId:evidenceForProvider.careerCandidates[0].careerId,title:"Verified career",fitReason:"Evidence",evidence:["Match"],gaps:[],confidence:"High"}],
-    internshipProjectDirections:[],
-    comparableAlumni:[{alumniId:evidenceForProvider.comparableOutcomes[0].alumniId,similarityScore:80,outcome:"Verified outcome",comparisonReason:"Evidence"}],
-    nextSteps:[{priority:1,action:"One",timeframe:"Now"},{priority:2,action:"Two",timeframe:"Next"},{priority:3,action:"Three",timeframe:"Later"},{priority:4,action:"Four",timeframe:"Final"}],
-    limitations:[]
+    overview:{summary:"Provider explanation",confidence:"High"},
+    courseReasons:baselineForProvider.courseRecommendations.map((item)=>({courseId:item.courseId,reason:"Concise course reason"})),
+    careerReasons:baselineForProvider.careerOptions.map((item)=>({careerId:item.careerId,reason:"Concise career reason"})),
+    overallAdvice:"Prioritise the selected pathways and review progress with an advisor."
   };
   const reqSuccess=createMockReq("POST",{studentId:"std-001"});
   const resSuccess=createMockRes();
@@ -126,12 +125,20 @@ async function runTests() {
   assert.equal(successBody.fallbackUsed,false);
   assert.equal(successBody.warning,null);
   assert.equal(providerRequest.maxTokens,PATHWAY_MAX_TOKENS);
+  assert.ok(PATHWAY_MAX_TOKENS>=600 && PATHWAY_MAX_TOKENS<=800);
   assert.equal(providerRequest.retryOnTimeout,false);
-  assert.ok(Buffer.byteLength(providerRequest.prompt)<4000,"compact Pathway prompt should stay below 4 KB");
-  assert.match(providerRequest.prompt,/exactly 4 nextSteps/);
+  const measuredPromptBytes=Buffer.byteLength(providerRequest.prompt);
+  assert.ok(measuredPromptBytes<=1800,"explanation-only Pathway prompt should stay at or below 1.8 KB");
+  assert.doesNotMatch(providerRequest.prompt,/comparableAlumni|skillPriorities|nextSteps|internshipProjectDirections/);
+  assert.equal(successBody.report.nextSteps.length,4);
+  assert.equal(successBody.report.courseRecommendations[0].title,baselineForProvider.courseRecommendations[0].title);
+  assert.equal(successBody.report.courseRecommendations[0].evidence[0],baselineForProvider.courseRecommendations[0].evidence[0]);
+  assert.equal(successBody.report.courseRecommendations[0].reason,"Concise course reason");
+  assert.equal(successBody.report.overallAdvice,validProviderReport.overallAdvice);
 
   for(const failure of [
     Object.assign(new Error("network"),{category:"provider_network_error",attemptCount:2}),
+    Object.assign(new Error("timeout"),{category:"provider_timeout",attemptCount:1}),
     Object.assign(new Error("malformed"),{category:"provider_json_parse_failed",status:200,attemptCount:1})
   ]){
     const reqFailure=createMockReq("POST",{studentId:"std-001"});
@@ -144,40 +151,36 @@ async function runTests() {
     assert.equal(failureBody.fallbackUsed,true);
   }
   console.log=originalLog;
+  console.log(`Pathway provider prompt bytes: ${measuredPromptBytes}`);
   assert.equal(JSON.stringify(diagnostics).includes("test-only-key"),false,"Pathway diagnostics must not expose configuration secrets");
 
-  // 5. Schema Validator: Invalid course ID is rejected -> returns null
+  // 5. Explanation validator rejects unknown controlled IDs
   const profile = getDemoStudentProfile("std-001");
   const evidence = buildPathwayEvidence(profile, ALUMNI_OUTCOME_RECORDS, PATHWAY_COURSE_CATALOGUE);
+  const baseline = buildDeterministicBaselineReport(profile,evidence);
   const badAiReport = {
-    overview: { summary: "Test", currentStage: "Year 3", confidence: "High" },
-    courseRecommendations: [{ courseId: "INVALID-COURSE-ID", title: "Fake", reason: "Fake", evidence: [], confidence: "High" }],
-    skillPriorities: [],
-    careerOptions: [],
-    nextSteps: []
+    overview:{summary:"Test",confidence:"High"},
+    courseReasons:[{courseId:"INVALID-COURSE-ID",reason:"Fake"}],
+    careerReasons:[],
+    overallAdvice:"Test advice"
   };
-  const sanitizedBad = validateAndSanitizeAiReport(badAiReport, evidence);
+  const sanitizedBad = validateAndSanitizeAiReport(badAiReport, baseline);
   assert.equal(sanitizedBad, null, "5. Invalid course ID must be rejected by schema validator");
 
-  // 6. Schema Validator: Valid report sanitizes properly
+  // 6. Valid explanations merge without overwriting deterministic fields
   const goodAiReport = {
-    overview: { summary: "Good summary", currentStage: "Year 3", confidence: "High" },
-    courseRecommendations: [{ courseId: evidence.courseCandidates[0].courseId, title: "Data Structures", reason: "Core", evidence: ["Alumni match"], confidence: "High" }],
-    skillPriorities: [{ skill: "SQL", reason: "Gap", recommendedAction: "Learn SQL", confidence: "High" }],
-    careerOptions: [{ careerId: evidence.careerCandidates[0].careerId, title: "Software Engineer", fitReason: "Good fit", evidence: ["Match"], gaps: [], confidence: "High" }],
-    internshipProjectDirections: [{ direction: "Portfolio Project", reason: "Practice", nextAction: "Build app" }],
-    comparableAlumni: [{ alumniId: evidence.comparableOutcomes[0].alumniId, similarityScore: 85, outcome: "SWE", comparisonReason: "Matched" }],
-    nextSteps: [
-      { priority: 1, action: "Step 1", timeframe: "Next 2 weeks" },
-      { priority: 2, action: "Step 2", timeframe: "Next 1 month" },
-      { priority: 3, action: "Step 3", timeframe: "Next 6 weeks" },
-      { priority: 4, action: "Step 4", timeframe: "Next 2 months" }
-    ],
-    limitations: ["Sample disclaimer"]
+    overview:{summary:"Good summary",confidence:"High"},
+    courseReasons:[{courseId:baseline.courseRecommendations[0].courseId,reason:"AI course explanation"}],
+    careerReasons:[{careerId:baseline.careerOptions[0].careerId,reason:"AI career explanation"}],
+    overallAdvice:"Good advice"
   };
-  const sanitizedGood = validateAndSanitizeAiReport(goodAiReport, evidence);
+  const sanitizedGood = validateAndSanitizeAiReport(goodAiReport, baseline);
   assert.ok(sanitizedGood !== null, "6. Valid AI report must pass schema validator");
   assert.equal(sanitizedGood.overview.summary, "Good summary");
+  const merged=mergeAiExplanations(baseline,sanitizedGood);
+  assert.equal(merged.courseRecommendations[0].title,baseline.courseRecommendations[0].title);
+  assert.deepEqual(merged.nextSteps,baseline.nextSteps);
+  assert.deepEqual(merged.comparableAlumni,baseline.comparableAlumni);
 
   // 7. Check Vercel serverless function entrypoint existence
   const v1Path = path.join(root, "api", "university", "pathway-insights", "analyze.js");
@@ -189,6 +192,12 @@ async function runTests() {
 
   const frontend=fs.readFileSync(path.join(root,"pathway-insights-workspace.js"),"utf8");
   assert.match(frontend,/state\.fallbackMessage = result\.warning \|\| \(state\.isFallbackReport \?[^:]+: ""\)/,"9. Provider success must clear the fallback warning");
+  assert.match(frontend,/Top 3 Course Directions/);
+  assert.match(frontend,/Top 3 Career Pathways/);
+  assert.match(frontend,/4 Recommended Next Steps/);
+  assert.doesNotMatch(frontend,/report-section-skills|report-section-directions|report-section-alumni/);
+  assert.match(frontend,/\(report\.courseRecommendations \|\| \[\]\)\.slice\(0, 3\)/,"old saved reports retain compatible course rendering");
+  assert.match(frontend,/\(report\.careerOptions \|\| \[\]\)\.slice\(0, 3\)/,"old saved reports retain compatible career rendering");
 
   console.log("✓ All focused Pathway Insights regression and contract tests passed.");
 }

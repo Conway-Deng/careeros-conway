@@ -149,12 +149,9 @@
     if (!report) return '<div class="empty-state">No analysis generated yet. Select analysis scope and click "Generate pathway analysis".</div>';
 
     const overview = report.overview || {};
-    const courses = report.courseRecommendations || [];
-    const skills = report.skillPriorities || [];
-    const careers = report.careerOptions || [];
-    const directions = report.internshipProjectDirections || [];
-    const alumni = report.comparableAlumni || [];
-    const steps = report.nextSteps || [];
+    const courses = (report.courseRecommendations || []).slice(0, 3);
+    const careers = (report.careerOptions || []).slice(0, 3);
+    const steps = (report.nextSteps || []).slice(0, 4);
     const limitations = report.limitations || [];
 
     return `<div class="pathway-report-content" style="display:flex; flex-direction:column; gap:16px;">
@@ -168,15 +165,16 @@
 
       <div class="panel report-section-overview" style="padding:14px; background:#ffffff; border:1px solid #e2e8f0; border-radius:6px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <h3 style="margin:0;">1. Overview</h3>
+          <h3 style="margin:0;">Overview</h3>
           <span class="badge secondary-badge" style="font-weight:600;">Confidence: ${safe(overview.confidence || "Medium")}</span>
         </div>
         <p style="margin-top:8px; line-height:1.5;">${safe(overview.summary)}</p>
+        ${report.overallAdvice ? `<p class="panel-note" style="margin-top:6px;"><strong>Overall advice:</strong> ${safe(report.overallAdvice)}</p>` : ""}
         <p class="panel-note" style="margin-top:4px;">Academic stage: ${safe(overview.currentStage || "Year 3")}</p>
       </div>
 
       <div class="panel report-section-courses" style="padding:14px; background:#ffffff; border:1px solid #e2e8f0; border-radius:6px;">
-        <h3 style="margin-bottom:10px;">2. Recommended Course Directions (Max 3)</h3>
+        <h3 style="margin-bottom:10px;">Top 3 Course Directions</h3>
         <div style="display:grid; gap:10px;">
           ${courses.map(c => `
             <div style="padding:10px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px;">
@@ -191,24 +189,8 @@
         </div>
       </div>
 
-      <div class="panel report-section-skills" style="padding:14px; background:#ffffff; border:1px solid #e2e8f0; border-radius:6px;">
-        <h3 style="margin-bottom:10px;">3. Skill-Development Priorities</h3>
-        <div style="display:grid; gap:10px;">
-          ${skills.map(s => `
-            <div style="padding:10px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px;">
-              <div style="display:flex; justify-content:space-between; align-items:center;">
-                <strong style="color:var(--navy, #0f172a);">${safe(s.skill)}</strong>
-                <span class="status-badge">${safe(s.confidence)} Confidence</span>
-              </div>
-              <p style="margin:4px 0; font-size:0.9rem;">${safe(s.reason)}</p>
-              <p style="margin:2px 0; font-size:0.85rem; color:#1e3a8a;"><strong>Action:</strong> ${safe(s.recommendedAction)}</p>
-            </div>
-          `).join("") || '<p class="panel-note">No specific skill gap priorities flagged.</p>'}
-        </div>
-      </div>
-
       <div class="panel report-section-careers" style="padding:14px; background:#ffffff; border:1px solid #e2e8f0; border-radius:6px;">
-        <h3 style="margin-bottom:10px;">4. Career Pathway Options (Max 4)</h3>
+        <h3 style="margin-bottom:10px;">Top 3 Career Pathways</h3>
         <div style="display:grid; gap:10px;">
           ${careers.map(c => `
             <div style="padding:10px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px;">
@@ -224,36 +206,8 @@
         </div>
       </div>
 
-      <div class="panel report-section-directions" style="padding:14px; background:#ffffff; border:1px solid #e2e8f0; border-radius:6px;">
-        <h3 style="margin-bottom:10px;">5. Internship & Project Directions</h3>
-        <div style="display:grid; gap:10px;">
-          ${directions.map(d => `
-            <div style="padding:10px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px;">
-              <strong>${safe(d.direction)}</strong>
-              <p style="margin:4px 0; font-size:0.9rem;">${safe(d.reason)}</p>
-              <p style="margin:2px 0; font-size:0.85rem; color:#065f46;"><strong>Next action:</strong> ${safe(d.nextAction)}</p>
-            </div>
-          `).join("") || '<p class="panel-note">No project directions specified.</p>'}
-        </div>
-      </div>
-
-      <div class="panel report-section-alumni" style="padding:14px; background:#ffffff; border:1px solid #e2e8f0; border-radius:6px;">
-        <h3 style="margin-bottom:10px;">6. Comparable Alumni Outcomes (Top 5)</h3>
-        <div style="display:grid; gap:8px;">
-          ${alumni.map(a => `
-            <div style="padding:8px 12px; background:#f1f5f9; border-radius:4px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-              <div>
-                <strong>${safe(a.alumniId)}</strong> · ${safe(a.outcome)}
-                <p style="margin:2px 0 0 0; font-size:0.85rem; color:#475569;">${safe(a.comparisonReason)}</p>
-              </div>
-              <span class="status-badge" style="background:#e0f2fe; color:#0369a1; font-weight:bold;">${safe(a.similarityScore)}% Similarity</span>
-            </div>
-          `).join("") || '<p class="panel-note">No comparable alumni outcomes loaded.</p>'}
-        </div>
-      </div>
-
       <div class="panel report-section-nextsteps" style="padding:14px; background:#ffffff; border:1px solid #e2e8f0; border-radius:6px;">
-        <h3 style="margin-bottom:10px;">7. Recommended Next Steps</h3>
+        <h3 style="margin-bottom:10px;">4 Recommended Next Steps</h3>
         <ol style="margin:0; padding-left:20px; display:grid; gap:6px;">
           ${steps.map(s => `
             <li style="font-size:0.9rem;">
@@ -264,7 +218,7 @@
       </div>
 
       <div class="panel report-section-limitations" style="padding:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; font-size:0.85rem; color:#64748b;">
-        <strong>Confidence & Data Disclaimers:</strong>
+        <strong>Confidence and Limitations:</strong>
         <ul style="margin:4px 0 0 16px; padding:0;">
           ${limitations.map(l => `<li>${safe(l)}</li>`).join("")}
           <li>This report supports staff and student decision-making. It does not guarantee course outcomes, employment or admission.</li>
@@ -478,9 +432,9 @@
           currentStage: studentProfile.academicStage,
           confidence: evidence.evidenceStrength
         },
-        courseRecommendations: evidence.courseCandidates,
+        courseRecommendations: evidence.courseCandidates.slice(0, 3),
         skillPriorities: evidence.skillGaps.map(s => ({ skill: s, reason: "Identified in alumni outcomes.", recommendedAction: `Study ${s}`, confidence: "High" })),
-        careerOptions: evidence.careerCandidates,
+        careerOptions: evidence.careerCandidates.slice(0, 3),
         internshipProjectDirections: [
           { direction: "Full-Stack Portfolio Project", reason: "Aligns with software engineering alumni.", nextAction: "Deploy cloud microservice application." }
         ],
@@ -488,7 +442,8 @@
         nextSteps: [
           { priority: 1, action: "Review course options with advisor.", timeframe: "Next 2 weeks" },
           { priority: 2, action: "Address top skill gaps.", timeframe: "Next 1 month" },
-          { priority: 3, action: "Prepare CV snapshot.", timeframe: "Next 6 weeks" }
+          { priority: 3, action: "Prepare CV snapshot.", timeframe: "Next 6 weeks" },
+          { priority: 4, action: "Schedule a follow-up career consultation.", timeframe: "Next 2 months" }
         ],
         limitations: evidence.limitations
       };

@@ -5,40 +5,29 @@ const { PATHWAY_COURSE_CATALOGUE, CONTROLLED_CAREER_FAMILIES } = require("../dat
 const { CANDIDATE_ID, DISPLAY_NAME, UNIVERSITY_ID, UNIVERSITY_NAME } = require("./single-ucsi-demo-scenario");
 const { getCareerOsAiConfig } = require("./ai-provider");
 const { requestStructuredCareerAnalysis } = require("./structured-career-ai");
-const PATHWAY_MAX_TOKENS = 2000;
+const PATHWAY_MAX_TOKENS = 700;
 
 const compactText = (value, length = 120) => typeof value === "string" ? value.trim().slice(0, length) : "";
+const compactWords = (value, count) => compactText(String(value || ""), 500).split(/\s+/).filter(Boolean).slice(0, count).join(" ");
 
-function buildCompactPathwayProviderInput(studentProfile, evidence, selectedScopes) {
+function buildCompactPathwayProviderInput(studentProfile, baselineReport) {
   return {
-    studentEvidenceTags:{
-      programme:compactText(studentProfile.programme, 100),
+    student:{
       stage:compactText(studentProfile.academicStage, 40),
-      skills:studentProfile.skills.slice(0, 8).map((value) => compactText(value, 50)),
-      modules:studentProfile.modules.slice(0, 6).map((value) => compactText(value, 70)),
-      projectTags:studentProfile.projects.slice(0, 3).map((value) => compactText(value, 70)),
-      targetRoles:studentProfile.careerPreferences.targetRoles.slice(0, 3).map((value) => compactText(value, 60))
+      interestTags:[
+        ...studentProfile.careerPreferences.targetRoles,
+        ...studentProfile.careerPreferences.preferredIndustries
+      ].slice(0, 6).map((value) => compactText(value, 45))
     },
-    alumniMatches:evidence.comparableOutcomes.slice(0, 5).map((item) => ({
-      alumniId:item.alumniId,
-      score:item.similarityScore,
-      matchedFactorTags:item.matchedFactors.slice(0, 4).map((value) => compactText(value, 60))
-    })),
-    courseCandidates:evidence.courseCandidates.slice(0, 3).map((item) => ({
+    courses:baselineReport.courseRecommendations.slice(0, 3).map((item) => ({
       courseId:item.courseId,
-      title:compactText(item.title, 80),
-      reasonTag:compactText(item.reason, 120),
-      evidenceTags:item.evidence.slice(0, 2).map((value) => compactText(value, 80))
+      evidenceTags:item.evidence.slice(0, 2).map((value) => compactText(value, 55))
     })),
-    careerCandidates:evidence.careerCandidates.slice(0, 3).map((item) => ({
+    careers:baselineReport.careerOptions.slice(0, 3).map((item) => ({
       careerId:item.careerId,
-      title:compactText(item.title, 80),
-      fitTag:compactText(item.fitReason, 120),
-      gapTags:item.gaps.slice(0, 3).map((value) => compactText(value, 60))
+      evidenceTags:item.evidence.slice(0, 2).map((value) => compactText(value, 55))
     })),
-    skillGaps:evidence.skillGaps.slice(0, 4).map((value) => compactText(value, 60)),
-    selectedScopes:Array.isArray(selectedScopes) ? selectedScopes.slice(0, 4).map((value) => compactText(value, 30)) : ["course","skill","career","internship"],
-    limitations:evidence.limitations.slice(0, 3).map((value) => compactText(value, 160))
+    limitations:baselineReport.limitations.slice(0, 4).map((value) => compactText(value, 100))
   };
 }
 
@@ -114,7 +103,7 @@ function buildDeterministicBaselineReport(studentProfile, evidence) {
       recommendedAction: `Complete practical project or certification covering ${skill}.`,
       confidence: "High"
     })),
-    careerOptions: evidence.careerCandidates.slice(0, 4).map((c) => ({
+    careerOptions: evidence.careerCandidates.slice(0, 3).map((c) => ({
       careerId: c.careerId,
       title: c.title,
       fitReason: c.fitReason,
@@ -146,100 +135,66 @@ function buildDeterministicBaselineReport(studentProfile, evidence) {
       { priority: 3, action: "Prepare tailored CV snapshot for partner internship applications.", timeframe: "Next 6 weeks" },
       { priority: 4, action: "Schedule follow-up consultation with University Career Services.", timeframe: "Next 2 months" }
     ],
+    evidenceTags: [
+      ...evidence.courseCandidates.slice(0, 3).flatMap((item) => item.evidence.slice(0, 1)),
+      ...evidence.careerCandidates.slice(0, 3).flatMap((item) => item.evidence.slice(0, 1))
+    ].map((value) => compactText(value, 100)),
     limitations: evidence.limitations
   };
 }
 
-function validateAndSanitizeAiReport(aiReport, evidence) {
+function validateAndSanitizeAiReport(aiReport, baselineReport) {
   if (!aiReport || typeof aiReport !== "object") return null;
 
-  const validCourseIds = new Set(evidence.courseCandidates.map((c) => c.courseId));
-  const validCareerIds = new Set(evidence.careerCandidates.map((c) => c.careerId));
-  const validAlumniIds = new Set(evidence.comparableOutcomes.map((a) => a.alumniId));
+  const validCourseIds = new Set(baselineReport.courseRecommendations.map((item) => item.courseId));
+  const validCareerIds = new Set(baselineReport.careerOptions.map((item) => item.careerId));
+  const courseReasons = Array.isArray(aiReport.courseReasons) ? aiReport.courseReasons.slice(0, 3) : null;
+  const careerReasons = Array.isArray(aiReport.careerReasons) ? aiReport.careerReasons.slice(0, 3) : null;
+  if (!courseReasons || !careerReasons) return null;
+  if (courseReasons.some((item) => !validCourseIds.has(item?.courseId))) return null;
+  if (careerReasons.some((item) => !validCareerIds.has(item?.careerId))) return null;
 
-  const overview = {
-    summary: String(aiReport.overview?.summary || "Pathway report derived from student evidence and alumni outcomes.").trim().split(/\s+/).slice(0, 80).join(" "),
-    currentStage: compactText(String(aiReport.overview?.currentStage || "Year 3"), 60),
-    confidence: ["High", "Medium", "Low"].includes(aiReport.overview?.confidence) ? aiReport.overview.confidence : "Medium"
-  };
-
-  const courseRecommendations = Array.isArray(aiReport.courseRecommendations)
-    ? aiReport.courseRecommendations
-        .filter((c) => validCourseIds.has(c.courseId))
-        .slice(0, 3)
-        .map((c) => ({
-          courseId: c.courseId,
-          title: compactText(c.title, 100),
-          reason: compactText(c.reason, 240),
-          evidence: (Array.isArray(c.evidence) ? c.evidence : [c.evidence]).slice(0, 3).map((value) => compactText(String(value || ""), 160)),
-          confidence: ["High", "Medium", "Low"].includes(c.confidence) ? c.confidence : "Medium"
-        }))
-    : [];
-
-  const skillPriorities = Array.isArray(aiReport.skillPriorities)
-    ? aiReport.skillPriorities.slice(0, 3).map((s) => ({
-        skill: compactText(s.skill, 80),
-        reason: compactText(s.reason, 200),
-        recommendedAction: compactText(s.recommendedAction, 200),
-        confidence: ["High", "Medium", "Low"].includes(s.confidence) ? s.confidence : "High"
-      }))
-    : [];
-
-  const careerOptions = Array.isArray(aiReport.careerOptions)
-    ? aiReport.careerOptions
-        .filter((c) => validCareerIds.has(c.careerId))
-        .slice(0, 3)
-        .map((c) => ({
-          careerId: c.careerId,
-          title: compactText(c.title, 100),
-          fitReason: compactText(c.fitReason, 240),
-          evidence: (Array.isArray(c.evidence) ? c.evidence : [c.evidence]).slice(0, 3).map((value) => compactText(String(value || ""), 160)),
-          gaps: Array.isArray(c.gaps) ? c.gaps.slice(0, 3).map((value) => compactText(String(value || ""), 100)) : [],
-          confidence: ["High", "Medium", "Low"].includes(c.confidence) ? c.confidence : "Medium"
-        }))
-    : [];
-
-  const internshipProjectDirections = Array.isArray(aiReport.internshipProjectDirections)
-    ? aiReport.internshipProjectDirections.slice(0, 3).map((d) => ({
-        direction: compactText(d.direction, 120),
-        reason: compactText(d.reason, 220),
-        nextAction: compactText(d.nextAction, 220)
-      }))
-    : [];
-
-  const comparableAlumni = Array.isArray(aiReport.comparableAlumni)
-    ? aiReport.comparableAlumni
-        .filter((a) => validAlumniIds.has(a.alumniId))
-        .slice(0, 5)
-        .map((a) => ({
-          alumniId: a.alumniId,
-          similarityScore: typeof a.similarityScore === "number" ? Math.max(0, Math.min(100, a.similarityScore)) : 75,
-          outcome: compactText(a.outcome, 140),
-          comparisonReason: compactText(a.comparisonReason, 180)
-        }))
-    : [];
-
-  const nextSteps = Array.isArray(aiReport.nextSteps)
-    ? aiReport.nextSteps.slice(0, 4).map((step, idx) => ({
-        priority: Number(step.priority) || idx + 1,
-        action: compactText(step.action, 180),
-        timeframe: compactText(step.timeframe, 80)
-      }))
-    : [];
-
-  if (!courseRecommendations.length || !careerOptions.length || nextSteps.length !== 4) {
-    return null; // Fallback if AI response failed schema constraints
-  }
+  const summary = compactWords(aiReport.overview?.summary, 60);
+  const overallAdvice = compactWords(aiReport.overallAdvice, 50);
+  if (!summary || !overallAdvice) return null;
 
   return {
-    overview,
-    courseRecommendations,
-    skillPriorities,
-    careerOptions,
-    internshipProjectDirections,
-    comparableAlumni: comparableAlumni.length ? comparableAlumni : buildDeterministicBaselineReport(null, evidence).comparableAlumni,
-    nextSteps,
-    limitations: Array.isArray(aiReport.limitations) ? aiReport.limitations.map(String) : evidence.limitations
+    overview: {
+      summary,
+      confidence: ["High", "Medium", "Low"].includes(aiReport.overview?.confidence)
+        ? aiReport.overview.confidence
+        : "Medium"
+    },
+    courseReasons: courseReasons.map((item) => ({
+      courseId:item.courseId,
+      reason:compactWords(item.reason, 25)
+    })).filter((item) => item.reason),
+    careerReasons: careerReasons.map((item) => ({
+      careerId:item.careerId,
+      reason:compactWords(item.reason, 25)
+    })).filter((item) => item.reason),
+    overallAdvice
+  };
+}
+
+function mergeAiExplanations(baselineReport, aiExplanations) {
+  const courseReasons = new Map(aiExplanations.courseReasons.map((item) => [item.courseId, item.reason]));
+  const careerReasons = new Map(aiExplanations.careerReasons.map((item) => [item.careerId, item.reason]));
+  return {
+    ...baselineReport,
+    overview:{
+      ...baselineReport.overview,
+      summary:aiExplanations.overview.summary
+    },
+    courseRecommendations:baselineReport.courseRecommendations.map((item) => ({
+      ...item,
+      reason:courseReasons.get(item.courseId) || item.reason
+    })),
+    careerOptions:baselineReport.careerOptions.map((item) => ({
+      ...item,
+      fitReason:careerReasons.get(item.careerId) || item.fitReason
+    })),
+    overallAdvice:aiExplanations.overallAdvice
   };
 }
 
@@ -297,23 +252,19 @@ async function handlePathwayInsightsAnalyze(req, res, config, dependencies = {})
     return true;
   }
 
-  const compactInput = buildCompactPathwayProviderInput(studentProfile, evidence, selectedScopes);
-  const prompt = `Explain only the supplied deterministic selections. Do not recalculate, add IDs, or invent evidence.
-EVIDENCE:
+  const compactInput = buildCompactPathwayProviderInput(studentProfile, baselineReport);
+  const prompt = `Explain the supplied selections. Do not rank, add IDs, or invent evidence.
+INPUT:
 ${JSON.stringify(compactInput)}
 
-Return JSON only. All strings must be concise; overview.summary is maximum 80 words.
+Return JSON only, with no Markdown or commentary.
 {
-  "overview": { "summary": "string", "currentStage": "string", "confidence": "High|Medium|Low" },
-  "courseRecommendations": [{ "courseId": "supplied_id", "title": "string", "reason": "string", "evidence": ["string"], "confidence": "High|Medium|Low" }],
-  "skillPriorities": [{ "skill": "string", "reason": "string", "recommendedAction": "string", "confidence": "High|Medium|Low" }],
-  "careerOptions": [{ "careerId": "supplied_id", "title": "string", "fitReason": "string", "evidence": ["string"], "gaps": ["string"], "confidence": "High|Medium|Low" }],
-  "internshipProjectDirections": [{ "direction": "string", "reason": "string", "nextAction": "string" }],
-  "comparableAlumni": [{ "alumniId": "supplied_id", "similarityScore": number, "outcome": "string", "comparisonReason": "string" }],
-  "nextSteps": [{ "priority": number, "action": "string", "timeframe": "string" }],
-  "limitations": ["string"]
+  "overview": { "summary": "maximum 60 words", "confidence": "High|Medium|Low" },
+  "courseReasons": [{ "courseId": "supplied_id", "reason": "maximum 25 words" }],
+  "careerReasons": [{ "careerId": "supplied_id", "reason": "maximum 25 words" }],
+  "overallAdvice": "maximum 50 words"
 }
-Limits: at most 3 courseRecommendations, 3 skillPriorities, 3 careerOptions, 3 internshipProjectDirections, and 5 comparableAlumni. Return exactly 4 nextSteps.`;
+Return at most 3 courseReasons and 3 careerReasons. Use only supplied IDs.`;
   const totalPromptBytes = Buffer.byteLength(prompt, "utf8");
 
   const providerConfig = config || getCareerOsAiConfig();
@@ -360,9 +311,9 @@ Limits: at most 3 courseRecommendations, 3 skillPriorities, 3 careerOptions, 3 i
         maxTokens:PATHWAY_MAX_TOKENS,
         retryOnTimeout:false,
         normalize:(value) => {
-          const sanitized = validateAndSanitizeAiReport(value, evidence);
+          const sanitized = validateAndSanitizeAiReport(value, baselineReport);
           if (!sanitized) throw new Error("Invalid Pathway Insights schema.");
-          return sanitized;
+          return mergeAiExplanations(baselineReport, sanitized);
         },
         onDiagnostic:(diagnostic) => {
           providerAttemptCount = diagnostic.attempt;
@@ -451,4 +402,4 @@ Limits: at most 3 courseRecommendations, 3 skillPriorities, 3 careerOptions, 3 i
   return true;
 }
 
-module.exports = { PATHWAY_MAX_TOKENS, buildCompactPathwayProviderInput, handlePathwayInsightsAnalyze, getDemoStudentProfile, buildDeterministicBaselineReport, logPathwayProvider, validateAndSanitizeAiReport };
+module.exports = { PATHWAY_MAX_TOKENS, buildCompactPathwayProviderInput, handlePathwayInsightsAnalyze, getDemoStudentProfile, buildDeterministicBaselineReport, logPathwayProvider, validateAndSanitizeAiReport, mergeAiExplanations };
