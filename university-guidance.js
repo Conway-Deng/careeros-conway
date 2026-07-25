@@ -1181,8 +1181,10 @@
     if (!root || universityEventsBound) return;
     universityEventsBound = true;
     root.addEventListener("click", (event) => {
+      if (event._univSelectHandled) return;
       const univTrigger = event.target.closest("[data-univ-select-trigger]");
       if (univTrigger) {
+        event._univSelectHandled = true;
         const container = univTrigger.closest("[data-univ-select-container]");
         const menu = container?.querySelector(".univ-select-menu");
         const isOpen = menu && !menu.hidden;
@@ -1204,6 +1206,7 @@
 
       const univOptionBtn = event.target.closest("[data-univ-select-value]");
       if (univOptionBtn) {
+        event._univSelectHandled = true;
         const container = univOptionBtn.closest("[data-univ-select-container]");
         const hiddenSelect = container?.querySelector("select");
         const val = univOptionBtn.dataset.univSelectValue;
@@ -1215,6 +1218,24 @@
           if (trig) trig.setAttribute("aria-expanded", "false");
         }
 
+        const labelText = univOptionBtn.querySelector("span")?.textContent || val;
+        const labelSpan = container?.querySelector(".univ-select-label");
+        if (labelSpan) labelSpan.textContent = labelText;
+        const trigger = container?.querySelector("[data-univ-select-trigger]");
+        if (trigger) trigger.setAttribute("aria-label", labelText);
+
+        container?.querySelectorAll(".univ-select-option").forEach((opt) => {
+          const isSelected = opt.dataset.univSelectValue === val;
+          opt.classList.toggle("is-selected", isSelected);
+          opt.setAttribute("aria-selected", isSelected ? "true" : "false");
+          let check = opt.querySelector(".univ-select-check");
+          if (isSelected && !check) {
+            opt.insertAdjacentHTML("beforeend", `<svg class="univ-select-check" viewBox="0 0 20 20" fill="currentColor" width="16" height="16" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>`);
+          } else if (!isSelected && check) {
+            check.remove();
+          }
+        });
+
         if (hiddenSelect && hiddenSelect.value !== val) {
           hiddenSelect.value = val;
           hiddenSelect.dispatchEvent(new Event("change", { bubbles: true }));
@@ -1223,6 +1244,7 @@
       }
 
       if (!event.target.closest("[data-univ-select-container]")) {
+        event._univSelectHandled = true;
         document.querySelectorAll(".univ-select-menu").forEach((m) => {
           m.hidden = true;
           const trig = m.closest("[data-univ-select-container]")?.querySelector("[data-univ-select-trigger]");
