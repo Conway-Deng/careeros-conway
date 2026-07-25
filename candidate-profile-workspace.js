@@ -190,6 +190,52 @@
     return `<label>${label}<textarea name="${name}" placeholder="${safe(placeholder)}">${safe(value)}</textarea></label>`;
   }
   
+  const STUDY_LEVEL_OPTIONS = [
+    "Secondary School",
+    "Foundation / Pre-University",
+    "Diploma",
+    "Bachelor’s Degree",
+    "Master’s Degree",
+    "Doctorate / PhD",
+    "Other"
+  ];
+
+  const ACADEMIC_STAGE_OPTIONS = [
+    "Year 1",
+    "Year 2",
+    "Year 3",
+    "Year 4+",
+    "Final year",
+    "Graduated"
+  ];
+
+  const WORK_MODE_OPTIONS = [
+    "On-site",
+    "Hybrid",
+    "Remote",
+    "Flexible / No preference"
+  ];
+
+  function selectField(label, name, value = "", options = []) {
+    let normalized = String(value || "").trim();
+    if (name === "studyLevel") {
+      if (normalized === "Undergraduate") normalized = "Bachelor’s Degree";
+      else if (normalized === "Postgraduate") normalized = "Master’s Degree";
+      else if (normalized.includes("Pre-U") || normalized.includes("Foundation")) normalized = "Foundation / Pre-University";
+      else if (normalized.includes("High")) normalized = "Secondary School";
+    } else if (name === "academicStage") {
+      if (normalized === "Year 4" || normalized === "Year 5") normalized = "Year 4+";
+      else if (normalized.toLowerCase() === "final year") normalized = "Final year";
+      else if (normalized.toLowerCase().includes("grad")) normalized = "Graduated";
+    } else if (name === "workMode") {
+      if (normalized.toLowerCase() === "onsite" || normalized.toLowerCase() === "in-office") normalized = "On-site";
+      else if (normalized.toLowerCase() === "flexible" || normalized.toLowerCase() === "no preference") normalized = "Flexible / No preference";
+    }
+
+    const matchedOption = options.find(opt => opt.toLowerCase() === normalized.toLowerCase()) || options[0];
+    return `<label>${label}<select name="${name}" class="profile-select">${optionsHtml}</select></label>`;
+  }
+
   function renderBasic(target) {
     const eff = getEffectiveProfile();
     const comboboxHtml = `
@@ -212,9 +258,17 @@
 
     target.innerHTML = `<form data-basic-profile-form><div class="profile-form-grid">
       ${field("Full name","fullName",eff.fullName,"e.g., Aisha Rahman")}${comboboxHtml}
-      ${field("Programme","programme",eff.programme,"e.g., Computer Science")}${field("Study level","studyLevel",eff.studyLevel,"e.g., Undergraduate")}${field("Academic stage","academicStage",eff.academicStage,"e.g., Year 2")}${field("Expected graduation year","graduationYear",eff.graduationYear,"e.g., 2028","number",'min="2026" max="2100"')}
-      ${field("Age (optional)","age",eff.age,"e.g., 21","number",'min="15" max="100"')}${field("Preferred career fields","careerFields",eff.careerFields.join(", "),"e.g., Software Engineering, Data Science")}${field("Preferred industries","preferredIndustries",eff.preferredIndustries.join(", "),"e.g., Technology, Financial Services")}${field("Preferred job locations","preferredLocations",eff.preferredLocations.join(", "),"e.g., Kuala Lumpur, Penang")}
-      ${field("Preferred work mode","workMode",eff.workMode,"e.g., Hybrid")}${field("Internship availability","internshipAvailability",eff.internshipAvailability,"e.g., Available from June 2027")}${field("Salary goal (optional)","salaryGoal",eff.salaryGoal,"e.g., RM 4,000 to RM 5,000 per month")}
+      ${field("Programme","programme",eff.programme,"e.g., Computer Science")}
+      ${selectField("Study level","studyLevel",eff.studyLevel,STUDY_LEVEL_OPTIONS)}
+      ${selectField("Academic stage","academicStage",eff.academicStage,ACADEMIC_STAGE_OPTIONS)}
+      ${field("Expected graduation year","graduationYear",eff.graduationYear,"e.g., 2028","number",'min="2026" max="2100"')}
+      ${field("Age (optional)","age",eff.age,"e.g., 21","number",'min="15" max="100"')}
+      ${field("Preferred career fields","careerFields",eff.careerFields.join(", "),"e.g., Software Engineering, Data Science")}
+      ${field("Preferred industries","preferredIndustries",eff.preferredIndustries.join(", "),"e.g., Technology, Financial Services")}
+      ${field("Preferred job locations","preferredLocations",eff.preferredLocations.join(", "),"e.g., Kuala Lumpur, Penang")}
+      ${selectField("Preferred work mode","workMode",eff.workMode,WORK_MODE_OPTIONS)}
+      ${field("Internship availability","internshipAvailability",eff.internshipAvailability,"e.g., Available from June 2027")}
+      ${field("Salary goal (optional)","salaryGoal",eff.salaryGoal,"e.g., RM 4,000 to RM 5,000 per month")}
       </div>${textarea("Personal career summary","careerSummary",eff.careerSummary,"e.g., Computer Science student interested in software engineering and applied AI internships.")}
       <div class="profile-consent-row"><label class="profile-checkbox-label"><input name="publicEmployerProfile" type="checkbox" class="profile-checkbox"${eff.publicEmployerProfile?" checked":""}> Public employer profile</label><label class="profile-checkbox-label"><input name="publicSalaryGoal" type="checkbox" class="profile-checkbox"${eff.publicSalaryGoal?" checked":""}> Include salary goal in public profile</label></div>
       <div class="compact-actions-row"><button class="primary-action" type="submit">Save Basic Information</button></div></form>`;
