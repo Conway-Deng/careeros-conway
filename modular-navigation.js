@@ -25,6 +25,7 @@
     if (requestedPanel && !requestedPanel.classList.contains("is-active")) window.CareerOSSetView?.(requestedView);
     ["#careerTrajectoryCoach", "#candidateCareerServices", "#candidateCourseCareerPlanner", "#candidateUniversityRecommendations", "#careerNavigatorProfilePanel", "#livingPortfolioPanel", "#candidateProfileWorkspace"].forEach((selector) => setHidden(selector, !(map[module] || []).includes(selector)));
     window.CareerOSConnectedPortals?.renderCandidate?.(module);
+    void window.CareerOSCandidateProfile?.activateRoute?.(module);
   }
   function applyEmployer(module) { window.CareerOSConnectedPortals?.renderEmployer?.(module); }
   function applyUniversity() { window.CareerOSGuidance?.renderUniversity?.(); }

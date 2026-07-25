@@ -46,7 +46,7 @@ class MockElement {
 }
 
 function createHarness() {
-  const workspace = new MockElement("candidateProfileWorkspace");
+  let workspace = new MockElement("candidateProfileWorkspace");
   const view = new MockElement("view-student");
   view.workspace = workspace;
   const listeners = {};
@@ -144,9 +144,15 @@ function createHarness() {
     listeners,
     pending,
     profilePayload,
-    workspace,
+    get workspace() { return workspace; },
     get fetchCount() { return fetchCount; },
     render: (module) => sandbox.CareerOSWorkflows.renderCandidateModule(module),
+    route: (module) => sandbox.CareerOSCandidateProfile.activateRoute(module),
+    remount() {
+      workspace = new MockElement("candidateProfileWorkspace");
+      view.workspace = workspace;
+      return workspace;
+    },
     retry() {
       const event = {
         target: {
@@ -169,11 +175,12 @@ async function tick() {
   assert.doesNotMatch(indexSource, /View sample opportunities/);
   assert.match(navigationSource, /\["marketplace", "CM", "Career Marketplace"\]/);
   assert.match(navigationSource, /renderCandidate\?\.\(module\)/);
+  assert.match(navigationSource, /CareerOSCandidateProfile\?\.activateRoute\?\.\(module\)/);
   assert.match(profileSource, /async function ensureCandidateProfileRendered\(\)/);
   assert.match(profileSource, /finishProfileLoadState\(root\(\) \|\| node, "ready"\)/);
 
   const direct = createHarness();
-  const firstRender = direct.render("profile-cv");
+  const firstRender = direct.route("profile-cv");
   await tick();
   assert.match(direct.workspace.innerHTML, /Loading Candidate profile/);
   assert.equal(direct.fetchCount, 1);
@@ -181,28 +188,37 @@ async function tick() {
   await firstRender;
   assert.match(direct.workspace.innerHTML, /Candidate Profile/);
 
-  for (let index = 0; index < 5; index += 1) {
-    await direct.render("marketplace");
-    await direct.render("profile-cv");
+  for (let index = 0; index < 10; index += 1) {
+    await direct.route("course-planner");
+    const currentWorkspace = direct.remount();
+    await direct.route("profile-cv");
     assert.match(direct.workspace.innerHTML, /Candidate Profile/);
+    assert.equal(direct.workspace, currentWorkspace);
     assert.equal(direct.workspace.dataset.loadingState, "ready");
   }
   assert.equal(direct.fetchCount, 1, "cached profile navigation must not refetch");
 
+  await direct.route("marketplace");
+  direct.remount();
+  await direct.route("profile-cv");
+  assert.match(direct.workspace.innerHTML, /Candidate Profile/);
+
   const interrupted = createHarness();
-  const interruptedLoad = interrupted.render("profile-cv");
+  const interruptedLoad = interrupted.route("profile-cv");
   await tick();
-  await interrupted.render("marketplace");
+  await interrupted.route("marketplace");
+  const currentInterruptedWorkspace = interrupted.remount();
   interrupted.pending[0].resolve({ body:interrupted.profilePayload });
   await interruptedLoad;
-  await interrupted.render("profile-cv");
+  assert.equal(currentInterruptedWorkspace.innerHTML, "", "a stale response must not render into a newly mounted inactive workspace");
+  await interrupted.route("profile-cv");
   assert.match(interrupted.workspace.innerHTML, /Candidate Profile/);
   assert.equal(interrupted.workspace.dataset.loadingState, "ready", "returning from a stale in-flight render must clear the old loading lifecycle");
   assert.equal(interrupted.fetchCount, 1, "returning after an in-flight request resolves must reuse the loaded profile");
 
   const delayed = createHarness();
-  const delayedFirst = delayed.render("profile-cv");
-  const delayedSecond = delayed.render("profile-cv");
+  const delayedFirst = delayed.route("profile-cv");
+  const delayedSecond = delayed.route("profile-cv");
   await tick();
   assert.equal(delayed.fetchCount, 1, "overlapping route activation must share one request");
   assert.match(delayed.workspace.innerHTML, /Loading Candidate profile/);

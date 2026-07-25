@@ -915,6 +915,12 @@
       finishProfileLoadState(node, profile ? "ready" : "idle");
     }
   }
+
+  function activateCandidateProfileRoute(module) {
+    if (module === "profile-cv") return ensureCandidateProfileRendered();
+    profileRenderVersion += 1;
+    return Promise.resolve();
+  }
   
   document.addEventListener("click",(event)=>{
     if(event.target.closest("[data-load-demo-profile]")){loadDemoProfile();return;}
@@ -1013,6 +1019,7 @@
   
   window.CareerOSCandidateProfile={
     getProfile:()=>getEffectiveProfile(),
+    activateRoute:activateCandidateProfileRoute,
     loadDemoProfile,
     clearDemoProfile,
     saveProfile:saveDemoProfile,
