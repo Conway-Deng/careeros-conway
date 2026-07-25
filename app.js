@@ -7070,22 +7070,6 @@ function formatMarketDate(value, fallback = "Not listed") {
   });
 }
 
-function updateMarketplaceStatus(jobs) {
-  const panel = $("#marketStatusPanel");
-  if (!panel) return;
-  const stats = getMarketplaceSnapshotStats(jobs);
-  panel.classList.remove("is-current", "is-cached", "is-seed");
-  panel.classList.add(state.marketDataStatus.statusClass || "is-seed");
-  $("#marketCurrentStatus").textContent = state.marketDataStatus.status || "Built-in demonstration data";
-  $("#marketLastUpdated").textContent = formatMarketDate(state.marketDataStatus.lastUpdated, "Not available");
-  $("#marketJobCount").textContent = String(jobs.length);
-  $("#marketIndustryCount").textContent = String(stats.industries);
-  $("#marketLocationCount").textContent = String(stats.locations);
-  $("#marketVerifiedCount").textContent = String(stats.verified);
-  $("#marketLikelyCount").textContent = String(stats.likelyValid);
-  $("#marketDataSource").textContent = state.marketDataStatus.source || "existing hardcoded jobs";
-}
-
 function setSelectOptions(select, values, defaultLabel, currentValue) {
   if (!select) return currentValue || "";
   const uniqueValues = [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b));
@@ -7707,7 +7691,6 @@ function renderOpportunityMarketplace() {
   const signal = getStudentCareerSignal();
   const opportunities = getMarketplaceOpportunities();
   populateMarketplaceFilters(opportunities);
-  updateMarketplaceStatus(opportunities);
   const entries = getFilteredMarketplaceEntries(signal, opportunities);
   const pageInfo = getMarketplacePageInfo(entries.length);
   const visibleEntries = entries.slice(pageInfo.start, pageInfo.end);
