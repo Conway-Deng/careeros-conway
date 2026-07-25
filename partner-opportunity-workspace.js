@@ -337,7 +337,7 @@
       ${messages ? `<ol class="guidance-timeline" style="margin:12px 0;">${messages}</ol>` : ""}
       ${candidateReferralCard(thread, role)}
       <form data-coop-reply="${safe(thread.id)}" data-coop-role="${role}" style="margin-top:12px;"><label>${role === "employer" ? "Reply to UCSI" : "Reply to employer"}<textarea name="body" required></textarea></label><button class="primary-action" type="submit" style="margin-top:8px;">${role === "employer" ? "Reply to UCSI" : "Send reply"}</button></form>
-      ${role === "university" ? `<div class="compact-actions-row" style="margin-top:12px;"><button class="secondary-action" data-coop-ask-info="${safe(thread.id)}" type="button">Ask for more information</button>${canRefer?`<button class="secondary-action" data-coop-refer="${safe(thread.id)}" type="button">Share Aisha Candidate card</button><button class="secondary-action" data-coop-share-cv="${safe(thread.id)}" type="button">Share Aisha current CV</button>`:""}</div>${renderCoopStatusControl(thread)}` : ""}
+      ${role === "university" ? `<div class="compact-actions-row" style="margin-top:12px;"><button class="secondary-action" data-coop-ask-info="${safe(thread.id)}" type="button">Ask for more information</button>${canRefer?`<button class="secondary-action" data-coop-refer="${safe(thread.id)}" type="button">Share student profile</button><button class="secondary-action" data-coop-share-cv="${safe(thread.id)}" type="button">Share student CV</button>`:""}</div>${renderCoopStatusControl(thread)}` : ""}
     </div>`;
   }
   function coopMailbox(threads, selected, role) {
@@ -692,8 +692,8 @@
     const messageValue = draft.message !== undefined ? draft.message : defaultMessage;
 
     const attachmentSummary = [];
-    if (hasCard) attachmentSummary.push("Aisha Candidate card");
-    if (hasCv) attachmentSummary.push("Aisha current CV");
+    if (hasCard) attachmentSummary.push("student profile");
+    if (hasCv) attachmentSummary.push("student CV");
 
     return `<hr class="card-divider" style="margin:16px 0; border:0; border-top:1px solid var(--border-color, #e2e8f0);" />
       <form class="panel opportunity-contact-composer" data-submit-contact-employer="${safe(item.id || "")}">
@@ -709,8 +709,8 @@
         <div class="attachment-toggle-group" style="margin:12px 0;">
           <p class="panel-note" style="margin-bottom:6px;">Attach student credentials (optional):</p>
           <div class="compact-actions-row">
-            <button class="${hasCard ? "primary-action" : "secondary-action"}" data-contact-toggle-attachment="card" type="button">${hasCard ? "✓ Aisha Candidate card attached" : "+ Attach Aisha Candidate card"}</button>
-            <button class="${hasCv ? "primary-action" : "secondary-action"}" data-contact-toggle-attachment="cv" type="button">${hasCv ? "✓ Aisha current CV attached" : "+ Attach Aisha current CV"}</button>
+            <button class="${hasCard ? "primary-action" : "secondary-action"}" data-contact-toggle-attachment="card" type="button">${hasCard ? "✓ student profile attached" : "+ Attach student profile"}</button>
+            <button class="${hasCv ? "primary-action" : "secondary-action"}" data-contact-toggle-attachment="cv" type="button">${hasCv ? "✓ student CV attached" : "+ Attach student CV"}</button>
           </div>
           ${attachmentSummary.length ? `<p class="save-message" style="margin-top:6px;">Attached: ${safe(attachmentSummary.join(" and "))}</p>` : ""}
         </div>
