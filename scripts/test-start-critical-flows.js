@@ -19,7 +19,7 @@ assert.match(app, /portalDefaultModules = \{ candidate:"profile-cv", employer:"a
 assert.match(app, /window\.addEventListener\("popstate", applyBrowserRoute\)/);
 assert.match(app, /window\.addEventListener\("hashchange", applyBrowserRoute\)/);
 assert(navigation.includes("/^#(candidate|employer|university)\\/([a-z-]+)$/"));
-assert.match(navigation, /university: \[\["guidance-inbox", "GI", "Guidance Inbox"\], \["student-records", "SR", "Student Records"\], \["internship-opportunities", "IO", "Internship Opportunities"\]\]/);
+assert.match(navigation, /university: \[\["guidance-inbox", "SS", "Student Support Inbox"\], \["student-records", "SR", "Student Records"\], \["internship-opportunities", "IO", "Internship Opportunities"\]\]/);
 assert.doesNotMatch(university, /university-guidance-inbox-host/);
 assert.match(css, /\.role-modal\.is-open/);
 assert.match(html, /class="role-modal" id="roleModal" aria-hidden="true"/);

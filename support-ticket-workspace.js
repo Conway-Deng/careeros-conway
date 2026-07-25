@@ -111,15 +111,34 @@
 
   function threadList(rows, selectedId, kind) {
     return rows.length ? rows.map((thread) => {
+      const isExpanded = thread.id === selectedId;
       const metadata = ticket(thread);
       const latest = latestMessage(thread);
       const unread = kind === "message" && latest?.senderRole === "university";
-      return `<button class="university-student-card${thread.id === selectedId ? " is-selected" : ""}" data-support-open="${safe(thread.id)}" data-support-kind="${kind}" type="button">
-        <div class="card-head"><div><span>${kind === "ticket" ? safe(reference(thread)) : safe(metadata.messageType || thread.type)}</span><h3>${safe(thread.title)}</h3></div><strong>${safe(displayStatus(thread.status))}${unread ? ' <span class="status-badge">Unread</span>' : ""}</strong></div>
-        <p>${safe(metadata.category || thread.type)} · ${safe(metadata.department || "Student Services")}</p>
-        <p class="panel-note">${safe(assignedStaff(thread))} · ${safe(formatTime(thread.updatedAt || thread.createdAt))}</p>
-        <p class="panel-note">${safe((latest?.body || thread.question || "").slice(0, 90))}</p>
-      </button>`;
+      const detailHtml = kind === "university" ? universityDetail(thread) : candidateDetail(thread, kind);
+      return `<article class="university-student-card support-thread-card${isExpanded ? " is-selected" : ""}" data-thread-id="${safe(thread.id)}">
+        <button class="support-thread-header-btn" data-support-open="${safe(thread.id)}" data-support-kind="${kind}" type="button" aria-expanded="${isExpanded ? "true" : "false"}" aria-controls="support-detail-${safe(thread.id)}" style="background:none; border:none; padding:0; width:100%; text-align:left; font:inherit; color:inherit; cursor:pointer;">
+          <div class="card-head">
+            <div>
+              <span>${kind === "ticket" ? safe(reference(thread)) : safe(metadata.messageType || thread.type)}</span>
+              <h3>${safe(thread.title)}</h3>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <strong class="status-badge">${safe(displayStatus(thread.status))}${unread ? ' <span class="status-badge">Unread</span>' : ""}</strong>
+              <span class="accordion-chevron" aria-hidden="true" style="font-size:0.85rem; font-weight:bold; transition:transform 0.2s;">${isExpanded ? "▲" : "▼"}</span>
+            </div>
+          </div>
+          <p>${safe(metadata.category || thread.type)} · ${safe(metadata.department || "Student Services")}</p>
+          <p class="panel-note">${safe(assignedStaff(thread))} · ${safe(formatTime(thread.updatedAt || thread.createdAt))}</p>
+          <p class="panel-note">${safe((latest?.body || thread.question || "").slice(0, 90))}</p>
+        </button>
+        ${isExpanded ? `
+          <hr class="card-divider" style="margin:12px 0; border:0; border-top:1px solid var(--border-color, #e2e8f0);" />
+          <div id="support-detail-${safe(thread.id)}" class="support-inline-detail">
+            ${detailHtml}
+          </div>
+        ` : ""}
+      </article>`;
     }).join("") : '<div class="empty-state">Nothing here yet.</div>';
   }
 
@@ -162,22 +181,21 @@
       }
     }
 
-    return `<article class="recommendation-card support-thread-detail">
-      <div class="card-head"><div><span>${kind === "ticket" ? safe(reference(thread)) : safe(type)}</span><h3>${safe(thread.title)}</h3></div><strong>${safe(displayStatus(thread.status))}</strong></div>
-      <p>${safe(metadata.category || thread.type)} · ${safe(metadata.department || "Student Services")}</p>
+    return `<div class="support-detail-content">
+      <p><strong>Category:</strong> ${safe(metadata.category || thread.type)} · <strong>Department:</strong> ${safe(metadata.department || "Student Services")}</p>
       <p><strong>Assigned staff:</strong> ${safe(assignedStaff(thread))}</p>
       <p><strong>University:</strong> ${safe(thread.universityName || "University not recorded")}</p>
       <p><strong>Original request:</strong> ${safe(thread.question)}</p>
       ${thread.additionalNotes ? `<p><strong>Additional context:</strong> ${safe(thread.additionalNotes)}</p>` : ""}
       ${relatedContext(thread)}${appointmentMarkup(thread)}${timeline(thread)}
       <label>Reply<textarea data-support-reply="${safe(thread.id)}" placeholder="Write a reply"></textarea></label>
-      <div class="compact-actions-row">
+      <div class="compact-actions-row" style="margin-top:12px;">
         <button class="primary-action" data-support-action="reply" data-thread-id="${safe(thread.id)}" type="button">Reply</button>
         ${kind === "ticket" ? (resolved ? `<button class="secondary-action" data-support-action="reopen" data-thread-id="${safe(thread.id)}" type="button">Reopen</button>` : `<button class="secondary-action" data-support-action="resolve" data-thread-id="${safe(thread.id)}" type="button">Resolve</button>`) : ""}
         ${extraActions}
         ${kind === "message" ? `<button class="subtle-link" data-support-action="dismiss" data-thread-id="${safe(thread.id)}" type="button">Dismiss</button>` : ""}
       </div>
-    </article>`;
+    </div>`;
   }
 
   function newRequest() {
@@ -200,10 +218,7 @@
   function mailbox(kind) {
     const source = candidateThreads.filter((thread) => isPolished(thread) && origin(thread) === (kind === "ticket" ? "candidate_initiated" : "university_initiated"));
     const selectedId = kind === "ticket" ? selectedTicketId : selectedMessageId;
-    const selected = source.find((thread) => thread.id === selectedId) || null;
-    if (selected && kind === "ticket") selectedTicketId = selected.id;
-    if (selected && kind === "message") selectedMessageId = selected.id;
-    return `<div class="connected-split"><div class="connected-list">${threadList(source, selected?.id || "", kind)}</div><div class="connected-detail">${candidateDetail(selected, kind)}</div></div>`;
+    return `<div class="support-mailbox-list" style="display:grid; gap:12px;">${threadList(source, selectedId, kind)}</div>`;
   }
 
   function renderCandidate() {
@@ -226,26 +241,24 @@
     const metadata = ticket(thread);
     const resolved = ["Resolved", "Closed"].includes(thread.status);
     const statuses = ["Submitted", "Under review", "Advisor responded", "Candidate action required", "Follow-up scheduled", "Resolved"];
-    return `<article class="recommendation-card"><div class="card-head"><div><span>${safe(reference(thread))} · ${safe(metadata.origin === "university_initiated" ? metadata.messageType || thread.type : "Student request")}</span><h3>${safe(thread.title)}</h3></div><strong>${safe(displayStatus(thread.status))}</strong></div>
+    return `<div class="support-detail-content">
       <p><strong>Student:</strong> ${safe(thread.candidateName || thread.studentId)} · ${safe(thread.universityName || "University not recorded")}</p><p>${safe(thread.question)}</p>${relatedContext(thread)}${appointmentMarkup(thread)}${timeline(thread)}
-      <form data-support-assignment="${safe(thread.id)}" class="form-grid"><label>Responsible department<select name="department">${options(departments, metadata.department)}</select></label><label>Assigned staff<select name="assignedStaffName">${options(staffChoices, assignedStaff(thread) === "Awaiting assignment" ? "Career Advisor" : assignedStaff(thread))}</select></label><button class="secondary-action" type="submit">Save assignment</button></form>
-      <form data-support-status="${safe(thread.id)}" class="compact-actions-row"><label>Status<select name="status">${options(statuses, thread.status === "Closed" ? "Resolved" : thread.status)}</select></label><button class="secondary-action" type="submit">Update status</button></form>
-      <label>University reply<textarea data-university-support-reply="${safe(thread.id)}" placeholder="Write a reply"></textarea></label><div class="compact-actions-row"><button class="primary-action" data-university-support-action="reply" data-thread-id="${safe(thread.id)}" type="button">Reply</button>${resolved ? `<button class="secondary-action" data-university-support-action="reopen" data-thread-id="${safe(thread.id)}" type="button">Reopen</button>` : `<button class="secondary-action" data-university-support-action="resolve" data-thread-id="${safe(thread.id)}" type="button">Resolve</button>`}</div>
-      <form data-support-appointment="${safe(thread.id)}" class="compact-actions-row"><label>Appointment time<input name="time" type="datetime-local" required></label><button class="secondary-action" type="submit">Propose appointment</button></form>
-    </article>`;
+      <form data-support-assignment="${safe(thread.id)}" class="form-grid" style="margin-top:12px;"><label>Responsible department<select name="department">${options(departments, metadata.department)}</select></label><label>Assigned staff<select name="assignedStaffName">${options(staffChoices, assignedStaff(thread) === "Awaiting assignment" ? "Career Advisor" : assignedStaff(thread))}</select></label><button class="secondary-action" type="submit">Save assignment</button></form>
+      <form data-support-status="${safe(thread.id)}" class="compact-actions-row" style="margin-top:12px;"><label>Status<select name="status">${options(statuses, thread.status === "Closed" ? "Resolved" : thread.status)}</select></label><button class="secondary-action" type="submit">Update status</button></form>
+      <label style="margin-top:12px; display:block;">University reply<textarea data-university-support-reply="${safe(thread.id)}" placeholder="Write a reply"></textarea></label><div class="compact-actions-row" style="margin-top:8px;"><button class="primary-action" data-university-support-action="reply" data-thread-id="${safe(thread.id)}" type="button">Reply</button>${resolved ? `<button class="secondary-action" data-university-support-action="reopen" data-thread-id="${safe(thread.id)}" type="button">Reopen</button>` : `<button class="secondary-action" data-university-support-action="resolve" data-thread-id="${safe(thread.id)}" type="button">Resolve</button>`}</div>
+      <form data-support-appointment="${safe(thread.id)}" class="compact-actions-row" style="margin-top:12px;"><label>Appointment time<input name="time" type="datetime-local" required></label><button class="secondary-action" type="submit">Propose appointment</button></form>
+    </div>`;
   }
 
   function renderUniversity() {
     const root = document.querySelector("#universityGuidanceApp");
     if (!root || window.CareerOSModuleNavigation?.active?.("university") !== "guidance-inbox") return;
     const rows = universityThreads.filter(isPolished);
-    const selected = rows.find((thread) => thread.id === selectedUniversityId) || rows[0] || null;
-    if (selected) selectedUniversityId = selected.id;
     const recordStudents = window.CareerOSGuidance?.getStudents?.() || [];
     const students = [...new Map([...rows.map((thread) => ({id:thread.studentId, name:thread.candidateName || thread.studentId, university:thread.universityName || "University not recorded"})), ...recordStudents.map((student) => ({id:student.id, name:student.name || student.profile?.name || student.id, university:student.education?.university || "University not recorded"}))].map((student) => [student.id, student])).values()];
-    root.innerHTML = `<section class="panel" id="guidanceInboxPanel"><div class="panel-heading split"><div><p class="eyebrow">Advisor workspace</p><h2>Guidance Inbox</h2><p class="panel-note">Manage student tickets and university messages across Demo university contexts.</p></div><span class="demo-badge">${rows.length} items</span></div>
-      <div data-support-university-content><div class="connected-split"><div class="connected-list">${threadList(rows, selected?.id || "", "university")}</div><div class="connected-detail">${universityDetail(selected)}</div></div></div>
-      <details class="support-new-message"><summary>Create university message</summary><form id="universitySupportMessageForm" class="form-grid"><label>Student<select name="studentId">${students.map((student) => `<option value="${safe(student.id)}">${safe(student.name)} · ${safe(student.university)}</option>`).join("")}</select></label><label>Message type<select name="messageType">${options(messageTypes)}</select></label><label>Department<select name="department">${options(departments)}</select></label><label>Sender<select name="assignedStaffName">${options(staffChoices)}</select></label><label class="wide-field">Subject<input name="title" required></label><label class="wide-field">Message<textarea name="question" required></textarea></label><button class="primary-action" type="submit">Send university message</button></form></details>
+    root.innerHTML = `<section class="panel" id="guidanceInboxPanel"><div class="panel-heading split"><div><p class="eyebrow">Advisor workspace</p><h2>Student Support Inbox</h2><p class="panel-note">Manage student guidance requests, appointments, course advice and internship support in one place.</p></div><span class="demo-badge">${rows.length} items</span></div>
+      <div data-support-university-content><div class="support-mailbox-list" style="display:grid; gap:12px;">${threadList(rows, selectedUniversityId, "university")}</div></div>
+      <details class="support-new-message" style="margin-top:16px;"><summary>Create university message</summary><form id="universitySupportMessageForm" class="form-grid"><label>Student<select name="studentId">${students.map((student) => `<option value="${safe(student.id)}">${safe(student.name)} · ${safe(student.university)}</option>`).join("")}</select></label><label>Message type<select name="messageType">${options(messageTypes)}</select></label><label>Department<select name="department">${options(departments)}</select></label><label>Sender<select name="assignedStaffName">${options(staffChoices)}</select></label><label class="wide-field">Subject<input name="title" required></label><label class="wide-field">Message<textarea name="question" required></textarea></label><button class="primary-action" type="submit">Send university message</button></form></details>
     </section>`;
     const content = root.querySelector("[data-support-university-content]");
     if (loadingState === "loading") window.CareerOSDataLoader.renderState(content, "loading", {loadingText:"Loading conversations...", retryKey:"guidance"});

@@ -4,7 +4,7 @@
   const modules = {
     candidate: [["profile-cv", "PC", "Profile & CV"], ["marketplace", "CM", "Career Marketplace"], ["career-coach", "AI", "AI Life & Career Coach"], ["career-services", "CS", "Consultation"], ["course-planner", "CP", "Course Planner"]],
     employer: [["applications", "AM", "Candidate Applications & Messages"], ["talent-discovery", "TD", "Talent Discovery"], ["university-partnerships", "UP", "University Partnerships & Co-op"]],
-    university: [["guidance-inbox", "GI", "Guidance Inbox"], ["student-records", "SR", "Student Records"], ["internship-opportunities", "IO", "Internship Opportunities"]],
+    university: [["guidance-inbox", "SS", "Student Support Inbox"], ["student-records", "SR", "Student Records"], ["internship-opportunities", "IO", "Internship Opportunities"]],
   };
   const defaults = { candidate: "profile-cv", employer: "applications", university: "guidance-inbox" };
   const candidateAliases = { dashboard: "profile-cv", profile: "profile-cv", services: "career-services", requests: "career-services", consultation: "career-services", recommendations: "career-services", pathways: "career-coach", planner: "course-planner" };

@@ -229,8 +229,8 @@
       <div class="panel-heading split">
         <div>
           <p class="eyebrow">Advisor workspace</p>
-          <h2>Student Guidance Inbox</h2>
-          <p class="panel-note">Respond to fictional students across university contexts. Filters change this view, not access.</p>
+          <h2>Student Support Inbox</h2>
+          <p class="panel-note">Manage student guidance requests, appointments, course advice and internship support in one place.</p>
         </div>
         <span class="demo-badge">${visible.length} visible</span>
       </div>
