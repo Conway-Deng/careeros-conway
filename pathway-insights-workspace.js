@@ -757,7 +757,6 @@
     }
 
     if (!event.target.closest("[data-univ-select-container]")) {
-      event._univSelectHandled = true;
       document.querySelectorAll(".univ-select-menu").forEach((m) => {
         m.hidden = true;
         const trig = m.closest("[data-univ-select-container]")?.querySelector("[data-univ-select-trigger]");
