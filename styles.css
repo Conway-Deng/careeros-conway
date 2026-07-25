@@ -9080,27 +9080,6 @@ div.profile-signal-option select {
 .profile-form-grid input,
 .profile-form-grid select,
 .candidate-profile-workspace textarea { width: 100%; min-width: 0; }
-.profile-select {
-  appearance: none;
-  -webkit-appearance: none;
-  background-color: #ffffff;
-  color: var(--ink, #16213c);
-  border: 1px solid var(--border-color, #cbd5e1);
-  border-radius: 8px;
-  padding: 8px 32px 8px 12px;
-  font-size: 0.9rem;
-  line-height: 1.4;
-  cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236e7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 10px center;
-  background-size: 14px 14px;
-}
-.profile-select:focus {
-  outline: 2px solid var(--blue, #10264f);
-  outline-offset: 2px;
-  border-color: var(--blue, #10264f);
-}
 .profile-consent-row,
 .cv-section-options { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 14px 0; }
 .candidate-profile-workspace label.profile-checkbox-label,

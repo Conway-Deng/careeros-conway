@@ -190,54 +190,6 @@
     return `<label>${label}<textarea name="${name}" placeholder="${safe(placeholder)}">${safe(value)}</textarea></label>`;
   }
   
-  const STUDY_LEVEL_OPTIONS = [
-    "Secondary School",
-    "Foundation / Pre-University",
-    "Diploma",
-    "Bachelor’s Degree",
-    "Master’s Degree",
-    "Doctorate / PhD",
-    "Other"
-  ];
-
-  const ACADEMIC_STAGE_OPTIONS = [
-    "Year 1",
-    "Year 2",
-    "Year 3",
-    "Year 4+",
-    "Final year",
-    "Graduated"
-  ];
-
-  const WORK_MODE_OPTIONS = [
-    "On-site",
-    "Hybrid",
-    "Remote",
-    "Flexible / No preference"
-  ];
-
-  function selectField(label, name, value = "", options = []) {
-    let normalized = String(value || "").trim();
-    if (name === "studyLevel") {
-      if (normalized === "Undergraduate") normalized = "Bachelor’s Degree";
-      else if (normalized === "Postgraduate") normalized = "Master’s Degree";
-      else if (normalized.includes("Pre-U") || normalized.includes("Foundation")) normalized = "Foundation / Pre-University";
-      else if (normalized.includes("High")) normalized = "Secondary School";
-    } else if (name === "academicStage") {
-      if (normalized === "Year 4" || normalized === "Year 5") normalized = "Year 4+";
-      else if (normalized.toLowerCase() === "final year") normalized = "Final year";
-      else if (normalized.toLowerCase().includes("grad")) normalized = "Graduated";
-    } else if (name === "workMode") {
-      if (normalized.toLowerCase() === "onsite" || normalized.toLowerCase() === "in-office") normalized = "On-site";
-      else if (normalized.toLowerCase() === "flexible" || normalized.toLowerCase() === "no preference") normalized = "Flexible / No preference";
-    }
-
-    const matchedOption = options.find(opt => opt.toLowerCase() === normalized.toLowerCase()) || options[0];
-    const optionsHtml = options.map(opt => `<option value="${safe(opt)}"${opt === matchedOption ? " selected" : ""}>${safe(opt)}</option>`).join("");
-
-    return `<label>${label}<select name="${name}" class="profile-select">${optionsHtml}</select></label>`;
-  }
-
   function renderBasic(target) {
     const eff = getEffectiveProfile();
     const comboboxHtml = `
@@ -260,6 +212,213 @@
 
     target.innerHTML = `<form data-basic-profile-form><div class="profile-form-grid">
       ${field("Full name","fullName",eff.fullName,"e.g., Aisha Rahman")}${comboboxHtml}
+      ${field("Programme","programme",eff.programme,"e.g., Computer Science")}${field("Study level","studyLevel",eff.studyLevel,"e.g., Undergraduate")}${field("Academic stage","academicStage",eff.academicStage,"e.g., Year 2")}${field("Expected graduation year","graduationYear",eff.graduationYear,"e.g., 2028","number",'min="2026" max="2100"')}
+      ${field("Age (optional)","age",eff.age,"e.g., 21","number",'min="15" max="100"')}${field("Preferred career fields","careerFields",eff.careerFields.join(", "),"e.g., Software Engineering, Data Science")}${field("Preferred industries","preferredIndustries",eff.preferredIndustries.join(", "),"e.g., Technology, Financial Services")}${field("Preferred job locations","preferredLocations",eff.preferredLocations.join(", "),"e.g., Kuala Lumpur, Penang")}
+      ${field("Preferred work mode","workMode",eff.workMode,"e.g., Hybrid")}${field("Internship availability","internshipAvailability",eff.internshipAvailability,"e.g., Available from June 2027")}${field("Salary goal (optional)","salaryGoal",eff.salaryGoal,"e.g., RM 4,000 to RM 5,000 per month")}
+      </div>${textarea("Personal career summary","careerSummary",eff.careerSummary,"e.g., Computer Science student interested in software engineering and applied AI internships.")}
+      <div class="profile-consent-row"><label class="profile-checkbox-label"><input name="publicEmployerProfile" type="checkbox" class="profile-checkbox"${eff.publicEmployerProfile?" checked":""}> Public employer profile</label><label class="profile-checkbox-label"><input name="publicSalaryGoal" type="checkbox" class="profile-checkbox"${eff.publicSalaryGoal?" checked":""}> Include salary goal in public profile</label></div>
+      <div class="compact-actions-row"><button class="primary-action" type="submit">Save Basic Information</button></div></form>`;
+
+    setupUniversityCombobox();
+  }
+
+  function setupUniversityCombobox() {
+    const container = document.querySelector(".university-selector-container");
+    if (!container) return;
+    
+    const input = container.querySelector("#universityInput");
+    const dropdown = container.querySelector("#universityDropdown");
+    const clearBtn = container.querySelector(".combobox-clear");
+    const nameHidden = container.querySelector("#universityNameHidden");
+    const idHidden = container.querySelector("#universityIdHidden");
+    const customContainer = container.querySelector("#customUniversityContainer");
+    const customInput = container.querySelector("#customUniversityInput");
+    
+    const { pinned, rest } = getUniversityList();
+    let selectedIndex = -1;
+    let visibleOptions = [];
+    
+    const currentName = nameHidden.value;
+    const currentId = idHidden.value;
+    
+    if (currentName) {
+      if (currentId === "other" || currentName === "Other university" || (!currentId && currentName)) {
+        input.value = "Other university";
+        customContainer.style.display = "";
+        if (currentName !== "Other university") {
+          customInput.value = currentName;
+        }
+        clearBtn.style.display = "";
+      } else {
+        input.value = currentName;
+        clearBtn.style.display = "";
+      }
+    }
+    
+    function showDropdown() {
+      renderOptions(input.value);
+      dropdown.style.display = "";
+      input.setAttribute("aria-expanded", "true");
+    }
+    
+    function hideDropdown() {
+      dropdown.style.display = "none";
+      input.setAttribute("aria-expanded", "false");
+      selectedIndex = -1;
+    }
+    
+    function renderOptions(search = "") {
+      dropdown.innerHTML = "";
+      visibleOptions = [];
+      const query = search.trim().toLowerCase();
+      
+      const filteredPinned = pinned.filter(item => matchUniversity(item, query));
+      const filteredRest = rest.filter(item => matchUniversity(item, query));
+      const showOther = query === "" || "other university".includes(query);
+      
+      let html = "";
+      
+      if (filteredPinned.length > 0) {
+        html += `<div class="combobox-group">Partner universities</div>`;
+        filteredPinned.forEach(item => {
+          visibleOptions.push(item);
+          html += `<div class="combobox-option" role="option" data-id="${item.id}" data-name="${safe(item.university)}">${safe(item.university)}</div>`;
+        });
+      }
+      
+      if (filteredRest.length > 0) {
+        html += `<div class="combobox-group">All supported universities</div>`;
+        filteredRest.forEach(item => {
+          visibleOptions.push(item);
+          html += `<div class="combobox-option" role="option" data-id="${item.id}" data-name="${safe(item.university)}">${safe(item.university)}</div>`;
+        });
+      }
+      
+      if (showOther) {
+        visibleOptions.push({ id: "other", university: "Other university" });
+        html += `<div class="combobox-group">Other</div>`;
+        html += `<div class="combobox-option" role="option" data-id="other" data-name="Other university">Other university</div>`;
+      }
+      
+      if (visibleOptions.length === 0) {
+        html = `<div class="combobox-empty">No matching universities found</div>`;
+      }
+      
+      dropdown.innerHTML = html;
+      highlightOption();
+    }
+    
+    function matchUniversity(item, query) {
+      if (!query) return true;
+      if (item.university.toLowerCase().includes(query)) return true;
+      if (item.shortName?.toLowerCase().includes(query)) return true;
+      if (item.aliases?.some(alias => alias.toLowerCase().includes(query))) return true;
+      return false;
+    }
+    
+    function highlightOption() {
+      const options = dropdown.querySelectorAll(".combobox-option");
+      options.forEach((opt, idx) => {
+        if (idx === selectedIndex) {
+          opt.classList.add("is-focused");
+          opt.scrollIntoView({ block: "nearest" });
+        } else {
+          opt.classList.remove("is-focused");
+        }
+      });
+    }
+    
+    function selectOption(item) {
+      if (item.id === "other") {
+        input.value = "Other university";
+        nameHidden.value = customInput.value || "Other university";
+        idHidden.value = "other";
+        customContainer.style.display = "";
+      } else {
+        input.value = item.university;
+        nameHidden.value = item.university;
+        idHidden.value = item.id;
+        customContainer.style.display = "none";
+        customInput.value = "";
+      }
+      clearBtn.style.display = "";
+      hideDropdown();
+    }
+    
+    input.addEventListener("focus", showDropdown);
+    
+    input.addEventListener("input", () => {
+      showDropdown();
+      if (!input.value) {
+        clearSelection();
+      }
+    });
+    
+    clearBtn.addEventListener("click", () => {
+      clearSelection();
+      input.focus();
+    });
+    
+    function clearSelection() {
+      input.value = "";
+      nameHidden.value = "";
+      idHidden.value = "";
+      customContainer.style.display = "none";
+      customInput.value = "";
+      clearBtn.style.display = "none";
+      hideDropdown();
+    }
+    
+    customInput.addEventListener("input", () => {
+      nameHidden.value = customInput.value || "Other university";
+    });
+    
+    dropdown.addEventListener("click", (e) => {
+      const opt = e.target.closest(".combobox-option");
+      if (opt) {
+        const id = opt.dataset.id;
+        const name = opt.dataset.name;
+        selectOption({ id, university: name });
+      }
+    });
+    
+    input.addEventListener("keydown", (e) => {
+      if (dropdown.style.display === "none") {
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          showDropdown();
+          e.preventDefault();
+        }
+        return;
+      }
+      const optionsCount = visibleOptions.length;
+      if (e.key === "ArrowDown") {
+        selectedIndex = (selectedIndex + 1) % optionsCount;
+        highlightOption();
+        e.preventDefault();
+      } else if (e.key === "ArrowUp") {
+        selectedIndex = (selectedIndex - 1 + optionsCount) % optionsCount;
+        highlightOption();
+        e.preventDefault();
+      } else if (e.key === "Enter") {
+        if (selectedIndex >= 0 && selectedIndex < optionsCount) {
+          selectOption(visibleOptions[selectedIndex]);
+          e.preventDefault();
+        }
+      } else if (e.key === "Escape") {
+        hideDropdown();
+        e.preventDefault();
+      }
+    });
+    
+    document.addEventListener("click", (e) => {
+      if (!container.contains(e.target)) {
+        hideDropdown();
+      }
+    });
+  }
+  
+  function proficiencyOptions(value, language = false) {
+    const options = language ? languageProficiencies : skillProficiencies;
     return options.map((item) => `<option value="${item.id}"${item.id===value?" selected":""}>${safe(item.label)}</option>`).join("");
   }
 
