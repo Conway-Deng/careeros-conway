@@ -6,6 +6,8 @@ const vm = require("node:vm");
 const root = path.join(__dirname, "..");
 const fixtureSource = fs.readFileSync(path.join(root, "data", "university-guidance-demo.js"), "utf8");
 const guidanceSource = fs.readFileSync(path.join(root, "university-guidance.js"), "utf8");
+const supportSource = fs.readFileSync(path.join(root, "support-ticket-workspace.js"), "utf8");
+const stylesSource = fs.readFileSync(path.join(root, "styles.css"), "utf8");
 const sandbox = { window:{} };
 
 vm.runInNewContext(fixtureSource, sandbox, { filename:"data/university-guidance-demo.js" });
@@ -28,6 +30,16 @@ assert.match(guidanceSource, /candidateId && demoStudent\.id === candidateId/);
 assert.match(guidanceSource, /demoScenarioId && demoStudent\.demoScenarioId === demoScenarioId/);
 assert.doesNotMatch(guidanceSource, /demoStudent\.name === student\.name/);
 assert.match(guidanceSource, /return getCanonicalDemoStudent\(candidate\) \|\| candidate;/);
+assert.doesNotMatch(guidanceSource, /Consented cohort signals|Open Candidate response view/);
+assert.doesNotMatch(guidanceSource, /Profile & CV|Academic & Career|Guidance & Contact|Development Timeline|AI & Recommendations/);
+assert.equal([...guidanceSource.matchAll(/<section class="student-record-section"/g)].length, 2);
+assert.match(guidanceSource, /data-open-guidance-student=.*aria-expanded=/);
+assert.match(guidanceSource, /guidanceState\.selectedStudentId === studentId \? "" : studentId/);
+assert.match(guidanceSource, /data-contact-guidance-student=/);
+assert.match(guidanceSource, /getUniversityThreadsForStudent/);
+assert.match(guidanceSource, /No recorded conversations with this student yet\./);
+assert.match(guidanceSource, /Keeping a record of the student’s interests, concerns and development goals/);
+assert.match(stylesSource, /\.university-student-list\s*\{\s*display:\s*grid;\s*gap:\s*10px;\s*\}/);
 
 const referencedStudentIds = [
   ...sandbox.window.CAREEROS_UNIVERSITY_GUIDANCE_SEED.advisorNotes,
@@ -35,4 +47,36 @@ const referencedStudentIds = [
 ].map((record) => record.studentId);
 assert.ok(referencedStudentIds.every((studentId) => ids.includes(studentId)), "Seed references must use canonical fixture IDs.");
 
-console.log("University Student Records identity checks passed.");
+const supportRoot = { innerHTML:"", querySelector:() => null };
+const supportSandbox = {
+  window:{
+    CareerOSModuleNavigation:{ active:() => "guidance-inbox" },
+    CareerOSGuidance:{ getStudents:() => [aisha] },
+  },
+  document:{
+    addEventListener:() => {},
+    querySelector:(selector) => selector === "#universityGuidanceApp" ? supportRoot : null,
+  },
+  console,
+  FormData,
+  CSS:{ escape:(value) => value },
+};
+vm.runInNewContext(supportSource, supportSandbox, { filename:"support-ticket-workspace.js" });
+
+supportSandbox.window.CareerOSSupportTickets.setThreads([], [
+  { id:"thread-old", studentId:aisha.id, title:"Course discussion", question:"Earlier guidance", createdAt:"2026-07-20T09:00:00Z" },
+  { id:"thread-other", studentId:"another-student", title:"Other student", question:"Separate record", createdAt:"2026-07-25T09:00:00Z" },
+  { id:"thread-new", studentId:aisha.id, title:"Career discussion", question:"Latest guidance", createdAt:"2026-07-24T09:00:00Z" },
+]);
+assert.deepEqual(
+  Array.from(supportSandbox.window.CareerOSSupportTickets.getUniversityThreadsForStudent(aisha.id), (thread) => thread.id),
+  ["thread-new", "thread-old"],
+  "Student Records must use newest-first Student Support conversations for the selected stable ID.",
+);
+
+supportSandbox.window.CareerOSSupportTickets.openUniversityContact(aisha.id);
+supportSandbox.window.CareerOSSupportTickets.renderUniversity();
+assert.match(supportRoot.innerHTML, new RegExp(`<option value="${aisha.id}" selected>`));
+assert.match(supportRoot.innerHTML, /Create university message/);
+
+console.log("University Student Records accordion and contact checks passed.");

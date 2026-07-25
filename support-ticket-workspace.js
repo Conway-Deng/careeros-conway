@@ -16,6 +16,7 @@
   let selectedMessageId = "";
   let selectedUniversityId = "";
   let universityTab = "inbox";
+  let selectedContactStudentId = "";
   let notice = "";
   let prefill = null;
   let loadingState = "loading";
@@ -79,6 +80,9 @@
     }
     renderCandidate();
     renderUniversity();
+    if (window.CareerOSModuleNavigation?.active?.("university") === "student-records") {
+      window.CareerOSGuidance?.renderUniversity?.();
+    }
   }
 
   async function loadThread(kind, id) {
@@ -258,7 +262,18 @@
   }
 
   function universityContactForm(students) {
-    return `<div class="support-new-message"><h3>Create university message</h3><form id="universitySupportMessageForm" class="form-grid"><label>Student<select name="studentId">${students.map((student) => `<option value="${safe(student.id)}">${safe(student.name)} · ${safe(student.university)}</option>`).join("")}</select></label><label>Message type<select name="messageType">${options(messageTypes)}</select></label><label>Department<select name="department">${options(departments)}</select></label><label>Sender<select name="assignedStaffName">${options(staffChoices)}</select></label><label class="wide-field">Subject<input name="title" required></label><label class="wide-field">Message<textarea name="question" required></textarea></label><button class="primary-action" type="submit">Send university message</button></form></div>`;
+    return `<div class="support-new-message"><h3>Create university message</h3><form id="universitySupportMessageForm" class="form-grid"><label>Student<select name="studentId">${students.map((student) => `<option value="${safe(student.id)}"${student.id === selectedContactStudentId ? " selected" : ""}>${safe(student.name)} · ${safe(student.university)}</option>`).join("")}</select></label><label>Message type<select name="messageType">${options(messageTypes)}</select></label><label>Department<select name="department">${options(departments)}</select></label><label>Sender<select name="assignedStaffName">${options(staffChoices)}</select></label><label class="wide-field">Subject<input name="title" required></label><label class="wide-field">Message<textarea name="question" required></textarea></label><button class="primary-action" type="submit">Send university message</button></form></div>`;
+  }
+
+  function openUniversityContact(studentId) {
+    selectedContactStudentId = String(studentId || "");
+    universityTab = "contact";
+  }
+
+  function getUniversityThreadsForStudent(studentId) {
+    return universityThreads
+      .filter((thread) => thread.studentId === studentId && isPolished(thread))
+      .sort((left, right) => new Date(right.updatedAt || right.createdAt || 0) - new Date(left.updatedAt || left.createdAt || 0));
   }
 
   function renderUniversity() {
@@ -384,5 +399,14 @@
     } catch (error) {notice=error.message;renderCandidate();renderUniversity();}
   });
 
-  window.CareerOSSupportTickets = {setThreads, renderCandidate, renderUniversity, refresh, prefillRequest, createUniversityMessage};
+  window.CareerOSSupportTickets = {
+    setThreads,
+    renderCandidate,
+    renderUniversity,
+    refresh,
+    prefillRequest,
+    createUniversityMessage,
+    openUniversityContact,
+    getUniversityThreadsForStudent,
+  };
 })();

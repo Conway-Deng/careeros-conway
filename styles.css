@@ -1363,29 +1363,19 @@ select.visually-hidden-select {
   background: #f8fafc;
 }
 
-.university-student-layout {
-  display: grid;
-  grid-template-columns: minmax(280px, 0.34fr) minmax(0, 1fr);
-  gap: 18px;
-  align-items: start;
-}
-
 .university-student-list {
   display: grid;
   gap: 10px;
-  max-height: 900px;
-  overflow: auto;
 }
 
 .university-student-card {
   width: 100%;
-  padding: 14px;
   border: 1px solid var(--border-color, #e2e8f0);
   border-radius: 6px;
   background: #fff;
   color: inherit;
   text-align: left;
-  cursor: pointer;
+  overflow: hidden;
 }
 
 .university-student-card:hover,
@@ -1394,20 +1384,75 @@ select.visually-hidden-select {
   box-shadow: inset 3px 0 0 #0f766e;
 }
 
-.university-student-card p {
+.student-record-accordion-trigger {
+  width: 100%;
+  padding: 14px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.student-record-accordion-trigger p {
   margin: 7px 0;
   font-size: 0.82rem;
   line-height: 1.4;
 }
 
-.university-student-card .card-head strong {
+.student-record-chevron {
   color: #0f766e;
+  font-size: 1.1rem;
+  transition: transform 0.2s ease;
 }
 
-.university-student-detail {
+.university-student-card.is-selected .student-record-chevron {
+  transform: rotate(180deg);
+}
+
+.student-record-expanded {
   display: grid;
   gap: 16px;
+  padding: 18px;
+  border-top: 1px solid var(--border-color, #e2e8f0);
   min-width: 0;
+}
+
+.student-record-section + .student-record-section {
+  padding-top: 18px;
+  border-top: 1px solid var(--border-color, #e2e8f0);
+}
+
+.student-record-conversation-list {
+  display: grid;
+  gap: 10px;
+}
+
+.student-record-conversation {
+  padding: 12px;
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 6px;
+}
+
+.student-record-conversation summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 16px;
+  cursor: pointer;
+}
+
+.student-record-conversation summary span {
+  display: grid;
+  gap: 3px;
+}
+
+.student-record-conversation summary > p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.student-record-conversation-detail {
+  padding-top: 12px;
 }
 
 .student-360-grid {
@@ -1556,14 +1601,6 @@ select.visually-hidden-select {
     grid-template-columns: repeat(2, minmax(160px, 1fr));
   }
 
-  .university-student-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .university-student-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    max-height: none;
-  }
 }
 
 @media (max-width: 760px) {

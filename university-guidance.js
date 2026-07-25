@@ -27,11 +27,10 @@
       demoStudents: clone(window.CAREEROS_DEMO_STUDENTS || []),
       advisorNotes: clone(seed.advisorNotes || []),
       recommendations: clone(seed.recommendations || []),
-      selectedStudentId: window.CAREEROS_DEMO_STUDENTS?.[0]?.id || "",
+      selectedStudentId: "",
       candidatePreviewStudentId: "",
       filters: {},
       selectedInternshipEmployerId: "",
-      selectedStudentRecordTab: "profile",
       aiAnalysisState: {},
       demoScenarioActive: false,
     };
@@ -52,6 +51,7 @@
         ...saved,
         version: 2,
         demoStudents,
+        selectedStudentId: "",
         advisorNotes: (saved.advisorNotes || []).filter((note) => currentDemoIds.has(note.studentId) || note.studentId === "candidate-current"),
         recommendations: (saved.recommendations || []).filter((recommendation) => currentDemoIds.has(recommendation.studentId) || recommendation.studentId === "candidate-current"),
       };
@@ -606,30 +606,6 @@
     });
   }
 
-  function mostCommon(values) {
-    const counts = new Map();
-    values.filter(Boolean).forEach((value) => counts.set(value, (counts.get(value) || 0) + 1));
-    return [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || "No data";
-  }
-
-  function renderUniversityStats(students) {
-    const target = document.querySelector("#universityStudentOverview");
-    if (!target) return;
-    const programmes = new Set(students.map((student) => student.education?.programmeId).filter(Boolean)).size;
-    const topFieldId = mostCommon(students.map((student) => student.careerPreferences?.careerFieldId));
-    const topTrackId = mostCommon(students.map((student) => student.careerPreferences?.careerTrackId));
-    const electives = students.flatMap((student) => getStudentCourseSelections(student).filter((item) => ["Interested", "Planned"].includes(item.status)).map((item) => getModule(item.moduleId)?.title));
-    target.innerHTML = [
-      ["Consented students", students.length],
-      ["Programmes represented", programmes],
-      ["Top career field", getCareerField(topFieldId)?.label || "Exploring"],
-      ["Top career track", universityCareerFields.flatMap((field) => field.tracks).find((track) => track.id === topTrackId)?.label || "Exploring"],
-      ["Most-selected elective", mostCommon(electives)],
-      ["Seeking guidance", students.filter((student) => student.careerPreferences?.guidanceNeeds?.length).length],
-      ["Open to internships", students.filter((student) => student.studentSharingPreferences?.openToInternshipRecommendations).length],
-    ].map(([label, value]) => `<article><span>${safe(label)}</span><strong>${safe(value)}</strong></article>`).join("");
-  }
-
   function renderStudentCards(students) {
     const target = document.querySelector("#universityStudentList");
     if (!target) return;
@@ -637,17 +613,24 @@
       const education = getStudentEducation(student);
       const field = getCareerField(student.careerPreferences?.careerFieldId);
       const track = getCareerTrack(student.careerPreferences?.careerFieldId, student.careerPreferences?.careerTrackId);
-      const selectedCourses = getStudentCourseSelections(student).filter((item) => item.status).slice(0, 3).map((item) => getModule(item.moduleId)?.title).filter(Boolean);
+      const expanded = student.id === guidanceState.selectedStudentId;
+      const interests = unique([
+        track?.label || field?.label,
+        ...getStudentSkills(student).slice(0, 3),
+      ]);
       return `
-        <button class="university-student-card${student.id === guidanceState.selectedStudentId ? " is-selected" : ""}" data-open-guidance-student="${safe(student.id)}" type="button">
-          <div class="card-head"><div><span>${safe(student.demoLabel || "Consented candidate")}</span><h3>${safe(student.name)}</h3></div><strong>${getProfileCompletion(student)}%</strong></div>
-          <p>${safe(education.programme)} - Year ${safe(education.year || "-")}</p>
-          <p><strong>${safe(track?.label || field?.label || "Exploring")}</strong></p>
-          <div class="tag-row">${getStudentSkills(student).slice(0, 4).map((skill) => `<span class="tag">${safe(skill)}</span>`).join("")}</div>
-          <p>${safe(selectedCourses.join(", ") || "No marked courses")}</p>
-          <p class="muted">${safe(student.experience?.length || 0)} experience records - ${safe(getRecommendationStatus(student.id))}</p>
-          <p>${safe(student.studentReflections?.interestText || "No interest summary yet.")}</p>
-        </button>`;
+        <article class="university-student-card${expanded ? " is-selected" : ""}">
+          <button class="student-record-accordion-trigger" data-open-guidance-student="${safe(student.id)}" type="button" aria-expanded="${expanded}" aria-controls="student-record-detail-${safe(student.id)}">
+            <div class="card-head">
+              <div><span>${safe(education.university || "University not recorded")}</span><h3>${safe(student.name)}</h3></div>
+              <span class="student-record-chevron" aria-hidden="true">&#9662;</span>
+            </div>
+            <p>${safe(education.programme || "Programme not recorded")} - Year ${safe(education.year || "-")}</p>
+            <div class="tag-row">${interests.map((interest) => `<span class="tag">${safe(interest)}</span>`).join("")}</div>
+            <p class="muted">Guidance status: ${safe(getRecommendationStatus(student.id))}</p>
+          </button>
+          ${expanded ? `<div class="student-record-expanded" id="student-record-detail-${safe(student.id)}">${renderStudent360(student)}</div>` : ""}
+        </article>`;
     }).join("") : '<div class="empty-state">No consented students match these filters.</div>';
   }
 
@@ -695,108 +678,58 @@
   }
 
   function renderStudent360(student) {
-    const target = document.querySelector("#universityStudent360");
-    if (!target) return;
-    if (!student) {
-      target.innerHTML = '<div class="empty-state">Select a consented student to open Student 360.</div>';
-      return;
-    }
+    if (!student) return "";
     if (!student.studentSharingPreferences?.shareWithUniversity) {
-      target.innerHTML = '<div class="empty-state">This student has not enabled university advisor sharing.</div>';
-      return;
+      return '<div class="empty-state">This student has not enabled university advisor sharing.</div>';
     }
     const education = getStudentEducation(student);
-    const recommendations = guidanceState.recommendations.filter((item) => item.studentId === student.id);
-    const analysis = guidanceState.aiAnalysisState?.[student.id];
-    const analysisRun = aiAnalysisRunState[student.id] || { phase: "idle" };
-    const providerConfigured = aiProviderState.connected;
-    const analysisStatus = getAnalysisStatusText(analysisRun);
-    const providerDetail = providerConfigured
-      ? `AI provider: ${safe(aiProviderState.provider)}<br>Model: ${safe(aiProviderState.model)}`
-      : "AI provider unavailable \u2014 demo fallback remains available.";
-    const employerMatches = getEmployerMatches(student).slice(0, 4);
-    const programme = getProgramme(education.universityId, education.programmeId);
-    const moduleOptions = (programme?.years || []).flatMap((year) => year.modules || []).map((module) => `<option value="${safe(module.moduleId)}">${safe(module.code ? `${module.code} - ` : "")}${safe(module.title)}</option>`).join("");
-    const recordTab = guidanceState.selectedStudentRecordTab || "profile";
-    const tabs = [["profile", "Profile & CV"], ["academic", "Academic & Career"], ["guidance", "Guidance & Contact"], ["timeline", "Development Timeline"], ["ai", "AI & Recommendations"]];
-    target.innerHTML = `
-      <div class="compact-actions-row student-record-tabs">${tabs.map(([id, label]) => `<button class="${recordTab === id ? "primary-action" : "secondary-action"}" data-student-record-tab="${id}" type="button">${label}</button>`).join("")}</div>
-      <section class="panel student-360-panel" data-student-record-section="profile">
-        <div class="section-title"><div><p class="eyebrow">Student 360 Profile</p><h2>${safe(student.name)}</h2><p class="panel-note">${safe(student.demoLabel || "Consented profile")} - private contact information is not shown.</p></div><span class="score-pill">${getProfileCompletion(student)}% complete</span></div>
+    const preferences = student.careerPreferences || {};
+    const reflections = student.studentReflections || {};
+    const conversations = window.CareerOSSupportTickets?.getUniversityThreadsForStudent?.(student.id) || [];
+    const conversationMarkup = conversations.length
+      ? conversations.map((thread) => {
+        const metadata = thread.opportunityContext?.supportTicket || {};
+        const messages = (thread.messages || []).filter((message) => !["internal", "internal-advisor-note"].includes(message.visibility));
+        const latest = messages.at(-1);
+        const summary = latest?.body || thread.question || "";
+        const sender = metadata.assignedStaffName || thread.assignedAdvisor || "University Student Support";
+        const department = metadata.department || "Student Services";
+        const date = thread.updatedAt || thread.createdAt;
+        return `<details class="student-record-conversation">
+          <summary>
+            <span><strong>${safe(thread.title || "University conversation")}</strong><small>${safe(sender)} - ${safe(department)}</small></span>
+            <span><strong>${safe(thread.status || "Open")}</strong><small>${safe(date ? new Date(date).toLocaleDateString("en-MY", { dateStyle:"medium" }) : "Date not recorded")}</small></span>
+            <p>${safe(summary.slice(0, 140) || "No message summary available.")}</p>
+          </summary>
+          <div class="student-record-conversation-detail">
+            <p>${safe(thread.question || "No opening message recorded.")}</p>
+            ${messages.map((message) => `<p><strong>${safe(message.senderName || message.senderRole || "Participant")}</strong> - ${safe(message.body || "")}</p>`).join("")}
+          </div>
+        </details>`;
+      }).join("")
+      : '<div class="empty-state">No recorded conversations with this student yet.</div>';
+    return `
+      <section class="student-record-section">
+        <div class="section-title">
+          <div><p class="eyebrow">Student information</p><h2>${safe(student.name)}</h2><p class="panel-note">${safe(student.demoLabel || "Consented profile")} - private contact information is not shown.</p></div>
+          <button class="primary-action" data-contact-guidance-student="${safe(student.id)}" type="button">Contact student</button>
+        </div>
         <div class="student-360-grid">
-          <article><h3>Education and direction</h3><p>${safe(education.university)}</p><p>${safe(education.programme)} - Year ${safe(education.year)}</p><p>${safe(getCareerField(student.careerPreferences?.careerFieldId)?.label || "Exploring")} / ${safe(getCareerTrack(student.careerPreferences?.careerFieldId, student.careerPreferences?.careerTrackId)?.label || "No track selected")}</p></article>
-          <article><h3>Skills, tools, credentials</h3><div class="tag-row">${getStudentSkills(student).map((skill) => `<span class="tag">${safe(skill)}</span>`).join("")}</div><p>${safe((student.credentials || []).map((item) => item.label).join(", ") || "No credentials recorded")}</p></article>
-          <article class="wide"><h3>Course selections</h3>${renderModulesByStatus(student) || '<div class="empty-state">No module statuses recorded.</div>'}</article>
-          <article><h3>Experience and CV summary</h3><p>${safe(student.experience?.length || 0)} experience records</p><p>${safe(student.portfolioEvidence?.length || 0)} portfolio evidence items</p><p>CV preview: ${safe(student.name)}, ${safe(education.programme)}, ${getStudentSkills(student).length} skills, ${safe(student.experience?.length || 0)} evidence records.</p></article>
-          <article><h3>Student reflection</h3><p>${safe(student.studentReflections?.interestText || "No interest summary")}</p><p>${safe(student.studentReflections?.personalReflection || "No optional reflection")}</p><p class="muted">${safe(student.studentReflections?.careerUncertainty || "Uncertainty not recorded")}</p></article>
-          <article class="wide"><h3>Portfolio and experience evidence</h3>${(student.experience || []).map((item) => `<p><strong>${safe(item.title)}</strong> - ${safe(item.description || item.outcome || "")}</p>`).join("") || '<p>No shared evidence.</p>'}</article>
-          <article class="wide"><h3>Advisor notes</h3><div id="studentAdvisorNotes">${renderAdvisorNotes(student.id)}</div></article>
-          <article class="wide"><h3>Previous recommendations</h3>${recommendations.length ? recommendations.map((item) => `<p><strong>${safe(item.title)}</strong> - ${safe(item.status)} - ${safe(item.reason)}</p>`).join("") : '<p>No recommendations sent.</p>'}</article>
+          <article><h3>Education</h3><p>${safe(education.university || "University not recorded")}</p><p>${safe(education.programme || "Programme not recorded")} - Year ${safe(education.year || "-")}</p></article>
+          <article><h3>Career direction</h3><p>${safe(getCareerField(preferences.careerFieldId)?.label || "Exploring")}</p><p>${safe(getCareerTrack(preferences.careerFieldId, preferences.careerTrackId)?.label || "No track selected")}</p><p>${safe(reflections.careerUncertainty || "Career uncertainty not recorded")}</p></article>
+          <article><h3>Skills and credentials</h3><div class="tag-row">${getStudentSkills(student).map((skill) => `<span class="tag">${safe(skill)}</span>`).join("")}</div><p>${safe((student.credentials || []).map((item) => item.label).join(", ") || "No credentials recorded")}</p></article>
+          <article><h3>Preferences and availability</h3><p><strong>Industries:</strong> ${safe((preferences.preferredIndustries || reflections.preferredIndustries || []).join(", ") || "Not recorded")}</p><p><strong>Work types:</strong> ${safe((preferences.preferredWorkTypes || reflections.preferredWorkTypes || []).join(", ") || "Not recorded")}</p><p><strong>Internships:</strong> ${safe(student.internshipAvailability || (student.studentSharingPreferences?.openToInternshipRecommendations ? "Open to internship recommendations" : "Not recorded"))}</p></article>
+          <article class="wide"><h3>Selected, completed, and planned modules</h3>${renderModulesByStatus(student) || '<div class="empty-state">No module statuses recorded.</div>'}</article>
+          <article><h3>Course interests</h3><p><strong>Favourite:</strong> ${safe((reflections.favouriteModules || []).join(", ") || "Not recorded")}</p><p><strong>Topics to learn:</strong> ${safe((reflections.topicsToLearn || []).join(", ") || "Not recorded")}</p></article>
+          <article><h3>Interests and reflection</h3><p>${safe(reflections.interestText || "No interest summary")}</p><p>${safe(reflections.personalReflection || "No optional reflection")}</p></article>
+          <article class="wide"><h3>Projects and experience</h3>${(student.experience || []).map((item) => `<p><strong>${safe(item.title)}</strong> - ${safe(item.description || item.outcome || "")}</p>`).join("") || '<p>No shared experience records.</p>'}</article>
         </div>
       </section>
-
-      <section class="panel university-analysis-panel" data-student-record-section="ai">
-        <div class="panel-heading split"><div><p class="eyebrow">Interest analysis</p><h2>Direction and evidence themes</h2></div><span class="analysis-status" data-analysis-status>${safe(analysisStatus)}</span></div>
-        <div class="analysis-provider-summary"><strong>${safe(aiProviderState.connected ? "Configured" : aiProviderState.status)}</strong><span>${providerDetail}</span></div>
-        <div class="form-actions analysis-actions">
-          <button class="primary-action" data-run-ai-analysis="${safe(student.id)}" type="button"${providerConfigured && analysisRun.phase !== "analysing" ? "" : " disabled"}>Run AI analysis</button>
-          <button class="secondary-action" data-use-demo-fallback="${safe(student.id)}" type="button"${analysisRun.phase === "analysing" ? " disabled" : ""}>Use demo fallback</button>
-        </div>
-        <div id="studentAnalysisResult">${analysisRun.phase === "analysing"
-          ? '<div class="analysis-loading" role="status">Analysing student profile with SiliconFlow...</div>'
-          : analysisRun.phase === "error"
-            ? `<div class="analysis-error" role="status">${safe(analysisRun.message || "AI analysis could not be completed. Retry or use the demo fallback.")}</div>`
-            : analysis
-              ? renderAnalysis(analysis)
-              : '<div class="empty-state">Run AI analysis when configured, or use the independent demo fallback. Only consented profile fields and permitted advisor notes are sent.</div>'}</div>
-      </section>
-
-      <section class="panel university-recommendation-tools" data-student-record-section="ai">
-        <div class="panel-heading"><p class="eyebrow">Course Recommendations</p><h2>Recommend a verified module</h2></div>
-        <div class="form-grid">
-          <label class="wide-field">Verified module<select id="universityCourseRecommendationModule"><option value="">Select a module</option>${moduleOptions}</select></label>
-          <label class="wide-field">Reason<textarea id="universityCourseRecommendationReason" placeholder="Connect the module to the student's evidence and direction."></textarea></label>
-          <label>Related career track<input id="universityCourseRecommendationTrack" value="${safe(getCareerTrack(student.careerPreferences?.careerFieldId, student.careerPreferences?.careerTrackId)?.label || "")}"></label>
-          <label>Priority<select id="universityCourseRecommendationPriority"><option>High</option><option selected>Medium</option><option>Low</option></select></label>
-          <label class="wide-field">Advisor note<textarea id="universityCourseRecommendationNote" placeholder="Optional sequencing or discussion note"></textarea></label>
-        </div>
-        <button class="primary-action" data-send-course-recommendation="${safe(student.id)}" type="button">Send course recommendation</button>
-      </section>
-
-      <section class="panel university-recommendation-tools" data-student-record-section="ai">
-        <div class="panel-heading"><p class="eyebrow">Career Direction Recommendations</p><h2>Recommend a direction to explore</h2></div>
-        <div class="form-grid">
-          <label>Broad career field<select id="universityCareerRecommendationField">${universityCareerFields.map((field) => `<option value="${safe(field.id)}"${field.id === student.careerPreferences?.careerFieldId ? " selected" : ""}>${safe(field.label)}</option>`).join("")}</select></label>
-          <label>Career track<select id="universityCareerRecommendationTrack">${universityCareerFields.flatMap((field) => field.tracks.map((track) => `<option value="${safe(field.id)}::${safe(track.id)}"${track.id === student.careerPreferences?.careerTrackId ? " selected" : ""}>${safe(field.label)} - ${safe(track.label)}</option>`)).join("")}</select></label>
-          <label class="wide-field">Explanation<textarea id="universityCareerRecommendationExplanation" placeholder="Explain why this direction is worth exploring, without treating it as a final determination."></textarea></label>
-          <label>Capabilities to develop<input id="universityCareerRecommendationCapabilities" placeholder="SQL, systems thinking"></label>
-          <label>Relevant course areas<input id="universityCareerRecommendationAreas" placeholder="Databases, cloud systems"></label>
-          <label class="wide-field">Supporting profile evidence<input id="universityCareerRecommendationEvidence" placeholder="Completed modules, skills, project evidence"></label>
-        </div>
-        <button class="primary-action" data-send-career-recommendation="${safe(student.id)}" type="button">Send career recommendation</button>
-      </section>
-
-      <section class="panel university-employer-matches" data-student-record-section="academic">
-        <div class="panel-heading"><p class="eyebrow">Employer Opportunity Recommendations</p><h2>${safe(education.university)} partner network</h2><p class="panel-note">Recommended based on student profile and career interests.</p></div>
-        <div class="employer-match-list">${employerMatches.map(({ employer, score, reasons }) => `
-          <article><div class="card-head"><div><span>${safe(relationshipLabels[employer.relationshipType])}</span><h3>${safe(employer.companyName)}</h3></div><strong>${score}/100 guidance relevance</strong></div><p>Recommended because of ${safe(reasons.join(", "))}.</p><p>${safe(employer.evidenceSummary)}</p><a href="${safe(employer.sourceUrl)}" target="_blank" rel="noopener">View information source</a><button class="secondary-action" data-send-employer-recommendation="${safe(student.id)}" data-employer-id="${safe(employer.id)}" type="button">Recommend employer</button></article>`).join("")}</div>
-      </section>
-
-      <section class="panel university-advisor-note-form" data-student-record-section="guidance">
-        <div class="panel-heading"><p class="eyebrow">Advisor and student notes</p><h2>Add advisor note</h2></div>
-        <div class="form-grid">
-          <label>Advisor name or demo role<input id="advisorNoteName" value="Demo career advisor"></label>
-          <label>Date<input id="advisorNoteDate" type="date" value="${today()}"></label>
-          <label>Visibility<select id="advisorNoteVisibility"><option value="shared-with-student">Shared with student</option><option value="internal-advisor-note">Internal advisor note</option></select></label>
-          <label class="toggle-label">AI-analysis consent/status<input id="advisorNoteAiConsent" type="checkbox" checked> Include only when student consent permits</label>
-          <label class="wide-field">Advisor note<textarea id="advisorNoteText" placeholder="Record guidance from a tutor or career discussion."></textarea></label>
-        </div>
-        <button class="primary-action" data-save-advisor-note="${safe(student.id)}" type="button">Save advisor note</button>
-        <p class="panel-note">Internal notes stay in University OS; shared notes appear in Candidate OS.</p>
-      </section>
-
-      <section class="panel" data-student-record-section="timeline"><div class="panel-heading"><p class="eyebrow">Development Timeline</p><h2>Guidance and development activity</h2></div><p>${safe((student.experience || []).length)} experience records, ${safe(recommendations.length)} guidance recommendation(s), and advisor notes are retained in this selected student record.</p><p class="panel-note">Pathway exploration notes.</p></section><div class="form-actions"><button class="primary-action" data-open-candidate-response="${safe(student.id)}" type="button">Open Candidate response view</button></div>`;
-    target.querySelectorAll("[data-student-record-section]").forEach((section) => section.classList.toggle("module-hidden", section.dataset.studentRecordSection !== recordTab));
+      <section class="student-record-section">
+        <div class="panel-heading"><p class="eyebrow">Conversation and guidance record</p><h2>Previous Student Support conversations</h2></div>
+        <p class="panel-note">Keeping a record of the student’s interests, concerns and development goals from previous conversations helps advisors combine personal context, programme data and AI analysis to suggest more suitable study and career pathways.</p>
+        <div class="student-record-conversation-list">${conversationMarkup}</div>
+      </section>`;
   }
 
   function getAnalysisStatusText(run) {
@@ -884,8 +817,6 @@
     const root = document.querySelector("#universityGuidanceApp");
     if (!root) return;
     const students = getConsentedStudents();
-    const selected = getStudentRecord(guidanceState.selectedStudentId) || students[0] || null;
-    if (selected) guidanceState.selectedStudentId = selected.id;
     const activeModule = window.CareerOSModuleNavigation?.active?.("university") || "guidance-inbox";
     if (activeModule === "guidance-inbox") {
       root.innerHTML = "";
@@ -908,7 +839,6 @@
     const programmes = getFilterOptions(students, (student) => student.education?.programmeId);
     const industries = getFilterOptions(students, (student) => student.careerPreferences?.preferredIndustries || []);
     root.innerHTML = `
-      <section class="panel university-overview-panel"><div class="panel-heading"><p class="eyebrow">Student Overview</p><h2>Consented cohort signals</h2></div><div class="university-guidance-stats" id="universityStudentOverview"></div></section>
       <section class="university-student-browser">
         <div class="panel-heading"><p class="eyebrow">Student Records</p><h2>Review student progress, experience, skills, and career plans</h2></div>
         <div class="university-filter-grid">
@@ -923,13 +853,10 @@
           <label>Skill<input data-guidance-filter="skill" value="${safe(filters.skill || "")}" placeholder="Python"></label>
           ${renderCustomFilterSelect("Recommendation status", "recommendationStatus", ["Not started", ...allowedRecommendationStatuses], filters.recommendationStatus, "All statuses")}
         </div>
-        <div class="university-student-layout"><div class="university-student-list" id="universityStudentList"></div><div class="university-student-detail" id="universityStudent360"></div></div>
+        <div class="university-student-list" id="universityStudentList"></div>
       </section>`;
-    renderUniversityStats(students);
     renderStudentCards(getFilteredStudents());
-    renderStudent360(selected);
     bindUniversityEvents();
-    refreshAiStatus();
     window.CareerOSGuidanceExtensions?.renderUniversity?.();
   }
 
@@ -1082,7 +1009,7 @@
 
   function renderSelectedStudentAnalysis(studentId) {
     const student = getStudentRecord(studentId);
-    if (student) renderStudent360(student);
+    if (student) renderStudentCards(getFilteredStudents());
   }
 
   async function runAiAnalysis(studentId) {
@@ -1168,14 +1095,6 @@
     else useDemoFallback(student.id);
   }
 
-  function openCandidateResponse(studentId) {
-    guidanceState.candidatePreviewStudentId = studentId;
-    persistGuidanceState();
-    selectPortal("candidate");
-    state.activeNavTarget = "candidateUniversityRecommendations";
-    window.setTimeout(() => scrollToTarget("candidateUniversityRecommendations"), 0);
-  }
-
   function bindUniversityEvents() {
     const root = document.querySelector("#universityGuidanceApp");
     if (!root || universityEventsBound) return;
@@ -1252,12 +1171,21 @@
         });
       }
 
+      const contactStudent = event.target.closest("[data-contact-guidance-student]");
+      if (contactStudent) {
+        window.CareerOSSupportTickets?.openUniversityContact?.(contactStudent.dataset.contactGuidanceStudent);
+        window.CareerOSModuleNavigation?.select?.("university", "guidance-inbox", "push");
+        return;
+      }
       const studentButton = event.target.closest("[data-open-guidance-student]");
-      if (studentButton) { guidanceState.selectedStudentId = studentButton.dataset.openGuidanceStudent; persistGuidanceState(); renderUniversity(); return; }
+      if (studentButton) {
+        const studentId = studentButton.dataset.openGuidanceStudent;
+        guidanceState.selectedStudentId = guidanceState.selectedStudentId === studentId ? "" : studentId;
+        renderUniversity();
+        return;
+      }
       const employerButton = event.target.closest("[data-open-network-employer]");
       if (employerButton) { guidanceState.selectedInternshipEmployerId = employerButton.dataset.openNetworkEmployer; persistGuidanceState(); renderUniversity(); return; }
-      const recordTab = event.target.closest("[data-student-record-tab]");
-      if (recordTab) { guidanceState.selectedStudentRecordTab = recordTab.dataset.studentRecordTab; persistGuidanceState(); renderUniversity(); return; }
       if (event.target.closest("#showGuidanceExample")) { showEndToEndExample(); return; }
       const runAi = event.target.closest("[data-run-ai-analysis]");
       if (runAi) { runAiAnalysis(runAi.dataset.runAiAnalysis); return; }
@@ -1271,8 +1199,6 @@
       if (employer) { sendEmployerRecommendation(employer.dataset.sendEmployerRecommendation, employer.dataset.employerId); return; }
       const note = event.target.closest("[data-save-advisor-note]");
       if (note) { saveAdvisorNote(note.dataset.saveAdvisorNote); return; }
-      const candidate = event.target.closest("[data-open-candidate-response]");
-      if (candidate) openCandidateResponse(candidate.dataset.openCandidateResponse);
     });
     root.addEventListener("change", (event) => {
       const filter = event.target.closest("[data-guidance-filter]");
