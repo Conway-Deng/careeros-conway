@@ -295,10 +295,35 @@
     document.body.append(modal);
     modal.querySelector("[data-close-candidate-modal]")?.focus();
   }
+  function renderCoopStatusControl(thread) {
+    const options = ["New","Awaiting university reply","University replied","Candidate referred","Employer follow-up","Closed"];
+    const selectOptions = options.map((status) => `<option value="${safe(status)}"${status === thread.status ? " selected" : ""}>${safe(status)}</option>`).join("");
+    const menuOptions = options.map((status) => `
+      <button type="button" role="option" class="coop-status-option${status === thread.status ? " is-selected" : ""}" data-coop-status-value="${safe(status)}" aria-selected="${status === thread.status ? "true" : "false"}">
+        <span>${safe(status)}</span>
+        ${status === thread.status ? `<svg class="coop-status-check" viewBox="0 0 20 20" fill="currentColor" width="16" height="16" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>` : ""}
+      </button>
+    `).join("");
+
+    return `<div class="coop-status-field">
+      <label style="display:block; margin-bottom:6px; font-weight:800; color:var(--ink);">Status</label>
+      <div class="coop-status-custom-select" data-coop-status-custom="${safe(thread.id)}">
+        <button type="button" class="coop-status-trigger" data-coop-status-trigger aria-haspopup="listbox" aria-expanded="false" aria-label="Status: ${safe(thread.status)}">
+          <span class="coop-status-current-label">${safe(thread.status)}</span>
+          <svg class="coop-status-chevron" viewBox="0 0 20 20" fill="currentColor" width="16" height="16" aria-hidden="true"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+        </button>
+        <div class="coop-status-menu" role="listbox" tabIndex="-1" hidden>
+          ${menuOptions}
+        </div>
+        <select data-coop-status="${safe(thread.id)}" style="display:none;">
+          ${selectOptions}
+        </select>
+      </div>
+    </div>`;
+  }
   function coopDetail(thread, role) {
     if (!thread) return '<div class="empty-state">Select a conversation to view full history.</div>';
     const messages = (thread.messages || []).map((message) => `<li><strong>${safe(message.senderName)} | ${safe(message.organisation || message.senderRole)}</strong><p>${safe(message.body)}</p><span>${safe(formatDate(message.createdAt))}</span></li>`).join("");
-    const statusOptions = ["New","Awaiting university reply","University replied","Candidate referred","Employer follow-up","Closed"].map((status) => `<option${status === thread.status ? " selected" : ""}>${status}</option>`).join("");
     const recipients = thread.recipientUniversityNames?.length ? thread.recipientUniversityNames : [thread.universityName];
     const canRefer = role === "university" && (thread.recipientUniversityIds || [thread.universityId]).includes("ucsi");
     return `<div class="coop-detail-content">
@@ -312,7 +337,7 @@
       ${messages ? `<ol class="guidance-timeline" style="margin:12px 0;">${messages}</ol>` : ""}
       ${candidateReferralCard(thread, role)}
       <form data-coop-reply="${safe(thread.id)}" data-coop-role="${role}" style="margin-top:12px;"><label>${role === "employer" ? "Reply to UCSI" : "Reply to employer"}<textarea name="body" required></textarea></label><button class="primary-action" type="submit" style="margin-top:8px;">${role === "employer" ? "Reply to UCSI" : "Send reply"}</button></form>
-      ${role === "university" ? `<div class="compact-actions-row" style="margin-top:12px;"><button class="secondary-action" data-coop-ask-info="${safe(thread.id)}" type="button">Ask for more information</button>${canRefer?`<button class="secondary-action" data-coop-refer="${safe(thread.id)}" type="button">Share Aisha Candidate card</button><button class="secondary-action" data-coop-share-cv="${safe(thread.id)}" type="button">Share Aisha current CV</button>`:""}</div><label style="margin-top:12px; display:block;">Status<select data-coop-status="${safe(thread.id)}">${statusOptions}</select></label>` : ""}
+      ${role === "university" ? `<div class="compact-actions-row" style="margin-top:12px;"><button class="secondary-action" data-coop-ask-info="${safe(thread.id)}" type="button">Ask for more information</button>${canRefer?`<button class="secondary-action" data-coop-refer="${safe(thread.id)}" type="button">Share Aisha Candidate card</button><button class="secondary-action" data-coop-share-cv="${safe(thread.id)}" type="button">Share Aisha current CV</button>`:""}</div>${renderCoopStatusControl(thread)}` : ""}
     </div>`;
   }
   function coopMailbox(threads, selected, role) {
@@ -1019,6 +1044,55 @@
     if (event.target.matches("[data-coop-status]")) { const root=event.target.closest("#universityGuidanceApp");once(`coop-status-${event.target.dataset.coopStatus}`,event.target,async()=>{await patch(universityHeaders(),`/api/workflows/university-coop/${encodeURIComponent(event.target.dataset.coopStatus)}`,{status:event.target.value});await renderUniversity(root);}).catch((error)=>setStatus(root,error.message,"error")); }
   });
   document.addEventListener("click", (event) => {
+    const statusTrigger = event.target.closest("[data-coop-status-trigger]");
+    if (statusTrigger) {
+      const container = statusTrigger.closest("[data-coop-status-custom]");
+      const menu = container?.querySelector(".coop-status-menu");
+      const isOpen = menu && !menu.hidden;
+
+      document.querySelectorAll(".coop-status-menu").forEach((m) => {
+        m.hidden = true;
+        const trig = m.closest("[data-coop-status-custom]")?.querySelector("[data-coop-status-trigger]");
+        if (trig) trig.setAttribute("aria-expanded", "false");
+      });
+
+      if (menu && !isOpen) {
+        menu.hidden = false;
+        statusTrigger.setAttribute("aria-expanded", "true");
+        const selectedOpt = menu.querySelector(".coop-status-option.is-selected") || menu.querySelector(".coop-status-option");
+        selectedOpt?.focus();
+      }
+      return;
+    }
+
+    const statusOptionBtn = event.target.closest("[data-coop-status-value]");
+    if (statusOptionBtn) {
+      const container = statusOptionBtn.closest("[data-coop-status-custom]");
+      const hiddenSelect = container?.querySelector("[data-coop-status]");
+      const val = statusOptionBtn.dataset.coopStatusValue;
+
+      const menu = container?.querySelector(".coop-status-menu");
+      if (menu) {
+        menu.hidden = true;
+        const trig = container?.querySelector("[data-coop-status-trigger]");
+        if (trig) trig.setAttribute("aria-expanded", "false");
+      }
+
+      if (hiddenSelect && hiddenSelect.value !== val) {
+        hiddenSelect.value = val;
+        hiddenSelect.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      return;
+    }
+
+    if (!event.target.closest("[data-coop-status-custom]")) {
+      document.querySelectorAll(".coop-status-menu").forEach((m) => {
+        m.hidden = true;
+        const trig = m.closest("[data-coop-status-custom]")?.querySelector("[data-coop-status-trigger]");
+        if (trig) trig.setAttribute("aria-expanded", "false");
+      });
+    }
+
     if(event.target.matches("[data-close-candidate-modal]")){closeCandidateModal();return;}
     const button = event.target.closest("button"); if (!button) return;
     const retry = button.dataset.loaderRetry;
@@ -1119,7 +1193,33 @@
     if(button.matches("[data-cancel-opportunity-edit]")){state.employerEditing=false;renderEmployer(button.closest("[data-employer-module]"));}
     if(button.matches("[data-school-application-status]"))once(`application-status-${button.dataset.applicationId}`,button,async()=>{await patch(employerHeaders(),`/api/workflows/school-channel/applications/${encodeURIComponent(button.dataset.applicationId)}`,{status:button.dataset.schoolApplicationStatus});if(button.dataset.schoolApplicationStatus==="Interview requested")await post(employerHeaders(),`/api/workflows/applications/${encodeURIComponent(button.dataset.applicationId)}/messages`,{body:"We would like to invite you to an interview for this Demo opportunity."});await rerenderFor(button);}).catch((error)=>setStatus(button.closest("[data-employer-module]"),error.message,"error"));
   });
-  document.addEventListener("keydown",(event)=>{if(event.key==="Escape")closeCandidateModal();});
+  document.addEventListener("keydown",(event)=>{
+    if(event.key==="Escape"){
+      let closed=false;
+      document.querySelectorAll(".coop-status-menu").forEach((m)=>{
+        if(!m.hidden){
+          m.hidden=true;
+          closed=true;
+          const trig=m.closest("[data-coop-status-custom]")?.querySelector("[data-coop-status-trigger]");
+          if(trig){trig.setAttribute("aria-expanded","false");trig.focus();}
+        }
+      });
+      if(closed)return;
+      closeCandidateModal();
+      return;
+    }
+    if(event.key==="ArrowDown"||event.key==="ArrowUp"){
+      const activeOption=event.target.closest(".coop-status-option");
+      if(activeOption){
+        event.preventDefault();
+        const menu=activeOption.closest(".coop-status-menu");
+        const options=Array.from(menu.querySelectorAll(".coop-status-option"));
+        const idx=options.indexOf(activeOption);
+        if(event.key==="ArrowDown"&&idx<options.length-1){options[idx+1].focus();}
+        else if(event.key==="ArrowUp"&&idx>0){options[idx-1].focus();}
+      }
+    }
+  });
 
   window.CareerOSPartnerOpportunities = { initialized:true, renderCandidate, renderEmployer, renderUniversity };
 })();
