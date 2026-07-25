@@ -840,6 +840,46 @@
     window.CareerOSPathwayInsights?.renderUniversity?.(root);
   }
 
+  function renderCustomFilterSelect(labelText, filterKey, items, selectedValue, defaultLabel) {
+    const normalized = items.map((item) => {
+      if (typeof item === "object" && item !== null) {
+        return { value: String(item.value ?? item.id ?? ""), label: String(item.label ?? item.name ?? item.value) };
+      }
+      return { value: String(item), label: String(item) };
+    });
+    if (defaultLabel) {
+      normalized.unshift({ value: "", label: defaultLabel });
+    }
+    const selVal = String(selectedValue ?? "");
+    const currentItem = normalized.find((item) => item.value === selVal) || normalized[0] || { value: "", label: defaultLabel || "" };
+
+    const menuOptions = normalized.map((item) => {
+      const isSelected = item.value === selVal;
+      return `<button type="button" role="option" class="univ-select-option${isSelected ? " is-selected" : ""}" data-univ-select-value="${safe(item.value)}" aria-selected="${isSelected ? "true" : "false"}">
+        <span>${safe(item.label)}</span>
+        ${isSelected ? `<svg class="univ-select-check" viewBox="0 0 20 20" fill="currentColor" width="16" height="16" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>` : ""}
+      </button>`;
+    }).join("");
+
+    const nativeOptions = normalized.map((item) => `<option value="${safe(item.value)}"${item.value === selVal ? " selected" : ""}>${safe(item.label)}</option>`).join("");
+
+    return `<div class="univ-select-field">
+      <label style="display:block; font-size:0.88rem; font-weight:800; color:var(--ink); margin-bottom:4px;">${safe(labelText)}</label>
+      <div class="univ-custom-select" data-univ-select-container>
+        <button type="button" class="univ-select-trigger" data-univ-select-trigger aria-haspopup="listbox" aria-expanded="false" aria-label="${safe(labelText)}: ${safe(currentItem.label)}">
+          <span class="univ-select-label">${safe(currentItem.label)}</span>
+          <svg class="univ-select-chevron" viewBox="0 0 20 20" fill="currentColor" width="16" height="16" aria-hidden="true"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+        </button>
+        <div class="univ-select-menu" role="listbox" tabIndex="-1" hidden>
+          ${menuOptions}
+        </div>
+        <select data-guidance-filter="${safe(filterKey)}" style="display:none;">
+          ${nativeOptions}
+        </select>
+      </div>
+    </div>`;
+  }
+
   function renderUniversity() {
     const root = document.querySelector("#universityGuidanceApp");
     if (!root) return;
@@ -873,15 +913,15 @@
         <div class="panel-heading"><p class="eyebrow">Student Records</p><h2>Review student progress, experience, skills, and career plans</h2></div>
         <div class="university-filter-grid">
           <label>Search<input data-guidance-filter="search" type="search" value="${safe(filters.search || "")}" placeholder="Name, programme, skill, module"></label>
-          <label>University<select data-guidance-filter="universityId">${optionList(universities, filters.universityId, "All universities")}</select></label>
-          <label>Programme<select data-guidance-filter="programmeId">${optionList(programmes, filters.programmeId, "All programmes")}</select></label>
-          <label>Year<select data-guidance-filter="year">${optionList([1, 2, 3, 4], filters.year, "All years")}</select></label>
-          <label>Career field<select data-guidance-filter="careerFieldId"><option value="">All fields</option>${universityCareerFields.map((field) => `<option value="${safe(field.id)}"${field.id === filters.careerFieldId ? " selected" : ""}>${safe(field.label)}</option>`).join("")}</select></label>
-          <label>Career track<select data-guidance-filter="careerTrackId"><option value="">All tracks</option>${universityCareerFields.flatMap((field) => field.tracks).map((track) => `<option value="${safe(track.id)}"${track.id === filters.careerTrackId ? " selected" : ""}>${safe(track.label)}</option>`).join("")}</select></label>
-          <label>Preferred industry<select data-guidance-filter="industry">${optionList(industries, filters.industry, "All industries")}</select></label>
+          ${renderCustomFilterSelect("University", "universityId", universities, filters.universityId, "All universities")}
+          ${renderCustomFilterSelect("Programme", "programmeId", programmes, filters.programmeId, "All programmes")}
+          ${renderCustomFilterSelect("Year", "year", [1, 2, 3, 4], filters.year, "All years")}
+          ${renderCustomFilterSelect("Career field", "careerFieldId", universityCareerFields.map((field) => ({ value: field.id, label: field.label })), filters.careerFieldId, "All fields")}
+          ${renderCustomFilterSelect("Career track", "careerTrackId", universityCareerFields.flatMap((field) => field.tracks).map((track) => ({ value: track.id, label: track.label })), filters.careerTrackId, "All tracks")}
+          ${renderCustomFilterSelect("Preferred industry", "industry", industries, filters.industry, "All industries")}
           <label>Selected module<input data-guidance-filter="module" value="${safe(filters.module || "")}" placeholder="Database Systems"></label>
           <label>Skill<input data-guidance-filter="skill" value="${safe(filters.skill || "")}" placeholder="Python"></label>
-          <label>Recommendation status<select data-guidance-filter="recommendationStatus">${optionList(["Not started", ...allowedRecommendationStatuses], filters.recommendationStatus, "All statuses")}</select></label>
+          ${renderCustomFilterSelect("Recommendation status", "recommendationStatus", ["Not started", ...allowedRecommendationStatuses], filters.recommendationStatus, "All statuses")}
         </div>
         <div class="university-student-layout"><div class="university-student-list" id="universityStudentList"></div><div class="university-student-detail" id="universityStudent360"></div></div>
       </section>`;
@@ -1141,6 +1181,55 @@
     if (!root || universityEventsBound) return;
     universityEventsBound = true;
     root.addEventListener("click", (event) => {
+      const univTrigger = event.target.closest("[data-univ-select-trigger]");
+      if (univTrigger) {
+        const container = univTrigger.closest("[data-univ-select-container]");
+        const menu = container?.querySelector(".univ-select-menu");
+        const isOpen = menu && !menu.hidden;
+
+        document.querySelectorAll(".univ-select-menu").forEach((m) => {
+          m.hidden = true;
+          const trig = m.closest("[data-univ-select-container]")?.querySelector("[data-univ-select-trigger]");
+          if (trig) trig.setAttribute("aria-expanded", "false");
+        });
+
+        if (menu && !isOpen) {
+          menu.hidden = false;
+          univTrigger.setAttribute("aria-expanded", "true");
+          const selectedOpt = menu.querySelector(".univ-select-option.is-selected") || menu.querySelector(".univ-select-option");
+          selectedOpt?.focus();
+        }
+        return;
+      }
+
+      const univOptionBtn = event.target.closest("[data-univ-select-value]");
+      if (univOptionBtn) {
+        const container = univOptionBtn.closest("[data-univ-select-container]");
+        const hiddenSelect = container?.querySelector("select");
+        const val = univOptionBtn.dataset.univSelectValue;
+
+        const menu = container?.querySelector(".univ-select-menu");
+        if (menu) {
+          menu.hidden = true;
+          const trig = container?.querySelector("[data-univ-select-trigger]");
+          if (trig) trig.setAttribute("aria-expanded", "false");
+        }
+
+        if (hiddenSelect && hiddenSelect.value !== val) {
+          hiddenSelect.value = val;
+          hiddenSelect.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        return;
+      }
+
+      if (!event.target.closest("[data-univ-select-container]")) {
+        document.querySelectorAll(".univ-select-menu").forEach((m) => {
+          m.hidden = true;
+          const trig = m.closest("[data-univ-select-container]")?.querySelector("[data-univ-select-trigger]");
+          if (trig) trig.setAttribute("aria-expanded", "false");
+        });
+      }
+
       const studentButton = event.target.closest("[data-open-guidance-student]");
       if (studentButton) { guidanceState.selectedStudentId = studentButton.dataset.openGuidanceStudent; persistGuidanceState(); renderUniversity(); return; }
       const employerButton = event.target.closest("[data-open-network-employer]");
@@ -1176,6 +1265,36 @@
       guidanceState.filters[filter.dataset.guidanceFilter] = filter.value;
       persistGuidanceState();
       renderStudentCards(getFilteredStudents());
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        document.querySelectorAll(".univ-select-menu").forEach((m) => {
+          if (!m.hidden) {
+            m.hidden = true;
+            const trig = m.closest("[data-univ-select-container]")?.querySelector("[data-univ-select-trigger]");
+            if (trig) {
+              trig.setAttribute("aria-expanded", "false");
+              trig.focus();
+            }
+          }
+        });
+        return;
+      }
+
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        const activeOption = event.target.closest(".univ-select-option");
+        if (activeOption) {
+          event.preventDefault();
+          const menu = activeOption.closest(".univ-select-menu");
+          const options = Array.from(menu.querySelectorAll(".univ-select-option"));
+          const idx = options.indexOf(activeOption);
+          if (event.key === "ArrowDown" && idx < options.length - 1) {
+            options[idx + 1].focus();
+          } else if (event.key === "ArrowUp" && idx > 0) {
+            options[idx - 1].focus();
+          }
+        }
+      }
     });
   }
 

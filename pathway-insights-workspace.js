@@ -218,6 +218,39 @@
     </div>`;
   }
 
+  function renderPathwayStudentSelect(student) {
+    const students = getConsentedStudents();
+    const currentStudent = students.find((s) => s.id === student.id) || students[0];
+    const currentLabel = currentStudent ? `${currentStudent.name} · ${currentStudent.education?.programme || currentStudent.id}` : "";
+
+    const menuOptions = students.map((s) => {
+      const isSelected = s.id === student.id;
+      const label = `${s.name} · ${s.education?.programme || s.id}`;
+      return `<button type="button" role="option" class="univ-select-option${isSelected ? " is-selected" : ""}" data-univ-select-value="${safe(s.id)}" aria-selected="${isSelected ? "true" : "false"}">
+        <span>${safe(label)}</span>
+        ${isSelected ? `<svg class="univ-select-check" viewBox="0 0 20 20" fill="currentColor" width="16" height="16" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>` : ""}
+      </button>`;
+    }).join("");
+
+    const nativeOptions = students.map((s) => `<option value="${safe(s.id)}"${s.id === student.id ? " selected" : ""}>${safe(s.name)} · ${safe(s.education?.programme || s.id)}</option>`).join("");
+
+    return `<div class="univ-select-field">
+      <label style="display:block; font-size:0.88rem; font-weight:800; color:var(--ink); margin-bottom:6px;">Select Student</label>
+      <div class="univ-custom-select" data-univ-select-container>
+        <button type="button" class="univ-select-trigger" data-univ-select-trigger aria-haspopup="listbox" aria-expanded="false" aria-label="Select Student: ${safe(currentLabel)}">
+          <span class="univ-select-label">${safe(currentLabel)}</span>
+          <svg class="univ-select-chevron" viewBox="0 0 20 20" fill="currentColor" width="16" height="16" aria-hidden="true"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+        </button>
+        <div class="univ-select-menu" role="listbox" tabIndex="-1" hidden>
+          ${menuOptions}
+        </div>
+        <select data-pathway-student-select style="display:none;">
+          ${nativeOptions}
+        </select>
+      </div>
+    </div>`;
+  }
+
   function renderBuildTab(student) {
     const isGenerating = state.isGenerating;
     const scopes = state.selectedScopes;
@@ -225,11 +258,7 @@
     return `<div class="pathway-build-layout" style="display:grid; grid-template-columns: minmax(280px, 1fr) minmax(360px, 1.8fr); gap:16px; align-items:start;">
       <div class="pathway-left-column" style="display:flex; flex-direction:column; gap:14px;">
         <div class="panel" style="padding:14px;">
-          <label style="display:block; font-weight:bold; margin-bottom:6px;">Select Student
-            <select data-pathway-student-select style="width:100%; margin-top:4px; font:inherit;">
-              ${getConsentedStudents().map(s => `<option value="${safe(s.id)}"${s.id === student.id ? " selected" : ""}>${safe(s.name)} · ${safe(s.education?.programme || s.id)}</option>`).join("")}
-            </select>
-          </label>
+          ${renderPathwayStudentSelect(student)}
           ${renderStudentProfileSnapshot(student)}
         </div>
 
@@ -661,6 +690,88 @@
       state.evidenceFilterTrack = event.target.value;
       renderUniversity(root);
       return;
+    }
+  });
+
+  document.addEventListener("click", (event) => {
+    const univTrigger = event.target.closest("[data-univ-select-trigger]");
+    if (univTrigger) {
+      const container = univTrigger.closest("[data-univ-select-container]");
+      const menu = container?.querySelector(".univ-select-menu");
+      const isOpen = menu && !menu.hidden;
+
+      document.querySelectorAll(".univ-select-menu").forEach((m) => {
+        m.hidden = true;
+        const trig = m.closest("[data-univ-select-container]")?.querySelector("[data-univ-select-trigger]");
+        if (trig) trig.setAttribute("aria-expanded", "false");
+      });
+
+      if (menu && !isOpen) {
+        menu.hidden = false;
+        univTrigger.setAttribute("aria-expanded", "true");
+        const selectedOpt = menu.querySelector(".univ-select-option.is-selected") || menu.querySelector(".univ-select-option");
+        selectedOpt?.focus();
+      }
+      return;
+    }
+
+    const univOptionBtn = event.target.closest("[data-univ-select-value]");
+    if (univOptionBtn) {
+      const container = univOptionBtn.closest("[data-univ-select-container]");
+      const hiddenSelect = container?.querySelector("select");
+      const val = univOptionBtn.dataset.univSelectValue;
+
+      const menu = container?.querySelector(".univ-select-menu");
+      if (menu) {
+        menu.hidden = true;
+        const trig = container?.querySelector("[data-univ-select-trigger]");
+        if (trig) trig.setAttribute("aria-expanded", "false");
+      }
+
+      if (hiddenSelect && hiddenSelect.value !== val) {
+        hiddenSelect.value = val;
+        hiddenSelect.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      return;
+    }
+
+    if (!event.target.closest("[data-univ-select-container]")) {
+      document.querySelectorAll(".univ-select-menu").forEach((m) => {
+        m.hidden = true;
+        const trig = m.closest("[data-univ-select-container]")?.querySelector("[data-univ-select-trigger]");
+        if (trig) trig.setAttribute("aria-expanded", "false");
+      });
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      document.querySelectorAll(".univ-select-menu").forEach((m) => {
+        if (!m.hidden) {
+          m.hidden = true;
+          const trig = m.closest("[data-univ-select-container]")?.querySelector("[data-univ-select-trigger]");
+          if (trig) {
+            trig.setAttribute("aria-expanded", "false");
+            trig.focus();
+          }
+        }
+      });
+      return;
+    }
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      const activeOption = event.target.closest(".univ-select-option");
+      if (activeOption) {
+        event.preventDefault();
+        const menu = activeOption.closest(".univ-select-menu");
+        const options = Array.from(menu.querySelectorAll(".univ-select-option"));
+        const idx = options.indexOf(activeOption);
+        if (event.key === "ArrowDown" && idx < options.length - 1) {
+          options[idx + 1].focus();
+        } else if (event.key === "ArrowUp" && idx > 0) {
+          options[idx - 1].focus();
+        }
+      }
     }
   });
 
