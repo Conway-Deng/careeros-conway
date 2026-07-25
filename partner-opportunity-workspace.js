@@ -41,6 +41,11 @@
     contactError:"",
     universityOpportunityContactSentId:"",
     universityOpportunityContactThreadId:"",
+    activeOpportunityShareId:"",
+    opportunityShareDraft:"",
+    opportunityShareSubmitState:"idle",
+    opportunityShareError:"",
+    opportunityShareSentId:"",
   };
   const pending = new Set();
   let searchTimer;
@@ -695,11 +700,32 @@
       </div>`;
   }
 
+  function opportunityRecommendationNote(item) {
+    return `I recommend reviewing ${item.title} with ${item.company || item.companyName}. ${item.applicationTiming || "Confirm current availability through the official source."}`;
+  }
+
+  function renderOpportunityShareComposer(item) {
+    const isSubmitting = state.opportunityShareSubmitState === "submitting";
+    const note = state.opportunityShareDraft || opportunityRecommendationNote(item);
+    return `<form class="panel opportunity-share-composer" data-share-opportunity-form="${safe(item.id)}" style="margin-top:12px;">
+      <h4>Share with student</h4>
+      <label>Student<select name="studentId" required><option value="demo-ucsi-aisha-rahman">Aisha Rahman</option></select></label>
+      <label>Optional note<textarea name="note">${safe(note)}</textarea></label>
+      ${state.opportunityShareError ? `<p class="save-message" data-tone="error" role="alert">${safe(state.opportunityShareError)}</p>` : ""}
+      <div class="compact-actions-row">
+        <button class="primary-action" type="submit"${isSubmitting ? " disabled" : ""}>${isSubmitting ? "Sending..." : "Send recommendation"}</button>
+        <button class="secondary-action" data-share-opportunity-cancel type="button"${isSubmitting ? " disabled" : ""}>Cancel</button>
+      </div>
+    </form>`;
+  }
+
   function universityOpportunityDetail(item) {
     if (!item) return '<div class="empty-state">Select an opportunity to view full details.</div>';
     const sourceLabelText = item.sourceLabel || "Official Portal";
     const isComposerOpen = state.activeOpportunityContactId === item.id;
     const isSentSuccess = state.universityOpportunityContactSentId === item.id;
+    const isShareOpen = state.activeOpportunityShareId === item.id;
+    const isShareSent = state.opportunityShareSentId === item.id;
 
     return `<section class="panel opportunity-detail-panel">
       <div class="card-head">
@@ -730,9 +756,12 @@
       <div class="compact-actions-row" style="margin-top:16px;">
         ${item.sourceUrl ? `<a class="secondary-action" href="${safe(item.sourceUrl)}" target="_blank" rel="noopener noreferrer">View official source (${safe(sourceLabelText)})</a>` : ""}
         <button class="primary-action" data-contact-opportunity-employer="${safe(item.id)}" type="button">Contact employer</button>
+        <button class="secondary-action" data-share-opportunity-student="${safe(item.id)}" type="button">Share with student</button>
       </div>
       ${isComposerOpen ? renderOpportunityContactComposer(item) : ""}
       ${isSentSuccess ? renderOpportunityContactSuccess() : ""}
+      ${isShareOpen ? renderOpportunityShareComposer(item) : ""}
+      ${isShareSent ? '<p class="save-message" role="status">Recommendation sent to Aisha Rahman.</p>' : ""}
     </section>`;
   }
   async function renderUniversity(root) {
@@ -841,6 +870,56 @@
   }
 
   document.addEventListener("submit", (event) => {
+    const shareOpportunityForm = event.target.closest("[data-share-opportunity-form]");
+    if (shareOpportunityForm) {
+      event.preventDefault();
+      const opportunityId = shareOpportunityForm.dataset.shareOpportunityForm;
+      const opportunityCatalog = (typeof window !== "undefined" && window.VERIFIED_INTERNSHIP_OPPORTUNITIES) || [];
+      const item = opportunityCatalog.find((row) => row.id === opportunityId);
+      const note = shareOpportunityForm.elements.note.value.trim();
+      if (!item || typeof window.CareerOSSupportTickets?.createUniversityMessage !== "function") {
+        state.opportunityShareError = "We couldn't send this recommendation. Try again.";
+        renderUniversity(shareOpportunityForm.closest("#universityGuidanceApp"));
+        return;
+      }
+      state.opportunityShareDraft = note;
+      state.opportunityShareSubmitState = "submitting";
+      state.opportunityShareError = "";
+      renderUniversity(shareOpportunityForm.closest("#universityGuidanceApp"));
+      const university = item.university || item.universityName || "UCSI University";
+      const employer = item.company || item.companyName || "Partner employer";
+      const companyId = item.companyId || employer.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      once(`share-opportunity-${opportunityId}`,shareOpportunityForm.querySelector('[type="submit"]'),async()=>{
+        await window.CareerOSSupportTickets.createUniversityMessage({
+          type:"partner_opportunity_recommendation",
+          studentId:shareOpportunityForm.elements.studentId.value,
+          opportunityId:item.id,
+          senderRole:"Placement Coordinator",
+          senderName:"Placement Coordinator",
+          subject:`${university} partner opportunity recommendation`,
+          title:item.title,
+          employer,
+          companyId,
+          university,
+          message:note,
+          location:item.location || "",
+          workMode:item.workMode || "",
+          applicationTiming:item.applicationTiming || "",
+          sourceUrl:item.sourceUrl || "",
+          status:"Staff replied",
+        });
+        state.opportunityShareSubmitState = "idle";
+        state.activeOpportunityShareId = "";
+        state.opportunityShareDraft = "";
+        state.opportunityShareSentId = opportunityId;
+        await renderUniversity(shareOpportunityForm.closest("#universityGuidanceApp"));
+      }).catch((error)=>{
+        state.opportunityShareSubmitState = "idle";
+        state.opportunityShareError = "We couldn't send this recommendation. Try again.";
+        renderUniversity(shareOpportunityForm.closest("#universityGuidanceApp"));
+      });
+      return;
+    }
     const submitContactEmployerForm = event.target.closest("[data-submit-contact-employer]");
     if (submitContactEmployerForm) {
       event.preventDefault();
@@ -952,11 +1031,31 @@
     if (retry === "employer-partners") { renderEmployer(button.closest("[data-employer-module]")); return; }
     if (button.matches("[data-contact-opportunity-employer]")) {
       state.activeOpportunityContactId = button.dataset.contactOpportunityEmployer;
+      state.activeOpportunityShareId = "";
       state.contactError = "";
       state.universityOpportunityContactSentId = "";
       state.universityOpportunityContactThreadId = "";
       state.contactDraft = null;
       state.selectedContactAttachments = new Set();
+      renderUniversity(button.closest("#universityGuidanceApp"));
+      return;
+    }
+    if (button.matches("[data-share-opportunity-student]")) {
+      const opportunityId = button.dataset.shareOpportunityStudent;
+      const opportunityCatalog = (typeof window !== "undefined" && window.VERIFIED_INTERNSHIP_OPPORTUNITIES) || [];
+      const item = opportunityCatalog.find((row) => row.id === opportunityId);
+      state.activeOpportunityShareId = opportunityId;
+      state.activeOpportunityContactId = "";
+      state.opportunityShareDraft = item ? opportunityRecommendationNote(item) : "";
+      state.opportunityShareError = "";
+      state.opportunityShareSentId = "";
+      renderUniversity(button.closest("#universityGuidanceApp"));
+      return;
+    }
+    if (button.matches("[data-share-opportunity-cancel]")) {
+      state.activeOpportunityShareId = "";
+      state.opportunityShareDraft = "";
+      state.opportunityShareError = "";
       renderUniversity(button.closest("#universityGuidanceApp"));
       return;
     }

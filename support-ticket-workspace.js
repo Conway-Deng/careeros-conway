@@ -116,12 +116,13 @@
       const latest = latestMessage(thread);
       const unread = kind === "message" && latest?.senderRole === "university";
       const detailHtml = kind === "university" ? universityDetail(thread) : candidateDetail(thread, kind);
+      const displayTitle = context(thread).type === "partner_opportunity_recommendation" ? context(thread).title || thread.title : thread.title;
       return `<article class="university-student-card support-thread-card${isExpanded ? " is-selected" : ""}" data-thread-id="${safe(thread.id)}">
         <button class="support-thread-header-btn" data-support-open="${safe(thread.id)}" data-support-kind="${kind}" type="button" aria-expanded="${isExpanded ? "true" : "false"}" aria-controls="support-detail-${safe(thread.id)}" style="background:none; border:none; padding:0; width:100%; text-align:left; font:inherit; color:inherit; cursor:pointer;">
           <div class="card-head">
             <div>
               <span>${kind === "ticket" ? safe(reference(thread)) : safe(metadata.messageType || thread.type)}</span>
-              <h3>${safe(thread.title)}</h3>
+              <h3>${safe(displayTitle)}</h3>
             </div>
             <div style="display:flex; align-items:center; gap:8px;">
               <strong class="status-badge">${safe(displayStatus(thread.status))}${unread ? ' <span class="status-badge">Unread</span>' : ""}</strong>
@@ -150,7 +151,7 @@
     }
     if (!details.length) return "";
     const isCompany = Boolean(value.companyId || value.companyName);
-    const linkLabel = isCompany ? "View company information" : "View course details";
+    const linkLabel = value.type === "partner_opportunity_recommendation" ? "View opportunity" : isCompany ? "View company information" : "View course details";
     return `<div class="support-related"><strong>Related details</strong><p>${safe(details.join(" · "))}</p>${value.sourceUrl ? `<a href="${safe(value.sourceUrl)}" target="_blank" rel="noopener">${safe(linkLabel)}</a>` : ""}</div>`;
   }
 
@@ -185,7 +186,7 @@
       <p><strong>Category:</strong> ${safe(metadata.category || thread.type)} · <strong>Department:</strong> ${safe(metadata.department || "Student Services")}</p>
       <p><strong>Assigned staff:</strong> ${safe(assignedStaff(thread))}</p>
       <p><strong>University:</strong> ${safe(thread.universityName || "University not recorded")}</p>
-      <p><strong>Original request:</strong> ${safe(thread.question)}</p>
+      <p><strong>${kind === "message" ? "Message" : "Original request"}:</strong> ${safe(thread.question)}</p>
       ${thread.additionalNotes ? `<p><strong>Additional context:</strong> ${safe(thread.additionalNotes)}</p>` : ""}
       ${relatedContext(thread)}${appointmentMarkup(thread)}${timeline(thread)}
       <label>Reply<textarea data-support-reply="${safe(thread.id)}" placeholder="Write a reply"></textarea></label>
@@ -216,7 +217,9 @@
   }
 
   function mailbox(kind) {
-    const source = candidateThreads.filter((thread) => isPolished(thread) && origin(thread) === (kind === "ticket" ? "candidate_initiated" : "university_initiated"));
+    const source = candidateThreads
+      .filter((thread) => isPolished(thread) && origin(thread) === (kind === "ticket" ? "candidate_initiated" : "university_initiated"))
+      .sort((left, right) => new Date(right.updatedAt || right.createdAt || 0) - new Date(left.updatedAt || left.createdAt || 0));
     const selectedId = kind === "ticket" ? selectedTicketId : selectedMessageId;
     return `<div class="support-mailbox-list" style="display:grid; gap:12px;">${threadList(source, selectedId, kind)}</div>`;
   }
@@ -270,9 +273,44 @@
 
   async function createUniversityMessage(recommendation) {
     const typeMap = {course:"Course recommendation", career:"Career recommendation", employer:"Partner opportunity"};
-    const messageType = typeMap[recommendation.type] || "General advisor message";
-    await api(universityHeaders, "/api/guidance/requests", {method:"POST", body:JSON.stringify({studentId:recommendation.studentId, category:messageType, messageType, department:recommendation.type === "course" ? "Course Advice Centre" : recommendation.type === "employer" ? "Internship and Placement Team" : "Career Services", assignedStaffName:recommendation.type === "course" ? "Course Advisor" : recommendation.type === "employer" ? "Placement Coordinator" : "Career Advisor", title:recommendation.title, question:recommendation.reason, opportunityContext:{recommendationId:recommendation.id, courseId:recommendation.moduleId || "", companyId:recommendation.companyId || "", companyName:recommendation.companyName || "", sourceUrl:recommendation.sourceUrl || "", employerNetworkId:recommendation.employerNetworkId || "", opportunityId:recommendation.id, opportunityTitle:recommendation.title}})});
+    const isPartnerOpportunity = recommendation.type === "partner_opportunity_recommendation";
+    const messageType = isPartnerOpportunity ? "Partner opportunity" : typeMap[recommendation.type] || "General advisor message";
+    const department = isPartnerOpportunity || recommendation.type === "employer" ? "Internship and Placement Team" : recommendation.type === "course" ? "Course Advice Centre" : "Career Services";
+    const senderName = isPartnerOpportunity ? "Placement Coordinator" : recommendation.type === "course" ? "Course Advisor" : recommendation.type === "employer" ? "Placement Coordinator" : "Career Advisor";
+    const result = await api(universityHeaders, "/api/guidance/requests", {method:"POST", body:JSON.stringify({
+      type:recommendation.type,
+      studentId:recommendation.studentId,
+      category:isPartnerOpportunity ? "Company or opportunity recommendation" : messageType,
+      messageType,
+      department,
+      assignedStaffName:senderName,
+      title:recommendation.subject || recommendation.title,
+      question:recommendation.message || recommendation.reason || `Please review ${recommendation.title}.`,
+      opportunityContext:{
+        type:recommendation.type,
+        recommendationId:recommendation.id || "",
+        courseId:recommendation.moduleId || "",
+        companyId:recommendation.companyId || "",
+        companyName:recommendation.employer || recommendation.companyName || "",
+        employer:recommendation.employer || recommendation.companyName || "",
+        university:recommendation.university || "",
+        sourceUrl:recommendation.sourceUrl || "",
+        employerNetworkId:recommendation.employerNetworkId || "",
+        opportunityId:recommendation.opportunityId || recommendation.id || "",
+        opportunityTitle:recommendation.title,
+        title:recommendation.title,
+        message:recommendation.message || "",
+        location:recommendation.location || "",
+        workMode:recommendation.workMode || "",
+        applicationTiming:recommendation.applicationTiming || "",
+        senderRole:recommendation.senderRole || senderName,
+        senderName:recommendation.senderName || senderName,
+        subject:recommendation.subject || recommendation.title,
+        status:recommendation.status || "Staff replied",
+      },
+    })});
     await refresh(true);
+    return result;
   }
 
   document.addEventListener("click", async (event) => {

@@ -38,7 +38,15 @@ async function handleSupportTicketApi(req, res, pathname) {
       if (!studentId || !input.title || !input.question || String(input.question).length > 4000) return send(res, 400, {ok:false, message:"Invalid guidance request."});
       const id = input.id || `thread-${Date.now()}`;
       const origin = actor.role === "university" ? "university_initiated" : "candidate_initiated";
-      const row = await repo.createGuidanceThread(actor, {id, studentId, type:input.category || input.consultationType || input.type || "Other", title:input.title, question:input.question, programme:input.programme, year:input.year, urgency:input.urgency, additionalNotes:input.notes, consent:input.consentScopes || input.consent || {}, opportunityContext:ticketContext(input, id, origin)});
+      const isPartnerRecommendation = actor.role === "university" && input.type === "partner_opportunity_recommendation";
+      const opportunityContext = isPartnerRecommendation
+        ? {...(input.opportunityContext || {}), type:"partner_opportunity_recommendation", studentId, senderRole:"Placement Coordinator", senderName:"Placement Coordinator", createdAt:new Date().toISOString(), status:"Staff replied"}
+        : input.opportunityContext || {};
+      let row = await repo.createGuidanceThread(actor, {id, studentId, type:input.category || input.consultationType || input.type || "Other", title:input.title, question:input.question, programme:input.programme, year:input.year, urgency:input.urgency, additionalNotes:input.notes, consent:input.consentScopes || input.consent || {}, opportunityContext:ticketContext({...input, opportunityContext}, id, origin)});
+      if (isPartnerRecommendation) {
+        row = await repo.updateThreadStatus(actor, row.id, "Under review");
+        row = await repo.updateThreadStatus(actor, row.id, "Advisor responded");
+      }
       return send(res, 201, {ok:true, request:row, developmentOnly:!process.env.DATABASE_URL});
     }
     if (req.method === "GET" && parts.length === 3) return send(res, 200, {ok:true, requests:await repo.listThreads(actor), developmentOnly:!process.env.DATABASE_URL});
