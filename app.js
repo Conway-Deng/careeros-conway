@@ -8131,31 +8131,36 @@ function getProgrammeCareerSuggestions(programme) {
   return universityProgrammeCareerSuggestions.find((suggestion) => suggestion.pattern.test(programme)) || null;
 }
 
-function refreshCoursePlannerSelection() {
+function refreshCoursePlannerSelection({ rebuildProgrammes = true } = {}) {
   const universitySelect = $("#universityDataset");
   const yearSelect = $("#universityStudentYear");
   const programmeSelect = $("#universityProgramme");
-  if (!universitySelect || !yearSelect || !programmeSelect) return;
+  if (!universitySelect || !yearSelect || !programmeSelect) return [];
 
   if (!universityCourseCatalogs.some((catalog) => catalog.id === universitySelect.value)) universitySelect.value = "";
   if (!["1", "2", "3", "4", "5"].includes(yearSelect.value)) yearSelect.value = "2";
 
-  renderUniversityCatalogControls();
+  if (rebuildProgrammes) renderUniversityCatalogControls();
+  const selectedUniversityId = universitySelect.value;
+  const selectedProgrammeId = programmeSelect.value;
+  const selectedYear = yearSelect.value;
   const catalog = getSelectedUniversityCatalog();
-  const availableIds = new Set(getAvailableUniversityProgrammes(catalog, getSelectedUniversityYear()).map((programme) => programme.programmeId));
-  if (!availableIds.has(programmeSelect.value)) programmeSelect.value = "";
+  const availableIds = new Set(getAvailableUniversityProgrammes(catalog, Number(selectedYear)).map((programme) => programme.programmeId));
+  if (!availableIds.has(selectedProgrammeId)) programmeSelect.value = "";
 
   const programme = getSelectedUniversityProgrammeRecord(catalog);
   state.studentProfile.coursePlanning = {
     ...(state.studentProfile.coursePlanning || {}),
-    universityId: catalog?.id || "",
+    universityId: selectedUniversityId,
     programmeId: programme?.programmeId || "",
-    year: yearSelect.value,
+    year: selectedYear,
   };
   persistStudentProfile();
   saveUniversitySelectionState();
+  const modules = getCurrentVerifiedPlannerModules();
   renderUniversityDbSummary();
   renderUniversityPlannerViews();
+  return modules;
 }
 
 function renderUniversityCareerControls({ preserveTrackId = "", requireNewTrack = false } = {}) {

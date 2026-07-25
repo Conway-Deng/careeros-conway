@@ -4,6 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { Readable } = require("node:stream");
+const vm = require("node:vm");
 const { getVerifiedGuidanceData } = require("../server/verified-guidance-data");
 const {
   COURSE_RECOMMENDATION_MAX_TOKENS,
@@ -65,6 +66,13 @@ function validModel(evidence) {
   };
 }
 
+function extractFunction(source, name, nextName) {
+  const start = source.indexOf(`function ${name}`);
+  const end = source.indexOf(`function ${nextName}`, start);
+  assert.ok(start >= 0 && end > start, `Could not extract ${name}`);
+  return source.slice(start, end).trim();
+}
+
 (async () => {
   const root = path.resolve(__dirname, "..");
   const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
@@ -88,15 +96,113 @@ function validModel(evidence) {
   assert.doesNotMatch(guidance, /careerFieldId:\s*"data-ai-mathematics"/, "8. Aisha loader must not set careerFieldId");
   assert.doesNotMatch(guidance, /careerTrackId:\s*"data-analytics"/, "9. Aisha loader must not set careerTrackId");
   assert.doesNotMatch(guidance, /planningGoal:\s*"career-proof"/, "10. Aisha loader must not set planningGoal");
-  assert.match(app, /function refreshCoursePlannerSelection\(\)/, "10a. Selectors must share one synchronous refresh path");
+  assert.match(app, /function refreshCoursePlannerSelection\(\{ rebuildProgrammes = true \} = \{\}\)/, "10a. Selectors must share one synchronous refresh path");
   assert.match(app, /refreshSelection:\s*refreshCoursePlannerSelection/, "10b. Demo loader must use the shared refresh path");
   assert.match(guidance, /programmeSelect\.value = programme\.programmeId/, "10c. Demo loader must select the stable programme ID");
-  assert.match(guidance, /CareerOSUniversityPlanner\?\.refreshSelection\?\.\(\)/, "10d. Demo loader must trigger the shared refresh path");
+  assert.match(guidance, /refreshSelection\?\.\(\{ rebuildProgrammes: false \}\)/, "10d. Demo loader must trigger the shared refresh after all values exist");
   assert.doesNotMatch(guidance, /setTimeout\(renderCandidateModules/, "10e. Selector rendering must not be deferred");
   assert.equal((app.match(/addEventListener\("change", refreshCoursePlannerSelection\)/g) || []).length, 1, "10f. Selector binding must be declared once");
   assert.match(app, /programmeId:\s*programme\?\.programmeId \|\| ""/, "10g. Shared refresh must synchronize the selected programme ID");
   assert.match(app, /renderUniversityPlannerViews\(\);/, "10h. Shared refresh must rerender both module sections");
   assert.match(app, /option value="\\?\$\{escapeHtml\(programme\.programmeId\)\}/, "10i. Programme options must use stable IDs");
+  assert.match(guidance, /programmeOptionExists[\s\S]*programmeSelect\.value = programme\.programmeId;[\s\S]*yearSelect\.value = String\(demo\.education\.year \|\| 2\);/, "10j. Demo selection order must wait for the stable programme option");
+  assert.match(app, /const selectedUniversityId = universitySelect\.value;[\s\S]*const selectedProgrammeId = programmeSelect\.value;[\s\S]*const selectedYear = yearSelect\.value;/, "10k. Refresh must derive planner IDs from current DOM values");
+  assert.match(app, /const modules = getCurrentVerifiedPlannerModules\(\);[\s\S]*renderUniversityPlannerViews\(\);[\s\S]*return modules;/, "10l. Refresh must synchronously filter and render the selected modules");
+  assert.equal(verifiedModules.length, 12, "10m. Aisha's stable programme and Year 2 must resolve to 12 modules");
+
+  const alternateProgrammeId = "alternate-programme";
+  const controls = {
+    universityDataset: { value: "other-university" },
+    universityProgramme: { value: alternateProgrammeId, options: [{ value: alternateProgrammeId }] },
+    universityStudentYear: { value: "1" },
+  };
+  const catalog = {
+    id: "ucsi",
+    programmes: [
+      { programmeId, selectionLabel: "Bachelor of Computer Science (Honours)" },
+      { programmeId: alternateProgrammeId, selectionLabel: "Alternate programme" },
+    ],
+  };
+  const alternateModules = [{ moduleId: "alternate-year-1", programmeId: alternateProgrammeId, years: [1] }];
+  const plannerState = { studentProfile: { coursePlanning: { programmeId: alternateProgrammeId, year: "1", moduleSelections: [] } } };
+  let upperModuleIds = alternateModules.map((module) => module.moduleId);
+  let markedModuleIds = [...upperModuleIds];
+  const renderProgrammeOptions = () => {
+    const options = controls.universityDataset.value === "ucsi"
+      ? catalog.programmes.map((programme) => ({ value: programme.programmeId }))
+      : [];
+    const previous = controls.universityProgramme.value;
+    controls.universityProgramme.options = options;
+    controls.universityProgramme.value = options.some((option) => option.value === previous) ? previous : "";
+  };
+  const currentModules = () => {
+    if (controls.universityDataset.value !== "ucsi") return [];
+    const year = Number(controls.universityStudentYear.value);
+    if (controls.universityProgramme.value === programmeId && year === 2) return verifiedModules;
+    if (controls.universityProgramme.value === alternateProgrammeId && year === 1) return alternateModules;
+    return [];
+  };
+  const refreshContext = {
+    $: (selector) => controls[selector.slice(1)] || null,
+    universityCourseCatalogs: [catalog],
+    renderUniversityCatalogControls: renderProgrammeOptions,
+    getSelectedUniversityCatalog: () => controls.universityDataset.value === "ucsi" ? catalog : null,
+    getAvailableUniversityProgrammes: (selectedCatalog) => selectedCatalog?.programmes || [],
+    getSelectedUniversityYear: () => Number(controls.universityStudentYear.value),
+    getSelectedUniversityProgrammeRecord: (selectedCatalog) => selectedCatalog?.programmes
+      .find((programme) => programme.programmeId === controls.universityProgramme.value) || null,
+    state: plannerState,
+    persistStudentProfile: () => {},
+    saveUniversitySelectionState: () => {},
+    getCurrentVerifiedPlannerModules: currentModules,
+    renderUniversityDbSummary: () => {},
+    renderUniversityPlannerViews: () => {
+      upperModuleIds = currentModules().map((module) => module.moduleId);
+      markedModuleIds = currentModules().map((module) => module.moduleId);
+    },
+    Set,
+    Number,
+  };
+  const refreshSelection = vm.runInNewContext(
+    `(${extractFunction(app, "refreshCoursePlannerSelection", "renderUniversityCareerControls")})`,
+    refreshContext
+  );
+  const demo = {
+    id: "demo-ucsi-aisha-rahman",
+    education: { universityId: "ucsi", programmeId, year: 2 },
+    coursePlanning: { moduleSelections: [] },
+  };
+  const loaderContext = {
+    window: {
+      CAREEROS_DEMO_STUDENTS: [demo],
+      CareerOSUniversityPlanner: { refreshSelection },
+      dispatchEvent: () => {},
+    },
+    document: { querySelector: (selector) => controls[selector.slice(1)] || null },
+    renderUniversityCatalogControls: renderProgrammeOptions,
+    getSelectedUniversityCatalog: () => controls.universityDataset.value === "ucsi" ? catalog : null,
+    state: plannerState,
+    clone: (value) => JSON.parse(JSON.stringify(value)),
+    persistStudentProfile: () => {},
+    hydrateCandidateFields: () => {},
+    setCandidateMessage: () => {},
+    CustomEvent: function CustomEvent(type) { this.type = type; },
+  };
+  const loadDemo = vm.runInNewContext(
+    `(${extractFunction(guidance, "loadAishaCoursePlannerDemo", "saveCandidateGuidanceProfile")})`,
+    loaderContext
+  );
+  loadDemo();
+  assert.equal(controls.universityProgramme.value, programmeId, "10n. Demo click must visibly select Aisha's programme");
+  assert.equal(plannerState.studentProfile.coursePlanning.programmeId, controls.universityProgramme.value, "10o. Internal programme ID must match the select");
+  assert.deepEqual(upperModuleIds, verifiedModules.map((module) => module.moduleId), "10p. Demo click must immediately render Aisha's 12 upper cards");
+  assert.deepEqual(markedModuleIds, upperModuleIds, "10q. Mark verified modules must match the upper cards");
+
+  controls.universityProgramme.value = alternateProgrammeId;
+  controls.universityStudentYear.value = "1";
+  refreshSelection();
+  assert.deepEqual(upperModuleIds, ["alternate-year-1"], "10r. Manual programme/year switching must still refresh immediately");
+  assert.deepEqual(markedModuleIds, upperModuleIds, "10s. Manual switching must keep both module sections identical");
 
   // 4. AI payload tests
   assert.doesNotMatch(frontend, /careerFieldId/, "11. Frontend AI payload must not include careerFieldId");

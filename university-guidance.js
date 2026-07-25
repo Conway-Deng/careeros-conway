@@ -320,20 +320,24 @@
     const universitySelect = document.querySelector("#universityDataset");
     const yearSelect = document.querySelector("#universityStudentYear");
     if (universitySelect) universitySelect.value = demo.education.universityId;
-    if (yearSelect) yearSelect.value = String(demo.education.year || 2);
     renderUniversityCatalogControls();
     const catalog = getSelectedUniversityCatalog();
     const programme = catalog?.programmes.find((item) => item.programmeId === demo.education.programmeId);
     const programmeSelect = document.querySelector("#universityProgramme");
-    if (programmeSelect && programme) programmeSelect.value = programme.programmeId;
+    const programmeOptionExists = programmeSelect && [...programmeSelect.options]
+      .some((option) => option.value === demo.education.programmeId);
+    if (!programme || !programmeOptionExists) {
+      setCandidateMessage("Aisha's verified programme is unavailable.");
+      return;
+    }
+    programmeSelect.value = programme.programmeId;
+    if (yearSelect) yearSelect.value = String(demo.education.year || 2);
 
     state.studentProfile = {
       ...state.studentProfile,
       name: "Aisha Rahman",
       coursePlanning: {
-        universityId: demo.education.universityId,
-        programmeId: demo.education.programmeId,
-        year: String(demo.education.year || 2),
+        ...(state.studentProfile.coursePlanning || {}),
         moduleSelections: clone(demo.coursePlanning?.moduleSelections || []),
       },
       studentReflections: {
@@ -352,9 +356,9 @@
       },
     };
     persistStudentProfile();
-    window.CareerOSUniversityPlanner?.refreshSelection?.();
+    const modules = window.CareerOSUniversityPlanner?.refreshSelection?.({ rebuildProgrammes: false }) || [];
     hydrateCandidateFields();
-    setCandidateMessage("Aisha's demo course-planning profile is ready.");
+    setCandidateMessage(`Aisha's demo course-planning profile is ready with ${modules.length} verified modules.`);
     window.dispatchEvent(new CustomEvent("careeros:course-planner-demo-loaded"));
   }
   function saveCandidateGuidanceProfile() {
