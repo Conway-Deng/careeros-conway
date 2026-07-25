@@ -285,7 +285,7 @@
     </div>`;
   }
 
-  const alumniInvitationMessage = "We would like to invite you to share your study and early-career experience with current students and help them understand possible course and career pathways.";
+  const alumniInvitationMessage = "We would like to invite you to share your study and early-career experience with current students and help them understand possible course and career paths.";
 
   function alumniOutreachTopic(record) {
     return `Study choices and the pathway to ${record.firstRole || "an early-career role"}`;
@@ -296,13 +296,13 @@
     const isOpen = state.activeAlumniOutreachKey === key;
     const isSent = state.alumniOutreachSentId === record.id;
     if (!isOpen && !isSent) {
-      return `<button class="secondary-action" data-invite-alumni="${safe(record.id)}" data-alumni-surface="${safe(surface)}" type="button">Invite alumni to share experience</button>`;
+      return `<button class="secondary-action" data-invite-alumni="${safe(record.id)}" data-alumni-surface="${safe(surface)}" type="button">Contact student</button>`;
     }
-    if (isSent && !isOpen) return '<p class="save-message" role="status">Alumni outreach invitation sent.</p>';
+    if (isSent && !isOpen) return '<p class="save-message" role="status">Conversation created.</p>';
     const draft = state.alumniOutreachDraft || {topic:alumniOutreachTopic(record), message:alumniInvitationMessage};
     const isSending = pending.has(`alumni-outreach-${record.id}`);
     return `<form class="panel alumni-outreach-composer" data-alumni-outreach-form="${safe(record.id)}" data-alumni-surface="${safe(surface)}" style="margin-top:10px;">
-      <h4>Invite alumni to share experience</h4>
+      <h4>Contact student</h4>
       <p><strong>Selected graduate:</strong> ${safe(record.id)}</p>
       <label>Suggested topic<input name="topic" value="${safe(draft.topic)}" required></label>
       <label>Optional message<textarea name="message">${safe(draft.message)}</textarea></label>
@@ -595,7 +595,7 @@
     event.preventDefault();
     const record = getAlumniDataset().find((item) => item.id === form.dataset.alumniOutreachForm);
     if (!record || typeof window.CareerOSSupportTickets?.createUniversityMessage !== "function") {
-      state.alumniOutreachError = "We couldn't send this invitation. Try again.";
+      state.alumniOutreachError = "We couldn't create this conversation. Try again.";
       renderUniversity(form.closest("#universityGuidanceApp"));
       return;
     }
@@ -626,7 +626,7 @@
       state.alumniOutreachSentId = record.id;
       renderUniversity(root);
     }).catch(()=>{
-      state.alumniOutreachError = "We couldn't send this invitation. It may already have been sent.";
+      state.alumniOutreachError = "We couldn't create this conversation. It may already exist.";
       renderUniversity(root);
     });
   });

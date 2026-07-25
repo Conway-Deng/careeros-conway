@@ -18,13 +18,24 @@ assert.match(pathwaySource, /Graduate Outcomes and Career Pathways/);
 assert.match(pathwaySource, /Explore where previous graduates progressed after university\./);
 assert.match(pathwaySource, /data-invite-alumni=/);
 assert.match(pathwaySource, /data-alumni-outreach-form=/);
-assert.match(pathwaySource, /Invite alumni to share experience/);
+assert.match(pathwaySource, />Contact student<\/button>/);
+assert.doesNotMatch(pathwaySource, /Invite alumni to share experience/);
 assert.match(pathwaySource, /Send invitation/);
+assert.match(pathwaySource, /Conversation created\./);
+assert.match(pathwaySource, /help them understand possible course and career paths\./);
 assert.match(pathwaySource, /CareerOSSupportTickets\.createUniversityMessage/);
 assert.match(pathwaySource, /id:`alumni-outreach-\$\{record\.id\.toLowerCase\(\)\}`/);
 assert.match(pathwaySource, /studentId:selectedStudent\.id/);
 assert.match(supportSource, /isAlumniOutreach = recommendation\.type === "alumni_outreach"/);
 assert.match(supportSource, /const rows = universityThreads[\s\S]+\.sort\(\(left, right\)/);
+assert.match(supportSource, /let universityTab = "inbox"/);
+assert.match(supportSource, /universityTabButton\("inbox", "Inbox"\)/);
+assert.match(supportSource, /universityTabButton\("contact", "Contact students"\)/);
+assert.match(supportSource, /universityTab === "inbox"[\s\S]+universityContactForm\(students\)/);
+assert.match(supportSource, /data-university-support-tab/);
+assert.equal((supportSource.match(/id="universitySupportMessageForm"/g) || []).length, 1, "contact form must be rendered from one source");
+assert.doesNotMatch(supportSource, /<details class="support-new-message"/);
+assert.match(supportSource, /if \(form\.id === "universitySupportMessageForm"\) await api\(universityHeaders/);
 assert.match(apiSource, /input\.type === "alumni_outreach"/);
 
 const repo = createInMemoryRepository();
@@ -42,7 +53,7 @@ const context = {
   currentRole:graduate.firstRole,
   organisation:graduate.employerSector,
   topic:`Study choices and the pathway to ${graduate.firstRole}`,
-  message:"We would like to invite you to share your study and early-career experience with current students and help them understand possible course and career pathways.",
+  message:"We would like to invite you to share your study and early-career experience with current students and help them understand possible course and career paths.",
   createdAt,
   status:"Alumni outreach",
   supportTicket:{

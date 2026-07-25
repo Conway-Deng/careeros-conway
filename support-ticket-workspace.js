@@ -15,6 +15,7 @@
   let selectedTicketId = "";
   let selectedMessageId = "";
   let selectedUniversityId = "";
+  let universityTab = "inbox";
   let notice = "";
   let prefill = null;
   let loadingState = "loading";
@@ -256,6 +257,10 @@
     </div>`;
   }
 
+  function universityContactForm(students) {
+    return `<div class="support-new-message"><h3>Create university message</h3><form id="universitySupportMessageForm" class="form-grid"><label>Student<select name="studentId">${students.map((student) => `<option value="${safe(student.id)}">${safe(student.name)} · ${safe(student.university)}</option>`).join("")}</select></label><label>Message type<select name="messageType">${options(messageTypes)}</select></label><label>Department<select name="department">${options(departments)}</select></label><label>Sender<select name="assignedStaffName">${options(staffChoices)}</select></label><label class="wide-field">Subject<input name="title" required></label><label class="wide-field">Message<textarea name="question" required></textarea></label><button class="primary-action" type="submit">Send university message</button></form></div>`;
+  }
+
   function renderUniversity() {
     const root = document.querySelector("#universityGuidanceApp");
     if (!root || window.CareerOSModuleNavigation?.active?.("university") !== "guidance-inbox") return;
@@ -264,14 +269,17 @@
       .sort((left, right) => new Date(right.updatedAt || right.createdAt || 0) - new Date(left.updatedAt || left.createdAt || 0));
     const recordStudents = window.CareerOSGuidance?.getStudents?.() || [];
     const students = [...new Map([...rows.map((thread) => ({id:thread.studentId, name:thread.candidateName || thread.studentId, university:thread.universityName || "University not recorded"})), ...recordStudents.map((student) => ({id:student.id, name:student.name || student.profile?.name || student.id, university:student.education?.university || "University not recorded"}))].map((student) => [student.id, student])).values()];
+    const universityTabButton = (id, label) => `<button class="${universityTab === id ? "primary-action" : "secondary-action"}" data-university-support-tab="${id}" type="button">${label}</button>`;
     root.innerHTML = `<section class="panel" id="guidanceInboxPanel"><div class="panel-heading split"><div><p class="eyebrow">Advisor workspace</p><h2>Student Support Inbox</h2><p class="panel-note">Manage student guidance requests, appointments, course advice and internship support in one place.</p></div><span class="demo-badge">${rows.length} items</span></div>
-      <div data-support-university-content><div class="support-mailbox-list" style="display:grid; gap:12px;">${threadList(rows, selectedUniversityId, "university")}</div></div>
-      <details class="support-new-message" style="margin-top:16px;"><summary>Create university message</summary><form id="universitySupportMessageForm" class="form-grid"><label>Student<select name="studentId">${students.map((student) => `<option value="${safe(student.id)}">${safe(student.name)} · ${safe(student.university)}</option>`).join("")}</select></label><label>Message type<select name="messageType">${options(messageTypes)}</select></label><label>Department<select name="department">${options(departments)}</select></label><label>Sender<select name="assignedStaffName">${options(staffChoices)}</select></label><label class="wide-field">Subject<input name="title" required></label><label class="wide-field">Message<textarea name="question" required></textarea></label><button class="primary-action" type="submit">Send university message</button></form></details>
+      <div class="compact-actions-row connected-tabs" style="margin-bottom:16px;">${universityTabButton("inbox", "Inbox")}${universityTabButton("contact", "Contact students")}</div>
+      ${universityTab === "inbox"
+        ? `<div data-support-university-content><div class="support-mailbox-list" style="display:grid; gap:12px;">${threadList(rows, selectedUniversityId, "university")}</div></div>`
+        : universityContactForm(students)}
     </section>`;
     const content = root.querySelector("[data-support-university-content]");
-    if (loadingState === "loading") window.CareerOSDataLoader.renderState(content, "loading", {loadingText:"Loading conversations...", retryKey:"guidance"});
-    if (loadingState === "refreshing") window.CareerOSDataLoader.renderState(content, "refreshing", {preserveContent:true});
-    if (loadingState === "error") window.CareerOSDataLoader.renderState(content, "error", {retryKey:"guidance"});
+    if (content && loadingState === "loading") window.CareerOSDataLoader.renderState(content, "loading", {loadingText:"Loading conversations...", retryKey:"guidance"});
+    if (content && loadingState === "refreshing") window.CareerOSDataLoader.renderState(content, "refreshing", {preserveContent:true});
+    if (content && loadingState === "error") window.CareerOSDataLoader.renderState(content, "error", {retryKey:"guidance"});
   }
 
   function prefillRequest(data) { activeTab = "new";prefill = data;renderCandidate(); }
@@ -328,6 +336,8 @@
   document.addEventListener("click", async (event) => {
     const tab = event.target.closest("[data-support-tab]");
     if (tab) {activeTab = tab.dataset.supportTab;renderCandidate();return;}
+    const universitySupportTab = event.target.closest("[data-university-support-tab]");
+    if (universitySupportTab) {universityTab=universitySupportTab.dataset.universitySupportTab;renderUniversity();return;}
     const open = event.target.closest("[data-support-open]");
     if (open) {
       const clickedId = open.dataset.supportOpen;
