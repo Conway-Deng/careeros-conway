@@ -2975,7 +2975,6 @@ function getDefaultMarketFilters() {
     company: "",
     careerFamily: "",
     industry: "",
-    location: "",
     state: "",
     workMode: "",
     employmentType: "",
@@ -2995,7 +2994,6 @@ function bindMarketplaceFilters() {
     ["#marketCompanyFilter", "company", "input", true],
     ["#marketCareerFamilyFilter", "careerFamily", "change", false],
     ["#marketIndustryFilter", "industry", "change", false],
-    ["#marketLocationFilter", "location", "change", false],
     ["#marketStateFilter", "state", "change", false],
     ["#marketWorkModeFilter", "workMode", "change", false],
     ["#marketEmploymentTypeFilter", "employmentType", "change", false],
@@ -7073,6 +7071,8 @@ function formatMarketDate(value, fallback = "Not listed") {
 function setSelectOptions(select, values, defaultLabel, currentValue) {
   if (!select) return currentValue || "";
   const uniqueValues = [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  if (!select) return currentValue || "";
+  const uniqueValues = [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b));
   select.innerHTML = [
     `<option value="">${escapeHtml(defaultLabel)}</option>`,
     ...uniqueValues.map((value) => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`)
@@ -7084,7 +7084,6 @@ function setSelectOptions(select, values, defaultLabel, currentValue) {
 function populateMarketplaceFilters(jobs) {
   state.marketFilters.careerFamily = setSelectOptions($("#marketCareerFamilyFilter"), jobs.map((job) => job.careerFamily), "All career families", state.marketFilters.careerFamily);
   state.marketFilters.industry = setSelectOptions($("#marketIndustryFilter"), jobs.map((job) => job.industry), "All industries", state.marketFilters.industry);
-  state.marketFilters.location = setSelectOptions($("#marketLocationFilter"), jobs.map((job) => job.location), "All locations", state.marketFilters.location);
   state.marketFilters.state = setSelectOptions($("#marketStateFilter"), jobs.map((job) => job.state), "All states", state.marketFilters.state);
   state.marketFilters.workMode = setSelectOptions($("#marketWorkModeFilter"), jobs.map((job) => job.workMode), "All work modes", state.marketFilters.workMode);
   state.marketFilters.employmentType = setSelectOptions($("#marketEmploymentTypeFilter"), jobs.map((job) => job.employmentType), "All employment types", state.marketFilters.employmentType);
@@ -7158,7 +7157,6 @@ function getFilteredMarketplaceEntries(signal, opportunities) {
     .filter((opportunity) => !company || normalizeText(opportunity.company).includes(company))
     .filter((opportunity) => !filters.careerFamily || opportunity.careerFamily === filters.careerFamily)
     .filter((opportunity) => !filters.industry || opportunity.industry === filters.industry)
-    .filter((opportunity) => !filters.location || opportunity.location === filters.location)
     .filter((opportunity) => !filters.state || opportunity.state === filters.state)
     .filter((opportunity) => !filters.workMode || opportunity.workMode === filters.workMode)
     .filter((opportunity) => !filters.employmentType || opportunity.employmentType === filters.employmentType)
