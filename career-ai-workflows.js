@@ -95,7 +95,6 @@
     const modernReport=Boolean(reportData?.selectedCareerDirections);
     const label=record?.resultType==="provider_success"?"AI-enhanced":"Evidence-based baseline";
     root.innerHTML = `<div class="section-title"><div><p class="eyebrow">Career Growth Coach</p><h2>Career growth plan</h2><p class="panel-note">Explore suitable careers, local salary pathways and practical evidence-building actions.</p></div><button class="primary-action" data-run-life-plan type="button" ${refreshing?"disabled":""}>${refreshing?"Running AI analysis…":hasReport?"Run AI analysis again":"Run AI analysis"}</button></div>
-      ${record?`<p class="panel-note growth-report-meta">Last analysed ${safe(new Date(record.updatedAt||record.generatedAt).toLocaleString("en-MY"))} | Report v${safe(record.reportVersion||1)} | Profile v${safe(record.profileVersion||1)} | ${safe(label)}</p>`:""}
       <p class="save-message" data-life-status role="status">${refreshing?"Refreshing your career plan...":growthState.refreshError||(!growthState.loaded?"Loading your saved career plan...":record?.resultType==="deterministic_fallback"?"AI wording is temporarily unavailable. Your evidence-based career plan is shown below.":"Your latest saved career plan is shown below.")}</p>
       ${growthState.loaded&&growthState.refreshError&&!record?'<button class="secondary-action" data-retry-life-plan type="button">Retry</button>':""}
       ${growthState.refreshError&&record?'<p class="growth-last-success-label">Showing last successful analysis</p>':""}
