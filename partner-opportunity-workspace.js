@@ -717,7 +717,7 @@
   ];
 
   function universityCoopActions(relationships) {
-    return `<button class="secondary-action" data-new-general-coop type="button">New general partnership message</button>
+    return `<button class="primary-action" data-new-general-coop type="button" style="padding:12px 20px;">Message an employer</button>
       ${state.universityCoopFormOpen ? `<form class="panel" data-general-coop-form><h3>General partnership message</h3><label>Company<select name="companyId" required><option value="">Select company</option>${companyOptions(relationships)}</select></label><label>Subject<input name="subject" autocomplete="off" required></label><label>Message<textarea name="description" required></textarea></label><button class="primary-action" type="submit">Send message</button></form>` : ""}`;
   }
 
