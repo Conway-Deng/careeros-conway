@@ -169,7 +169,6 @@
             <h3 class="card-title">${safe(relationship.companyName)}</h3>
           </div>
           <div class="card-head-meta">
-            <span class="partner-verified-tag">${relationship.verifiedAt ? `Verified ${safe(relationship.verifiedAt)}` : "Verified partner"}</span>
             <svg class="accordion-chevron" viewBox="0 0 20 20" fill="currentColor" width="20" height="20" aria-hidden="true" style="transition: transform 0.2s ease; transform: ${isExpanded ? "rotate(180deg)" : "rotate(0deg)"}; color: var(--muted, #6e7280);"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
           </div>
         </div>

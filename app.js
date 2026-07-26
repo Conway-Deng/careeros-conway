@@ -8444,7 +8444,6 @@ function renderCoursePlanner() {
           <span class="muted">${escapeHtml(catalog.shortName)}${course.code ? ` - ${escapeHtml(course.code)}` : ""}</span>
           <h3>${escapeHtml(course.title)}</h3>
         </div>
-        <span class="gap-badge is-low">Verified module</span>
       </div>
       ${course.moduleType || course.credits || course.semester || course.level ? `
         <div class="path-section">
