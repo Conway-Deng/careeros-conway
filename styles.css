@@ -6431,7 +6431,7 @@ body.is-public-landing .landing-hero .eyebrow {
   align-items: center;
   gap: 10px;
   margin: 0 0 18px;
-  color: var(--color-accent);
+  color: var(--color-primary);
 }
 
 body.is-public-landing .landing-hero .eyebrow::before {
