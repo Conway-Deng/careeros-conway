@@ -448,8 +448,8 @@
     return `<form class="panel" data-coop-request-form><label>Message category<select name="threadType">${categories.map(([value,label])=>`<option value="${value}">${label}</option>`).join("")}</select></label>
       <label>Company<select name="companyId" required><option value="">Select company</option>${companyOptions(canonicalUcsiCompanies())}</select></label>
       ${universityRecipientPicker()}
-      <label>Subject<input name="subject" required></label><label>Role, programme or project title<input name="roleTitle" required></label>
-      <div class="form-grid"><label>Number of students required<input name="requestedStudentCount" type="number" min="0" value="1"></label><label>Intake period<input name="intakePeriod"></label><label>Location<input name="location"></label><label>Work mode<select name="workMode"><option>On-site</option><option>Hybrid</option><option>Remote</option><option>To be agreed</option></select></label></div>
+      <label>Subject<input name="subject" autocomplete="off" required></label><label>Role, programme or project title<input name="roleTitle" required></label>
+      <div class="form-grid"><label>Number of students required<input name="requestedStudentCount" type="number" min="0" value="1"></label><label>Intake period<input name="intakePeriod"></label><label>Location<input name="location" autocomplete="off"></label><label>Work mode<select name="workMode"><option>On-site</option><option>Hybrid</option><option>Remote</option><option>To be agreed</option></select></label></div>
       <label>Preferred skills<input name="requestedSkills" placeholder="SQL, Excel, communication"></label><label>Message<textarea name="description" required></textarea></label>
       <button class="primary-action" type="submit">Send message</button>
     </form>`;
