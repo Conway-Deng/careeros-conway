@@ -6432,6 +6432,7 @@ body.is-public-landing .landing-hero .eyebrow {
   gap: 10px;
   margin: 0 0 18px;
   color: var(--color-primary);
+  -webkit-text-fill-color: currentColor;
 }
 
 body.is-public-landing .landing-hero .eyebrow::before {
