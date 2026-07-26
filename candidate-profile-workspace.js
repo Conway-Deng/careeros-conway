@@ -86,7 +86,7 @@
 
   function profileHeaderNote() {
     if (draftSource === "demo") return '<span class="demo-badge">Fictional demo data loaded</span> Review or edit the sample. It will not be saved until you choose Save Profile.';
-    if (profile?.savedByUser === true && profile.profileSource === "demo") return '<span class="demo-badge">Fictional demo data loaded</span> This deliberately saved Demo Profile is stored in your server-backed profile.';
+    if (profile?.savedByUser === true && profile.profileSource === "demo") return '<span class="demo-badge">Fictional demo data loaded</span>';
     if (profile?.savedByUser === true) return "Your server-backed Candidate Profile is ready to review or edit.";
     return "Complete your profile or load fictional demo data to explore CareerOS.";
   }
@@ -221,7 +221,7 @@
   
   function shell() {
     const node = root(); if (!node) return;
-    node.innerHTML = `<div class="section-title candidate-profile-heading"><div><p class="eyebrow">Profile & CV</p><h2>Candidate Profile</h2><p class="panel-note">${profileHeaderNote()}</p></div><div class="candidate-profile-header-actions"><span class="profile-save-state" data-profile-save-state>${safe(profileStateLabel())}</span><div class="compact-actions-row"><button class="primary-action" data-load-demo-profile type="button" ${loadingDemo?"disabled":""}>${loadingDemo?"Loading complete UCSI Demo...":"Load complete UCSI Demo"}</button></div></div></div>
+    node.innerHTML = `<div class="section-title candidate-profile-heading"><div><p class="eyebrow">Profile & CV</p><h2>Candidate Profile</h2><p class="panel-note">${profileHeaderNote()}</p></div><div class="candidate-profile-header-actions"><span class="profile-save-state" data-profile-save-state>${safe(profileStateLabel())}</span><div class="compact-actions-row"><button class="primary-action" data-load-demo-profile type="button" ${loadingDemo?"disabled":""}>${loadingDemo?"Loading complete UCSI Demo...":"Load Demo"}</button></div></div></div>
       <div class="compact-actions-row connected-tabs" role="tablist">${tabs.map(([id,label])=>`<button class="${activeTab===id?"primary-action":"secondary-action"}" data-profile-tab="${id}" type="button" role="tab" aria-selected="${activeTab===id}">${label}</button>`).join("")}</div>
       <p class="save-message" data-profile-status role="status"></p><div data-profile-tab-content></div>`;
     renderTab();
@@ -566,7 +566,7 @@
       status(error.message==="A non-Demo Candidate profile cannot be replaced."?error.message:"The complete Demo student could not be loaded. Please retry.","error");
     } finally {
       loadingDemo=false;
-      const button=root()?.querySelector("[data-load-demo-profile]");if(button){button.disabled=false;button.textContent="Load complete UCSI Demo";}
+      const button=root()?.querySelector("[data-load-demo-profile]");if(button){button.disabled=false;button.textContent="Load Demo";}
     }
   }
 
