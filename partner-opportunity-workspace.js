@@ -874,7 +874,6 @@
       <div class="panel-heading">
         <div>
           <h2>Internship Opportunities</h2>
-          <p class="panel-note">Review verified university–industry partners, structured internship programmes and recent recruitment pathways.</p>
           <p class="panel-note subtle-note" style="font-size:0.85rem; opacity:0.85; margin-top:2px;">Availability may change. Confirm current vacancies through the official university or employer portal.</p>
         </div>
       </div>
