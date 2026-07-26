@@ -129,37 +129,81 @@
   }
 
   function candidateApplicationCard(item) {
-    const isOpen = item.id === selectedCandidateApplicationId && Array.isArray(item.messages);
+    const isExpanded = item.id === selectedCandidateApplicationId && Array.isArray(item.messages);
     const latest = item.messages?.at(-1);
-    return `<article class="recommendation-card">
-      <div class="card-head"><div><span>Application | ${safe(item.companyName || item.companyId)}</span><h3>${safe(item.roleTitle)}</h3></div><strong>${safe(item.status)}</strong></div>
-      <p>${safe(latest?.body || item.coverNote || "Application submitted.")}</p>
-      <p>Updated ${safe(formatTime(item.updatedAt || latest?.createdAt || item.createdAt))}${item.unread ? " | Unread" : ""}</p>
-      ${isOpen ? `<p>Submitted CV version ${safe(item.cvSnapshot?.version || item.cvSnapshot?.data?.version || "recorded")}</p>
-      ${messageTimeline(item.messages)}
-      <label>Reply<textarea data-candidate-application-reply="${safe(item.id)}"></textarea></label>
-      <div class="compact-actions-row"><button class="secondary-action" data-send-candidate-application-reply="${safe(item.id)}" type="button">Send message</button><button class="text-action" data-open-candidate-application="${safe(item.id)}" type="button">Close</button></div>` : `<button class="secondary-action" data-open-candidate-application="${safe(item.id)}" type="button">Open application</button>`}
+    const timeText = formatTime(item.updatedAt || latest?.createdAt || item.createdAt);
+    const summary = latest?.body || item.coverNote || "Application submitted.";
+
+    return `<article class="market-record-card${isExpanded ? " is-expanded is-selected" : ""}" data-record-id="${safe(item.id)}">
+      <button class="market-record-card-header${isExpanded ? " is-selected" : ""}" data-open-candidate-application="${safe(item.id)}" type="button" aria-expanded="${isExpanded ? "true" : "false"}" aria-controls="market-app-detail-${safe(item.id)}">
+        <div class="card-head-row">
+          <div class="card-head-main">
+            <span class="badge secondary-badge">Application · ${safe(item.companyName || item.companyId)}</span>
+            <h3 class="card-title">${safe(item.roleTitle)}</h3>
+          </div>
+          <div class="card-head-meta">
+            <strong class="status-badge">${safe(item.status)}${item.unread ? " · Unread" : ""}</strong>
+            <svg class="accordion-chevron" viewBox="0 0 20 20" fill="currentColor" width="20" height="20" aria-hidden="true" style="transition: transform 0.2s ease; transform: ${isExpanded ? "rotate(180deg)" : "rotate(0deg)"}; color: var(--muted, #6e7280);"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+          </div>
+        </div>
+        <p class="card-summary-text">${safe(summary)}</p>
+        <p class="card-tags-text">Updated ${safe(timeText)}</p>
+      </button>
+      ${isExpanded ? `
+        <div id="market-app-detail-${safe(item.id)}" class="market-record-card-body">
+          <div class="card-detail-divider"></div>
+          <p class="panel-note">Submitted CV version ${safe(item.cvSnapshot?.version || item.cvSnapshot?.data?.version || "recorded")}</p>
+          ${messageTimeline(item.messages)}
+          <label class="reply-label">Reply<textarea data-candidate-application-reply="${safe(item.id)}" placeholder="Write a message..."></textarea></label>
+          <div class="compact-actions-row">
+            <button class="primary-action" data-send-candidate-application-reply="${safe(item.id)}" type="button">Send message</button>
+            <button class="secondary-action" data-open-candidate-application="${safe(item.id)}" type="button">Close</button>
+          </div>
+        </div>
+      ` : ""}
     </article>`;
   }
 
   function candidateConversationCard(item) {
     const job = jobs.find((record) => record.id === item.jobId || record.externalId === item.jobId);
     const isEnquiry = item.sourceType !== "employer_outreach";
-    const isOpen = item.id === selectedCandidateConversationId;
+    const isExpanded = item.id === selectedCandidateConversationId;
     const latest = item.latestMessage || item.messages?.at(-1);
     const typeLabel = item.sourceType === "cv_expression_of_interest" ? "CV expression of interest" : item.sourceType === "university_opportunity" ? "University opportunity enquiry" : item.sourceType === "university_referral" ? "University referral conversation" : item.sourceType === "public_job" ? "Employer enquiry" : item.recordType || "Employer outreach";
-    return `<article class="recommendation-card">
-      <div class="card-head"><div><span>${safe(typeLabel)} | ${safe(item.companyName || item.companyId)}</span><h3>${safe(item.roleTitle || item.subject)}</h3></div><strong>${safe(item.status)}</strong></div>
-      <p>${safe(latest?.body || "Conversation started.")}</p>
-      <p>Updated ${safe(formatTime(item.updatedAt || latest?.createdAt || item.createdAt))}${item.unread ? " | Unread" : ""}</p>
-      ${isOpen && job ? `<p><strong>${isEnquiry ? "Job context" : "Proposed job"}:</strong> ${safe(job.title)} | ${safe(job.company)}</p>` : ""}
-      ${isOpen ? messageTimeline(item.messages) : ""}
-      ${isOpen && item.status !== "Dismissed" ? `<label>Reply<textarea data-conversation-reply="${safe(item.id)}"></textarea></label><div class="compact-actions-row">
-        <button class="secondary-action" data-send-conversation-reply="${safe(item.id)}" data-conversation-type="${isEnquiry ? "enquiry" : "outreach"}" type="button">Reply</button>
-        ${!isEnquiry && job ? `<button class="secondary-action" data-view-outreach-job="${safe(item.jobId)}" type="button">View job</button><button class="secondary-action" data-save-outreach-job="${safe(item.id)}" type="button">${item.savedJob ? "Job saved" : "Save job"}</button><button class="primary-action" data-apply-outreach-job="${safe(item.jobId)}" type="button">Apply</button>` : ""}
-        ${!isEnquiry ? `<button class="text-action" data-dismiss-outreach="${safe(item.id)}" type="button">Dismiss</button>` : ""}
-        <button class="text-action" data-open-candidate-conversation="${safe(item.id)}" type="button">Close</button>
-      </div>` : isOpen ? "<p>This outreach has been dismissed.</p>" : `<button class="secondary-action" data-open-candidate-conversation="${safe(item.id)}" type="button">Open conversation</button>`}
+    const timeText = formatTime(item.updatedAt || latest?.createdAt || item.createdAt);
+    const summary = latest?.body || "Conversation started.";
+
+    return `<article class="market-record-card${isExpanded ? " is-expanded is-selected" : ""}" data-record-id="${safe(item.id)}">
+      <button class="market-record-card-header${isExpanded ? " is-selected" : ""}" data-open-candidate-conversation="${safe(item.id)}" type="button" aria-expanded="${isExpanded ? "true" : "false"}" aria-controls="market-conv-detail-${safe(item.id)}">
+        <div class="card-head-row">
+          <div class="card-head-main">
+            <span class="badge secondary-badge">${safe(typeLabel)} · ${safe(item.companyName || item.companyId)}</span>
+            <h3 class="card-title">${safe(item.roleTitle || item.subject)}</h3>
+          </div>
+          <div class="card-head-meta">
+            <strong class="status-badge">${safe(item.status)}${item.unread ? " · Unread" : ""}</strong>
+            <svg class="accordion-chevron" viewBox="0 0 20 20" fill="currentColor" width="20" height="20" aria-hidden="true" style="transition: transform 0.2s ease; transform: ${isExpanded ? "rotate(180deg)" : "rotate(0deg)"}; color: var(--muted, #6e7280);"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+          </div>
+        </div>
+        <p class="card-summary-text">${safe(summary)}</p>
+        <p class="card-tags-text">Updated ${safe(timeText)}</p>
+      </button>
+      ${isExpanded ? `
+        <div id="market-conv-detail-${safe(item.id)}" class="market-record-card-body">
+          <div class="card-detail-divider"></div>
+          ${job ? `<p class="job-context-note"><strong>${isEnquiry ? "Job context" : "Proposed job"}:</strong> ${safe(job.title)} | ${safe(job.company)}</p>` : ""}
+          ${messageTimeline(item.messages)}
+          ${item.status !== "Dismissed" ? `
+            <label class="reply-label">Reply<textarea data-conversation-reply="${safe(item.id)}" placeholder="Write a reply..."></textarea></label>
+            <div class="compact-actions-row">
+              <button class="primary-action" data-send-conversation-reply="${safe(item.id)}" data-conversation-type="${isEnquiry ? "enquiry" : "outreach"}" type="button">Reply</button>
+              ${!isEnquiry && job ? `<button class="secondary-action" data-view-outreach-job="${safe(item.jobId)}" type="button">View job</button><button class="secondary-action" data-save-outreach-job="${safe(item.id)}" type="button">${item.savedJob ? "Job saved" : "Save job"}</button><button class="primary-action" data-apply-outreach-job="${safe(item.jobId)}" type="button">Apply</button>` : ""}
+              ${!isEnquiry ? `<button class="subtle-link" data-dismiss-outreach="${safe(item.id)}" type="button">Dismiss</button>` : ""}
+              <button class="secondary-action" data-open-candidate-conversation="${safe(item.id)}" type="button">Close</button>
+            </div>
+          ` : `<p class="panel-note">This outreach has been dismissed.</p>`}
+        </div>
+      ` : ""}
     </article>`;
   }
 
@@ -167,7 +211,7 @@
     const rows = [...applications.map((item) => ({ ...item, kind:"application" })), ...conversations.map((item) => ({ ...item, kind:"conversation" }))]
       .sort((a, b) => new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0));
     root.querySelector("[data-market-content]").innerHTML = rows.length
-      ? rows.map((item) => item.kind === "application" ? candidateApplicationCard(item) : candidateConversationCard(item)).join("")
+      ? `<div class="market-record-accordion-list">${rows.map((item) => item.kind === "application" ? candidateApplicationCard(item) : candidateConversationCard(item)).join("")}</div>`
       : '<div class="empty-state">No applications, enquiries, or Employer messages yet.</div>';
   }
 

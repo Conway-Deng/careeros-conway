@@ -10064,6 +10064,201 @@ div.profile-signal-option select {
 .support-detail-content .compact-actions-row {
   display: flex !important;
   flex-wrap: wrap !important;
+color: var(--ink-soft, #334155);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.talent-discovery-card-header .card-tags-text {
+  margin: 6px 0 0;
+  font-size: 0.83rem;
+  font-weight: 500;
+  color: var(--muted, #64748b);
+}
+
+.talent-discovery-card-body {
+  padding: 0 20px 20px 20px;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.talent-discovery-card-body .card-detail-divider {
+  height: 1px;
+  background: #ccfbf1;
+  margin: 0 0 16px 0;
+}
+
+.talent-discovery-card-body .talent-public-profile {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+}
+
+/* Consultation (My tickets & University messages) Card Styling */
+.support-mailbox-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin-top: 12px !important;
+}
+
+.support-thread-card {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  background: #ffffff !important;
+  border: 1px solid var(--border-color, #cbd5e1) !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.support-thread-card.is-selected {
+  background-color: #f0fdfa !important;
+  border: 1px solid #ccfbf1 !important;
+  border-left: 4px solid #0d9488 !important;
+  box-shadow: 0 2px 8px rgba(13, 148, 136, 0.08) !important;
+}
+
+.support-thread-header-btn {
+  display: block !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 16px 20px !important;
+  background: transparent !important;
+  border: none !important;
+  text-align: left !important;
+  font: inherit !important;
+  color: inherit !important;
+  cursor: pointer !important;
+  outline: none !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+}
+
+.support-thread-header-btn:focus-visible {
+  outline: 2px solid #0d9488 !important;
+  outline-offset: -2px !important;
+}
+
+.support-thread-header-btn .card-head {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: flex-start !important;
+  gap: 16px !important;
+  width: 100% !important;
+}
+
+.support-thread-header-btn .card-head > div:first-child {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 3px !important;
+  min-width: 0 !important;
+  flex: 1 !important;
+}
+
+.support-thread-header-btn .card-head span:first-child {
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  color: var(--muted, #64748b) !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.03em !important;
+}
+
+.support-thread-header-btn .card-head h3 {
+  margin: 2px 0 0 !important;
+  font-size: 1.05rem !important;
+  font-weight: 700 !important;
+  color: var(--ink, #16213c) !important;
+  line-height: 1.35 !important;
+}
+
+.support-thread-header-btn p {
+  margin: 6px 0 0 !important;
+  font-size: 0.88rem !important;
+  line-height: 1.45 !important;
+  color: var(--ink-soft, #334155) !important;
+}
+
+.support-thread-header-btn p.panel-note {
+  margin: 4px 0 0 !important;
+  font-size: 0.83rem !important;
+  color: var(--muted, #64748b) !important;
+}
+
+.support-inline-detail {
+  padding: 0 20px 20px 20px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.support-detail-content {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin-top: 4px !important;
+}
+
+.support-detail-content > p {
+  margin: 0 !important;
+  font-size: 0.9rem !important;
+  line-height: 1.45 !important;
+  color: var(--ink, #16213c) !important;
+}
+
+.support-detail-content .support-related,
+.support-detail-content .support-appointment {
+  background: var(--surface-color-subtle, #f8fafc) !important;
+  border: 1px solid var(--border-color, #e2e8f0) !important;
+  border-radius: 8px !important;
+  padding: 12px 14px !important;
+  margin: 0 !important;
+  font-size: 0.88rem !important;
+  line-height: 1.45 !important;
+}
+
+.support-detail-content label {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  width: 100% !important;
+  font-weight: 700 !important;
+  font-size: 0.88rem !important;
+  color: var(--ink, #16213c) !important;
+  margin-top: 4px !important;
+}
+
+.support-detail-content textarea[data-support-reply] {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  min-height: 90px !important;
+  padding: 10px 12px !important;
+  border: 1px solid var(--border-color, #cbd5e1) !important;
+  border-radius: 8px !important;
+  font-family: inherit !important;
+  font-size: 0.9rem !important;
+  line-height: 1.45 !important;
+  color: var(--ink, #16213c) !important;
+  background-color: #ffffff !important;
+  resize: vertical !important;
+}
+
+.support-detail-content textarea[data-support-reply]:focus {
+  outline: 2px solid #0d9488 !important;
+  outline-offset: 2px !important;
+  border-color: #0d9488 !important;
+}
+
+.support-detail-content .compact-actions-row {
+  display: flex !important;
+  flex-wrap: wrap !important;
   align-items: center !important;
   gap: 10px !important;
   margin-top: 4px !important;
@@ -10071,4 +10266,165 @@ div.profile-signal-option select {
 
 .support-detail-content .compact-actions-row button {
   margin: 0 !important;
+}
+
+/* My Applications & Messages Accordion Card Styling */
+.market-record-accordion-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin-top: 12px !important;
+}
+
+.market-record-card {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  background: #ffffff !important;
+  border: 1px solid var(--border-color, #cbd5e1) !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.market-record-card:hover {
+  background-color: #f8fafc !important;
+  border-left: 4px solid #0d9488 !important;
+}
+
+.market-record-card.is-selected,
+.market-record-card.is-expanded {
+  background-color: #f0fdfa !important;
+  border: 1px solid #ccfbf1 !important;
+  border-left: 4px solid #0d9488 !important;
+  box-shadow: 0 2px 8px rgba(13, 148, 136, 0.08) !important;
+}
+
+.market-record-card-header {
+  display: block !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 16px 20px !important;
+  background: transparent !important;
+  border: none !important;
+  text-align: left !important;
+  font: inherit !important;
+  color: inherit !important;
+  cursor: pointer !important;
+  outline: none !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+}
+
+.market-record-card-header:focus-visible {
+  outline: 2px solid #0d9488 !important;
+  outline-offset: -2px !important;
+}
+
+.market-record-card-header .card-head-row {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: flex-start !important;
+  gap: 16px !important;
+  width: 100% !important;
+}
+
+.market-record-card-header .card-head-main {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  min-width: 0 !important;
+  flex: 1 !important;
+}
+
+.market-record-card-header .card-title {
+  margin: 2px 0 0 !important;
+  font-size: 1.05rem !important;
+  font-weight: 700 !important;
+  color: var(--ink, #16213c) !important;
+  line-height: 1.35 !important;
+}
+
+.market-record-card-header .card-head-meta {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  flex-shrink: 0 !important;
+}
+
+.market-record-card-header .card-summary-text {
+  margin: 8px 0 0 !important;
+  font-size: 0.9rem !important;
+  line-height: 1.45 !important;
+  color: var(--ink-soft, #334155) !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
+
+.market-record-card-header .card-tags-text {
+  margin: 6px 0 0 !important;
+  font-size: 0.83rem !important;
+  font-weight: 500 !important;
+  color: var(--muted, #64748b) !important;
+}
+
+.market-record-card-body {
+  padding: 0 20px 20px 20px !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+}
+
+.market-record-card-body .card-detail-divider {
+  height: 1px !important;
+  background: #ccfbf1 !important;
+  margin: 0 0 16px 0 !important;
+}
+
+.market-record-card-body .job-context-note {
+  font-size: 0.88rem !important;
+  color: var(--ink, #16213c) !important;
+  margin: 0 0 12px 0 !important;
+}
+
+.market-record-card-body .reply-label {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  width: 100% !important;
+  font-weight: 700 !important;
+  font-size: 0.88rem !important;
+  color: var(--ink, #16213c) !important;
+  margin-top: 12px !important;
+}
+
+.market-record-card-body textarea {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  min-height: 80px !important;
+  padding: 10px 12px !important;
+  border: 1px solid var(--border-color, #cbd5e1) !important;
+  border-radius: 8px !important;
+  font-family: inherit !important;
+  font-size: 0.9rem !important;
+  line-height: 1.45 !important;
+  color: var(--ink, #16213c) !important;
+  background-color: #ffffff !important;
+  resize: vertical !important;
+}
+
+.market-record-card-body textarea:focus {
+  outline: 2px solid #0d9488 !important;
+  outline-offset: 2px !important;
+  border-color: #0d9488 !important;
+}
+
+.market-record-card-body .compact-actions-row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 10px !important;
+  margin-top: 14px !important;
 }
