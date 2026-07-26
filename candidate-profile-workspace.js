@@ -775,6 +775,8 @@
       if (module !== "profile-cv") throw error;
       console.warn(JSON.stringify({ event:"candidate_profile_diagnostic", category:"base_render_failed" }));
     }
+    const currentModule = document.body?.dataset?.candidateModule;
+    if (currentModule && currentModule !== module) return;
     if (module === "profile-cv") {
       await ensureCandidateProfileRendered();
       return;

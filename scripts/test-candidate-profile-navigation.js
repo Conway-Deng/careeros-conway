@@ -45,7 +45,7 @@ class MockElement {
   };
 }
 
-function createHarness() {
+function createHarness(options = {}) {
   let workspace = new MockElement("candidateProfileWorkspace");
   const view = new MockElement("view-student");
   view.workspace = workspace;
@@ -86,7 +86,7 @@ function createHarness() {
       listeners[type] = listeners[type] || [];
       listeners[type].push(listener);
     },
-    body: { classList: { add() {} } },
+    body: { classList: { add() {} }, dataset:{ candidateModule:"profile-cv" } },
   };
 
   const sandbox = {
@@ -95,7 +95,7 @@ function createHarness() {
     console: { warn() {}, log() {}, error() {} },
     sessionStorage: { getItem() { return null; }, setItem() {} },
     CareerOSDataLoader: loader,
-    CareerOSWorkflows: {},
+    CareerOSWorkflows: options.baseRenderCandidateModule ? { renderCandidateModule:options.baseRenderCandidateModule } : {},
     CAREEROS_CANDIDATE_SKILL_CATEGORIES: [],
     CAREEROS_CANDIDATE_SKILLS_CATALOG: [],
     CAREEROS_SKILL_PROFICIENCIES: [],
@@ -148,6 +148,7 @@ function createHarness() {
     get fetchCount() { return fetchCount; },
     render: (module) => sandbox.CareerOSWorkflows.renderCandidateModule(module),
     route: (module) => sandbox.CareerOSCandidateProfile.activateRoute(module),
+    setActiveModule(module) { document.body.dataset.candidateModule = module; },
     remount() {
       workspace = new MockElement("candidateProfileWorkspace");
       view.workspace = workspace;
@@ -202,6 +203,34 @@ async function tick() {
   direct.remount();
   await direct.route("profile-cv");
   assert.match(direct.workspace.innerHTML, /Candidate Profile/);
+  for (let index = 0; index < 10; index += 1) {
+    direct.setActiveModule("marketplace");
+    await direct.render("marketplace");
+    assert.match(direct.workspace.className, /module-hidden/);
+    direct.setActiveModule("profile-cv");
+    await direct.render("profile-cv");
+    assert.doesNotMatch(direct.workspace.className, /module-hidden/);
+    assert.match(direct.workspace.innerHTML, /Candidate Profile/);
+  }
+  assert.equal(direct.fetchCount, 1, "Profile and Marketplace navigation must reuse the cached profile");
+
+  const staleMarketplaceRender = deferred();
+  const stale = createHarness({
+    baseRenderCandidateModule: (module) => module === "marketplace" ? staleMarketplaceRender.promise : Promise.resolve(),
+  });
+  const staleInitial = stale.route("profile-cv");
+  await tick();
+  stale.pending[0].resolve({ body:stale.profilePayload });
+  await staleInitial;
+  stale.setActiveModule("marketplace");
+  const staleMarketplace = stale.render("marketplace");
+  await tick();
+  stale.setActiveModule("profile-cv");
+  await stale.route("profile-cv");
+  assert.match(stale.workspace.innerHTML, /Candidate Profile/);
+  staleMarketplaceRender.resolve();
+  await staleMarketplace;
+  assert.doesNotMatch(stale.workspace.className, /module-hidden/, "a delayed Marketplace render must not hide the active Profile workspace");
 
   const interrupted = createHarness();
   const interruptedLoad = interrupted.route("profile-cv");
